@@ -29,6 +29,7 @@ import asyncio
 import os
 import subprocess
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Optional
 
@@ -70,7 +71,7 @@ from context import (
     build_gemini_review_prompt,
     load_prompt,
 )
-from reviewer import run_visual_review
+# Visual review is now handled by review_cli.py (human-in-the-loop with Claude Code)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -97,10 +98,10 @@ async def run_execution_harness(
     max_iterations: Optional[int] = None,
     auto_continue_delay: int = 3,
     concurrency: int = 3,
-    skip_visual_tuning: bool = False,
     resume_node: Optional[str] = None,
     gemini_api_key: str = "",
     gemini_model: str = "gemini-2.5-pro",
+    reference_dir: str = "./reference-frames",
 ) -> None:
     """Run the full execution harness."""
 
@@ -116,10 +117,30 @@ async def run_execution_harness(
     print(f"\n  Tracking {total_nodes} implementable nodes from spec DAG.")
     print_execution_progress(impl_dir)
 
+    # ── Run Log ──────────────────────────────────────────────
+    run_start = datetime.now(timezone.utc)
+    start_summary = get_execution_summary(impl_dir)
+    _append_run_log(impl_dir, "START", start_summary["done"], total_nodes)
+
     # ── Main Loop ────────────────────────────────────────────
     iteration = 0
 
     while True:
+        # Check for nodes stuck in visual review — halt immediately
+        state_check = read_execution_state(impl_dir)
+        visual_pending = [
+            nid for nid, n in state_check.get("nodes", {}).items()
+            if n["exec_status"] in (EXEC_VISUAL_REVIEW, EXEC_VISUAL_FIX)
+        ]
+        if visual_pending:
+            nid = visual_pending[0]
+            n = state_check["nodes"][nid]
+            desc = n.get("description", nid)
+            await _handle_visual_review(
+                impl_dir, spec_dag, nid, model,
+                gemini_api_key, gemini_model, reference_dir,
+            )
+
         # Check convergence
         summary = get_execution_summary(impl_dir)
         actionable = (
@@ -134,7 +155,7 @@ async def run_execution_harness(
         init_execution_state(impl_dir, spec_dag)
 
         # Compute frontier
-        frontier = compute_execution_frontier(impl_dir, skip_visual_tuning)
+        frontier = compute_execution_frontier(impl_dir)
 
         if not frontier:
             # Check for visual review nodes
@@ -144,12 +165,12 @@ async def run_execution_harness(
                 if n["exec_status"] in (EXEC_VISUAL_REVIEW, EXEC_VISUAL_FIX)
             ]
 
-            if visual_nodes and not skip_visual_tuning:
+            if visual_nodes:
                 print(f"\n  {len(visual_nodes)} nodes awaiting visual review.")
                 for nid in visual_nodes:
                     await _handle_visual_review(
                         impl_dir, spec_dag, nid, model,
-                        gemini_api_key, gemini_model,
+                        gemini_api_key, gemini_model, reference_dir,
                     )
                 continue
 
@@ -179,22 +200,35 @@ async def run_execution_harness(
         print(f"\n  Starting node: {target['id']} ({target['category']}, {target['priority']})")
         print(f"    {target['description'][:80]}")
 
+        await _wait_for_offpeak()
         await _implement_node(
             impl_dir, spec_dag, target["id"], model,
-            gemini_api_key, gemini_model, skip_visual_tuning,
+            gemini_api_key, gemini_model,
+            reference_dir,
         )
 
         print_execution_progress(impl_dir)
         await asyncio.sleep(auto_continue_delay)
 
     # ── Final Summary ────────────────────────────────────────
+    end_summary = get_execution_summary(impl_dir)
+    run_end = datetime.now(timezone.utc)
+    run_duration = run_end - run_start
+    _append_run_log(
+        impl_dir, "STOP", end_summary["done"], total_nodes,
+        nodes_this_run=end_summary["done"] - start_summary["done"],
+        duration=run_duration,
+    )
+
     print("\n" + "=" * 70)
     print("  EXECUTION HARNESS COMPLETE")
     print("=" * 70)
     print_execution_progress(impl_dir)
-    print(f"\n  Implementation: {impl_dir}")
+    print(f"\n  This run: {end_summary['done'] - start_summary['done']} nodes in {run_duration}")
+    print(f"  Implementation: {impl_dir}")
     print(f"  Execution state: {impl_dir / 'execution_state.json'}")
     print(f"  Feed: {impl_dir / 'execution-feed.md'}")
+    print(f"  Run log: {impl_dir / 'run-log.txt'}")
     print(f"  Node tests: {impl_dir / 'node-tests/'}")
     print()
 
@@ -210,7 +244,7 @@ async def _implement_node(
     model: str,
     gemini_api_key: str = "",
     gemini_model: str = "gemini-2.5-pro",
-    skip_visual_tuning: bool = False,
+    reference_dir: str = "./reference-frames",
 ) -> None:
     """
     Full test-driven implementation pipeline for one node:
@@ -218,12 +252,24 @@ async def _implement_node(
     1. Generate tests (if not already generated)
     2. Loop: coding sessions until all tests pass
     3. Final verification (sample-based)
-    4. Visual review (if applicable)
+    4. Visual review (if applicable — halts for human review)
     5. Mark done
     """
     state = read_execution_state(impl_dir)
     node = state["nodes"].get(node_id, {})
     description = node.get("description", node_id)
+
+    # If this node has stalled before, halt immediately for human review
+    prior_stalls = sum(
+        1 for n in node.get("notes", [])
+        if "Stalled" in n.get("notes", "") or "HALTED" in n.get("notes", "").upper()
+    )
+    if prior_stalls >= 1:
+        passing, total = count_node_test_progress(impl_dir, node_id)
+        _halt_for_human(
+            impl_dir, node_id, description,
+            f"Previously stalled at {passing}/{total} tests — needs human intervention before retrying",
+        )
 
     update_exec_status(impl_dir, node_id, EXEC_IMPLEMENTING)
 
@@ -261,13 +307,21 @@ async def _implement_node(
     # implements them, and marks them passing. Sessions repeat with
     # fresh context windows until all tests pass.
 
+    # Load visual feedback from prior review rounds (if any)
     visual_feedback = ""
+    reviews = node.get("visual_reviews", [])
+    if reviews:
+        latest = reviews[-1]
+        if not latest.get("approved") and latest.get("feedback"):
+            visual_feedback = latest["feedback"]
 
     for session_num in range(1, MAX_SESSIONS_PER_NODE + 1):
         # Check if all tests pass
         if all_node_tests_pass(impl_dir, node_id):
             print(f"\n  [{node_id}] All tests passing!")
             break
+
+        await _wait_for_offpeak()
 
         passing, total = count_node_test_progress(impl_dir, node_id)
         remaining = total - passing
@@ -321,17 +375,10 @@ async def _implement_node(
                     stale_count += 1
 
                 if stale_count >= 3:
-                    print(f"  [{node_id}] No progress in 3 sessions. Moving on.")
-                    update_exec_status(
-                        impl_dir, node_id, EXEC_NEEDS_FIX,
-                        f"Stalled at {new_passing}/{total} tests after {session_num} sessions",
-                    )
-                    append_to_execution_feed(
+                    _halt_for_human(
                         impl_dir, node_id, description,
-                        "STALLED", "needs_fix",
-                        f"No progress in last 3 sessions. {new_passing}/{total} tests passing.",
+                        f"Stuck at {new_passing}/{total} tests — no progress in 3 sessions",
                     )
-                    return
 
         # Clear visual feedback after first session uses it
         visual_feedback = ""
@@ -370,23 +417,19 @@ async def _implement_node(
     verification_passed = _parse_verification_result(verify_response)
 
     if not verification_passed:
-        print(f"  [{node_id}] Final verification found issues. Needs more work.")
-        update_exec_status(impl_dir, node_id, EXEC_NEEDS_FIX, "Final verification failed")
-        append_to_execution_feed(
+        _halt_for_human(
             impl_dir, node_id, description,
-            "FINAL VERIFY FAILED", "needs_fix",
-            "Verifier found issues with the implementation.",
+            "Final verification failed — verifier found issues with the implementation",
         )
-        return
 
     # ── Phase 4: Visual Review (if applicable) ───────────────
-    has_visual = node.get("visual_status") and not skip_visual_tuning
+    has_visual = bool(node.get("visual_status"))
 
     if has_visual:
         update_exec_status(impl_dir, node_id, EXEC_VISUAL_REVIEW)
         await _handle_visual_review(
             impl_dir, spec_dag, node_id, model,
-            gemini_api_key, gemini_model,
+            gemini_api_key, gemini_model, reference_dir,
         )
     else:
         # ── Phase 5: Done! ───────────────────────────────────
@@ -412,54 +455,74 @@ async def _handle_visual_review(
     model: str,
     gemini_api_key: str,
     gemini_model: str,
+    reference_dir: str = "./reference-frames",
 ) -> None:
-    """Handle the visual review flow for a node."""
+    """Auto-render test clips then halt for human visual review.
+
+    The harness automatically:
+    1. Renders the review clip (one scene per camera preset)
+    2. Renders the debug observer clip (third-person orbit)
+    3. Halts with both video paths in the HALTED file
+
+    The human then reviews with Claude Code using review_cli.py.
+    """
     description = read_spec_node_meta(spec_dag, node_id).get("description", node_id)
+    passing, total = count_node_test_progress(impl_dir, node_id)
 
-    if not gemini_api_key:
-        print(f"  [{node_id}] Visual review needed but GEMINI_API_KEY not set.")
-        print(f"    Set GEMINI_API_KEY in .env or use --skip-visual-tuning")
-        return
+    update_exec_status(impl_dir, node_id, EXEC_VISUAL_REVIEW,
+                       f"Awaiting human visual review ({total} tests passing)")
 
-    video_path = _find_latest_render(impl_dir)
-    if not video_path:
-        print(f"  [{node_id}] No .mp4 found for visual review.")
-        return
+    # Auto-render review + debug + combined split-screen clips
+    print(f"\n  [{node_id}] Rendering test clips for visual review...")
+    from render_tuning import render_tuning_node
+    review_path, debug_path, combined_path = render_tuning_node(node_id, impl_dir)
 
-    review_prompt = build_gemini_review_prompt(spec_dag, node_id)
-    approved, feedback = run_visual_review(
-        video_path, review_prompt,
-        gemini_api_key, gemini_model,
+    halt_file = impl_dir / "HALTED"
+    halt_file.write_text(
+        f"NODE: {node_id}\n"
+        f"REASON: Visual tuning required — human review needed\n"
+        f"DESCRIPTION: {description}\n"
+        f"TESTS: {passing}/{total} passing\n"
+        f"REVIEW VIDEO:   {review_path or 'Render failed'}\n"
+        f"DEBUG VIDEO:    {debug_path or 'Render failed'}\n"
+        f"COMBINED VIDEO: {combined_path or 'Render failed'}\n"
+        f"\n"
+        f"Follow the protocol in CLAUDE.md. Send ALL THREE videos to Gemini:\n"
+        f"\n"
+        f"  python review_cli.py start --node {node_id} \\\n"
+        f"    --video {review_path} \\\n"
+        f"    --video {debug_path} \\\n"
+        f"    --video {combined_path}\n"
+        f"\n"
+        f"  Delete this file and re-run the harness when done.\n"
     )
 
-    if feedback == "__SKIP__":
-        passing, total = count_node_test_progress(impl_dir, node_id)
-        update_exec_status(impl_dir, node_id, EXEC_DONE, "Visual review skipped by human")
-        _git_commit(impl_dir, f"[{node_id}] DONE: {description} (visual skipped, {total} tests)")
-        append_to_execution_feed(
-            impl_dir, node_id, description, "DONE", "visual_skipped",
-        )
-        return
+    print()
+    print("=" * 70)
+    print(f"  HALTED: {node_id} — VISUAL TUNING REQUIRED")
+    print(f"  {description}")
+    print(f"  {passing}/{total} tests passing")
+    if combined_path:
+        print(f"  Combined video (review + debug): {combined_path}")
+    elif review_path:
+        print(f"  Review video: {review_path}")
+    if debug_path:
+        print(f"  Debug video:  {debug_path}")
+    print()
+    print(f"  Use review_cli.py with Claude Code to complete visual review.")
+    print(f"  Delete impl/HALTED and re-run when done.")
+    print("=" * 70)
 
-    from dag import record_visual_review
-    record_visual_review(impl_dir, node_id, approved, feedback)
+    append_to_execution_feed(
+        impl_dir, node_id, description,
+        "VISUAL REVIEW", "visual_review",
+        f"Halted for human visual review. {total} tests passing.",
+    )
 
-    if approved:
-        passing, total = count_node_test_progress(impl_dir, node_id)
-        update_exec_status(impl_dir, node_id, EXEC_DONE, "Visually tuned and approved")
-        _git_commit(impl_dir, f"[{node_id}] DONE: {description} (visually tuned, {total} tests)")
-        append_to_execution_feed(
-            impl_dir, node_id, description, "DONE", "visually_tuned",
-            "Visual review approved by human.",
-        )
-        print(f"\n  [{node_id}] DONE — visually tuned and approved.")
-    else:
-        update_exec_status(impl_dir, node_id, EXEC_VISUAL_FIX, "Visual review: needs fixes")
-        append_to_execution_feed(
-            impl_dir, node_id, description,
-            "VISUAL FIX NEEDED", "visual_fix",
-            feedback[:500] if feedback else "Review rejected.",
-        )
+    summary = get_execution_summary(impl_dir)
+    _append_run_log(impl_dir, f"HALTED ({node_id} visual review)", summary["done"], summary["total"])
+
+    raise SystemExit(1)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -556,18 +619,107 @@ def _setup_impl_project(impl_dir: Path, spec_dag: Path) -> None:
 
 def _git_commit(impl_dir: Path, message: str) -> None:
     """Commit and optionally push."""
-    subprocess.run(["git", "add", "."], cwd=impl_dir, capture_output=True)
+    subprocess.run(["git", "add", "."], cwd=impl_dir, capture_output=True, timeout=30)
     subprocess.run(
         ["git", "commit", "-m", message],
-        cwd=impl_dir, capture_output=True,
+        cwd=impl_dir, capture_output=True, timeout=30,
     )
 
     remote = os.environ.get("GIT_PUSH_REMOTE", "")
     branch = os.environ.get("GIT_PUSH_BRANCH", "main")
     if remote:
-        result = subprocess.run(
-            ["git", "push", remote, branch],
-            cwd=impl_dir, capture_output=True, text=True,
-        )
-        if result.returncode == 0:
-            print(f"  → Pushed to {remote}/{branch}")
+        try:
+            result = subprocess.run(
+                ["git", "push", remote, branch],
+                cwd=impl_dir, capture_output=True, text=True, timeout=60,
+            )
+            if result.returncode == 0:
+                print(f"  → Pushed to {remote}/{branch}")
+            else:
+                print(f"  → Push failed (exit {result.returncode}): {result.stderr[:200]}")
+        except subprocess.TimeoutExpired:
+            print(f"  → Push timed out (60s) — likely a stale connection. Skipping.")
+
+
+def _append_run_log(
+    impl_dir: Path,
+    event: str,
+    done: int,
+    total: int,
+    nodes_this_run: int = 0,
+    duration: object = None,
+) -> None:
+    """Append to run-log.txt for tracking harness start/stop history."""
+    log_path = impl_dir / "run-log.txt"
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    line = f"[{timestamp}] {event}: {done}/{total} done"
+    if nodes_this_run:
+        line += f" (+{nodes_this_run} this run)"
+    if duration:
+        line += f" | duration: {duration}"
+    line += "\n"
+
+    with open(log_path, "a") as f:
+        f.write(line)
+
+
+def _halt_for_human(
+    impl_dir: Path,
+    node_id: str,
+    description: str,
+    reason: str,
+) -> None:
+    """Halt the harness and write a HALTED file for the human to notice."""
+    halt_file = impl_dir / "HALTED"
+    halt_file.write_text(
+        f"NODE: {node_id}\n"
+        f"REASON: {reason}\n"
+        f"DESCRIPTION: {description}\n"
+        f"\n"
+        f"Check:\n"
+        f"  impl/node-progress.txt\n"
+        f"  impl/session-logs/{node_id}/\n"
+        f"  impl/node-tests/{node_id}/tests.json\n"
+        f"\n"
+        f"Fix the issue, delete this file, then re-run the harness.\n"
+    )
+
+    print()
+    print("=" * 70)
+    print(f"  HALTED: {node_id}")
+    print(f"  {reason}")
+    print("=" * 70)
+    print(f"  Written to: impl/HALTED")
+    print(f"  Fix the issue, delete impl/HALTED, then re-run.")
+    print("=" * 70)
+
+    update_exec_status(
+        impl_dir, node_id, EXEC_NEEDS_FIX, reason,
+    )
+    append_to_execution_feed(
+        impl_dir, node_id, description,
+        "HALTED", "needs_fix",
+        f"Halted for human review. {reason}",
+    )
+
+    summary = get_execution_summary(impl_dir)
+    _append_run_log(impl_dir, f"HALTED ({node_id})", summary["done"], summary["total"])
+
+    raise SystemExit(1)
+
+
+async def _wait_for_offpeak() -> None:
+    """Pause during Claude peak hours (8 AM–2 PM ET) to use doubled off-peak limits."""
+    et = ZoneInfo("America/New_York")
+    now = datetime.now(et)
+    if not (8 <= now.hour < 14):
+        return
+
+    resume_hour = 14
+    print(f"\n  ⏸  Peak hours (8 AM–2 PM ET). Current: {now.strftime('%I:%M %p ET')}. "
+          f"Resuming at 2:00 PM ET...")
+
+    while 8 <= datetime.now(et).hour < 14:
+        await asyncio.sleep(60)
+
+    print(f"  ▶  Off-peak window reached ({datetime.now(et).strftime('%I:%M %p ET')}). Resuming.")

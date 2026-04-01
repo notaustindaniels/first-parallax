@@ -46,7 +46,7 @@ def parse_args() -> argparse.Namespace:
 Examples:
   python main.py --spec-dag ../generations/depthkit --impl-dir ./depthkit
   python main.py --max-iterations 5
-  python main.py --skip-visual-tuning
+  python main.py --resume-node OBJ-060
 
 Watch progress:
   tail -f impl/execution-feed.md
@@ -65,10 +65,10 @@ Watch progress:
         help=f"Seconds between sessions (default: {DEFAULT_AUTO_CONTINUE_DELAY})")
     parser.add_argument("--concurrency", type=int, default=None,
         help=f"Max concurrent implementations (default: {DEFAULT_CONCURRENCY})")
-    parser.add_argument("--skip-visual-tuning", action="store_true",
-        help="Skip visual tuning nodes (implement code only)")
     parser.add_argument("--resume-node", type=str, default=None,
         help="Resume from a specific node ID")
+    parser.add_argument("--reference-dir", type=Path, default=None,
+        help="Directory with reference images/videos for Gemini (default: ./reference-frames)")
 
     return parser.parse_args()
 
@@ -105,13 +105,15 @@ def resolve_config(args: argparse.Namespace) -> dict:
         or (int(concurrency_env) if concurrency_env else DEFAULT_CONCURRENCY)
     )
 
-    config["skip_visual_tuning"] = args.skip_visual_tuning or os.environ.get(
-        "SKIP_VISUAL_TUNING", ""
-    ).lower() in ("true", "1", "yes")
-
     config["resume_node"] = args.resume_node
     config["gemini_api_key"] = os.environ.get("GEMINI_API_KEY", "")
     config["gemini_model"] = os.environ.get("GEMINI_MODEL", "gemini-2.5-pro")
+
+    ref_dir_str = (
+        str(args.reference_dir) if args.reference_dir
+        else os.environ.get("VISUAL_REFERENCE_DIR", "./reference-frames")
+    )
+    config["reference_dir"] = ref_dir_str
 
     return config
 
@@ -150,7 +152,7 @@ def main() -> None:
     print(f"    Implementation dir: {config['impl_dir']}")
     print(f"    Max iterations:     {config['max_iterations'] or 'unlimited'}")
     print(f"    Concurrency:        {config['concurrency']} parallel implementations")
-    print(f"    Visual tuning:      {'skipped' if config['skip_visual_tuning'] else 'enabled'}")
+    print(f"    Visual tuning:      enabled (halts for human review)")
     print(f"    Gemini API:         {'configured' if config['gemini_api_key'] else 'not configured'}")
     print()
     print(f"  Watch progress:")

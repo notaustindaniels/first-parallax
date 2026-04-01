@@ -220,14 +220,12 @@ PRIORITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 
 def compute_execution_frontier(
     impl_dir: Path,
-    skip_visual_tuning: bool = False,
 ) -> list[dict]:
     """
     Compute which nodes are ready to implement.
     A node is ready when:
     - It has exec_status 'pending' or 'needs_fix'
     - All its depends_on nodes have exec_status 'done'
-    - (If skip_visual_tuning) nodes with visual_status are skipped
 
     Returns sorted by priority then blocking impact.
     """
@@ -239,9 +237,6 @@ def compute_execution_frontier(
     frontier = []
     for nid, node in nodes.items():
         if node["exec_status"] not in (EXEC_PENDING, EXEC_NEEDS_FIX):
-            continue
-
-        if skip_visual_tuning and node.get("visual_status"):
             continue
 
         deps = node.get("depends_on", [])

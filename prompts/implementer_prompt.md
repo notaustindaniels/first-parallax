@@ -100,8 +100,6 @@ node -e "const m = require('./src/...'); console.log(typeof m.someExport)"
 
 ### STEP 7: UPDATE tests.json (CAREFULLY!)
 
-**YOU CAN ONLY MODIFY ONE FIELD: `"passes"`**
-
 After thorough verification, change:
 ```json
 "passes": false
@@ -113,13 +111,25 @@ to:
 
 **NEVER:**
 - Remove tests
-- Edit test descriptions
+- Edit test descriptions or steps
 - Modify test steps
 - Combine or consolidate tests
 - Reorder tests
 - Change any field except `"passes"`
 
 **ONLY CHANGE `"passes"` AFTER VERIFICATION.**
+
+### WHEN A TEST SEEMS IMPOSSIBLE
+
+If you believe a test contradicts other tests or the specification, **do NOT mark it as passing**. Instead:
+
+1. Document the contradiction clearly in `node-progress.txt`
+2. Explain which tests conflict and why
+3. Implement the code that satisfies the **most** tests correctly
+4. Leave the contradictory test as `"passes": false`
+5. Move on to other failing tests
+
+The harness will escalate unresolvable contradictions for human review.
 
 ### STEP 8: COMMIT YOUR PROGRESS
 

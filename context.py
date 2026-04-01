@@ -245,13 +245,55 @@ from `false` to `true` — NEVER remove tests, edit descriptions, or modify step
 def build_gemini_review_prompt(
     spec_dag: Path,
     node_id: str,
+    reference_files: list[str] = None,
+    reference_dir: Path = None,
 ) -> str:
-    """Build the initial review prompt for Gemini."""
+    """Build the initial review prompt for Gemini.
+
+    Two modes:
+    - Test mode (no references): Uses the tuning-review-template.md which
+      explains placeholder colors, proper layering context, and focuses
+      on spatial mechanics only.
+    - Polished mode (with references): Compares against reference videos
+      for cinematic quality. Only use when reviewing renders with real images.
+    """
     meta = read_spec_node_meta(spec_dag, node_id)
     description = meta.get("description", node_id)
 
-    return f"""Watch this newly rendered test clip from the depthkit 2.5D parallax engine.
+    # Test mode: use the tuning review template for placeholder renders
+    if not reference_files:
+        template_path = PROMPTS_DIR / "tuning-review-template.md"
+        if template_path.exists():
+            return template_path.read_text().format(
+                geometry_name=description.split()[1] if len(description.split()) > 1 else "unknown",
+                scene_description=f"**Objective:** {node_id} — {description}",
+                plane_layout="(See the test video — planes are color-coded for visibility)",
+            )
 
+    # Polished mode: compare against reference videos
+    ref_section = ""
+    if reference_files:
+        ref_section = f"""
+**Reference material:** I've uploaded {len(reference_files)} reference file(s) showing what good 2.5D parallax looks like. Compare the test render against these references for:
+- Depth separation between layers
+- Camera motion smoothness and easing
+- Edge reveal prevention (no visible plane borders)
+- Perspective foreshortening quality
+- Overall cinematic feel
+
+"""
+        if reference_dir:
+            guide_path = Path(reference_dir) / "VISUAL_REFERENCE.md"
+            if guide_path.exists():
+                guide_text = guide_path.read_text()
+                ref_section += f"""**Visual Reference Guide:**
+
+{guide_text}
+
+"""
+
+    return f"""Watch this newly rendered test clip from the depthkit 2.5D parallax engine.
+{ref_section}
 **Objective being tested:** {node_id} — {description}
 
 **What to evaluate:**

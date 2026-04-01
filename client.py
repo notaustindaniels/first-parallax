@@ -41,7 +41,16 @@ def create_client(
             "Three.js, Puppeteer, and FFmpeg pipelines. You write production-quality "
             "code that matches specifications exactly. You test your work thoroughly "
             "before declaring it complete. You follow the project's conventions and "
-            "vocabulary precisely."
+            "vocabulary precisely.\n\n"
+            "WORKING DIRECTORY: Your cwd is the project root. Put all source code "
+            "in src/ (relative to cwd), all config files (package.json, tsconfig.json) "
+            "in the cwd root. Do NOT create a nested project subdirectory — you are "
+            "already inside the project.\n\n"
+            "Key paths:\n"
+            "  Source code: src/\n"
+            "  Test lists: node-tests/{NODE_ID}/tests.json\n"
+            "  Progress notes: node-progress.txt\n"
+            "  Session logs: session-logs/"
         ),
         "verifier": (
             "You are a QA engineer verifying that an implementation matches its "

@@ -23,6 +23,23 @@ from pathlib import Path
 from typing import Optional
 
 
+def _discover_reference_files(reference_dir: str, max_files: int = 10) -> list[str]:
+    """Scan reference directory for images and videos to give Gemini context."""
+    ref_path = Path(reference_dir)
+    if not ref_path.exists():
+        return []
+
+    video_exts = {".mp4", ".mov", ".webm"}
+    image_exts = {".png", ".jpg", ".jpeg"}
+
+    videos = sorted(p for p in ref_path.iterdir() if p.suffix.lower() in video_exts)
+    images = sorted(p for p in ref_path.iterdir() if p.suffix.lower() in image_exts)
+
+    # Prioritize videos (more info per file), then images
+    all_refs = [str(p) for p in videos] + [str(p) for p in images]
+    return all_refs[:max_files]
+
+
 def _check_gemini_available(api_key: str) -> bool:
     """Check if Gemini SDK is available and configured."""
     if not api_key:
@@ -41,9 +58,13 @@ def review_video(
     initial_prompt: str,
     api_key: str,
     model_name: str = "gemini-2.5-pro",
+    reference_files: list[str] = None,
 ) -> Optional[object]:
     """
     Upload a video to Gemini and get an initial visual critique.
+
+    If reference_files are provided, they're uploaded first to give
+    Gemini visual context for what "good" 2.5D parallax looks like.
 
     Returns the Gemini chat session for follow-up discussion,
     or None if Gemini is unavailable.
@@ -54,6 +75,31 @@ def review_video(
     import google.generativeai as genai
     genai.configure(api_key=api_key)
 
+    # Upload reference files first (context for Gemini)
+    uploaded_refs = []
+    if reference_files:
+        print(f"\n  Uploading {len(reference_files)} reference file(s) for comparison...")
+        for ref_path in reference_files:
+            try:
+                ref_file = genai.upload_file(path=ref_path)
+                # Wait for video references to process
+                if Path(ref_path).suffix.lower() in (".mp4", ".mov", ".webm"):
+                    attempts = 0
+                    while ref_file.state.name == "PROCESSING":
+                        time.sleep(3)
+                        ref_file = genai.get_file(ref_file.name)
+                        attempts += 1
+                        if attempts > 40:
+                            print(f"    Skipping {Path(ref_path).name} — processing timed out")
+                            ref_file = None
+                            break
+                if ref_file:
+                    uploaded_refs.append(ref_file)
+                    print(f"    Uploaded: {Path(ref_path).name}")
+            except Exception as e:
+                print(f"    Skipping {Path(ref_path).name}: {e}")
+
+    # Upload the test render
     print(f"\n  Uploading {video_path} to Gemini for review...")
     video_file = genai.upload_file(path=video_path)
 
@@ -78,7 +124,9 @@ def review_video(
     model = genai.GenerativeModel(model_name=model_name)
     chat = model.start_chat()
 
-    response = chat.send_message([video_file, initial_prompt])
+    # References first (context), test render second (subject), prompt last
+    message_parts = uploaded_refs + [video_file, initial_prompt]
+    response = chat.send_message(message_parts)
     print("\n" + "=" * 60)
     print("  GEMINI'S VISUAL CRITIQUE")
     print("=" * 60)
@@ -220,6 +268,7 @@ def run_visual_review(
     api_key: str,
     gemini_model: str = "gemini-2.5-pro",
     max_rounds: int = 5,
+    reference_files: list[str] = None,
 ) -> tuple[bool, str]:
     """
     Run the complete visual review flow for one render.
@@ -234,8 +283,11 @@ def run_visual_review(
     for round_num in range(1, max_rounds + 1):
         print(f"\n  Visual Review Round {round_num}/{max_rounds}")
 
-        # Step 1: Gemini watches the video
-        chat = review_video(video_path, initial_prompt, api_key, gemini_model)
+        # Step 1: Gemini watches the video (with reference context)
+        chat = review_video(
+            video_path, initial_prompt, api_key, gemini_model,
+            reference_files=reference_files,
+        )
         if chat is None:
             print("  Gemini unavailable. Skipping visual review.")
             return False, ""

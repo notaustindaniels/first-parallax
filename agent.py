@@ -7,6 +7,7 @@ Adapted from the spec harness's agent.py but focused on code implementation
 rather than specification authoring.
 """
 
+import asyncio
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,7 +69,11 @@ async def run_session(
         await client.query(message)
 
         response_text = ""
+        last_activity = asyncio.get_event_loop().time()
+        SESSION_TIMEOUT = 1800  # 30 minutes with no messages = stuck
+
         async for msg in _safe_receive(client):
+            last_activity = asyncio.get_event_loop().time()
             msg_type = type(msg).__name__
 
             if msg_type == "AssistantMessage" and hasattr(msg, "content"):
