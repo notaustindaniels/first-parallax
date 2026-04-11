@@ -1,0 +1,14 @@
+{
+  "id": "OBJ-202",
+  "description": "Define named physics camera profiles: fpv_aggressive (low mass, high stiffness, underdamped), fpv_cinematic (medium mass, critically-damped), fpv_gentle (high mass, overdamped), drone_whip (very low damping ratio for dramatic overshoot on turns). Each profile is a preset config for PhysicsCamera.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-200",
+    "OBJ-201"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Preset profiles make physics cameras blind-authorable \u2014 the LLM selects a profile name instead of tuning raw physics parameters."
+}

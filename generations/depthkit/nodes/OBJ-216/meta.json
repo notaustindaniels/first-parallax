@@ -1,0 +1,23 @@
+{
+  "id": "OBJ-216",
+  "description": "End-to-end integration test: render a multi-scene narrative video with 3 scenes \u2014 Scene 1: above-ground forest (stage geometry, FPV drone camera with physics, animated foreground birds), Scene 2: vertical descent through shaft (shaft geometry, spiral descent path), Scene 3: underground cavern (cavern geometry, slow push forward with dramatic lighting). Uses cross-environment transitions between scenes. Full audio sync. Minimum 30 seconds, 30fps, 1920x1080.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-202",
+    "OBJ-203",
+    "OBJ-206",
+    "OBJ-207",
+    "OBJ-208",
+    "OBJ-212",
+    "OBJ-213",
+    "OBJ-214",
+    "EXISTING_ORCHESTRATOR",
+    "EXISTING_PUPPETEER_BRIDGE",
+    "EXISTING_FFMPEG_ENCODER"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "This is the acid test proving the engine can do what the reference videos showed. Not just colored rectangles with a gentle push \u2014 a full narrative arc with varied geometry, dramatic camera work, and environment transitions."
+}

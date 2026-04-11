@@ -90,6 +90,7 @@ def _rebuild_chat(session: dict):
 
 # Map tuning node IDs to their geometry names for video path validation.
 _NODE_GEOMETRY_MAP = {
+    # Original geometry tuning nodes
     "OBJ-059": "stage",
     "OBJ-060": "tunnel",
     "OBJ-061": "canyon",
@@ -98,6 +99,18 @@ _NODE_GEOMETRY_MAP = {
     "OBJ-064": "portal",
     "OBJ-065": "panorama",
     "OBJ-066": "close_up",
+    # New OBJ-200+ tuning nodes
+    "OBJ-202": "physics_camera",
+    "OBJ-203": "cylindrical",
+    "OBJ-204": "spherical",
+    "OBJ-207": "cavern",
+    "OBJ-208": "vertical_shaft",
+    "OBJ-209": "orbit",
+    "OBJ-210": "vertical",
+    "OBJ-211": "whip_pan",
+    "OBJ-214": "cross_environment",
+    "OBJ-215": "long_take",
+    "OBJ-217": "fpv",
 }
 
 

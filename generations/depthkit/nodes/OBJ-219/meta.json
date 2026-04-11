@@ -1,0 +1,19 @@
+{
+  "id": "OBJ-219",
+  "description": "End-to-end integration test: render a continuous 45-second long take (oner) through a cylindrical environment. Camera follows a composite FPV physics path that: enters a forest, orbits around a central clearing, dives below ground through a shaft, and pushes through an underground passage. No scene cuts. Object pool recycles trees and rocks. 30fps, 1920x1080.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-215",
+    "OBJ-203",
+    "OBJ-217",
+    "OBJ-218",
+    "EXISTING_ORCHESTRATOR",
+    "EXISTING_PUPPETEER_BRIDGE",
+    "EXISTING_FFMPEG_ENCODER"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "The oner acid test. Proves the engine can do continuous unbroken camera takes like the Blender FPV tutorial reference. The most demanding integration test in the system."
+}

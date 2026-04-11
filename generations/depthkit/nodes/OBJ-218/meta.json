@@ -1,0 +1,14 @@
+{
+  "id": "OBJ-218",
+  "description": "Implement dynamic plane spawning and despawning: planes defined in the object pool can be spawned at specific timestamps or positions along the camera path, and despawned when no longer visible. Enables sequences where elements appear and disappear as the camera moves through a long take.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-205",
+    "OBJ-206"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Builds on the object pool (OBJ-205) and animation system (OBJ-206). Spawning triggers: time-based (at frame N), position-based (when camera passes Z=-20), and frustum-based (pre-spawn ahead of camera travel direction)."
+}

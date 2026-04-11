@@ -1,0 +1,14 @@
+{
+  "id": "OBJ-211",
+  "description": "Implement a whip pan camera path: fast lateral rotation of the camera's look-at target, creating a dramatic swinging/whipping motion. Uses the physics camera (OBJ-200) for natural momentum and overshoot. The whip happens at a configurable point in the path timeline.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-200",
+    "EXISTING_CAMERA_PATHS"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "A whip pan in film is when the camera rotates so fast the image blurs. In 2.5D, this creates a dramatic transition point within a scene. Combined with motion blur, it masks scene changes or draws attention to new elements."
+}

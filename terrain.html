@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terrain Renderer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { overflow: hidden; background: #0a0a0f; font-family: 'JetBrains Mono', monospace; }
+  canvas { display: block; }
+
+  #controls {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 280px;
+    background: rgba(8, 8, 14, 0.88);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 20px;
+    color: #c8c8d0;
+    z-index: 10;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+  #controls::-webkit-scrollbar { width: 4px; }
+  #controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .panel-title {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .section {
+    margin-bottom: 16px;
+  }
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.22);
+    margin-bottom: 10px;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .control-row label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    flex-shrink: 0;
+  }
+  .control-row .right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .control-row input[type="range"] {
+    width: 100px;
+    height: 3px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    outline: none;
+  }
+  .control-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #e0e0e8;
+    border: 2px solid rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+  .control-row .val {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #info {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 1px;
+  }
+
+  .toggle-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: rgba(220,60,60,0.2);
+    border-color: rgba(220,60,60,0.5);
+    color: rgba(220,80,80,1);
+  }
+
+  .control-row.disabled label,
+  .control-row.disabled .val {
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .control-row.disabled input[type="range"] {
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  #reticle {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 5;
+  }
+  #reticle .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(220,60,60,0.9);
+    box-shadow: 0 0 8px rgba(220,60,60,0.5);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #reticle .ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(220,60,60,0.35);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #reticle .crossh, #reticle .crossv {
+    position: absolute;
+    background: rgba(220,60,60,0.25);
+  }
+  #reticle .crossh {
+    width: 40px; height: 1px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #reticle .crossv {
+    width: 1px; height: 40px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #lidarDist {
+    position: fixed;
+    top: calc(50% + 22px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(220,60,60,0.6);
+    font-family: 'JetBrains Mono', monospace;
+    pointer-events: none;
+    z-index: 5;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <div class="panel-title">Terrain Controls</div>
+
+  <div class="section">
+    <div class="section-label">Camera</div>
+    <div class="control-row">
+      <label>FOV</label>
+      <div class="right">
+        <input type="range" id="fov" min="15" max="100" value="23" step="1">
+        <span class="val" id="fovVal">23</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Focus Y</label>
+      <div class="right">
+        <input type="range" id="focusY" min="10" max="1000" value="400" step="1">
+        <span class="val" id="focusYVal">40</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Aperture</label>
+      <div class="right">
+        <input type="range" id="aperture" min="0" max="100" value="20" step="1">
+        <span class="val" id="apertureVal">20</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Lidar Focus</label>
+      <div class="right">
+        <button id="lidarToggle" class="toggle-btn">OFF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Lighting</div>
+    <div class="control-row">
+      <label>Sun Angle</label>
+      <div class="right">
+        <input type="range" id="sunAngle" min="0" max="628" value="120" step="1">
+        <span class="val" id="sunAngleVal">1.20</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Sun Elevation</label>
+      <div class="right">
+        <input type="range" id="sunElev" min="5" max="90" value="25" step="1">
+        <span class="val" id="sunElevVal">25</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Terrain</div>
+    <div class="control-row">
+      <label>Height</label>
+      <div class="right">
+        <input type="range" id="height" min="5" max="250" value="90" step="1">
+        <span class="val" id="heightVal">90</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Roughness</label>
+      <div class="right">
+        <input type="range" id="roughness" min="0" max="100" value="50" step="1">
+        <span class="val" id="roughnessVal">0.50</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Rockiness</label>
+      <div class="right">
+        <input type="range" id="rockiness" min="0" max="300" value="150" step="1">
+        <span class="val" id="rockinessVal">1.50</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Fog Density</label>
+      <div class="right">
+        <input type="range" id="fogDensity" min="0" max="100" value="25" step="1">
+        <span class="val" id="fogDensityVal">0.25</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="reticle">
+  <div class="crossh"></div>
+  <div class="crossv"></div>
+  <div class="ring"></div>
+  <div class="dot"></div>
+</div>
+<div id="lidarDist"></div>
+
+<div id="info">Drag to orbit · Scroll to zoom</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── Shaders ──────────────────────────────────────────────
+
+const vertexShader = `
+  uniform float uHeightScale;
+  uniform float uRoughness;
+  uniform float uRockiness;
+
+  varying float vHeight;
+  varying vec3 vWorldPos;
+  varying vec3 vNormal;
+  varying float vSlope;
+
+  //
+  // Simplex 2D noise (Ashima Arts)
+  //
+  vec3 mod289(vec3 x) { return x - floor(x * (1.0/289.0)) * 289.0; }
+  vec2 mod289(vec2 x) { return x - floor(x * (1.0/289.0)) * 289.0; }
+  vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
+
+  float snoise(vec2 v) {
+    const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                       -0.577350269189626, 0.024390243902439);
+    vec2 i = floor(v + dot(v, C.yy));
+    vec2 x0 = v - i + dot(i, C.xx);
+    vec2 i1;
+    i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+    i = mod289(i);
+    vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0))
+           + i.x + vec3(0.0, i1.x, 1.0));
+    vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+                             dot(x12.zw,x12.zw)), 0.0);
+    m = m*m; m = m*m;
+    vec3 x = 2.0 * fract(p * C.www) - 1.0;
+    vec3 h = abs(x) - 0.5;
+    vec3 ox = floor(x + 0.5);
+    vec3 a0 = x - ox;
+    m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+    vec3 g;
+    g.x = a0.x * x0.x + h.x * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
+  }
+
+  float fbm(vec2 p, float rough) {
+    float value = 0.0;
+    float amplitude = 1.0;
+    float frequency = 1.0;
+    float total = 0.0;
+    for(int i = 0; i < 8; i++) {
+      value += amplitude * snoise(p * frequency);
+      total += amplitude;
+      amplitude *= (0.35 + rough * 0.25);
+      frequency *= (1.9 + rough * 0.3);
+    }
+    return value / total;
+  }
+
+  float getHeight(vec2 p) {
+    float scale = 0.0018;
+    vec2 sp = p * scale;
+
+    // Base terrain
+    float base = fbm(sp, uRoughness);
+
+    // Ridge noise for rocky peaks
+    float ridge = 1.0 - abs(snoise(sp * 2.5));
+    ridge = ridge * ridge;
+    float rockMask = smoothstep(-0.1, 0.5, base);
+    float detail = ridge * rockMask * uRockiness * 0.3;
+
+    // Extra fine detail
+    float fine = snoise(sp * 8.0) * 0.05 * uRockiness * rockMask;
+
+    return (base + detail + fine) * uHeightScale;
+  }
+
+  void main() {
+    vec3 pos = position;
+    float h = getHeight(pos.xz);
+    pos.y = h;
+
+    // Compute normal via finite differences
+    float eps = 1.5;
+    float hL = getHeight(pos.xz + vec2(-eps, 0.0));
+    float hR = getHeight(pos.xz + vec2(eps, 0.0));
+    float hD = getHeight(pos.xz + vec2(0.0, -eps));
+    float hU = getHeight(pos.xz + vec2(0.0, eps));
+    vec3 calcNormal = normalize(vec3(hL - hR, 2.0 * eps, hD - hU));
+
+    vHeight = h;
+    vWorldPos = (modelMatrix * vec4(pos, 1.0)).xyz;
+    vNormal = normalize((modelMatrix * vec4(calcNormal, 0.0)).xyz);
+    vSlope = 1.0 - calcNormal.y;
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`;
+
+const fragmentShader = `
+  uniform vec3 uSunDir;
+  uniform float uHeightScale;
+  uniform float uFogDensity;
+  uniform float uRockiness;
+
+  varying float vHeight;
+  varying vec3 vWorldPos;
+  varying vec3 vNormal;
+  varying float vSlope;
+
+  void main() {
+    vec3 normal = normalize(vNormal);
+    float normalizedH = vHeight / max(uHeightScale, 1.0);
+
+    // Color palette — dark volcanic Iceland tones
+    vec3 deepValley = vec3(0.02, 0.02, 0.04);
+    vec3 darkRock   = vec3(0.08, 0.06, 0.05);
+    vec3 midRock    = vec3(0.18, 0.14, 0.11);
+    vec3 lightRock  = vec3(0.32, 0.27, 0.22);
+    vec3 peakSnow   = vec3(0.55, 0.52, 0.48);
+
+    vec3 baseColor = mix(deepValley, darkRock, smoothstep(-0.6, -0.1, normalizedH));
+    baseColor = mix(baseColor, midRock, smoothstep(-0.1, 0.2, normalizedH));
+    baseColor = mix(baseColor, lightRock, smoothstep(0.2, 0.55, normalizedH));
+    baseColor = mix(baseColor, peakSnow, smoothstep(0.6, 0.95, normalizedH));
+
+    // Slope-based rock darkening
+    float slopeFactor = smoothstep(0.15, 0.6, vSlope);
+    baseColor = mix(baseColor, darkRock * 0.7, slopeFactor * 0.5 * uRockiness);
+
+    // Diffuse lighting
+    vec3 sunDir = normalize(uSunDir);
+    float NdotL = max(dot(normal, sunDir), 0.0);
+    float wrap = max(dot(normal, sunDir) * 0.5 + 0.5, 0.0);
+
+    // Warm sun, cool ambient
+    vec3 sunColor = vec3(1.0, 0.92, 0.78);
+    vec3 skyColor = vec3(0.12, 0.15, 0.25);
+    vec3 lit = baseColor * (NdotL * sunColor * 0.85 + wrap * skyColor * 0.3);
+
+    // Subtle specular on wet-looking rocks
+    vec3 viewDir = normalize(cameraPosition - vWorldPos);
+    vec3 halfDir = normalize(sunDir + viewDir);
+    float spec = pow(max(dot(normal, halfDir), 0.0), 60.0);
+    lit += spec * sunColor * 0.08 * slopeFactor;
+
+    // Atmospheric fog
+    float dist = length(cameraPosition - vWorldPos);
+    vec3 fogColor = vec3(0.04, 0.04, 0.07);
+    float fogAmt = 1.0 - exp(-uFogDensity * dist * 0.15);
+    fogAmt = clamp(fogAmt, 0.0, 1.0);
+
+    // Height fog (thicker in valleys)
+    float heightFog = smoothstep(uHeightScale * 0.1, -uHeightScale * 0.3, vHeight);
+    fogAmt = max(fogAmt, heightFog * uFogDensity * 5.0);
+
+    vec3 finalColor = mix(lit, fogColor, fogAmt);
+
+    // Tone mapping
+    finalColor = finalColor / (finalColor + vec3(1.0));
+    finalColor = pow(finalColor, vec3(1.0 / 2.2));
+
+    gl_FragColor = vec4(finalColor, 1.0);
+  }
+`;
+
+// ── Post-processing DOF shader ───────────────────────────
+
+const dofVertexShader = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const dofFragmentShader = `
+  uniform sampler2D tColor;
+  uniform sampler2D tDepth;
+  uniform float uAperture;
+  uniform float uFocusDistance;
+  uniform float uNear;
+  uniform float uFar;
+  uniform vec2 uResolution;
+
+  varying vec2 vUv;
+
+  float linearizeDepth(float d) {
+    return uNear * uFar / (uFar - d * (uFar - uNear));
+  }
+
+  void main() {
+    float depth = texture2D(tDepth, vUv).x;
+    float linearDepth = linearizeDepth(depth);
+    float coc = abs(linearDepth - uFocusDistance) * uAperture * 0.002;
+    coc = clamp(coc, 0.0, 8.0);
+
+    vec2 texel = 1.0 / uResolution;
+    vec4 color = vec4(0.0);
+    float total = 0.0;
+
+    // Poisson disk sampling
+    const int SAMPLES = 16;
+    vec2 poissonDisk[16];
+    poissonDisk[0]  = vec2(-0.94201624, -0.39906216);
+    poissonDisk[1]  = vec2( 0.94558609, -0.76890725);
+    poissonDisk[2]  = vec2(-0.09418410, -0.92938870);
+    poissonDisk[3]  = vec2( 0.34495938,  0.29387760);
+    poissonDisk[4]  = vec2(-0.91588581,  0.45771432);
+    poissonDisk[5]  = vec2(-0.81544232, -0.87912464);
+    poissonDisk[6]  = vec2(-0.38277543,  0.27676845);
+    poissonDisk[7]  = vec2( 0.97484398,  0.75648379);
+    poissonDisk[8]  = vec2( 0.44323325, -0.97511554);
+    poissonDisk[9]  = vec2( 0.53742981, -0.47373420);
+    poissonDisk[10] = vec2(-0.26496911, -0.41893023);
+    poissonDisk[11] = vec2( 0.79197514,  0.19090188);
+    poissonDisk[12] = vec2(-0.24188840,  0.99706507);
+    poissonDisk[13] = vec2(-0.81409955,  0.91437590);
+    poissonDisk[14] = vec2( 0.19984126,  0.78641367);
+    poissonDisk[15] = vec2( 0.14383161, -0.14100790);
+
+    for(int i = 0; i < 16; i++) {
+      vec2 offset = poissonDisk[i] * texel * coc;
+      color += texture2D(tColor, vUv + offset);
+      total += 1.0;
+    }
+
+    gl_FragColor = color / total;
+  }
+`;
+
+// ── Scene Setup ──────────────────────────────────────────
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08080e);
+
+const camera = new THREE.PerspectiveCamera(23, window.innerWidth / window.innerHeight, 1, 4000);
+camera.position.set(0, 120, 350);
+camera.lookAt(0, 30, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+// Render targets for DOF
+const renderTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+  minFilter: THREE.LinearFilter,
+  magFilter: THREE.LinearFilter,
+  format: THREE.RGBAFormat,
+});
+const depthTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+  minFilter: THREE.NearestFilter,
+  magFilter: THREE.NearestFilter,
+  format: THREE.RGBAFormat,
+  depthBuffer: true,
+  depthTexture: new THREE.DepthTexture()
+});
+depthTarget.depthTexture.type = THREE.UnsignedShortType;
+
+// ── Terrain ──────────────────────────────────────────────
+
+const geo = new THREE.PlaneGeometry(1200, 1200, 512, 512);
+geo.rotateX(-Math.PI / 2);
+
+const uniforms = {
+  uHeightScale: { value: 90 },
+  uRoughness: { value: 0.5 },
+  uRockiness: { value: 1.5 },
+  uSunDir: { value: new THREE.Vector3() },
+  uFogDensity: { value: 0.025 },
+};
+
+function updateSunDir() {
+  const angle = parseFloat(document.getElementById('sunAngle').value) / 100;
+  const elev = parseFloat(document.getElementById('sunElev').value) * Math.PI / 180;
+  uniforms.uSunDir.value.set(
+    Math.cos(angle) * Math.cos(elev),
+    Math.sin(elev),
+    Math.sin(angle) * Math.cos(elev)
+  ).normalize();
+}
+updateSunDir();
+
+const mat = new THREE.ShaderMaterial({
+  vertexShader,
+  fragmentShader,
+  uniforms,
+  side: THREE.FrontSide,
+});
+
+const terrain = new THREE.Mesh(geo, mat);
+scene.add(terrain);
+
+// ── DOF Quad ─────────────────────────────────────────────
+
+const dofScene = new THREE.Scene();
+const dofCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const dofMat = new THREE.ShaderMaterial({
+  vertexShader: dofVertexShader,
+  fragmentShader: dofFragmentShader,
+  uniforms: {
+    tColor: { value: depthTarget.texture },
+    tDepth: { value: depthTarget.depthTexture },
+    uAperture: { value: 20 },
+    uFocusDistance: { value: 400 },
+    uNear: { value: camera.near },
+    uFar: { value: camera.far },
+    uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+  },
+});
+const dofQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dofMat);
+dofScene.add(dofQuad);
+
+// ── Depth Readback (for Lidar) ───────────────────────────
+
+const depthReadTarget = new THREE.WebGLRenderTarget(1, 1, {
+  type: THREE.FloatType,
+  format: THREE.RGBAFormat,
+  minFilter: THREE.NearestFilter,
+  magFilter: THREE.NearestFilter,
+});
+
+const depthReadMat = new THREE.ShaderMaterial({
+  vertexShader: dofVertexShader, // simple passthrough
+  fragmentShader: `
+    uniform sampler2D tDepth;
+    uniform float uNear;
+    uniform float uFar;
+    varying vec2 vUv;
+    void main() {
+      // Sample depth at exact screen center
+      float d = texture2D(tDepth, vec2(0.5, 0.5)).x;
+      float linearDepth = uNear * uFar / (uFar - d * (uFar - uNear));
+      gl_FragColor = vec4(linearDepth, 0.0, 0.0, 1.0);
+    }
+  `,
+  uniforms: {
+    tDepth: { value: depthTarget.depthTexture },
+    uNear: { value: camera.near },
+    uFar: { value: camera.far },
+  },
+});
+
+const depthReadScene = new THREE.Scene();
+const depthReadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const depthReadQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), depthReadMat);
+depthReadScene.add(depthReadQuad);
+
+// ── Orbit Controls (manual) ─────────────────────────────
+
+let isDragging = false;
+let prevMouse = { x: 0, y: 0 };
+let orbitAngle = 0;
+let orbitPitch = 0.35;
+let orbitDist = 350;
+let targetPos = new THREE.Vector3(0, 0, 0);
+
+const canvas = renderer.domElement;
+canvas.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevMouse.x;
+  const dy = e.clientY - prevMouse.y;
+  orbitAngle -= dx * 0.005;
+  orbitPitch = Math.max(0.05, Math.min(1.4, orbitPitch + dy * 0.005));
+  prevMouse = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('mouseup', () => isDragging = false);
+canvas.addEventListener('mouseleave', () => isDragging = false);
+canvas.addEventListener('wheel', e => {
+  orbitDist = Math.max(50, Math.min(1200, orbitDist + e.deltaY * 0.5));
+});
+
+// Touch support
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+});
+canvas.addEventListener('touchmove', e => {
+  if (!isDragging || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - prevMouse.x;
+  const dy = e.touches[0].clientY - prevMouse.y;
+  orbitAngle -= dx * 0.005;
+  orbitPitch = Math.max(0.05, Math.min(1.4, orbitPitch + dy * 0.005));
+  prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  e.preventDefault();
+}, { passive: false });
+canvas.addEventListener('touchend', () => isDragging = false);
+
+// ── Controls Binding ─────────────────────────────────────
+
+function bindSlider(id, valId, cb) {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    cb(el);
+    document.getElementById(valId).textContent = el.dataset.display || el.value;
+  });
+}
+
+function updateFocusDistance() {
+  const baseFocus = parseFloat(document.getElementById('focusY').value);
+  dofMat.uniforms.uFocusDistance.value = baseFocus;
+}
+
+bindSlider('fov', 'fovVal', el => {
+  camera.fov = parseFloat(el.value);
+  camera.updateProjectionMatrix();
+});
+bindSlider('focusY', 'focusYVal', el => {
+  el.dataset.display = (parseFloat(el.value) / 10).toFixed(0);
+  updateFocusDistance();
+});
+bindSlider('aperture', 'apertureVal', el => {
+  dofMat.uniforms.uAperture.value = parseFloat(el.value);
+});
+bindSlider('sunAngle', 'sunAngleVal', el => {
+  el.dataset.display = (parseFloat(el.value) / 100).toFixed(2);
+  updateSunDir();
+});
+bindSlider('sunElev', 'sunElevVal', el => {
+  updateSunDir();
+});
+bindSlider('height', 'heightVal', el => {
+  uniforms.uHeightScale.value = parseFloat(el.value);
+});
+bindSlider('roughness', 'roughnessVal', el => {
+  el.dataset.display = (parseFloat(el.value) / 100).toFixed(2);
+  uniforms.uRoughness.value = parseFloat(el.value) / 100;
+});
+bindSlider('rockiness', 'rockinessVal', el => {
+  el.dataset.display = (parseFloat(el.value) / 100).toFixed(2);
+  uniforms.uRockiness.value = parseFloat(el.value) / 100;
+});
+bindSlider('fogDensity', 'fogDensityVal', el => {
+  el.dataset.display = (parseFloat(el.value) / 100).toFixed(2);
+  uniforms.uFogDensity.value = parseFloat(el.value) / 1000;
+});
+
+// ── Lidar Auto-Focus ─────────────────────────────────────
+
+let lidarOn = false;
+
+const lidarToggleBtn = document.getElementById('lidarToggle');
+const reticleEl = document.getElementById('reticle');
+const lidarDistEl = document.getElementById('lidarDist');
+
+lidarToggleBtn.addEventListener('click', () => {
+  lidarOn = !lidarOn;
+  lidarToggleBtn.textContent = lidarOn ? 'ON' : 'OFF';
+  lidarToggleBtn.classList.toggle('active', lidarOn);
+  reticleEl.style.display = lidarOn ? 'block' : 'none';
+  lidarDistEl.style.display = lidarOn ? 'block' : 'none';
+  if (!lidarOn) {
+    updateFocusDistance(); // restore manual focus
+  }
+});
+
+// ── Resize ───────────────────────────────────────────────
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  depthTarget.setSize(w, h);
+  dofMat.uniforms.uResolution.value.set(w, h);
+});
+
+// ── Animate ──────────────────────────────────────────────
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Update camera from orbit
+  camera.position.x = targetPos.x + Math.sin(orbitAngle) * Math.cos(orbitPitch) * orbitDist;
+  camera.position.y = targetPos.y + Math.sin(orbitPitch) * orbitDist;
+  camera.position.z = targetPos.z + Math.cos(orbitAngle) * Math.cos(orbitPitch) * orbitDist;
+  camera.lookAt(targetPos.x, targetPos.y + 20, targetPos.z);
+
+  // Lidar: always render to depth target first so we can read center depth
+  if (lidarOn) {
+    // Render scene to get depth
+    renderer.setRenderTarget(depthTarget);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+
+    // Read center depth via the depth-read pass
+    depthReadMat.uniforms.tDepth.value = depthTarget.depthTexture;
+    depthReadMat.uniforms.uNear.value = camera.near;
+    depthReadMat.uniforms.uFar.value = camera.far;
+    renderer.setRenderTarget(depthReadTarget);
+    renderer.render(depthReadScene, depthReadCamera);
+    renderer.setRenderTarget(null);
+
+    const pixelBuf = new Float32Array(4);
+    renderer.readRenderTargetPixels(depthReadTarget, 0, 0, 1, 1, pixelBuf);
+    const linearDepth = pixelBuf[0];
+
+    if (linearDepth > 0 && linearDepth < camera.far * 0.99) {
+      dofMat.uniforms.uFocusDistance.value = linearDepth;
+      lidarDistEl.textContent = (linearDepth / 10).toFixed(1);
+
+      const focusSlider = document.getElementById('focusY');
+      const clampedVal = Math.min(Math.max(linearDepth, 10), 1000);
+      focusSlider.value = clampedVal;
+      document.getElementById('focusYVal').textContent = Math.round(clampedVal / 10);
+    } else {
+      lidarDistEl.textContent = '—';
+    }
+
+    // DOF pass (depth already rendered)
+    dofMat.uniforms.tColor.value = depthTarget.texture;
+    dofMat.uniforms.tDepth.value = depthTarget.depthTexture;
+    dofMat.uniforms.uNear.value = camera.near;
+    dofMat.uniforms.uFar.value = camera.far;
+    renderer.render(dofScene, dofCamera);
+
+  } else {
+    // Normal render path
+    const aperture = dofMat.uniforms.uAperture.value;
+
+    if (aperture < 2) {
+      renderer.render(scene, camera);
+    } else {
+      renderer.setRenderTarget(depthTarget);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+
+      dofMat.uniforms.tColor.value = depthTarget.texture;
+      dofMat.uniforms.tDepth.value = depthTarget.depthTexture;
+      dofMat.uniforms.uNear.value = camera.near;
+      dofMat.uniforms.uFar.value = camera.far;
+      renderer.render(dofScene, dofCamera);
+    }
+  }
+}
+
+animate();
+</script>
+</body>
+</html>

@@ -24,7 +24,11 @@ When the user asks to resume or continue the harness:
 
 ## Visual Tuning Node Review Protocol
 
-When the harness halts on a visual tuning node (OBJ-059 through OBJ-069), follow this exact workflow. Do NOT deviate.
+**How the halt cycle works:** The harness runs autonomously through non-tuning nodes. When it reaches a node with `visual_status: "needs_tuning"`, it auto-renders 3 videos, writes a HALTED file, and exits with SystemExit(1). The background Bash command will show as "failed" — this is EXPECTED, not an error. You then review the videos WITH THE USER (never approve without their sign-off), approve via review_cli.py or direct Python, delete impl/HALTED, and resume the harness. This cycle repeats for each tuning node.
+
+**NEVER approve a tuning node without the user explicitly saying it passes.** You are the analyst; they are the final validator.
+
+When the harness halts on a visual tuning node (any node with `visual_status: "needs_tuning"`), follow this exact workflow. Do NOT deviate.
 
 ### Step 0: Auto-render (handled by harness)
 
@@ -134,3 +138,19 @@ append_to_execution_feed(impl_dir, node_id, desc, 'DONE', 'visually_tuned', 'Vis
 | OBJ-067 | cross-geometry validation | N/A |
 | OBJ-068 | transition validation | N/A |
 | OBJ-069 | edge reveal validation | N/A |
+| **New OBJ-200+ nodes** | | |
+| OBJ-202 | physics camera profiles | fpv_aggressive / fpv_cinematic |
+| OBJ-203 | cylindrical backdrop | slow_push_forward |
+| OBJ-204 | spherical sky dome | gentle_float |
+| OBJ-207 | cavern (underground) | slow_push_forward |
+| OBJ-208 | vertical shaft | vertical_descent |
+| OBJ-209 | orbit camera | orbit |
+| OBJ-210 | vertical descent/ascent | vertical_descent |
+| OBJ-211 | whip pan | whip_pan |
+| OBJ-214 | cross-environment transitions | N/A |
+| OBJ-215 | long take / oner | composite path |
+| OBJ-216 | e2e integration (3-scene narrative) | N/A |
+| OBJ-217 | FPV drone presets | fpv_tunnel_chase |
+| OBJ-219 | e2e integration (45s oner) | N/A |
+
+**Note for new nodes:** When implementing new geometries/cameras, update `render_tuning.py`'s `NODE_GEOMETRY`, `GEOMETRY_CAMERAS`, and `KNOWN_SLOTS` maps with the actual slot names and camera names from the implemented code. The current values are placeholders based on the spec descriptions. Also add `debug_observer` to each new geometry's `compatible_cameras` list and rebuild before rendering.

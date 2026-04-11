@@ -1270,6 +1270,329 @@
       "review_status": "approved",
       "visual_status": null,
       "category": "engine"
+    },
+    "OBJ-200": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-002",
+        "OBJ-009"
+      ],
+      "blocks": [
+        "OBJ-201",
+        "OBJ-202",
+        "OBJ-211",
+        "OBJ-217"
+      ],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-201": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-200"
+      ],
+      "blocks": [
+        "OBJ-202",
+        "OBJ-217"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-202": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-200",
+        "OBJ-201"
+      ],
+      "blocks": [
+        "OBJ-217",
+        "OBJ-215",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-203": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-005",
+        "OBJ-039"
+      ],
+      "blocks": [
+        "OBJ-215",
+        "OBJ-219",
+        "OBJ-216"
+      ],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-204": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-005",
+        "OBJ-039"
+      ],
+      "blocks": [
+        "OBJ-207",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-205": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-039",
+        "OBJ-036",
+        "OBJ-009"
+      ],
+      "blocks": [
+        "OBJ-215",
+        "OBJ-218",
+        "OBJ-219"
+      ],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-206": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-039",
+        "OBJ-002",
+        "OBJ-009"
+      ],
+      "blocks": [
+        "OBJ-218",
+        "OBJ-220",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-207": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-005",
+        "OBJ-204"
+      ],
+      "blocks": [
+        "OBJ-208",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-208": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-005",
+        "OBJ-207",
+        "OBJ-018"
+      ],
+      "blocks": [
+        "OBJ-214",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-209": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-006",
+        "OBJ-002"
+      ],
+      "blocks": [
+        "OBJ-212",
+        "OBJ-217"
+      ],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-210": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-006",
+        "OBJ-002"
+      ],
+      "blocks": [
+        "OBJ-208",
+        "OBJ-212",
+        "OBJ-214",
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-211": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-200",
+        "OBJ-006"
+      ],
+      "blocks": [
+        "OBJ-212",
+        "OBJ-217"
+      ],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-212": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-006",
+        "OBJ-209",
+        "OBJ-210",
+        "OBJ-211"
+      ],
+      "blocks": [
+        "OBJ-215",
+        "OBJ-216",
+        "OBJ-219"
+      ],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-213": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-004"
+      ],
+      "blocks": [
+        "OBJ-214",
+        "OBJ-215",
+        "OBJ-216",
+        "OBJ-220"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-214": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-037",
+        "OBJ-036",
+        "OBJ-208",
+        "OBJ-210",
+        "OBJ-213"
+      ],
+      "blocks": [
+        "OBJ-216"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-215": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-203",
+        "OBJ-205",
+        "OBJ-212",
+        "OBJ-213",
+        "OBJ-036"
+      ],
+      "blocks": [
+        "OBJ-219"
+      ],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-216": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-202",
+        "OBJ-203",
+        "OBJ-206",
+        "OBJ-207",
+        "OBJ-208",
+        "OBJ-212",
+        "OBJ-213",
+        "OBJ-214",
+        "OBJ-035",
+        "OBJ-011",
+        "OBJ-013"
+      ],
+      "blocks": [],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-217": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-200",
+        "OBJ-201",
+        "OBJ-202",
+        "OBJ-019",
+        "OBJ-018"
+      ],
+      "blocks": [
+        "OBJ-216",
+        "OBJ-219"
+      ],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-218": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-205",
+        "OBJ-206"
+      ],
+      "blocks": [
+        "OBJ-215",
+        "OBJ-219"
+      ],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-219": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-215",
+        "OBJ-203",
+        "OBJ-217",
+        "OBJ-218",
+        "OBJ-035",
+        "OBJ-011",
+        "OBJ-013"
+      ],
+      "blocks": [],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-220": {
+      "status": "verified",
+      "depends_on": [
+        "OBJ-206",
+        "OBJ-213"
+      ],
+      "blocks": [
+        "OBJ-216",
+        "OBJ-219"
+      ],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": null
     }
   },
   "dead_ends": [],

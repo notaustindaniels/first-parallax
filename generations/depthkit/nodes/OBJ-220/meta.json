@@ -1,0 +1,14 @@
+{
+  "id": "OBJ-220",
+  "description": "Extend the manifest schema for per-plane keyframe animation blocks: each plane in a scene can have an 'animation' object containing keyframe arrays for position_offset, rotation_offset, opacity, and scale, each with timestamp and easing. Validated by Zod with clear error messages for invalid keyframes.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-206",
+    "OBJ-213"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Schema support for the animation system (OBJ-206). Defines how LLMs express plane animations in manifests. Keyframes use timestamps in seconds relative to scene start."
+}

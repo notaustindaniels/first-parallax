@@ -1,0 +1,11 @@
+{
+  "id": "OBJ-201",
+  "description": "Implement spring-damper dynamics for PhysicsCamera: critically-damped, under-damped, and over-damped spring responses for camera settling, impact absorption, and organic oscillation after sudden movements.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": ["OBJ-200"],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Extends the physics camera with proper spring math. Critically-damped springs settle fastest without oscillation (good for lookAt). Under-damped springs oscillate then settle (good for FPV whip effect). Over-damped springs settle slowly without oscillation (good for heavy crane cameras)."
+}

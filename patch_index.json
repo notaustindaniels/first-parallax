@@ -1,0 +1,188 @@
+{
+  "_comment": "MERGE these entries into your existing index.json under 'nodes'. Dependencies referencing OBJ-0XX are existing nodes — map them to whatever IDs your initializer assigned for interpolation, camera paths, scene geometries, plane system, scene sequencer, manifest schema, transition system, and the Puppeteer bridge.",
+  "_dependency_mapping_guide": {
+    "EXISTING_INTERPOLATION": "Your node for interpolation/easing utilities",
+    "EXISTING_CAMERA_PATHS": "Your node for camera path preset infrastructure",
+    "EXISTING_SCENE_GEO_INFRA": "Your node for scene geometry base classes / registration",
+    "EXISTING_PLANE_SYSTEM": "Your node for the Three.js plane/mesh system",
+    "EXISTING_SCENE_SEQUENCER": "Your node for the scene sequencer",
+    "EXISTING_MANIFEST_SCHEMA": "Your node for the Zod manifest schema",
+    "EXISTING_TRANSITION_SYSTEM": "Your node for scene transitions (crossfade, dip_to_black)",
+    "EXISTING_PUPPETEER_BRIDGE": "Your node for the Puppeteer bridge / frame capture",
+    "EXISTING_FFMPEG_ENCODER": "Your node for the FFmpeg encoder",
+    "EXISTING_ORCHESTRATOR": "Your node for the main render orchestrator",
+    "EXISTING_FRAME_CLOCK": "Your node for the virtualized frame clock",
+    "EXISTING_TUNNEL_GEO": "Your node for the tunnel scene geometry",
+    "EXISTING_STAGE_GEO": "Your node for the stage scene geometry"
+  },
+  "new_nodes": {
+    "OBJ-200": {
+      "status": "open",
+      "depends_on": ["EXISTING_INTERPOLATION", "EXISTING_FRAME_CLOCK"],
+      "blocks": ["OBJ-201", "OBJ-202", "OBJ-211", "OBJ-217"],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-201": {
+      "status": "open",
+      "depends_on": ["OBJ-200"],
+      "blocks": ["OBJ-202", "OBJ-217"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-202": {
+      "status": "open",
+      "depends_on": ["OBJ-200", "OBJ-201"],
+      "blocks": ["OBJ-217", "OBJ-215", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-203": {
+      "status": "open",
+      "depends_on": ["EXISTING_SCENE_GEO_INFRA", "EXISTING_PLANE_SYSTEM"],
+      "blocks": ["OBJ-215", "OBJ-219", "OBJ-216"],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-204": {
+      "status": "open",
+      "depends_on": ["EXISTING_SCENE_GEO_INFRA", "EXISTING_PLANE_SYSTEM"],
+      "blocks": ["OBJ-207", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-205": {
+      "status": "open",
+      "depends_on": ["EXISTING_PLANE_SYSTEM", "EXISTING_SCENE_SEQUENCER", "EXISTING_FRAME_CLOCK"],
+      "blocks": ["OBJ-215", "OBJ-218", "OBJ-219"],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-206": {
+      "status": "open",
+      "depends_on": ["EXISTING_PLANE_SYSTEM", "EXISTING_INTERPOLATION", "EXISTING_FRAME_CLOCK"],
+      "blocks": ["OBJ-218", "OBJ-220", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-207": {
+      "status": "open",
+      "depends_on": ["EXISTING_SCENE_GEO_INFRA", "OBJ-204"],
+      "blocks": ["OBJ-208", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-208": {
+      "status": "open",
+      "depends_on": ["EXISTING_SCENE_GEO_INFRA", "OBJ-207", "EXISTING_STAGE_GEO"],
+      "blocks": ["OBJ-214", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-209": {
+      "status": "open",
+      "depends_on": ["EXISTING_CAMERA_PATHS", "EXISTING_INTERPOLATION"],
+      "blocks": ["OBJ-212", "OBJ-217"],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-210": {
+      "status": "open",
+      "depends_on": ["EXISTING_CAMERA_PATHS", "EXISTING_INTERPOLATION"],
+      "blocks": ["OBJ-208", "OBJ-212", "OBJ-214", "OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-211": {
+      "status": "open",
+      "depends_on": ["OBJ-200", "EXISTING_CAMERA_PATHS"],
+      "blocks": ["OBJ-212", "OBJ-217"],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-212": {
+      "status": "open",
+      "depends_on": ["EXISTING_CAMERA_PATHS", "OBJ-209", "OBJ-210", "OBJ-211"],
+      "blocks": ["OBJ-215", "OBJ-216", "OBJ-219"],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-213": {
+      "status": "open",
+      "depends_on": ["EXISTING_MANIFEST_SCHEMA"],
+      "blocks": ["OBJ-214", "OBJ-215", "OBJ-216", "OBJ-220"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-214": {
+      "status": "open",
+      "depends_on": ["EXISTING_TRANSITION_SYSTEM", "EXISTING_SCENE_SEQUENCER", "OBJ-208", "OBJ-210", "OBJ-213"],
+      "blocks": ["OBJ-216"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-215": {
+      "status": "open",
+      "depends_on": ["OBJ-203", "OBJ-205", "OBJ-212", "OBJ-213", "EXISTING_SCENE_SEQUENCER"],
+      "blocks": ["OBJ-219"],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-216": {
+      "status": "open",
+      "depends_on": ["OBJ-202", "OBJ-203", "OBJ-206", "OBJ-207", "OBJ-208", "OBJ-212", "OBJ-213", "OBJ-214", "EXISTING_ORCHESTRATOR", "EXISTING_PUPPETEER_BRIDGE", "EXISTING_FFMPEG_ENCODER"],
+      "blocks": [],
+      "priority": "critical",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-217": {
+      "status": "open",
+      "depends_on": ["OBJ-200", "OBJ-201", "OBJ-202", "EXISTING_TUNNEL_GEO", "EXISTING_STAGE_GEO"],
+      "blocks": ["OBJ-216", "OBJ-219"],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-218": {
+      "status": "open",
+      "depends_on": ["OBJ-205", "OBJ-206"],
+      "blocks": ["OBJ-215", "OBJ-219"],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": null
+    },
+    "OBJ-219": {
+      "status": "open",
+      "depends_on": ["OBJ-215", "OBJ-203", "OBJ-217", "OBJ-218", "EXISTING_ORCHESTRATOR", "EXISTING_PUPPETEER_BRIDGE", "EXISTING_FFMPEG_ENCODER"],
+      "blocks": [],
+      "priority": "high",
+      "review_status": null,
+      "visual_status": "needs_tuning"
+    },
+    "OBJ-220": {
+      "status": "open",
+      "depends_on": ["OBJ-206", "OBJ-213"],
+      "blocks": ["OBJ-216", "OBJ-219"],
+      "priority": "medium",
+      "review_status": null,
+      "visual_status": null
+    }
+  }
+}

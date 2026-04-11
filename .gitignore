@@ -23,3 +23,21 @@ Thumbs.db
 .idea/
 
 .ssh/*.mp4
+
+# Media files — redacted from GitHub
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.svg
+*.webp
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.mp3
+*.wav
+*.ogg
+*.aac

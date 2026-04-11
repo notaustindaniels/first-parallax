@@ -1,0 +1,15 @@
+{
+  "id": "OBJ-206",
+  "description": "Implement per-plane keyframe animation: position, rotation, opacity, and scale can be animated over time using keyframe arrays with interpolation. Enables objects that enter/exit scenes, doors that open, fog that rolls in, subjects that move across the frame.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "EXISTING_PLANE_SYSTEM",
+    "EXISTING_INTERPOLATION",
+    "EXISTING_FRAME_CLOCK"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Currently all planes are static within a scene. This adds motion. Each plane can have an optional 'animation' block in the manifest with keyframe arrays for any transform property."
+}

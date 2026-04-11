@@ -712,7 +712,11 @@ async def _wait_for_offpeak() -> None:
     """Pause during Claude peak hours (8 AM–2 PM ET) to use doubled off-peak limits."""
     et = ZoneInfo("America/New_York")
     now = datetime.now(et)
-    if not (8 <= now.hour < 14):
+    # Only pause on weekdays (Mon=0 .. Fri=4). Weekends have no peak-hour limits.
+    if now.weekday() >= 5 or not (8 <= now.hour < 14):
+        return
+    # Temporary override: skip pause on 2026-04-09 and 2026-04-10
+    if now.date().isoformat() in ("2026-04-09", "2026-04-10"):
         return
 
     resume_hour = 14

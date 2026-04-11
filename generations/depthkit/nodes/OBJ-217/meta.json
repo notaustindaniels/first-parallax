@@ -1,0 +1,17 @@
+{
+  "id": "OBJ-217",
+  "description": "Define and tune FPV drone camera path presets for each existing scene geometry: fpv_tunnel_chase (aggressive push through tunnel with whip on entry), fpv_stage_orbit (sweeping orbit around subject on stage), fpv_canyon_threading (weaving between canyon walls). Each preset uses the physics camera with geometry-specific tuning.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-200",
+    "OBJ-201",
+    "OBJ-202",
+    "EXISTING_TUNNEL_GEO",
+    "EXISTING_STAGE_GEO"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "These are the named presets that make FPV cameras blind-authorable. An LLM selects 'fpv_tunnel_chase' and gets a dramatic physics-driven flythrough without specifying any parameters."
+}

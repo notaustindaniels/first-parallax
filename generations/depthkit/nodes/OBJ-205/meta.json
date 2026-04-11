@@ -1,0 +1,15 @@
+{
+  "id": "OBJ-205",
+  "description": "Implement an object pool and recycling system for scene planes. Planes that exit the camera frustum are flagged as available and can be repositioned ahead of the camera's travel direction. Enables infinitely long takes without pre-placing the entire world.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "EXISTING_PLANE_SYSTEM",
+    "EXISTING_SCENE_SEQUENCER",
+    "EXISTING_FRAME_CLOCK"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Like game engine object pooling. When a tree/rock/building plane passes behind the camera, it teleports ahead of the camera's path to be seen again. The manifest defines a pool of objects and placement rules."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "OBJ-215",
+  "description": "Implement long take / oner mode: a scene mode where the camera follows a composite path continuously without scene cuts. The cylindrical backdrop (OBJ-203) provides seamless backgrounds. The object pool (OBJ-205) recycles foreground/midground planes ahead of the camera. The scene sequencer treats the entire oner as a single scene with internally managed sub-environments.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "OBJ-203",
+    "OBJ-205",
+    "OBJ-212",
+    "OBJ-213",
+    "EXISTING_SCENE_SEQUENCER"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "This is the 'Volume stage' mode. The camera never cuts. The world rebuilds itself around the camera as it moves. Sub-environments (forest \u2192 clearing \u2192 cave entrance) are defined as regions along the camera path."
+}

@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Node ID -> geometry name mapping
+# Original geometry tuning nodes
 NODE_GEOMETRY = {
     "OBJ-059": "stage",
     "OBJ-060": "tunnel",
@@ -33,11 +34,23 @@ NODE_GEOMETRY = {
     "OBJ-064": "portal",
     "OBJ-065": "panorama",
     "OBJ-066": "close_up",
+    # New OBJ-200+ geometry tuning nodes
+    "OBJ-202": "physics_camera_profiles",  # Named physics camera profiles
+    "OBJ-203": "cylindrical_backdrop",      # Cylindrical backdrop geometry
+    "OBJ-204": "sky_dome",                  # Spherical sky dome geometry
+    "OBJ-207": "cavern",                   # Underground/cavern scene geometry
+    "OBJ-208": "vertical_shaft",            # Vertical shaft transition geometry
+    "OBJ-209": "cylindrical_backdrop",      # Orbit camera tested against cylindrical backdrop
+    "OBJ-210": "vertical_camera",          # Vertical descent/ascent camera paths
+    "OBJ-211": "cylindrical_backdrop",      # Whip pan camera tested against cylindrical backdrop
+    "OBJ-214": "cross_environment",        # Cross-environment scene transitions
+    "OBJ-215": "long_take",                # Long take / oner mode
+    "OBJ-217": "fpv_drone",                # FPV drone camera presets
 }
 
 # Geometry -> compatible cameras for the review manifest
-# Only include cameras that are implemented (not dramatic_push, crane_up, etc.)
 GEOMETRY_CAMERAS = {
+    # Original geometries
     "stage":    ["static", "slow_push_forward", "slow_pull_back", "gentle_float"],
     "tunnel":   ["static", "tunnel_push_forward", "gentle_float"],
     "canyon":   ["static", "slow_push_forward", "slow_pull_back", "gentle_float"],
@@ -46,6 +59,18 @@ GEOMETRY_CAMERAS = {
     "portal":   ["static", "slow_push_forward", "slow_pull_back", "gentle_float"],
     "panorama": ["static", "gentle_float"],
     "close_up": ["static", "gentle_float"],
+    # New geometries — cameras will be added as they're implemented
+    "cylindrical_backdrop":   ["static", "slow_push_forward", "gentle_float", "dramatic_push"],
+    "sky_dome":               ["static", "gentle_float", "slow_push_forward"],
+    "cavern":                 ["static", "slow_push_forward", "gentle_float"],  # fpv_cinematic not yet registered
+    "vertical_shaft":         ["vertical_descent", "spiral_descent", "vertical_ascent"],
+    "physics_camera_profiles": ["static", "fpv_aggressive", "fpv_cinematic"],
+    "orbit_camera":           ["static", "orbit"],
+    "vertical_camera":        ["static", "vertical_descent", "vertical_ascent"],
+    "whip_pan":               ["static", "whip_pan"],
+    "cross_environment":      ["static", "slow_push_forward"],
+    "long_take":              ["static", "slow_push_forward"],
+    "fpv_drone":              ["static", "fpv_aggressive", "fpv_cinematic"],
 }
 
 
@@ -79,6 +104,18 @@ def find_slot_pngs(fixture_dir: Path, geometry_name: str) -> dict[str, str]:
         "portal":   ["frame_outer", "frame_mid", "frame_inner", "frame_deep", "backdrop", "near_fg"],
         "panorama": ["backdrop", "sky", "ground"],
         "close_up": ["backdrop", "subject"],
+        # New geometries — slots will be finalized when code is implemented
+        "cylindrical_backdrop":   ["panorama", "floor", "subject", "near_fg_1", "midground_1"],
+        "sky_dome":               ["sky"],
+        "cavern":                 ["ceiling", "floor", "left_wall", "right_wall", "end_wall", "subject"],
+        "vertical_shaft":         ["surface", "sky_above", "shaft_north", "shaft_south", "shaft_east", "shaft_west", "shaft_floor"],
+        "physics_camera_profiles": ["backdrop", "floor", "subject"],
+        "orbit_camera":           ["backdrop", "floor", "subject"],
+        "vertical_camera":        ["backdrop", "floor", "ceiling", "subject"],
+        "whip_pan":               ["backdrop", "floor", "subject"],
+        "cross_environment":      ["backdrop", "floor", "subject"],
+        "long_take":              ["backdrop", "floor", "subject"],
+        "fpv_drone":              ["backdrop", "floor", "subject", "near_fg"],
     }
 
     slots = KNOWN_SLOTS.get(geometry_name, [])
@@ -115,7 +152,7 @@ def generate_manifest(geometry: str, cameras: list[str], planes: dict[str, str])
     }
 
 
-def render(impl_dir: Path, manifest_path: str, output_path: str, assets_dir: str) -> bool:
+def render(impl_dir: Path, manifest_path: str, output_path: str, assets_dir: str, material_side: str | None = None) -> bool:
     """Render a manifest to MP4. Returns True on success."""
     cmd = [
         "node", "dist/cli.js", "render",
@@ -125,6 +162,8 @@ def render(impl_dir: Path, manifest_path: str, output_path: str, assets_dir: str
         "--crf", "23",
         "--gpu", "hardware",
     ]
+    if material_side:
+        cmd.extend(["--material-side", material_side])
     print(f"  Rendering {Path(output_path).name}...")
     result = subprocess.run(cmd, cwd=impl_dir, capture_output=True, text=True, timeout=300)
     if result.returncode != 0:
@@ -201,20 +240,25 @@ def _generate_transition_manifest(fixture_dir: Path) -> dict:
 def render_tuning_node(node_id: str, impl_dir: Path = Path("./impl")) -> tuple[str, str, str]:
     """
     Auto-render review + debug + combined split-screen clips for a tuning node.
-    Handles both geometry nodes (OBJ-059-066) and validation nodes (OBJ-067-069).
+    Handles geometry nodes, validation nodes, and integration test nodes.
 
     Returns (review_path, debug_path, combined_path) or ("", "", "") on failure.
     """
-    # Dispatch validation nodes to their specialized handlers
-    if node_id in ("OBJ-067", "OBJ-068", "OBJ-069"):
+    # Dispatch validation/integration test nodes to specialized handlers
+    if node_id in ("OBJ-067", "OBJ-068", "OBJ-069", "OBJ-216", "OBJ-219"):
         return _render_validation_node(node_id, impl_dir)
 
     geometry = NODE_GEOMETRY.get(node_id)
     if not geometry:
         print(f"ERROR: Unknown tuning node {node_id}")
-        return "", "", "", ""
+        return "", "", ""
 
-    cameras = GEOMETRY_CAMERAS.get(geometry, ["static"])
+    # Per-node camera overrides — when a camera-focused node tests against an existing geometry
+    NODE_CAMERA_OVERRIDES = {
+        "OBJ-209": ["orbit"],  # test orbit camera in cylindrical backdrop
+        "OBJ-211": ["whip_pan_right", "whip_pan_left", "whip_pan_reveal"],
+    }
+    cameras = NODE_CAMERA_OVERRIDES.get(node_id, GEOMETRY_CAMERAS.get(geometry, ["static"]))
     fixture_dir = impl_dir / "test" / "fixtures" / "tuning" / geometry
 
     if not fixture_dir.exists():
@@ -241,54 +285,74 @@ def render_tuning_node(node_id: str, impl_dir: Path = Path("./impl")) -> tuple[s
     # as the review, just viewed from the third-person observer angle with
     # a frustum wireframe tracking the review camera.
     debug_manifest = json.loads(json.dumps(review_manifest))  # deep copy
+
+    # Custom orbit centers for non-horizontal geometries
+    GEOMETRY_ORBIT_OVERRIDES = {
+        "vertical_shaft": {"orbitCenter": [0, -12, 0], "lookAtTarget": [0, -7.5, 0]},
+    }
+    orbit_override = GEOMETRY_ORBIT_OVERRIDES.get(geometry, {})
+
     for scene in debug_manifest["scenes"]:
         original_camera = scene["camera"]
         scene["camera"] = "debug_observer"
-        scene["camera_params"] = {"visualize_camera": original_camera}
+        scene["camera_params"] = {"visualize_camera": original_camera, **orbit_override}
     debug_manifest_path = fixture_dir / f"{geometry}-debug-manifest.json"
     debug_manifest_path.write_text(json.dumps(debug_manifest, indent=2))
 
-    # Render paths
+    # Render paths — 5 videos
     review_mp4 = fixture_dir / f"{geometry}-review.mp4"
-    debug_mp4 = fixture_dir / f"{geometry}-debug.mp4"
-    combined_mp4 = fixture_dir / f"{geometry}-combined.mp4"
+    debug_double_mp4 = fixture_dir / f"{geometry}-debug.mp4"
+    debug_front_mp4 = fixture_dir / f"{geometry}-debug-frontside.mp4"
+    combined_double_mp4 = fixture_dir / f"{geometry}-combined.mp4"
+    combined_front_mp4 = fixture_dir / f"{geometry}-combined-frontside.mp4"
     rel_fixture = str(fixture_dir.relative_to(impl_dir))
 
-    # Render review clip
-    ok1 = render(
+    # 1. Render review clip (DoubleSide — production default)
+    ok_review = render(
         impl_dir,
         str(review_manifest_path.relative_to(impl_dir)),
         str(review_mp4.relative_to(impl_dir)),
         rel_fixture,
     )
 
-    # Render debug clip
-    ok2 = render(
+    # 2. Render debug clip — DoubleSide (all planes visible from both sides)
+    ok_debug_double = render(
         impl_dir,
         str(debug_manifest_path.relative_to(impl_dir)),
-        str(debug_mp4.relative_to(impl_dir)),
+        str(debug_double_mp4.relative_to(impl_dir)),
         rel_fixture,
     )
 
-    # Combine into split-screen (top: review, bottom: debug observer)
-    ok3 = False
-    if ok1 and ok2:
-        ok3 = combine_split_screen(
-            impl_dir, str(review_mp4), str(debug_mp4), str(combined_mp4)
+    # 3. Render debug clip — FrontSide (single-sided, back of planes invisible)
+    ok_debug_front = render(
+        impl_dir,
+        str(debug_manifest_path.relative_to(impl_dir)),
+        str(debug_front_mp4.relative_to(impl_dir)),
+        rel_fixture,
+        material_side="front",
+    )
+
+    # 4. Combined split-screen: review (top) + debug DoubleSide (bottom)
+    ok_combined_double = False
+    if ok_review and ok_debug_double:
+        ok_combined_double = combine_split_screen(
+            impl_dir, str(review_mp4), str(debug_double_mp4), str(combined_double_mp4)
         )
 
-    review_result = str(review_mp4) if ok1 else ""
-    debug_result = str(debug_mp4) if ok2 else ""
-    combined_result = str(combined_mp4) if ok3 else ""
+    # 5. Combined split-screen: review (top) + debug FrontSide (bottom)
+    ok_combined_front = False
+    if ok_review and ok_debug_front:
+        ok_combined_front = combine_split_screen(
+            impl_dir, str(review_mp4), str(debug_front_mp4), str(combined_front_mp4)
+        )
 
-    if review_result:
-        print(f"\n  Review video:  {review_result}")
-    if debug_result:
-        print(f"  Debug video:   {debug_result}")
-    if combined_result:
-        print(f"  Combined:      {combined_result}")
+    print(f"\n  Review video:       {review_mp4 if ok_review else 'FAILED'}")
+    print(f"  Debug (DoubleSide): {debug_double_mp4 if ok_debug_double else 'FAILED'}")
+    print(f"  Debug (FrontSide):  {debug_front_mp4 if ok_debug_front else 'FAILED'}")
+    print(f"  Combined (double):  {combined_double_mp4 if ok_combined_double else 'FAILED'}")
+    print(f"  Combined (front):   {combined_front_mp4 if ok_combined_front else 'FAILED'}")
 
-    return review_result, debug_result, combined_result
+    return str(review_mp4) if ok_review else "", str(debug_double_mp4) if ok_debug_double else "", str(combined_double_mp4) if ok_combined_double else ""
 
 
 def _render_validation_node(node_id: str, impl_dir: Path) -> tuple[str, str, str]:
@@ -301,7 +365,127 @@ def _render_validation_node(node_id: str, impl_dir: Path) -> tuple[str, str, str
     output_dir = impl_dir / "test" / "output" / node_id.split("-")[1]  # e.g., "068"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    if node_id == "OBJ-068":
+    if node_id == "OBJ-219":
+        # 45s oner integration test
+        print(f"  Node: {node_id} (45s oner integration test)")
+        oner_dir = impl_dir / "test" / "fixtures" / "oner-219"
+        manifest_path = oner_dir / "manifest.json"
+        if not manifest_path.exists():
+            print(f"ERROR: No OBJ-219 manifest at {manifest_path}")
+            return "", "", ""
+        review_manifest = json.loads(manifest_path.read_text())
+
+        debug_manifest = json.loads(json.dumps(review_manifest))
+        for scene in debug_manifest.get("scenes", []):
+            original_camera = scene.get("camera", "slow_push_forward")
+            scene["camera"] = "debug_observer"
+            scene["camera_params"] = {
+                "visualize_camera": original_camera,
+                "orbitCenter": [0, 0, -5],
+                "lookAtTarget": [0, 0, -5],
+                "orbitRadius": 8,
+                "elevationOffset": 4,
+            }
+        debug_manifest_path = oner_dir / "obj-219-debug-manifest.json"
+        debug_manifest_path.write_text(json.dumps(debug_manifest, indent=2))
+
+        review_mp4 = oner_dir / "obj-219-review.mp4"
+        debug_double_mp4 = oner_dir / "obj-219-debug.mp4"
+        debug_front_mp4 = oner_dir / "obj-219-debug-frontside.mp4"
+        combined_double_mp4 = oner_dir / "obj-219-combined.mp4"
+        combined_front_mp4 = oner_dir / "obj-219-combined-frontside.mp4"
+        # Manifest paths are relative to impl/ root (e.g., ./test/fixtures/oner-219/...)
+        rel_root = "."
+
+        ok_review = render(impl_dir, str(manifest_path.relative_to(impl_dir)), str(review_mp4.relative_to(impl_dir)), rel_root)
+        ok_debug_double = render(impl_dir, str(debug_manifest_path.relative_to(impl_dir)), str(debug_double_mp4.relative_to(impl_dir)), rel_root)
+        ok_debug_front = render(impl_dir, str(debug_manifest_path.relative_to(impl_dir)), str(debug_front_mp4.relative_to(impl_dir)), rel_root, material_side="front")
+
+        ok_combined_double = False
+        if ok_review and ok_debug_double:
+            ok_combined_double = combine_split_screen(impl_dir, str(review_mp4), str(debug_double_mp4), str(combined_double_mp4))
+        ok_combined_front = False
+        if ok_review and ok_debug_front:
+            ok_combined_front = combine_split_screen(impl_dir, str(review_mp4), str(debug_front_mp4), str(combined_front_mp4))
+
+        print(f"\n  Review video:       {review_mp4 if ok_review else 'FAILED'}")
+        print(f"  Debug (DoubleSide): {debug_double_mp4 if ok_debug_double else 'FAILED'}")
+        print(f"  Debug (FrontSide):  {debug_front_mp4 if ok_debug_front else 'FAILED'}")
+        print(f"  Combined (double):  {combined_double_mp4 if ok_combined_double else 'FAILED'}")
+        print(f"  Combined (front):   {combined_front_mp4 if ok_combined_front else 'FAILED'}")
+
+        return str(review_mp4) if ok_review else "", str(debug_double_mp4) if ok_debug_double else "", str(combined_double_mp4) if ok_combined_double else ""
+    elif node_id == "OBJ-216":
+        # 3-scene narrative integration test — uses the pre-built manifest
+        print(f"  Node: {node_id} (3-scene integration test)")
+        e2e_dir = impl_dir / "test" / "fixtures" / "e2e" / "obj-216"
+        manifest_path = e2e_dir / "manifest.json"
+        if not manifest_path.exists():
+            print(f"ERROR: No OBJ-216 manifest at {manifest_path}")
+            return "", "", ""
+        review_manifest = json.loads(manifest_path.read_text())
+
+        # Build debug manifest: replace each scene's camera with debug_observer
+        debug_manifest = json.loads(json.dumps(review_manifest))
+        for scene in debug_manifest["scenes"]:
+            original_camera = scene.get("camera", "slow_push_forward")
+            scene["camera"] = "debug_observer"
+            # Replace camera_params with just visualize marker + orbit overrides for vertical_shaft
+            params = {"visualize_camera": original_camera}
+            if scene.get("geometry") == "vertical_shaft":
+                params["orbitCenter"] = [0, -12, 0]
+                params["lookAtTarget"] = [0, -7.5, 0]
+            scene["camera_params"] = params
+        debug_manifest_path = e2e_dir / "obj-216-debug-manifest.json"
+        debug_manifest_path.write_text(json.dumps(debug_manifest, indent=2))
+
+        # Render paths
+        review_mp4 = e2e_dir / "obj-216-review.mp4"
+        debug_double_mp4 = e2e_dir / "obj-216-debug.mp4"
+        debug_front_mp4 = e2e_dir / "obj-216-debug-frontside.mp4"
+        combined_double_mp4 = e2e_dir / "obj-216-combined.mp4"
+        combined_front_mp4 = e2e_dir / "obj-216-combined-frontside.mp4"
+        rel_e2e = str(e2e_dir.relative_to(impl_dir))
+
+        ok_review = render(
+            impl_dir,
+            str(manifest_path.relative_to(impl_dir)),
+            str(review_mp4.relative_to(impl_dir)),
+            rel_e2e,
+        )
+        ok_debug_double = render(
+            impl_dir,
+            str(debug_manifest_path.relative_to(impl_dir)),
+            str(debug_double_mp4.relative_to(impl_dir)),
+            rel_e2e,
+        )
+        ok_debug_front = render(
+            impl_dir,
+            str(debug_manifest_path.relative_to(impl_dir)),
+            str(debug_front_mp4.relative_to(impl_dir)),
+            rel_e2e,
+            material_side="front",
+        )
+
+        ok_combined_double = False
+        if ok_review and ok_debug_double:
+            ok_combined_double = combine_split_screen(
+                impl_dir, str(review_mp4), str(debug_double_mp4), str(combined_double_mp4)
+            )
+        ok_combined_front = False
+        if ok_review and ok_debug_front:
+            ok_combined_front = combine_split_screen(
+                impl_dir, str(review_mp4), str(debug_front_mp4), str(combined_front_mp4)
+            )
+
+        print(f"\n  Review video:       {review_mp4 if ok_review else 'FAILED'}")
+        print(f"  Debug (DoubleSide): {debug_double_mp4 if ok_debug_double else 'FAILED'}")
+        print(f"  Debug (FrontSide):  {debug_front_mp4 if ok_debug_front else 'FAILED'}")
+        print(f"  Combined (double):  {combined_double_mp4 if ok_combined_double else 'FAILED'}")
+        print(f"  Combined (front):   {combined_front_mp4 if ok_combined_front else 'FAILED'}")
+
+        return str(review_mp4) if ok_review else "", str(debug_double_mp4) if ok_debug_double else "", str(combined_double_mp4) if ok_combined_double else ""
+    elif node_id == "OBJ-068":
         # Transition validation: crossfade, dip_to_black, cut
         print(f"  Node: {node_id} (transition validation)")
         review_manifest = _generate_transition_manifest(fixture_dir)
@@ -332,7 +516,7 @@ def _render_validation_node(node_id: str, impl_dir: Path) -> tuple[str, str, str
         viz_camera = "slow_push_forward"
     else:
         print(f"ERROR: Unknown validation node {node_id}")
-        return "", "", "", ""
+        return "", "", ""
 
     total_duration = sum(s["duration"] for s in review_manifest["scenes"])
 

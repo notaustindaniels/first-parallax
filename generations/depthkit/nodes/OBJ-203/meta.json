@@ -1,0 +1,14 @@
+{
+  "id": "OBJ-203",
+  "description": "Implement a cylindrical backdrop geometry using THREE.CylinderGeometry with an interior-facing texture. Provides seamless 360\u00b0 panoramic backgrounds that enable continuous camera orbits and long takes without edge reveals, like game engine skyboxes or The Volume stage from The Mandalorian.",
+  "created_by_session": "patch-v2",
+  "created_at": "2025-04-02T00:00:00Z",
+  "updated_at": "2025-04-02T00:00:00Z",
+  "depends_on": [
+    "EXISTING_SCENE_GEO_INFRA",
+    "EXISTING_PLANE_SYSTEM"
+  ],
+  "visual_status": null,
+  "tuning_rounds": 0,
+  "notes": "Critical for long takes/oners. The cylinder wraps around the scene so the camera can rotate 360\u00b0 without ever seeing an edge. Floor and ceiling remain flat planes. Interior of the cylinder is textured with a panoramic image."
+}
