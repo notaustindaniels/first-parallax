@@ -41,3 +41,4 @@ Thumbs.db
 *.wav
 *.ogg
 *.aac
+.ssh/
