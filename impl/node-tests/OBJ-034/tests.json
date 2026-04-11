@@ -1,0 +1,813 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Preset file exists at src/camera/presets/dolly_zoom.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/camera/presets/dolly_zoom.ts` exists in the project.",
+      "Step 2: Verify that the file is not empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "dolly_zoom.ts exports a named export called dollyZoom",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Verify that `dollyZoom` is a named export and is an object (not undefined, not null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Presets barrel file src/camera/presets/index.ts re-exports dollyZoom",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/index.ts`.",
+      "Step 2: Verify that `dollyZoom` is exported from the barrel file.",
+      "Step 3: Verify that `dollyZoom` is the same object as imported directly from `src/camera/presets/dolly_zoom.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "dollyZoom conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Verify `dollyZoom.name` is a string.",
+      "Step 3: Verify `dollyZoom.description` is a string.",
+      "Step 4: Verify `dollyZoom.evaluate` is a function.",
+      "Step 5: Verify `dollyZoom.defaultStartState` is an object with `position` (array of 3 numbers), `lookAt` (array of 3 numbers), and `fov` (number).",
+      "Step 6: Verify `dollyZoom.defaultEndState` is an object with `position` (array of 3 numbers), `lookAt` (array of 3 numbers), and `fov` (number).",
+      "Step 7: Verify `dollyZoom.defaultEasing` is a string.",
+      "Step 8: Verify `dollyZoom.compatibleGeometries` is an array of strings.",
+      "Step 9: Verify `dollyZoom.oversizeRequirements` is an object with `maxDisplacementX`, `maxDisplacementY`, `maxDisplacementZ`, `fovRange`, and `recommendedOversizeFactor` properties.",
+      "Step 10: Verify `dollyZoom.tags` is an array of strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "dollyZoom.name is 'dolly_zoom' and matches snake_case regex",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert `dollyZoom.name === 'dolly_zoom'`.",
+      "Step 3: Assert `dollyZoom.name` matches regex `/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "dollyZoom.description is a non-empty string describing the dolly zoom / vertigo effect",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert `dollyZoom.description` is a string with length > 0.",
+      "Step 3: Assert the description mentions at least one of: 'dolly zoom', 'vertigo', 'FOV', 'field of view', 'Hitchcock', or 'perspective' (conveying the effect's purpose)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "dollyZoom.defaultEasing is a valid EasingName",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Import `isEasingName` from `src/interpolation/easings.ts`.",
+      "Step 3: Assert `isEasingName(dollyZoom.defaultEasing)` returns true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "dollyZoom.compatibleGeometries is a non-empty array of geometry names",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert `dollyZoom.compatibleGeometries` is an array with length > 0.",
+      "Step 3: Assert every element is a non-empty string.",
+      "Step 4: Assert the array includes at least 'stage' and 'diorama' (basic geometries where dolly zoom applies).",
+      "Step 5: Assert the array does NOT include 'panorama' (panorama is panning-only, incompatible with Z-push + FOV animation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "dollyZoom.tags includes relevant descriptive keywords",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert `dollyZoom.tags` is an array.",
+      "Step 3: Assert tags includes at least two of: 'dolly_zoom', 'dolly', 'zoom', 'vertigo', 'fov', 'dramatic'.",
+      "Step 4: Assert all tags are lowercase strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "evaluate(0) returns a CameraFrameState matching defaultStartState within tolerance",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0)` and store the result.",
+      "Step 3: Assert result.position[0] is within 1e-6 of dollyZoom.defaultStartState.position[0].",
+      "Step 4: Assert result.position[1] is within 1e-6 of dollyZoom.defaultStartState.position[1].",
+      "Step 5: Assert result.position[2] is within 1e-6 of dollyZoom.defaultStartState.position[2].",
+      "Step 6: Assert result.lookAt[0] is within 1e-6 of dollyZoom.defaultStartState.lookAt[0].",
+      "Step 7: Assert result.lookAt[1] is within 1e-6 of dollyZoom.defaultStartState.lookAt[1].",
+      "Step 8: Assert result.lookAt[2] is within 1e-6 of dollyZoom.defaultStartState.lookAt[2].",
+      "Step 9: Assert result.fov is within 1e-6 of dollyZoom.defaultStartState.fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "evaluate(1) returns a CameraFrameState matching defaultEndState within tolerance",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(1)` and store the result.",
+      "Step 3: Assert result.position[0] is within 1e-6 of dollyZoom.defaultEndState.position[0].",
+      "Step 4: Assert result.position[1] is within 1e-6 of dollyZoom.defaultEndState.position[1].",
+      "Step 5: Assert result.position[2] is within 1e-6 of dollyZoom.defaultEndState.position[2].",
+      "Step 6: Assert result.lookAt[0] is within 1e-6 of dollyZoom.defaultEndState.lookAt[0].",
+      "Step 7: Assert result.lookAt[1] is within 1e-6 of dollyZoom.defaultEndState.lookAt[1].",
+      "Step 8: Assert result.lookAt[2] is within 1e-6 of dollyZoom.defaultEndState.lookAt[2].",
+      "Step 9: Assert result.fov is within 1e-6 of dollyZoom.defaultEndState.fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Camera pushes forward on Z-axis (Z decreases from start to end)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0)` and `dollyZoom.evaluate(1)` with no params.",
+      "Step 3: Assert that the start position Z is greater than the end position Z (camera moves into scene, toward negative Z).",
+      "Step 4: Assert the Z displacement (start Z - end Z) is at least 5 world units (meaningful forward push, not trivially small)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "FOV widens as camera pushes forward (classic dolly zoom: push in + widen FOV)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0)` to get start FOV and `dollyZoom.evaluate(1)` to get end FOV.",
+      "Step 3: Assert that end FOV is greater than start FOV (FOV widens during the push forward).",
+      "Step 4: Assert the FOV delta (end FOV - start FOV) is at least 10 degrees (meaningful visual effect, not trivially small)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "FOV is animated continuously between start and end (not a jump)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at t = 0.0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: Collect the FOV value at each sample point.",
+      "Step 4: Assert that FOV values are monotonically non-decreasing (each sample's FOV >= the previous sample's FOV).",
+      "Step 5: Assert the FOV at t=0.5 is strictly between the start FOV and end FOV (not stuck at either extreme)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Z position changes continuously from start to end (monotonic forward push)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at t = 0.0, 0.1, 0.2, ..., 1.0 (11 points).",
+      "Step 3: Collect position[2] (Z) at each sample.",
+      "Step 4: Assert Z values are monotonically non-increasing (each sample's Z <= the previous sample's Z — camera only moves forward, never backward).",
+      "Step 5: Assert that Z at t=0.5 is strictly between Z at t=0 and Z at t=1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "lookAt target remains fixed or nearly fixed throughout the path",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at t = 0.0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: For each sample, record the lookAt value.",
+      "Step 4: Assert that lookAt values are identical (or within 0.5 world units max deviation per component) across all samples. The dolly zoom effect requires the camera to keep looking at the same target while pushing in."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "X and Y position remain constant (dolly zoom is pure Z-axis motion)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at t = 0.0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: Assert position[0] (X) is identical across all samples (within 1e-6).",
+      "Step 4: Assert position[1] (Y) is identical across all samples (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "All FOV values stay within (0, 180) across 100 sample points",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 100 evenly-spaced t values in [0, 1] (t = i/99 for i = 0..99).",
+      "Step 3: For each sample, assert FOV > 0 and FOV < 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "All evaluate() outputs are finite across 100 sample points (no NaN/Infinity)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 100 evenly-spaced t values in [0, 1].",
+      "Step 3: For each sample, assert all 3 position components are finite (Number.isFinite).",
+      "Step 4: For each sample, assert all 3 lookAt components are finite.",
+      "Step 5: For each sample, assert FOV is finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "evaluate() is deterministic — same t and params produce identical output",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5)` 100 times and store all results.",
+      "Step 3: Assert all 100 results have identical position, lookAt, and fov values.",
+      "Step 4: Call `dollyZoom.evaluate(0.37, { speed: 1.5 })` 100 times and store all results.",
+      "Step 5: Assert all 100 results are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "evaluate() returns fresh objects each call (no mutation risk)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5)` twice and store as result1 and result2.",
+      "Step 3: Assert result1 !== result2 (different object references).",
+      "Step 4: Assert result1.position !== result2.position (different array references).",
+      "Step 5: Assert result1.lookAt !== result2.lookAt (different array references).",
+      "Step 6: Mutate result1.position[0] = 999 and verify result2.position[0] is unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Speed parameter scales Z displacement — speed=0.5 covers half the Z distance",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Compute default Z displacement: abs(evaluate(1).position[2] - evaluate(0).position[2]).",
+      "Step 3: Compute speed=0.5 Z displacement: abs(evaluate(1, { speed: 0.5 }).position[2] - evaluate(0, { speed: 0.5 }).position[2]).",
+      "Step 4: Assert the speed=0.5 displacement is approximately half the default displacement (within 10% tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Speed parameter scales FOV delta — speed=0.5 produces half the FOV change",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Compute default FOV delta: abs(evaluate(1).fov - evaluate(0).fov).",
+      "Step 3: Compute speed=0.5 FOV delta: abs(evaluate(1, { speed: 0.5 }).fov - evaluate(0, { speed: 0.5 }).fov).",
+      "Step 4: Assert the speed=0.5 FOV delta is approximately half the default FOV delta (within 10% tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Speed parameter scales both Z and FOV proportionally (maintaining the dolly zoom ratio)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: For speeds [0.25, 0.5, 1.0, 1.5, 2.0], compute the Z displacement and FOV delta.",
+      "Step 3: For each speed, compute the ratio (FOV delta / Z displacement).",
+      "Step 4: Assert all ratios are approximately equal (within 5% of each other). This ensures the dolly zoom character is maintained regardless of speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Speed=2.0 produces double the default Z displacement and FOV change",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Compute default Z displacement and FOV delta at speed=1.0.",
+      "Step 3: Compute Z displacement and FOV delta at speed=2.0.",
+      "Step 4: Assert speed=2.0 Z displacement is approximately 2x the default (within 10% tolerance).",
+      "Step 5: Assert speed=2.0 FOV delta is approximately 2x the default (within 10% tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Easing override changes the temporal distribution of motion",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0.5)` with no params (uses default easing) and record Z position.",
+      "Step 3: Call `evaluate(0.5, { easing: 'linear' })` and record Z position.",
+      "Step 4: Call `evaluate(0.5, { easing: 'ease_in' })` and record Z position.",
+      "Step 5: Assert that at least two of the three Z positions differ by more than 1e-6. If the default easing is 'linear', then ease_in must differ; if the default is not 'linear', then linear must differ from the default."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Easing override also affects FOV interpolation consistently with Z",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0.3, { easing: 'linear' })` and record Z and FOV.",
+      "Step 3: Call `evaluate(0.3, { easing: 'ease_in' })` and record Z and FOV.",
+      "Step 4: Both Z and FOV should differ between the two easing modes. Assert that the FOV values are different (the same easing applies to both Z motion and FOV animation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "evaluate() with undefined params uses defaults (speed=1.0, default easing)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0.5, undefined)` and store result.",
+      "Step 3: Call `evaluate(0.5)` and store result.",
+      "Step 4: Assert both results are identical in position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "evaluate() with empty params object uses defaults",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0.5, {})` and store result.",
+      "Step 3: Call `evaluate(0.5)` and store result.",
+      "Step 4: Assert both results are identical in position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "oversizeRequirements.fovRange reflects the actual FOV animation range",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Get the declared fovRange: dollyZoom.oversizeRequirements.fovRange.",
+      "Step 3: Assert fovRange[0] < fovRange[1] (since FOV is animated, min must differ from max).",
+      "Step 4: Assert fovRange[0] is within 1e-6 of the start state FOV (dollyZoom.defaultStartState.fov).",
+      "Step 5: Assert fovRange[1] is within 1e-6 of the end state FOV (dollyZoom.defaultEndState.fov).",
+      "Step 6: Sample evaluate() at 100 points. Assert every FOV value falls within [fovRange[0] - 1e-6, fovRange[1] + 1e-6]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementZ matches actual Z displacement at speed=1.0",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Compute actual Z displacement: abs(evaluate(1).position[2] - evaluate(0).position[2]).",
+      "Step 3: Assert dollyZoom.oversizeRequirements.maxDisplacementZ is within 1e-6 of the actual Z displacement.",
+      "Step 4: Assert maxDisplacementZ >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementX and maxDisplacementY are 0 (no lateral/vertical motion)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert dollyZoom.oversizeRequirements.maxDisplacementX === 0.",
+      "Step 3: Assert dollyZoom.oversizeRequirements.maxDisplacementY === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "oversizeRequirements.recommendedOversizeFactor >= 1.0 and accounts for FOV widening",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert dollyZoom.oversizeRequirements.recommendedOversizeFactor >= 1.0.",
+      "Step 3: The dolly zoom widens FOV which increases the visible area. Assert recommendedOversizeFactor > 1.0 (strictly greater, because the FOV animation means planes must be oversized).",
+      "Step 4: Assert recommendedOversizeFactor is reasonable (e.g., <= 2.5) — not absurdly large."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "defaultStartState has FOV matching the narrower end of the FOV range",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert defaultStartState.fov < defaultEndState.fov (start is narrower, end is wider).",
+      "Step 3: Assert defaultStartState.fov > 0 and defaultStartState.fov < 180.",
+      "Step 4: Assert defaultEndState.fov > 0 and defaultEndState.fov < 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Start and end FOV values are reasonable for cinematic use",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert defaultStartState.fov >= 25 and defaultStartState.fov <= 60 (telephoto to normal range).",
+      "Step 3: Assert defaultEndState.fov >= 50 and defaultEndState.fov <= 90 (normal to wide-angle range).",
+      "Step 4: The combination of push-in + FOV widen should keep the subject roughly the same apparent size while distorting the background — verify the FOV delta is between 10 and 50 degrees for meaningful but not extreme effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "evaluate() with speed=0 throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5, { speed: 0 })` and assert it throws an Error.",
+      "Step 3: Verify the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "evaluate() with negative speed throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5, { speed: -1 })` and assert it throws an Error.",
+      "Step 3: Verify the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "evaluate() with invalid easing name throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5, { easing: 'invalid_easing' as any })` and assert it throws an Error.",
+      "Step 3: Verify the error message includes 'invalid_easing' and lists valid easing names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "evaluate() with very small speed (0.01) still produces valid output with FOV in range",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5, { speed: 0.01 })` and store result.",
+      "Step 3: Assert result.fov > 0 and result.fov < 180.",
+      "Step 4: Assert all position and lookAt components are finite.",
+      "Step 5: Assert the Z displacement at speed=0.01 is very small (close to zero but non-negative displacement from start)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "evaluate() with very large speed (5.0) still produces valid FOV within (0, 180)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 100 points with speed=5.0.",
+      "Step 3: Assert all FOV values are > 0 and < 180. At speed=5.0, the FOV delta is 5x the default. Verify the implementation clamps or the default FOV range is small enough that 5x still stays in (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "evaluate() with each valid easing name produces valid output",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: For each valid EasingName ('linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'):",
+      "Step 3: Call `evaluate(0.5, { easing: easingName })` and assert it does not throw.",
+      "Step 4: Assert result has valid position (3 finite numbers), lookAt (3 finite numbers), and fov (finite, > 0, < 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "validateCameraPathPreset returns empty array for dollyZoom (passes all 11 checks)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Call `validateCameraPathPreset(dollyZoom)` and store result.",
+      "Step 4: Assert the result is an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "dollyZoom uses resolveCameraParams for consistent parameter handling",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Import `resolveCameraParams` from `src/camera/types.ts`.",
+      "Step 3: Verify that calling evaluate with speed=0 throws an error (confirms resolveCameraParams is called internally).",
+      "Step 4: Verify that calling evaluate with an invalid easing name throws an error (confirms resolveCameraParams handles easing validation).",
+      "Step 5: Verify that the default easing is used when no params are provided by comparing evaluate(0.5) output with evaluate(0.5, { easing: dollyZoom.defaultEasing }) — they should be identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "dollyZoom can be added to a CameraPathRegistry and retrieved",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Import `getCameraPath`, `isCameraPathName`, `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 3: Create a test registry: `{ dolly_zoom: dollyZoom }` (or import the full registry if available).",
+      "Step 4: Assert `isCameraPathName(registry, 'dolly_zoom')` returns true.",
+      "Step 5: Assert `getCameraPath(registry, 'dolly_zoom')` returns the dollyZoom preset object.",
+      "Step 6: Assert `getCameraPathsForGeometry(registry, 'stage')` includes dollyZoom (assuming 'stage' is in compatibleGeometries)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "toCameraState correctly merges dollyZoom evaluate output with composition constants",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Import `toCameraState` from `src/camera/types.ts`.",
+      "Step 3: Call `dollyZoom.evaluate(0.5)` to get a CameraFrameState.",
+      "Step 4: Call `toCameraState(frameState, 16/9)` and store the result.",
+      "Step 5: Assert result.position equals frameState.position.",
+      "Step 6: Assert result.lookAt equals frameState.lookAt.",
+      "Step 7: Assert result.fov equals frameState.fov.",
+      "Step 8: Assert result.aspectRatio is approximately 16/9.",
+      "Step 9: Assert result.near is 0.1 (default).",
+      "Step 10: Assert result.far is 100 (default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "The dolly zoom effect keeps apparent subject size roughly constant (Z push compensates FOV widen)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: For a fixed object at z=0, compute the apparent angular size at t=0: angularSize0 = 2 * atan(objectHalfSize / distance0) where distance0 = evaluate(0).position[2] - 0.",
+      "Step 3: Alternatively, compute the visible height at the target distance: visHeight(t) = 2 * distance(t) * tan(fov(t)/2 * pi/180) where distance(t) = evaluate(t).position[2] - lookAt[2].",
+      "Step 4: Compare visHeight(0) and visHeight(1). For a true dolly zoom, the visible area at the lookAt target changes (background distorts) while the apparent size of an object at the focal point stays roughly constant.",
+      "Step 5: The key dolly zoom characteristic: as camera pushes forward AND FOV widens, distant objects appear to move closer (background compression changes). Verify that visHeight(0) and visHeight(1) differ by more than 30% — the FOV change should NOT perfectly cancel the push, because the dramatic effect relies on the visible area changing at distances other than the focal point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Contract conformance: speed scaling reduces max displacement",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 100 points with default params. Compute maxDistance = max over all t of euclideanDistance(evaluate(t).position, defaultStartState.position).",
+      "Step 3: Sample evaluate() at 100 points with { speed: 0.5 }. Compute maxDistanceHalf similarly.",
+      "Step 4: Assert maxDistanceHalf < maxDistance.",
+      "Step 5: Assert maxDistanceHalf is approximately 0.5 * maxDistance (within 15% tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Contract conformance: easing override changes midpoint position",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0.5, { easing: 'linear' })` and record position.",
+      "Step 3: Call `evaluate(0.5, { easing: 'ease_in' })` and record position.",
+      "Step 4: Assert the two positions differ in at least one component by more than 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "All sampled FOV values fall within the declared oversizeRequirements.fovRange",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Get fovRange = dollyZoom.oversizeRequirements.fovRange.",
+      "Step 3: Sample evaluate() at 100 evenly-spaced t values in [0, 1].",
+      "Step 4: For each sample, assert FOV >= fovRange[0] - 1e-6 and FOV <= fovRange[1] + 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "oversizeRequirements.fovRange both values are in (0, 180) and min <= max",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert dollyZoom.oversizeRequirements.fovRange[0] > 0.",
+      "Step 3: Assert dollyZoom.oversizeRequirements.fovRange[0] < 180.",
+      "Step 4: Assert dollyZoom.oversizeRequirements.fovRange[1] > 0.",
+      "Step 5: Assert dollyZoom.oversizeRequirements.fovRange[1] < 180.",
+      "Step 6: Assert dollyZoom.oversizeRequirements.fovRange[0] <= dollyZoom.oversizeRequirements.fovRange[1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "evaluate(t) at boundary t=0 and t=1 matches static metadata exactly",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call evaluate(0) with various params: undefined, {}, { speed: 1.0 }, { speed: 1.0, easing: dollyZoom.defaultEasing }.",
+      "Step 3: Assert ALL four calls return values matching defaultStartState within 1e-6.",
+      "Step 4: Call evaluate(1) with the same four params variations.",
+      "Step 5: Assert ALL four calls return values matching defaultEndState within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "evaluate(t) with speed != 1.0 at t=0 still returns start state (motion hasn't begun)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(0, { speed: 0.5 })` and assert position matches defaultStartState.position within 1e-6.",
+      "Step 3: Call `evaluate(0, { speed: 2.0 })` and assert position matches defaultStartState.position within 1e-6.",
+      "Step 4: Call `evaluate(0, { speed: 0.5 })` and assert FOV matches defaultStartState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "evaluate(t) with speed != 1.0 at t=1 produces different end state than default (scaled displacement)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `evaluate(1, { speed: 0.5 })` and assert position[2] differs from defaultEndState.position[2] by a meaningful amount.",
+      "Step 3: Call `evaluate(1, { speed: 0.5 })` and assert FOV differs from defaultEndState.fov.",
+      "Step 4: The Z displacement should be half: the end Z should be closer to the start Z than the default end Z."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Unrecognized params fields are silently ignored",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call `dollyZoom.evaluate(0.5, { speed: 1.0, unknownField: 42 } as any)` and assert it does not throw.",
+      "Step 3: Assert the result is identical to `evaluate(0.5, { speed: 1.0 })`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Module imports only from allowed paths (isomorphic, no platform-specific APIs)",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Verify all imports are from `../types`, `../types.js`, `../../interpolation/`, `../../spatial/`, or relative paths within `src/camera/`.",
+      "Step 3: Verify the file does NOT import from 'fs', 'path', 'process', 'child_process', or any Node.js built-in.",
+      "Step 4: Verify the file does NOT reference 'window', 'document', 'requestAnimationFrame', or any browser-specific API.",
+      "Step 5: Verify the file does NOT import from 'three' or any Three.js module."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "TypeScript compiles without errors when importing dollyZoom",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (`npx tsc --noEmit`) on the project.",
+      "Step 2: Verify there are no type errors related to `src/camera/presets/dolly_zoom.ts`.",
+      "Step 3: Verify the dollyZoom export satisfies the CameraPathPreset interface (no type assertion `as any` needed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "FOV and Z position are correlated in the same easing curve (not independently animated)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at t = 0.0, 0.1, 0.2, ..., 1.0 with default params.",
+      "Step 3: For each pair of consecutive samples, compute the ratio of Z change to FOV change.",
+      "Step 4: Assert the ratios are all approximately equal (within 20% of the mean ratio). This verifies Z and FOV are driven by the same eased time parameter, not independent animations.",
+      "Step 5: If the ratio is not constant due to easing boundary effects (at t=0 and t=1 where both deltas approach 0), exclude the first and last intervals from the comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Camera starts at a reasonable position near the Three.js default (z=5)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert defaultStartState.position[2] is in the range [2, 8] (close to the Three.js camera default of z=5).",
+      "Step 3: Assert defaultStartState.position[0] is 0 (centered on X).",
+      "Step 4: Assert defaultStartState.position[1] is 0 (centered on Y)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "The dolly zoom module header comment documents the effect correctly",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Verify there is a module-level JSDoc comment or block comment.",
+      "Step 3: Verify the comment mentions the dolly zoom / vertigo effect, FOV animation, and Z-axis motion.",
+      "Step 4: Verify the comment mentions 'isomorphic' (per the pattern in other presets)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "dollyZoom is NOT listed in panorama-compatible presets (geometry-camera compatibility)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Assert dollyZoom.compatibleGeometries does not include 'panorama'.",
+      "Step 3: If a full registry is available, call `getCameraPathsForGeometry(registry, 'panorama')` and assert dollyZoom is NOT in the result."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: dolly zoom produces the Hitchcock vertigo characteristic",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Compute the visible height at the lookAt target distance for t=0: visHeight0 = 2 * abs(evaluate(0).position[2] - evaluate(0).lookAt[2]) * Math.tan(evaluate(0).fov * Math.PI / 360).",
+      "Step 3: Compute the visible height at the lookAt target distance for t=1: visHeight1 = 2 * abs(evaluate(1).position[2] - evaluate(1).lookAt[2]) * Math.tan(evaluate(1).fov * Math.PI / 360).",
+      "Step 4: Compute the visible height at a distant plane (e.g., z=-30) for t=0: visFar0 = 2 * abs(evaluate(0).position[2] - (-30)) * Math.tan(evaluate(0).fov * Math.PI / 360).",
+      "Step 5: Compute the visible height at the same distant plane for t=1: visFar1 = 2 * abs(evaluate(1).position[2] - (-30)) * Math.tan(evaluate(1).fov * Math.PI / 360).",
+      "Step 6: The Hitchcock effect: at the lookAt distance, the visible area change should be moderate (subject stays similar size). But at distant planes, the visible area change should be dramatically different. Assert abs(visFar1 - visFar0) / visFar0 > abs(visHeight1 - visHeight0) / visHeight0 (background distortion exceeds foreground distortion).",
+      "Step 7: Assert both FOV and Z have meaningfully changed between t=0 and t=1.",
+      "Step 8: Assert the preset passes validateCameraPathPreset with no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "FOV at high speed values does not exceed safe bounds",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: For speed values [1.0, 2.0, 3.0, 4.0, 5.0], sample evaluate() at 100 t values.",
+      "Step 3: For each speed, assert all FOV values are strictly > 0 and strictly < 180.",
+      "Step 4: If any speed produces FOV values outside (0, 180), the preset needs internal clamping. Document the maximum safe speed value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "evaluate(t) at t values very close to boundaries (epsilon precision)",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Call evaluate(1e-10) — very close to 0. Assert position is very close to defaultStartState.position.",
+      "Step 3: Call evaluate(1 - 1e-10) — very close to 1. Assert position is very close to defaultEndState.position.",
+      "Step 4: Assert both results have valid FOV (> 0, < 180) and finite values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Position continuity — no sudden jumps between adjacent samples",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 1000 evenly-spaced t values in [0, 1].",
+      "Step 3: For each pair of consecutive samples (i, i+1), compute the Euclidean distance between their positions.",
+      "Step 4: Assert no jump exceeds a reasonable threshold: maxJump < totalDisplacement * 0.01 (each step is less than 1% of total displacement). This ensures smooth, continuous motion with no discontinuities."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "FOV continuity — no sudden jumps in FOV between adjacent samples",
+    "steps": [
+      "Step 1: Import `dollyZoom` from `src/camera/presets/dolly_zoom.ts`.",
+      "Step 2: Sample evaluate() at 1000 evenly-spaced t values in [0, 1].",
+      "Step 3: For each pair of consecutive samples, compute abs(fov[i+1] - fov[i]).",
+      "Step 4: Assert no FOV jump exceeds totalFovDelta * 0.01 (each step less than 1% of total FOV change)."
+    ],
+    "passes": true
+  }
+]

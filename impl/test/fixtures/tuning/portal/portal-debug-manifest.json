@@ -1,0 +1,19 @@
+{
+  "version": "3.0",
+  "composition": { "width": 1280, "height": 720, "fps": 24 },
+  "scenes": [{
+    "id": "portal_debug",
+    "duration": 10.0,
+    "start_time": 0.0,
+    "geometry": "portal",
+    "camera": "debug_observer",
+    "planes": {
+      "frame_outer": { "src": "./frame_outer.png" },
+      "frame_mid": { "src": "./frame_mid.png" },
+      "frame_inner": { "src": "./frame_inner.png" },
+      "frame_deep": { "src": "./frame_deep.png" },
+      "backdrop": { "src": "./backdrop.png" },
+      "near_fg": { "src": "./near_fg.png" }
+    }
+  }]
+}

@@ -1,0 +1,97 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "cylindrical_backdrop_whip_pan_right",
+      "duration": 8.0,
+      "start_time": 0.0,
+      "geometry": "cylindrical_backdrop",
+      "camera": "debug_observer",
+      "planes": {
+        "panorama": {
+          "src": "./panorama.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg_1": {
+          "src": "./near_fg_1.png"
+        },
+        "midground_1": {
+          "src": "./midground_1.png"
+        }
+      },
+      "camera_params": {
+        "visualize_camera": "whip_pan_right"
+      }
+    },
+    {
+      "id": "cylindrical_backdrop_whip_pan_left",
+      "duration": 8.0,
+      "start_time": 8.0,
+      "geometry": "cylindrical_backdrop",
+      "camera": "debug_observer",
+      "planes": {
+        "panorama": {
+          "src": "./panorama.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg_1": {
+          "src": "./near_fg_1.png"
+        },
+        "midground_1": {
+          "src": "./midground_1.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "whip_pan_left"
+      }
+    },
+    {
+      "id": "cylindrical_backdrop_whip_pan_reveal",
+      "duration": 8.0,
+      "start_time": 16.0,
+      "geometry": "cylindrical_backdrop",
+      "camera": "debug_observer",
+      "planes": {
+        "panorama": {
+          "src": "./panorama.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg_1": {
+          "src": "./near_fg_1.png"
+        },
+        "midground_1": {
+          "src": "./midground_1.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "whip_pan_reveal"
+      }
+    }
+  ]
+}

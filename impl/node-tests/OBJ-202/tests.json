@@ -1,0 +1,756 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "physics-profiles.ts file exists at correct path",
+    "steps": [
+      "Step 1: Verify that the file src/scenes/cameras/physics-profiles.ts exists in the project",
+      "Step 2: Verify it can be imported without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports PhysicsProfileName type",
+    "steps": [
+      "Step 1: Import PhysicsProfileName from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify PhysicsProfileName is a union type that accepts 'fpv_aggressive', 'fpv_cinematic', 'fpv_gentle', 'drone_whip', and 'crane_heavy'",
+      "Step 3: Verify that TypeScript rejects assigning 'nonexistent' to a variable typed as PhysicsProfileName (compile-time check)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports PHYSICS_PROFILES constant",
+    "steps": [
+      "Step 1: Import PHYSICS_PROFILES from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify PHYSICS_PROFILES is a Record (plain object) with exactly 5 keys",
+      "Step 3: Verify the keys are 'fpv_aggressive', 'fpv_cinematic', 'fpv_gentle', 'drone_whip', 'crane_heavy'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports getPhysicsProfile function",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify getPhysicsProfile is a function",
+      "Step 3: Verify calling getPhysicsProfile('fpv_cinematic') returns an object (does not throw)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports isPhysicsProfileName function",
+    "steps": [
+      "Step 1: Import isPhysicsProfileName from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify isPhysicsProfileName is a function",
+      "Step 3: Verify isPhysicsProfileName('fpv_aggressive') returns true",
+      "Step 4: Verify isPhysicsProfileName('nonexistent') returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports listPhysicsProfiles function",
+    "steps": [
+      "Step 1: Import listPhysicsProfiles from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify listPhysicsProfiles is a function",
+      "Step 3: Verify listPhysicsProfiles() returns an array of exactly 5 strings",
+      "Step 4: Verify the array contains all 5 profile names: 'fpv_aggressive', 'fpv_cinematic', 'fpv_gentle', 'drone_whip', 'crane_heavy'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "fpv_aggressive profile has correct config values",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_aggressive')",
+      "Step 2: Verify returned config has mass === 0.5",
+      "Step 3: Verify stiffness === 250",
+      "Step 4: Verify mode === 'underdamped'",
+      "Step 5: Verify drag === 0.08",
+      "Step 6: Verify lookAtSmoothing === 0.04",
+      "Step 7: Verify maxSpeed === 80",
+      "Step 8: Verify attractorLeadTime === 0.08"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "fpv_cinematic profile has correct config values",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_cinematic')",
+      "Step 2: Verify returned config has mass === 1.0",
+      "Step 3: Verify stiffness === 180",
+      "Step 4: Verify mode === 'critical'",
+      "Step 5: Verify drag === 0.15",
+      "Step 6: Verify lookAtSmoothing === 0.07",
+      "Step 7: Verify maxSpeed === 50",
+      "Step 8: Verify attractorLeadTime === 0.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "fpv_gentle profile has correct config values",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_gentle')",
+      "Step 2: Verify returned config has mass === 3.0",
+      "Step 3: Verify stiffness === 100",
+      "Step 4: Verify mode === 'overdamped'",
+      "Step 5: Verify drag === 0.25",
+      "Step 6: Verify lookAtSmoothing === 0.12",
+      "Step 7: Verify maxSpeed === 20",
+      "Step 8: Verify attractorLeadTime === 0.03"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "drone_whip profile has correct config values",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('drone_whip')",
+      "Step 2: Verify returned config has mass === 0.8",
+      "Step 3: Verify stiffness === 300",
+      "Step 4: Verify mode === 'underdamped'",
+      "Step 5: Verify drag === 0.03",
+      "Step 6: Verify lookAtSmoothing === 0.03",
+      "Step 7: Verify maxSpeed === 100",
+      "Step 8: Verify attractorLeadTime === 0.10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "crane_heavy profile has correct config values",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('crane_heavy')",
+      "Step 2: Verify returned config has mass === 5.0",
+      "Step 3: Verify stiffness === 60",
+      "Step 4: Verify mode === 'overdamped'",
+      "Step 5: Verify drag === 0.30",
+      "Step 6: Verify lookAtSmoothing === 0.15",
+      "Step 7: Verify maxSpeed === 15",
+      "Step 8: Verify attractorLeadTime === 0.02"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "getPhysicsProfile returns a PhysicsCameraConfig-compatible object",
+    "steps": [
+      "Step 1: Import PhysicsCameraConfig from src/scenes/cameras/physics-camera.ts",
+      "Step 2: Call getPhysicsProfile('fpv_cinematic')",
+      "Step 3: Verify the returned object has all required PhysicsCameraConfig fields: mass, attractorStrength (or derived from stiffness), drag, lookAtSmoothing, maxSpeed, attractorLeadTime",
+      "Step 4: Verify it also includes springMode (mapped from the profile's mode field) and stiffness",
+      "Step 5: Verify the returned config can be passed directly to new PhysicsCamera(config) without error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getPhysicsProfile returns a new copy each time (not a shared reference)",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_aggressive') twice, storing results as config1 and config2",
+      "Step 2: Verify config1 and config2 are deeply equal (same values)",
+      "Step 3: Mutate config1.mass = 999",
+      "Step 4: Call getPhysicsProfile('fpv_aggressive') again as config3",
+      "Step 5: Verify config3.mass === 0.5 (original value, unaffected by mutation of config1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "getPhysicsProfile throws for invalid profile name with helpful message",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('nonexistent_profile' as any)",
+      "Step 2: Verify it throws an Error",
+      "Step 3: Verify the error message contains the invalid name 'nonexistent_profile'",
+      "Step 4: Verify the error message lists all valid profile names (fpv_aggressive, fpv_cinematic, fpv_gentle, drone_whip, crane_heavy)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "getPhysicsProfile throws for empty string",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('' as any)",
+      "Step 2: Verify it throws an Error",
+      "Step 3: Verify the error message lists valid profile names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "isPhysicsProfileName returns true for all valid profile names",
+    "steps": [
+      "Step 1: Verify isPhysicsProfileName('fpv_aggressive') === true",
+      "Step 2: Verify isPhysicsProfileName('fpv_cinematic') === true",
+      "Step 3: Verify isPhysicsProfileName('fpv_gentle') === true",
+      "Step 4: Verify isPhysicsProfileName('drone_whip') === true",
+      "Step 5: Verify isPhysicsProfileName('crane_heavy') === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "isPhysicsProfileName returns false for various invalid inputs",
+    "steps": [
+      "Step 1: Verify isPhysicsProfileName('') === false",
+      "Step 2: Verify isPhysicsProfileName('FPV_AGGRESSIVE') === false (case sensitive)",
+      "Step 3: Verify isPhysicsProfileName('fpv-aggressive') === false (wrong separator)",
+      "Step 4: Verify isPhysicsProfileName('fpv_') === false",
+      "Step 5: Verify isPhysicsProfileName('slow_push_forward') === false (valid camera name, not a physics profile)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Each profile's config is valid for constructing a PhysicsCamera",
+    "steps": [
+      "Step 1: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 2: For each of the 5 profile names, call getPhysicsProfile(name)",
+      "Step 3: Pass each config to new PhysicsCamera(config)",
+      "Step 4: Verify all 5 PhysicsCamera instances are created without errors",
+      "Step 5: Call reset([0,0,5], [0,0,0]) on each, verify no errors",
+      "Step 6: Call step([0,0,0], [0,0,-10], 1/30) on each, verify all return valid PhysicsCameraState objects with no NaN values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "All profiles produce finite (non-NaN, non-Infinity) values after 100 simulation steps",
+    "steps": [
+      "Step 1: For each of the 5 profiles, create a PhysicsCamera with the profile config",
+      "Step 2: Reset each to position [0,0,5], lookAt [0,0,0]",
+      "Step 3: Run 100 steps with dt=1/30, moving the attractor from [0,0,5] to [0,0,-25] linearly",
+      "Step 4: After each step, verify that position, velocity, and lookAt contain no NaN or Infinity values",
+      "Step 5: Verify all 5 cameras complete 100 steps without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "fpv_aggressive produces underdamped oscillation (overshoot on sudden target change)",
+    "steps": [
+      "Step 1: Create a PhysicsCamera with getPhysicsProfile('fpv_aggressive')",
+      "Step 2: Reset to position [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run 10 steps with attractor at [0,0,0] (let it settle at origin) with dt=1/30",
+      "Step 4: Suddenly move attractor to [10,0,0] and run 90 more steps",
+      "Step 5: Track the camera's X position over all 90 steps",
+      "Step 6: Verify that at some point the camera's X position exceeds 10.0 (overshoot past the target), confirming underdamped behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "fpv_cinematic produces critically-damped response (no overshoot)",
+    "steps": [
+      "Step 1: Create a PhysicsCamera with getPhysicsProfile('fpv_cinematic')",
+      "Step 2: Reset to position [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run 10 steps with attractor at [0,0,0] (settle) with dt=1/30",
+      "Step 4: Suddenly move attractor to [10,0,0] and run 120 more steps",
+      "Step 5: Track the camera's X position over all 120 steps",
+      "Step 6: Verify that the camera's X position never exceeds 10.0 (no overshoot), confirming critically-damped behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "fpv_gentle produces overdamped response (slow convergence, no oscillation)",
+    "steps": [
+      "Step 1: Create a PhysicsCamera with getPhysicsProfile('fpv_gentle')",
+      "Step 2: Reset to position [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Move attractor to [10,0,0] and run 300 steps at dt=1/30",
+      "Step 4: Track X position over all steps",
+      "Step 5: Verify the X position never exceeds 10.0 (no overshoot)",
+      "Step 6: Verify the X position is monotonically increasing (no oscillation)",
+      "Step 7: Verify after 300 steps (10 seconds), X position is between 8.0 and 10.0 (converging but slow)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "drone_whip produces dramatic overshoot (at least 30% past target on corner)",
+    "steps": [
+      "Step 1: Create a PhysicsCamera with getPhysicsProfile('drone_whip')",
+      "Step 2: Reset to position [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Simulate an L-shaped path: run 30 steps with attractor moving from [0,0,0] to [0,0,-10] (straight segment)",
+      "Step 4: Then run 90 steps with attractor at [10,0,-10] (sudden 90-degree turn)",
+      "Step 5: Track the camera's X position over the 90 turn steps",
+      "Step 6: Find the maximum X position achieved",
+      "Step 7: Verify the maximum X exceeds the target (10.0) by at least 30%, i.e., max_x >= 10.0 or camera overshoots past the corner apex significantly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "crane_heavy takes at least 2x longer to reach constant-speed tracking than fpv_cinematic",
+    "steps": [
+      "Step 1: Create PhysicsCamera with getPhysicsProfile('crane_heavy') and another with getPhysicsProfile('fpv_cinematic')",
+      "Step 2: Reset both to position [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Move attractor linearly from [0,0,0] to [0,0,-30] over 300 steps at dt=1/30",
+      "Step 4: For each camera, find the frame where speed (magnitude of velocity) first reaches 90% of the attractor's steady-state speed (which is 30 units / 10 seconds = 3 units/sec)",
+      "Step 5: Call the frame counts 'settle_crane' and 'settle_cinematic'",
+      "Step 6: Verify settle_crane >= 2 * settle_cinematic"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Each profile produces visually distinct camera positions on same path",
+    "steps": [
+      "Step 1: Create 5 PhysicsCamera instances, one per profile",
+      "Step 2: Reset all to position [0,0,5], lookAt [0,0,-10]",
+      "Step 3: Run all 5 through 90 frames (3 seconds at 30fps) with attractor moving linearly from [0,0,5] to [0,0,-25]",
+      "Step 4: Record final position of each camera after 90 frames",
+      "Step 5: Verify that no two cameras have the same final Z position (within a tolerance of 0.1 units)",
+      "Step 6: This confirms the profiles produce visually distinct behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Profiles are deterministic \u2014 same profile + same inputs = same output",
+    "steps": [
+      "Step 1: Create PhysicsCamera with getPhysicsProfile('fpv_aggressive')",
+      "Step 2: Reset to [0,0,5], lookAt [0,0,0]",
+      "Step 3: Run 60 steps with attractor moving from [0,0,5] to [0,0,-20], record all positions as run1",
+      "Step 4: Create a new PhysicsCamera with getPhysicsProfile('fpv_aggressive')",
+      "Step 5: Reset to same start, run same 60 steps with same inputs, record as run2",
+      "Step 6: Verify run1 and run2 positions are identical (within floating-point epsilon of 1e-12)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Profile config maps correctly to PhysicsCameraConfig interface fields",
+    "steps": [
+      "Step 1: Import PhysicsCameraConfig type from physics-camera.ts",
+      "Step 2: For each profile, call getPhysicsProfile(name)",
+      "Step 3: Verify the returned object has 'mass' (number), 'drag' (number), 'lookAtSmoothing' (number), 'maxSpeed' (number), 'attractorLeadTime' (number)",
+      "Step 4: Verify it has 'springMode' or 'mode' field that maps to PhysicsCameraConfig's springMode field",
+      "Step 5: Verify it has 'stiffness' (number)",
+      "Step 6: Verify all values are positive numbers (no zero, no negative for these fields)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Profile names match the manifest schema's PhysicsCameraSchema profile enum",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from src/manifest/schema.ts",
+      "Step 2: Import listPhysicsProfiles from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Get the valid enum values from PhysicsCameraSchema's 'profile' field",
+      "Step 4: Get the list from listPhysicsProfiles()",
+      "Step 5: Verify both sets contain exactly the same profile names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Manifest with profile name passes Zod validation",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from src/manifest/schema.ts",
+      "Step 2: Parse { enabled: true, profile: 'fpv_aggressive' } through PhysicsCameraSchema",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Parse { enabled: true, profile: 'fpv_cinematic' } through PhysicsCameraSchema",
+      "Step 5: Verify parsing succeeds",
+      "Step 6: Parse { enabled: true, profile: 'nonexistent' } through PhysicsCameraSchema",
+      "Step 7: Verify parsing fails with a validation error mentioning the invalid profile name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Manifest with profile + individual overrides passes Zod validation",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from src/manifest/schema.ts",
+      "Step 2: Parse { enabled: true, profile: 'fpv_cinematic', mass: 2.0 } through PhysicsCameraSchema",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Parse { enabled: true, profile: 'fpv_cinematic', mass: 2.0, drag: 0.3 } through PhysicsCameraSchema",
+      "Step 5: Verify parsing succeeds",
+      "Step 6: Verify the parsed values retain both the profile name and the override values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Profile values can be partially overridden when creating a PhysicsCamera",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_cinematic') to get base config",
+      "Step 2: Override mass to 2.0: const config = { ...getPhysicsProfile('fpv_cinematic'), mass: 2.0 }",
+      "Step 3: Create new PhysicsCamera(config)",
+      "Step 4: Verify camera.getConfig().mass === 2.0 (override applied)",
+      "Step 5: Verify camera.getConfig().drag === 0.15 (original fpv_cinematic value preserved)",
+      "Step 6: Verify camera.getConfig().maxSpeed === 50 (original fpv_cinematic value preserved)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Override of stiffness in a profile works correctly",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_aggressive') \u2014 stiffness should be 250",
+      "Step 2: Create config with stiffness overridden to 100: { ...getPhysicsProfile('fpv_aggressive'), stiffness: 100 }",
+      "Step 3: Create a PhysicsCamera with this config",
+      "Step 4: Run 30 steps with a fixed attractor",
+      "Step 5: Create another PhysicsCamera with unmodified fpv_aggressive profile",
+      "Step 6: Run same 30 steps",
+      "Step 7: Verify the two cameras produce different positions (the stiffness override had effect)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Override of drag in a profile changes damping behavior",
+    "steps": [
+      "Step 1: Create PhysicsCamera with fpv_aggressive profile (drag=0.08)",
+      "Step 2: Create PhysicsCamera with fpv_aggressive profile overriding drag to 0.5",
+      "Step 3: Reset both to [0,0,0], lookAt [0,0,-10]",
+      "Step 4: Run both for 60 steps with attractor at [10,0,0]",
+      "Step 5: Verify the high-drag camera has lower velocity magnitude after 60 steps than the low-drag camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "isPhysicsProfileName handles non-string inputs gracefully",
+    "steps": [
+      "Step 1: Call isPhysicsProfileName(null as any) \u2014 verify returns false (no throw)",
+      "Step 2: Call isPhysicsProfileName(undefined as any) \u2014 verify returns false (no throw)",
+      "Step 3: Call isPhysicsProfileName(42 as any) \u2014 verify returns false (no throw)",
+      "Step 4: Call isPhysicsProfileName({} as any) \u2014 verify returns false (no throw)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "fpv_aggressive has springMode 'underdamped' in its PhysicsCameraConfig",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_aggressive')",
+      "Step 2: Verify the returned config includes springMode === 'underdamped' (or the equivalent mapping from mode)",
+      "Step 3: Create a PhysicsCamera with this config",
+      "Step 4: Verify the camera uses spring-based dynamics (not force/drag model)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "fpv_cinematic has springMode 'critical' in its PhysicsCameraConfig",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('fpv_cinematic')",
+      "Step 2: Verify the config includes springMode === 'critical'",
+      "Step 3: Create PhysicsCamera with this config",
+      "Step 4: Verify it constructs successfully and uses spring dynamics"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "crane_heavy has springMode 'overdamped' in its PhysicsCameraConfig",
+    "steps": [
+      "Step 1: Call getPhysicsProfile('crane_heavy')",
+      "Step 2: Verify the config includes springMode === 'overdamped'",
+      "Step 3: Create PhysicsCamera with this config",
+      "Step 4: Verify it constructs successfully"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Profile configs use correct field names for PhysicsCamera constructor",
+    "steps": [
+      "Step 1: The PhysicsCameraConfig interface from physics-camera.ts expects: mass, attractorStrength, drag, lookAtSmoothing, maxSpeed, attractorLeadTime, springMode, stiffness",
+      "Step 2: For each profile, verify getPhysicsProfile returns an object whose keys are a subset of (or match) PhysicsCameraConfig fields",
+      "Step 3: Specifically verify that the spec's 'mode' field is mapped to PhysicsCameraConfig's 'springMode' field",
+      "Step 4: Verify no unknown/extra fields are present that PhysicsCamera would ignore"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "cameras/index.ts (or barrel file) re-exports physics-profiles module",
+    "steps": [
+      "Step 1: Check if src/scenes/cameras/index.ts exists",
+      "Step 2: If it exists, verify it re-exports from physics-profiles.ts (e.g., export * from './physics-profiles.js')",
+      "Step 3: If no barrel file exists, verify the module can be imported directly from its path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "PHYSICS_PROFILES constant values match spec exactly for all profiles",
+    "steps": [
+      "Step 1: Access PHYSICS_PROFILES directly",
+      "Step 2: Verify PHYSICS_PROFILES['fpv_aggressive'] has the exact values from the spec: mass=0.5, stiffness=250, mode/springMode='underdamped', drag=0.08, lookAtSmoothing=0.04, maxSpeed=80, attractorLeadTime=0.08",
+      "Step 3: Verify PHYSICS_PROFILES['fpv_cinematic'] has: mass=1.0, stiffness=180, mode/springMode='critical', drag=0.15, lookAtSmoothing=0.07, maxSpeed=50, attractorLeadTime=0.05",
+      "Step 4: Verify PHYSICS_PROFILES['fpv_gentle'] has: mass=3.0, stiffness=100, mode/springMode='overdamped', drag=0.25, lookAtSmoothing=0.12, maxSpeed=20, attractorLeadTime=0.03",
+      "Step 5: Verify PHYSICS_PROFILES['drone_whip'] has: mass=0.8, stiffness=300, mode/springMode='underdamped', drag=0.03, lookAtSmoothing=0.03, maxSpeed=100, attractorLeadTime=0.10",
+      "Step 6: Verify PHYSICS_PROFILES['crane_heavy'] has: mass=5.0, stiffness=60, mode/springMode='overdamped', drag=0.30, lookAtSmoothing=0.15, maxSpeed=15, attractorLeadTime=0.02"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "fpv_aggressive with L-shaped path produces at least 15% overshoot past corner apex",
+    "steps": [
+      "Step 1: Create PhysicsCamera with fpv_aggressive profile",
+      "Step 2: Reset to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Simulate straight segment: run 60 steps with attractor moving from [0,0,0] to [0,0,-20]",
+      "Step 4: Simulate 90-degree turn: run 120 steps with attractor at [10,0,-20] (corner apex at [0,0,-20], target diverges to X=10)",
+      "Step 5: Track the camera Z position \u2014 it should overshoot past Z=-20 before being pulled toward [10,0,-20]",
+      "Step 6: Find the minimum Z position (most negative = deepest overshoot past the corner)",
+      "Step 7: Verify the overshoot magnitude is at least 15% of the path distance, i.e., camera Z goes below -20 by at least 3 units (15% of 20), or the X displacement overshoots similarly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "drone_whip with L-shaped path produces at least 30% overshoot",
+    "steps": [
+      "Step 1: Create PhysicsCamera with drone_whip profile",
+      "Step 2: Reset to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Simulate straight segment: run 60 steps with attractor moving from [0,0,0] to [0,0,-20]",
+      "Step 4: Simulate 90-degree turn: run 180 steps with attractor at [10,0,-20]",
+      "Step 5: Track the camera's trajectory through the corner",
+      "Step 6: Measure the maximum deviation from the ideal corner path",
+      "Step 7: Verify the overshoot is at least 30% \u2014 significantly more dramatic than fpv_aggressive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "drone_whip produces visible oscillation after corner (multiple crossings of target)",
+    "steps": [
+      "Step 1: Create PhysicsCamera with drone_whip profile",
+      "Step 2: Reset to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run 30 steps with attractor at [0,0,0] to settle",
+      "Step 4: Move attractor to [10,0,0] and run 300 steps",
+      "Step 5: Track X position over all 300 steps",
+      "Step 6: Count the number of times X crosses the target value of 10.0 (goes above then below, or vice versa)",
+      "Step 7: Verify at least 2 crossings, confirming visible oscillation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "fpv_cinematic produces no oscillation (zero crossings of target on step response)",
+    "steps": [
+      "Step 1: Create PhysicsCamera with fpv_cinematic profile",
+      "Step 2: Reset to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run 30 steps with attractor at [0,0,0] to settle",
+      "Step 4: Move attractor to [10,0,0] and run 300 steps",
+      "Step 5: Track X position over all 300 steps",
+      "Step 6: Verify X position never exceeds 10.0 (no overshoot = no crossings from above)",
+      "Step 7: Verify X is monotonically non-decreasing (approaches target from one side only)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Profiles work correctly when dt varies (different fps values)",
+    "steps": [
+      "Step 1: Create two PhysicsCameras with fpv_cinematic profile",
+      "Step 2: Reset both to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run camera 1 for 90 steps at dt=1/30 (3 seconds at 30fps), attractor moving to [0,0,-15]",
+      "Step 4: Run camera 2 for 72 steps at dt=1/24 (3 seconds at 24fps), same attractor path",
+      "Step 5: Compare final positions \u2014 they should be similar (within 5% tolerance) since both simulated 3 seconds of real time",
+      "Step 6: This verifies the physics are time-based, not frame-count-based"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "maxSpeed is respected for each profile under extreme force conditions",
+    "steps": [
+      "Step 1: Create PhysicsCamera with fpv_aggressive profile (maxSpeed=80)",
+      "Step 2: Reset to [0,0,0], lookAt [0,0,0]",
+      "Step 3: Place attractor very far away at [1000,0,0] to generate extreme force",
+      "Step 4: Run 300 steps at dt=1/30",
+      "Step 5: After each step, compute velocity magnitude = sqrt(vx^2 + vy^2 + vz^2)",
+      "Step 6: Verify velocity magnitude never exceeds 80 (the maxSpeed)",
+      "Step 7: Repeat for crane_heavy profile, verify velocity never exceeds 15"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Profile integrates with full PhysicsCamera reset-step-getState lifecycle",
+    "steps": [
+      "Step 1: For each of the 5 profiles, create a PhysicsCamera with profile config",
+      "Step 2: Call getState() before reset \u2014 verify it returns a valid state (frame=0)",
+      "Step 3: Call reset([1,2,3], [0,0,-10])",
+      "Step 4: Call getState() \u2014 verify position is [1,2,3], velocity is [0,0,0], lookAt is [0,0,-10], frame is 0",
+      "Step 5: Call step([0,0,0], [0,0,-20], 1/30)",
+      "Step 6: Verify returned state has frame=1 and position has changed from [1,2,3]",
+      "Step 7: Call getState() \u2014 verify it matches the state returned by step()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Profile ordering: fpv_aggressive is fastest to converge, crane_heavy is slowest",
+    "steps": [
+      "Step 1: Create PhysicsCameras for fpv_aggressive, fpv_cinematic, fpv_gentle, and crane_heavy",
+      "Step 2: Reset all to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Move attractor to [10,0,0] and run all for 600 steps at dt=1/30 (20 seconds)",
+      "Step 4: For each camera, find the first frame where X position is within 5% of target (i.e., X >= 9.5)",
+      "Step 5: Verify convergence order: fpv_aggressive converges first, then fpv_cinematic, then fpv_gentle, then crane_heavy",
+      "Step 6: This confirms the profiles are ordered from most reactive to most sluggish as designed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "style",
+    "description": "Module uses correct vocabulary per seed document (plane not layer)",
+    "steps": [
+      "Step 1: Read the contents of src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Search for the word 'layer' in any code comment or string literal",
+      "Step 3: Verify 'layer' does not appear \u2014 the seed mandates 'plane' terminology",
+      "Step 4: Verify any descriptive comments use seed vocabulary terms"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "style",
+    "description": "Module includes JSDoc comments describing each profile's intended use",
+    "steps": [
+      "Step 1: Read src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify each profile in PHYSICS_PROFILES has a comment or JSDoc describing its character (e.g., fpv_aggressive is for action/chase, fpv_gentle is dreamlike)",
+      "Step 3: Verify the exported functions have JSDoc comments matching their spec descriptions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "physics-profiles.ts imports from physics-camera.ts correctly",
+    "steps": [
+      "Step 1: Read src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Verify it imports PhysicsCameraConfig (the type) from ./physics-camera.js",
+      "Step 3: Verify the import uses the .js extension (for ESM compatibility with TypeScript)",
+      "Step 4: Verify there are no circular import issues (physics-camera.ts should not import from physics-profiles.ts)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "PHYSICS_PROFILES object is frozen or profiles are returned as copies",
+    "steps": [
+      "Step 1: Access PHYSICS_PROFILES['fpv_aggressive'] directly",
+      "Step 2: Attempt to mutate it: PHYSICS_PROFILES['fpv_aggressive'].mass = 999",
+      "Step 3: Access PHYSICS_PROFILES['fpv_aggressive'].mass again",
+      "Step 4: Verify either: (a) the mutation was rejected (Object.freeze), (b) the original value is preserved when accessed via getPhysicsProfile, or (c) PHYSICS_PROFILES returns copies. The key requirement is that getPhysicsProfile always returns the correct spec values regardless of external mutation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Profile's attractorLeadTime values vary appropriately across profiles",
+    "steps": [
+      "Step 1: Get all 5 profiles",
+      "Step 2: Verify fpv_aggressive.attractorLeadTime (0.08) > fpv_cinematic.attractorLeadTime (0.05) > fpv_gentle.attractorLeadTime (0.03)",
+      "Step 3: Verify drone_whip.attractorLeadTime (0.10) is the highest (most lead = most dramatic overshoot)",
+      "Step 4: Verify crane_heavy.attractorLeadTime (0.02) is the lowest (least lead = most conservative)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Profile's lookAtSmoothing values produce distinct orientation lag",
+    "steps": [
+      "Step 1: Create PhysicsCameras with fpv_aggressive (lookAtSmoothing=0.04) and crane_heavy (lookAtSmoothing=0.15)",
+      "Step 2: Reset both to [0,0,0], lookAt [0,0,-10]",
+      "Step 3: Run 30 steps with attractor at [0,0,0] but lookAt target suddenly at [10,0,0]",
+      "Step 4: After 30 steps, compare the lookAt X values",
+      "Step 5: Verify crane_heavy's lookAt X is closer to 10.0 than fpv_aggressive's (higher smoothing = faster orientation convergence)",
+      "Step 6: This confirms the lookAtSmoothing parameter differentiates profiles in orientation behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "End-to-end: manifest physics.profile resolves to correct PhysicsCamera behavior",
+    "steps": [
+      "Step 1: Create a manifest-like physics config: { enabled: true, profile: 'fpv_aggressive' }",
+      "Step 2: Parse it through PhysicsCameraSchema from manifest/schema.ts \u2014 verify it passes",
+      "Step 3: Use the profile name to call getPhysicsProfile('fpv_aggressive')",
+      "Step 4: Create a PhysicsCamera with the returned config",
+      "Step 5: Reset and run 30 steps with a moving attractor",
+      "Step 6: Verify the camera exhibits underdamped behavior (overshoot present)",
+      "Step 7: This tests the full manifest-to-simulation chain"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "End-to-end: manifest with profile + overrides merges correctly",
+    "steps": [
+      "Step 1: Create a manifest-like physics config: { enabled: true, profile: 'fpv_cinematic', mass: 2.0 }",
+      "Step 2: Parse through PhysicsCameraSchema \u2014 verify it passes",
+      "Step 3: Get base profile via getPhysicsProfile('fpv_cinematic')",
+      "Step 4: Apply override: { ...baseProfile, mass: 2.0 }",
+      "Step 5: Create PhysicsCamera with merged config",
+      "Step 6: Verify camera.getConfig().mass === 2.0",
+      "Step 7: Verify camera.getConfig().drag === 0.15 (from profile, not overridden)",
+      "Step 8: Run 30 steps, verify valid output with no NaN values"
+    ],
+    "passes": true
+  }
+]

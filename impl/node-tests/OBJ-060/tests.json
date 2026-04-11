@@ -1,0 +1,889 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-060 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-060 node directory with objective_id 'OBJ-060', target 'tunnel', camera_paths ['static', 'tunnel_push_forward', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4, keyframe_paths as an array of 3 PNG paths, quality='review', render_duration_seconds set to the actual rendered duration, preset_snapshot containing the full tunnelGeometry slot definitions (all 5 slots with position, rotation, size, required, renderOrder, transparent, fogImmune), fog settings, and compatible_cameras list.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all tunnel geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import tunnelGeometry from src/scenes/geometries/tunnel.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions (floor [0,-3,-20], ceiling [0,3,-20], left_wall [-4,0,-20], right_wall [4,0,-20], end_wall [0,0,-45]), all slot rotations (floor [-PI/2,0,0], ceiling [PI/2,0,0], left_wall [0,PI/2,0], right_wall [0,-PI/2,0], end_wall [0,0,0]), all slot sizes (floor [8,50], ceiling [8,50], left_wall [50,6], right_wall [50,6], end_wall [8,6]), fog settings {color:'#000000', near:15, far:50}, default_camera 'tunnel_push_forward', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references).",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Test render manifest creation for tunnel geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'tunnel', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include all 4 required slots: floor (src pointing to a solid-color test PNG), left_wall (src pointing to a test PNG), right_wall (src pointing to a test PNG), end_wall (src pointing to a test PNG). Optionally include ceiling.",
+      "Step 3: Verify the manifest passes validation against the manifest schema (loadManifest succeeds with a populated ManifestRegistry containing 'tunnel' geometry and 'static' camera registrations).",
+      "Step 4: Verify the manifest's planes keys are a subset of tunnelGeometry.slots keys: 'floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Test render manifest creation for tunnel geometry with tunnel_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'tunnel', camera 'tunnel_push_forward', duration 10 seconds.",
+      "Step 2: Include all 5 plane slots: floor, ceiling, left_wall, right_wall, end_wall — each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'tunnel_push_forward' is in tunnelGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Test render manifest creation for tunnel geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'tunnel', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 5 plane slots with test image sources.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in tunnelGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 5 tunnel geometry slots",
+    "steps": [
+      "Step 1: Create 5 solid-color test PNG images suitable for each tunnel slot: floor (brown/gray, 800x5000 elongated to match 8x50 aspect, opaque), ceiling (dark gray, 800x5000, opaque), left_wall (dark red/brick color, 5000x600 to match 50x6 aspect, opaque), right_wall (dark red/brick color, 5000x600, opaque), end_wall (bright white/light source, 800x600 to match 8x6 aspect, opaque).",
+      "Step 2: Save images to a test assets directory (e.g., test/fixtures/tuning/tunnel/).",
+      "Step 3: Verify all 5 image files exist and are valid PNGs.",
+      "Step 4: Verify all images are opaque (RGB, not RGBA) since per tunnelSlotGuidance all tunnel slots have expectsAlpha=false.",
+      "Step 5: Verify images are at least 640x360 to work with draft quality renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Tunnel geometry compatible cameras match expected set",
+    "steps": [
+      "Step 1: Import tunnelGeometry from src/scenes/geometries/tunnel.ts.",
+      "Step 2: Verify tunnelGeometry.compatible_cameras contains exactly: ['tunnel_push_forward', 'slow_push_forward', 'static', 'gentle_float'].",
+      "Step 3: Verify tunnelGeometry.default_camera is 'tunnel_push_forward'.",
+      "Step 4: Verify all three cameras being tuned in OBJ-060 (static, tunnel_push_forward, gentle_float) are present in compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "integration",
+    "description": "Render baseline test clip for tunnel + static camera using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a test manifest with tunnel geometry, static camera, 5-second duration, all 5 slots with test images.",
+      "Step 3: Create and populate ManifestRegistry with tunnel geometry registration and static camera registration.",
+      "Step 4: Create GeometryRegistry containing the tunnelGeometry.",
+      "Step 5: Create CameraPathRegistry containing the staticPreset.",
+      "Step 6: Call renderTestClip() with quality='draft', maxDuration=5, extractKeyframes=true, outputPath pointing to a temp directory.",
+      "Step 7: Verify the result contains: orchestratorResult with totalFrames = 5 * 24 = 120 (draft fps=24), renderedResolution {width:640, height:360}, quality 'draft'.",
+      "Step 8: Verify the output MP4 file exists at the specified path.",
+      "Step 9: Verify 3 keyframe PNG files exist alongside the MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "integration",
+    "description": "Render baseline test clip for tunnel + tunnel_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, tunnel_push_forward camera, 10-second duration, all 5 plane slots.",
+      "Step 2: Set up registries with tunnel geometry and tunnel_push_forward camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10, extractKeyframes=true.",
+      "Step 4: Verify the result: totalFrames = 10 * 30 = 300 (review fps=30), renderedResolution {width:1280, height:720}.",
+      "Step 5: Verify the output MP4 exists and is a valid H.264 file (check via ffprobe or file size > 0).",
+      "Step 6: Verify 3 keyframe PNGs are extracted at 25%, 50%, 75% of duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "Render baseline test clip for tunnel + gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, gentle_float camera, 15-second duration, all 5 slots.",
+      "Step 2: Set up registries with tunnel geometry and gentle_float camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=15.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 450 (15s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "integration",
+    "description": "Render tunnel without optional ceiling slot (open-top corridor)",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, static camera, 5-second duration, including only the 4 required slots: floor, left_wall, right_wall, end_wall. Omit ceiling.",
+      "Step 2: Set up registries and call renderTestClip() with quality='draft'.",
+      "Step 3: Verify the render succeeds without errors (ceiling is optional per tunnelGeometry.slots.ceiling.required === false).",
+      "Step 4: Verify the output MP4 exists and is valid.",
+      "Step 5: Extract the first keyframe and verify the scene renders — floor and walls should be visible, with no ceiling plane present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "style",
+    "description": "Tunnel + static camera: floor plane is visible in the lower portion of the frame",
+    "steps": [
+      "Step 1: Render a 2-second test clip with tunnel geometry, static camera, draft quality, with a bright red floor (#FF0000) and blue end_wall (#0000FF), gray walls.",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels in the lower third of the frame. Verify red channel values are significantly higher than in the upper portion, indicating the floor plane (at y=-3 with rotation [-PI/2,0,0]) is visible below the horizon line.",
+      "Step 4: The floor should show perspective convergence — it recedes from the camera toward the end wall, creating a trapezoidal appearance.",
+      "Step 5: Verify the frame is not entirely a single color — multiple planes (floor, walls, end_wall) should create a corridor-like composition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "style",
+    "description": "Tunnel + static camera: left and right walls are visible on respective sides",
+    "steps": [
+      "Step 1: Render a 2-second test clip with tunnel geometry, static camera, using distinctly colored walls: left_wall green (#00FF00), right_wall blue (#0000FF), floor gray, end_wall white.",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels on the left side of the frame (approximately 10-20% from left edge). Verify green channel dominance, indicating the left wall (at x=-4 with rotation [0,PI/2,0]) is visible.",
+      "Step 4: Sample pixels on the right side of the frame (approximately 80-90% from left edge). Verify blue channel dominance, indicating the right wall (at x=4 with rotation [0,-PI/2,0]) is visible.",
+      "Step 5: Verify the walls recede toward the center of the frame — the vanishing point should be near the center where the end_wall (white) is visible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "style",
+    "description": "Tunnel + static camera: end wall is visible centered at the vanishing point",
+    "steps": [
+      "Step 1: Render a 2-second test clip with tunnel geometry, static camera, using a bright white end_wall (#FFFFFF) and darker colored walls/floor/ceiling.",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels at the center of the frame. Verify the center region contains the end_wall's bright color, confirming the end wall at z=-45 is visible at the vanishing point from camera at z=5.",
+      "Step 4: The end_wall should appear as a small rectangle at the center due to perspective (at distance 50, the 8x6 end_wall subtends a small visual angle).",
+      "Step 5: Verify the end_wall is partially obscured by fog (fog near=15, far=50 — the end_wall at distance 50 should be nearly fully fogged to black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "style",
+    "description": "Tunnel + static camera: ceiling is visible in the upper portion when included",
+    "steps": [
+      "Step 1: Render a 2-second test clip with tunnel geometry, static camera, all 5 slots including ceiling. Use ceiling color yellow (#FFFF00), floor red, walls gray, end_wall white.",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels in the upper third of the frame. Verify yellow channel values are present, indicating the ceiling plane (at y=3 with rotation [PI/2,0,0]) is visible above.",
+      "Step 4: The ceiling should show perspective convergence similar to the floor, receding toward the vanishing point.",
+      "Step 5: Verify the ceiling and floor together create a corridor enclosure effect — the viewer should feel 'inside' a tunnel."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "style",
+    "description": "Tunnel + static camera: corridor creates vanishing-point convergence effect (TC-05)",
+    "steps": [
+      "Step 1: Render a 5-second test clip with tunnel geometry, static camera, all 5 slots with distinctly colored planes, review quality.",
+      "Step 2: Extract the middle keyframe (at 50% duration).",
+      "Step 3: Verify the frame shows a corridor structure: walls on left and right converging toward a central vanishing point, floor below converging toward the same point, and ceiling above converging similarly.",
+      "Step 4: The vanishing point should be approximately at the center of the frame (end_wall position [0,0,-45] viewed from camera at [0,0,5] looking at [0,0,0]).",
+      "Step 5: This validates TC-05: 'The tunnel geometry produces convincing depth' — walls visibly recede to a vanishing point even with a static camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: camera motion produces progressive forward movement into the corridor",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera at default speed, review quality.",
+      "Step 2: Extract keyframe PNGs at 25%, 50%, and 75% of duration.",
+      "Step 3: Compare the end_wall's apparent size across the three keyframes. The end_wall should appear progressively larger from the first to the last keyframe, because the camera is moving from z=5 toward z=-20 (closer to end_wall at z=-45).",
+      "Step 4: Compare the walls' apparent width — in earlier frames the walls should appear narrower (more distant perspective), in later frames the near portions of the walls should appear wider and closer.",
+      "Step 5: Verify the progression demonstrates the 'traveling through a space' effect — the defining 2.5D tunnel experience."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: walls undergo real perspective distortion receding to vanishing point (TC-05 core)",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, using grid-textured or striped wall images to make perspective distortion visible.",
+      "Step 2: Extract frames at the start (t=0, camera at [0,-0.3,5]) and near the end (t=0.9, camera near [0,~0,~-17]).",
+      "Step 3: In both frames, verify the walls show perspective convergence — lines on the wall textures should visibly converge toward the vanishing point.",
+      "Step 4: In the later frame, verify the wall perspective has changed dramatically — near portions of walls are now closer and more distorted, while the far end still converges. The camera has physically moved through the tunnel.",
+      "Step 5: This is the core TC-05 validation: the walls undergo 'real perspective distortion — converging toward the end wall' due to WebGL's native perspective projection, not flat 2D parallax."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: floor perspective foreshortening is visible during push",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, using a checkerboard or grid-textured floor image.",
+      "Step 2: Extract the first frame (t=0, camera at z=5) and a frame near the end (t~0.9).",
+      "Step 3: In the first frame, verify the floor plane shows perspective convergence — the floor recedes from beneath the camera toward the vanishing point.",
+      "Step 4: In the later frame, verify the floor texture appears different — the camera has moved forward so the near portion of floor is now different floor area, and the foreshortening angle has shifted.",
+      "Step 5: This confirms the floor's rotation [-PI/2,0,0] produces real perspective foreshortening during the forward camera push."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: subtle Y-axis rise is perceptible in the render",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, all 5 slots with distinctly colored planes.",
+      "Step 2: Extract the first frame (camera at y=-0.3) and the last frame (camera at y=0).",
+      "Step 3: Compare the relative visibility of floor vs ceiling in both frames. In the first frame, the camera is 0.3 units below center, so slightly more floor and slightly less ceiling should be visible compared to the last frame.",
+      "Step 4: The difference should be subtle — 0.3 units in a 6-unit tall corridor is only 5%. Verify the effect is present but not dramatic.",
+      "Step 5: This validates the tunnel_push_forward preset's Y-axis rise from -0.3 to 0 as described in OBJ-029."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: fog progressively fades the end wall",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, with a bright white end_wall and dark-colored floor/walls. Fog settings: color '#000000', near 15, far 50.",
+      "Step 2: Extract frames at the start (camera at z=5, end_wall distance ~50) and at 50% (camera at approximately z=-7.5, end_wall distance ~37.5).",
+      "Step 3: In the start frame, the end_wall should be nearly invisible (heavily fogged — distance 50 is at the fog far plane).",
+      "Step 4: In the mid-duration frame, the end_wall should be more visible (distance ~37.5, within fog range but not fully fogged).",
+      "Step 5: Verify the fog creates a natural depth-fading effect that enhances the tunnel's depth illusion, hiding the hard edge of the end_wall at distance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: no edge reveals on floor plane during full push",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera at speed=1.0, all 5 slots with distinctly colored images, review quality.",
+      "Step 2: Extract frames at 10% intervals (0%, 10%, 20%, ..., 90%, 100% of duration).",
+      "Step 3: For each extracted frame, verify that the floor plane (size [8,50] centered at z=-20) does not show its rectangular edge. The floor surface should extend beyond the visible frustum in all directions.",
+      "Step 4: The floor plane spans from approximately z=+5 to z=-45 (50 units deep centered at z=-20). Camera travels from z=5 to z=-20, so the floor rear edge at z=+5 should always be behind or at the camera position.",
+      "Step 5: If any frame shows the floor edge, record the frame number and the direction of the reveal for the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: no edge reveals on left and right walls during full push",
+    "steps": [
+      "Step 1: Use the same 10-second test render from test 22 (or create a new one with distinctly colored walls).",
+      "Step 2: Extract frames at regular intervals throughout the push.",
+      "Step 3: Verify the left wall plane (size [50,6] at x=-4) does not show its rectangular edges. The wall spans from approximately z=+5 to z=-45, matching the corridor depth.",
+      "Step 4: Verify the right wall plane (size [50,6] at x=4) similarly does not show edges.",
+      "Step 5: The walls should appear as continuous surfaces receding to the vanishing point — no visible rectangular boundary should be apparent in any frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: no edge reveals on ceiling plane during full push",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, including ceiling with a distinctive color.",
+      "Step 2: Extract frames at regular intervals.",
+      "Step 3: Verify the ceiling plane (size [8,50] at y=3 with rotation [PI/2,0,0]) does not show its edges during the forward push.",
+      "Step 4: The ceiling spans the same Z-range as the floor (z=+5 to z=-45), so the rear edge should stay behind the camera throughout the push.",
+      "Step 5: Document any edge reveals with frame number and direction for the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "Tunnel + gentle_float: subtle multi-axis drift is visible but does not break the corridor illusion",
+    "steps": [
+      "Step 1: Render a 15-second test clip with tunnel geometry, gentle_float camera, review quality, all 5 slots.",
+      "Step 2: Extract keyframes at 25%, 50%, and 75% of duration.",
+      "Step 3: Compare all three keyframes to the first frame (t=0). Verify that the composition shifts slightly between frames — the camera is drifting in 3 axes.",
+      "Step 4: Verify the shifts are small (the tunnel framing is similar across all keyframes — corridor structure remains intact, no dramatic changes in visible area).",
+      "Step 5: Verify no keyframe shows plane edges being revealed by the gentle drift, confirming the drift amplitude (±0.3x, ±0.2y, ±0.4z) stays safely within the tunnel cross-section (8 wide x 6 tall)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "style",
+    "description": "Tunnel + gentle_float: no edge reveals due to X-axis drift within tunnel walls",
+    "steps": [
+      "Step 1: Render a 15-second test clip with tunnel geometry, gentle_float camera at default speed, distinctly colored walls.",
+      "Step 2: The gentle_float drift is ±0.3 units on X-axis. Walls are at x=±4. Maximum camera X displacement is 0.3 units from center. Verify the camera stays well within the 8-unit wide corridor.",
+      "Step 3: Extract frames at the temporal midpoint (maximum envelope amplitude) and verify walls are visible and continuous on both sides.",
+      "Step 4: The asymmetry in wall distance (one wall at 3.7 units, other at 4.3 units from camera) should be imperceptible.",
+      "Step 5: Verify no wall edge reveals — the 50-unit deep, 6-unit tall wall planes fully cover the visible frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "style",
+    "description": "Tunnel + gentle_float: Y-axis drift does not reveal floor or ceiling edges",
+    "steps": [
+      "Step 1: The gentle_float drift is ±0.2 units on Y-axis. Floor at y=-3, ceiling at y=3. Camera default at y=0.",
+      "Step 2: Render a 15-second test clip with tunnel geometry, gentle_float, all 5 slots.",
+      "Step 3: At maximum Y drift (camera at y=0.2 or y=-0.2), the camera is still 2.8 units from the nearest horizontal surface.",
+      "Step 4: Extract frames near the midpoint where Y drift peaks and verify floor and ceiling planes remain visible without edge reveals.",
+      "Step 5: Verify the Y drift produces a subtle vertical wobble in the corridor perspective — visible but not nauseating."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "style",
+    "description": "Tunnel + gentle_float: Z-axis drift does not reveal corridor rear edges",
+    "steps": [
+      "Step 1: The gentle_float drift is ±0.4 units on Z-axis centered on z=5. Corridor planes extend from approximately z=+5 to z=-45.",
+      "Step 2: At maximum Z drift backward (z=5.4), the camera is 0.4 units behind the corridor planes' rear edge (at z=+5). This is a potential edge reveal risk.",
+      "Step 3: Render a 15-second test clip and extract frames at the temporal midpoint.",
+      "Step 4: Verify whether the 0.4-unit backward drift beyond the plane rear edges causes visible edge reveals. Given that the planes extend to exactly z=+5 and the camera can drift to z=5.4, the rear edges of floor/walls/ceiling may be slightly visible.",
+      "Step 5: Document the finding: if edge reveals occur, this is a tuning issue — either the gentle_float Z amplitude should be reduced for tunnel compatibility, or the tunnel corridor planes should be extended 1 unit further behind the camera (to z=+6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Tunnel + tunnel_push_forward with speed=1.5: verify camera stays within safe bounds",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, tunnel_push_forward camera, camera_params {speed: 1.5}, duration 10 seconds.",
+      "Step 2: At speed=1.5, the camera travels from z=5 to z=5-(25*1.5)=z=-32.5. This is 12.5 units from the end wall at z=-45.",
+      "Step 3: Render a test clip with quality='draft'.",
+      "Step 4: Verify the render completes without errors.",
+      "Step 5: Extract the last frame and verify the end wall is visible and the scene looks reasonable — the camera is deep in the tunnel but not uncomfortably close to the terminus."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Tunnel + tunnel_push_forward with speed=0.5: conservative push still demonstrates depth",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, tunnel_push_forward camera, camera_params {speed: 0.5}, duration 10 seconds.",
+      "Step 2: At speed=0.5, the camera travels from z=5 to z=5-(25*0.5)=z=-7.5. Only 12.5 units of forward travel.",
+      "Step 3: Render a test clip and extract first and last keyframes.",
+      "Step 4: Verify the end_wall grows slightly between first and last frames (camera moved forward 12.5 units toward it).",
+      "Step 5: Verify the corridor perspective still reads as a tunnel — even at half speed, the forward push should demonstrate the vanishing-point convergence effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Tunnel + tunnel_push_forward with ease_in_out easing override",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, tunnel_push_forward camera, camera_params {easing: 'ease_in_out'}.",
+      "Step 2: Render a 10-second test clip with review quality.",
+      "Step 3: Extract keyframes at 25%, 50%, 75% of duration.",
+      "Step 4: Verify the render succeeds and the camera follows the ease_in_out timing curve instead of the default ease_in_out_cubic.",
+      "Step 5: Compare to a render with default easing — the mid-point frame should show a different camera Z position (ease_in_out vs ease_in_out_cubic have different midpoint values)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "style",
+    "description": "Tunnel with all 5 slots creates enclosed corridor feel — holistic visual assessment",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, all 5 slots (floor, ceiling, left_wall, right_wall, end_wall) with appropriately themed solid colors or simple textures.",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Assess the 25% keyframe: does the scene read as a corridor? Are floor and ceiling visible? Do walls converge to a center point? Is the end_wall dimly visible through fog?",
+      "Step 4: Assess the 50% keyframe: has the camera moved noticeably into the corridor? Is the perspective shift apparent?",
+      "Step 5: Assess the 75% keyframe: does the corridor feel closer and more intimate? Is the end_wall becoming more visible through reduced fog distance?",
+      "Step 6: Overall: does the 3-keyframe sequence convey 'traveling through a space'? This is the holistic TC-05 validation.",
+      "Step 7: Document observations for the Director Agent critique (or for the human reviewer if no Director is available)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "style",
+    "description": "Tunnel without ceiling creates open-air corridor feel",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera, only 4 required slots (no ceiling).",
+      "Step 2: Extract keyframes at 25% and 75%.",
+      "Step 3: Verify the upper portion of the frame shows the clear color (black by default) where the ceiling would be, creating an open-top corridor or canyon-like feel.",
+      "Step 4: Verify the floor and walls still create convergence toward the end wall — the corridor effect works without ceiling.",
+      "Step 5: Document whether the open-top variant is visually compelling or whether it looks broken without ceiling."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Tuning log round tracking: add round 1 with Director critique fields",
+    "steps": [
+      "Step 1: Load the existing tuning-log.json with round 0.",
+      "Step 2: Add a round 1 entry with: round=1, rendered_at=current ISO timestamp, render_path pointing to the new render, quality='review', render_duration_seconds of the actual render.",
+      "Step 3: Set director_critique to a Visual Critique markdown string following the template from OBJ-058 (including all required sections: Overall Impression, Timestamped Observations, Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks, Things That Work Well, Convergence Assessment).",
+      "Step 4: Set priority_1_count to the number of P1 issues identified.",
+      "Step 5: Set hitl_disposition to one of: 'approved', 'modified', 'rejected', or 'overridden'.",
+      "Step 6: Set approved_feedback to the feedback that will be passed to the Code Agent (same as critique if approved, modified version if modified, null if rejected).",
+      "Step 7: Validate the updated tuning-log.json against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Budget-counted rounds exclude round 0 and rejected dispositions",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a rounds array with: round 0 (baseline, all nulls), round 1 (approved), round 2 (rejected), round 3 (modified).",
+      "Step 3: Call countBudgetRounds(rounds). Verify it returns 2 (rounds 1 and 3 count; round 0 and round 2 do not count).",
+      "Step 4: Verify round 0 is excluded because round === 0.",
+      "Step 5: Verify round 2 is excluded because hitl_disposition === 'rejected'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Convergence criteria: zero P1 issues in latest critique allows convergence",
+    "steps": [
+      "Step 1: Create a tuning log with rounds: 0 (baseline), 1 (P1 count=2, approved), 2 (P1 count=0, approved).",
+      "Step 2: Verify that the latest round (round 2) has priority_1_count === 0.",
+      "Step 3: This satisfies seed Section 10.7 criterion 1: 'Director Agent's most recent critique contains no Priority 1 issues.'",
+      "Step 4: Verify that earlier rounds with P1 > 0 do not prevent convergence — only the latest round matters."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Convergence: human sign-off marks visual_status as tuned in meta.json",
+    "steps": [
+      "Step 1: After reaching zero P1 issues in the latest round, update tuning-log.json with status='converged'.",
+      "Step 2: Update the OBJ-060 meta.json with visual_status='tuned' and tuning_rounds set to the count of budget-counted rounds.",
+      "Step 3: Verify visual_status changed from 'needs_tuning' (or 'in_progress') to 'tuned'.",
+      "Step 4: Verify tuning_rounds is a positive integer <= 5 (per TC-15 convergence budget).",
+      "Step 5: This satisfies seed Section 10.7 criteria 2 and 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Visual Critique template compliance for tunnel geometry: all required sections present",
+    "steps": [
+      "Step 1: Write a Director Visual Critique for the tunnel geometry following the OBJ-058 template.",
+      "Step 2: Verify the critique contains the header '# Visual Critique — tunnel'.",
+      "Step 3: Verify it contains 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL'.",
+      "Step 4: Verify it contains all required sections: 'Overall Impression', 'Timestamped Observations', 'Edge Reveals', 'Depth and Separation', 'Motion Feel', 'Priority Tweaks', 'Things That Work Well', 'Convergence Assessment'.",
+      "Step 5: Verify each Timestamped Observation entry includes a timestamp range (e.g., '00:02 – 00:05').",
+      "Step 6: Verify the Priority Tweaks use P1/P2 labels and directional deltas (not absolute coordinate values)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Director critique uses directional deltas, never absolute values — AP-09 compliance",
+    "steps": [
+      "Step 1: Review any Director critique stored in the tuning log.",
+      "Step 2: Verify the critique does NOT contain raw coordinate values like 'set z=-45' or 'change position to [0,0,-20]'.",
+      "Step 3: Verify the critique uses directional language: 'push further back', 'needs more ease-in', 'widen the corridor', 'increase fog near distance'.",
+      "Step 4: Verify the critique does NOT prescribe Bezier control points, easing function names, or specific parameter values.",
+      "Step 5: This enforces seed Section 10.4 guideline 2 and AP-09."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "HITL circuit breaker: Code Agent only receives human-approved feedback",
+    "steps": [
+      "Step 1: For any round >= 1 in the tuning log, verify that changes_made references only the approved_feedback field, not the raw director_critique.",
+      "Step 2: If hitl_disposition is 'approved', verify approved_feedback equals director_critique.",
+      "Step 3: If hitl_disposition is 'modified', verify approved_feedback differs from director_critique (human made edits).",
+      "Step 4: If hitl_disposition is 'rejected', verify approved_feedback is null and changes_made is null.",
+      "Step 5: If hitl_disposition is 'overridden', verify approved_feedback is different from director_critique and represents the human's own notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Convergence budget: escalation when exceeding 5 rounds",
+    "steps": [
+      "Step 1: Create a tuning log with 6 budget-counted rounds (rounds 1 through 6, all with disposition 'approved', each with priority_1_count > 0 except possibly the last).",
+      "Step 2: Verify countBudgetRounds returns 6, exceeding the 5-round budget.",
+      "Step 3: Verify the escalation protocol is documented: the tuning log status should be set to 'abandoned' if convergence is not reached.",
+      "Step 4: Verify meta.json includes a note about exceeding the convergence budget.",
+      "Step 5: Verify the human is given three options: allow additional rounds with new budget, restructure the preset, or accept with caveat."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Tunnel geometry test manifests use only slot names — no XYZ coordinates (TC-04)",
+    "steps": [
+      "Step 1: Review all test manifests created for tunnel tuning.",
+      "Step 2: Verify none of the manifests contain position_override or rotation_override fields — all planes use the geometry's default positions.",
+      "Step 3: Verify the manifests only specify geometry name ('tunnel'), camera name, and plane slot names (floor, ceiling, left_wall, right_wall, end_wall) with image src paths.",
+      "Step 4: This validates TC-04: an LLM can produce a valid manifest using only geometry names and plane slot keys, without ever specifying XYZ coordinates."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Tunnel renders are deterministic: same manifest produces visually identical output (TC-06)",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry, tunnel_push_forward camera, 3-second duration, all 5 slots.",
+      "Step 2: Render the manifest twice using renderTestClip() with quality='draft', same output paths (different filenames).",
+      "Step 3: Compare the two output MP4 files. Verify they have identical file sizes or, if using frame checksums, identical frame-by-frame content.",
+      "Step 4: This validates TC-06: the virtualized clock produces deterministic output — same manifest + same images produce visually identical renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: ease_in_out_cubic easing feels more cinematic than linear",
+    "steps": [
+      "Step 1: Render two 10-second test clips with tunnel geometry, tunnel_push_forward camera: one with default easing (ease_in_out_cubic) and one with camera_params {easing: 'linear'}.",
+      "Step 2: Extract keyframes at 25%, 50%, 75% from both renders.",
+      "Step 3: Compare the 25% keyframes: the ease_in_out_cubic version should show less forward progress (camera accelerates slowly), while the linear version should show 25% of total travel.",
+      "Step 4: Compare the 50% keyframes: both should be near the midpoint but the eased version may differ slightly.",
+      "Step 5: The ease_in_out_cubic render should feel smoother and more cinematic (gradual start and stop), while the linear render should feel mechanical (uniform speed). This contributes to TC-09 validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Tunnel fog settings create atmospheric depth: near objects crisp, far objects faded",
+    "steps": [
+      "Step 1: Render a test clip with tunnel geometry, static camera, all 5 slots with high-contrast colors. Fog: color '#000000', near 15, far 50.",
+      "Step 2: Extract the middle keyframe.",
+      "Step 3: Verify near-camera portions of floor and walls (within 15 units of camera) appear at full color saturation.",
+      "Step 4: Verify distant portions of floor and walls (beyond 30 units from camera) appear noticeably darker/faded toward black.",
+      "Step 5: Verify the end_wall (at distance ~50) is heavily faded, appearing as a dim shape rather than a bright flat rectangle. The fog masks the end_wall's hard edges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Tunnel with same image for left and right walls produces symmetric corridor",
+    "steps": [
+      "Step 1: Create a test manifest where left_wall and right_wall reference the same image file.",
+      "Step 2: Render a test clip with tunnel geometry, static camera.",
+      "Step 3: Extract the first keyframe and verify the corridor appears symmetric — both walls show similar texture/color.",
+      "Step 4: Note that the right wall's rotation [0,-PI/2,0] mirrors the left wall's [0,PI/2,0], so the texture may appear horizontally mirrored. Verify this is visually acceptable.",
+      "Step 5: This validates tunnelSlotGuidance's note: 'Often the same image is used for both walls to create a symmetrical corridor.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Test render uses resolveQualityDimensions for landscape tunnel manifest",
+    "steps": [
+      "Step 1: Import resolveQualityDimensions from src/tools/test-render.ts.",
+      "Step 2: Call resolveQualityDimensions('review', 1920, 1080) for a standard landscape tunnel manifest.",
+      "Step 3: Verify it returns { width: 1280, height: 720, crf: 23, fps: 30 }.",
+      "Step 4: Verify the tunnel geometry's preferred_aspect is 'landscape', confirming the landscape resolution is appropriate.",
+      "Step 5: Verify the rendered output actually has 1280x720 resolution via ffprobe or the TestRenderResult.renderedResolution field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Keyframe extraction produces 3 PNGs at correct temporal positions",
+    "steps": [
+      "Step 1: Render a 10-second tunnel test clip with extractKeyframes=true.",
+      "Step 2: Verify 3 keyframe PNG files exist in the output directory.",
+      "Step 3: Verify the files are named with suffixes _025.png, _050.png, _075.png (at 25%, 50%, 75% of duration).",
+      "Step 4: Verify each PNG is a valid image file (non-zero size, valid PNG header).",
+      "Step 5: Verify the keyframes show different camera positions — the 25% frame should show a wider view than the 75% frame (tunnel_push_forward moves the camera deeper into the corridor)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "style",
+    "description": "Tunnel cross-section proportions (8 wide x 6 tall) read correctly at FOV 50 degrees",
+    "steps": [
+      "Step 1: Render a test clip with tunnel geometry, static camera, all 5 slots with distinct colors.",
+      "Step 2: Extract the first frame. At camera position [0,0,5] with FOV=50 and 16:9 aspect, the visible area at the near portions of the corridor (z=0, distance 5) is approximately: height = 2*5*tan(25) = 4.66 units, width = 4.66 * 1.778 = 8.29 units.",
+      "Step 3: The tunnel is 8 units wide and 6 units tall. At distance 5, the 8-unit width almost exactly matches the 8.29-unit visible width, meaning the walls should be very close to the frame edges at the near point.",
+      "Step 4: Verify the walls are visible on both sides and fill a substantial portion of the frame width — not too narrow (lost in space) and not clipping outside the frame.",
+      "Step 5: Verify the floor and ceiling are visible — the 6-unit height exceeds the 4.66-unit visible height at distance 5, so they extend beyond the frame vertically at the near point. This is expected and correct."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "style",
+    "description": "Tunnel + tunnel_push_forward: camera lookAt anchored at end wall creates stable vanishing point",
+    "steps": [
+      "Step 1: Render a 10-second test clip with tunnel geometry, tunnel_push_forward camera. The lookAt target is fixed at [0,0,-45] per OBJ-029.",
+      "Step 2: Extract keyframes at 10%, 50%, and 90% of duration.",
+      "Step 3: In all three keyframes, verify the vanishing point (where walls converge) remains approximately at the center of the frame. Since lookAt is fixed, the camera always looks toward the same point.",
+      "Step 4: The vanishing point should be stable across the sequence — it should not drift left/right/up/down as the camera moves forward.",
+      "Step 5: This validates that the tunnel_push_forward preset's fixed lookAt at [0,0,-45] produces a stable, centered vanishing point throughout the push."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Tunnel geometry registered correctly and accessible via getGeometry('tunnel')",
+    "steps": [
+      "Step 1: Import getGeometry from src/scenes/geometries/registry (or the barrel export).",
+      "Step 2: Call getGeometry('tunnel') and verify it returns the tunnelGeometry object.",
+      "Step 3: Verify the returned geometry has name='tunnel', 5 slots, fog defined, and compatible_cameras containing 'tunnel_push_forward', 'static', 'gentle_float'.",
+      "Step 4: Verify the geometry object is frozen (Object.isFrozen returns true or mutations throw TypeError)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Camera presets used in tunnel tuning are registered and accessible",
+    "steps": [
+      "Step 1: Verify staticPreset is accessible from the camera registry under key 'static'.",
+      "Step 2: Verify tunnelPushForward is accessible under key 'tunnel_push_forward'.",
+      "Step 3: Verify gentleFloat is accessible under key 'gentle_float'.",
+      "Step 4: Verify each preset's evaluate() function is callable and returns valid CameraFrameState objects.",
+      "Step 5: Verify each preset's compatibleGeometries includes 'tunnel'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Tuning log Zod schema validates correct tunnel tuning log structure",
+    "steps": [
+      "Step 1: Import TuningLogSchema from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a valid tunnel tuning log object with objective_id='OBJ-060', target='tunnel', camera_paths=['static','tunnel_push_forward','gentle_float'], status='in_progress', rounds=[round 0 baseline].",
+      "Step 3: Parse with TuningLogSchema.parse(). Verify it succeeds without errors.",
+      "Step 4: Create an invalid tuning log (e.g., missing objective_id, invalid status value). Parse with TuningLogSchema.safeParse(). Verify it returns success=false with validation errors.",
+      "Step 5: Verify the schema enforces all required fields per OBJ-058's TuningLog interface."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Tunnel render with maxDuration truncation produces valid short clip",
+    "steps": [
+      "Step 1: Create a tunnel test manifest with 30-second duration.",
+      "Step 2: Call renderTestClip() with maxDuration=5 to truncate to 5 seconds.",
+      "Step 3: Verify the result.renderedDurationSeconds is <= 5.",
+      "Step 4: Verify the output MP4 is approximately 5 seconds long.",
+      "Step 5: Verify transitions are properly handled — transition_out should be stripped from the truncated scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Tunnel render with scene isolation renders only the tunnel scene",
+    "steps": [
+      "Step 1: Create a multi-scene manifest with a stage scene followed by a tunnel scene (scene_002).",
+      "Step 2: Call renderTestClip() with isolateScene='scene_002'.",
+      "Step 3: Verify only the tunnel scene is rendered — result.renderedSceneIds should contain only 'scene_002'.",
+      "Step 4: Verify the output shows tunnel corridor structure, not the stage backdrop.",
+      "Step 5: Verify the isolated scene's start_time is reset to 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "Tunnel corridor seams: wall-floor and wall-ceiling joints appear clean",
+    "steps": [
+      "Step 1: Render a test clip with tunnel geometry, static camera, all 5 slots with high-contrast colors (e.g., red floor, green walls, blue ceiling).",
+      "Step 2: Extract a frame and examine the junction areas where floor meets walls and walls meet ceiling.",
+      "Step 3: Verify the joints are clean — no visible gaps, no z-fighting artifacts, no overlapping misalignment.",
+      "Step 4: Per OBJ-019 D11, walls have renderOrder=1, floor/ceiling at renderOrder=0 — walls should draw on top at seam areas to prevent z-fighting.",
+      "Step 5: Document any seam artifacts for the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "Tunnel end_wall size matches cross-section: no gaps at wall/floor/ceiling terminus",
+    "steps": [
+      "Step 1: Render a test clip with tunnel geometry, tunnel_push_forward camera at speed=0.5 (conservative push, camera ends at z=-7.5), distinctly colored planes.",
+      "Step 2: Extract the last keyframe where the camera has moved forward, making the end_wall more visible.",
+      "Step 3: Verify the end_wall (8 wide x 6 tall at z=-45) fills the space between the wall/floor/ceiling planes at the far end — no visible gaps between the corridor surfaces and the end wall.",
+      "Step 4: The end_wall size [8,6] matches the tunnel cross-section (walls at x=±4 = 8 units wide, floor/ceiling at y=±3 = 6 units tall). Per OBJ-019 AC-12.",
+      "Step 5: If gaps are visible (especially at corners where three planes meet), document for the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Test render audio stripping: tunnel renders are visual-only per OBJ-058 D11",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry that includes a composition.audio field pointing to a test WAV file.",
+      "Step 2: Call renderTestClip() with the manifest.",
+      "Step 3: Verify the render succeeds (audio does not cause errors).",
+      "Step 4: Verify the output MP4 has no audio stream (renderTestClip strips audio per D11). Check via ffprobe or the result object.",
+      "Step 5: Verify the original manifest object is not mutated — composition.audio should still be present in the original."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "TC-16 framework: round 0 preset snapshot enables blind-vs-tuned comparison",
+    "steps": [
+      "Step 1: Verify the round 0 entry in tuning-log.json has a non-null preset_snapshot.",
+      "Step 2: Verify the preset_snapshot contains enough data to reconstruct the pre-tuning geometry: all 5 slot positions, rotations, sizes, and fog configuration.",
+      "Step 3: After tuning is complete, verify the final (tuned) geometry parameters differ from the round 0 snapshot in at least some values (if any changes were made during tuning).",
+      "Step 4: Verify both the baseline snapshot and the final tuned parameters can be used to create valid test manifests for the TC-16 paired comparison render.",
+      "Step 5: The human evaluator rates both on a 1-5 cinematic quality scale. TC-16 passes if the tuned version scores higher."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "TC-15 measurement: tunnel geometry converges within 5 budget-counted rounds",
+    "steps": [
+      "Step 1: After all tuning rounds are complete, read the tuning-log.json for OBJ-060.",
+      "Step 2: Count the budget-counted rounds using countBudgetRounds() — this excludes round 0 and rejected dispositions.",
+      "Step 3: Verify the count is <= 5.",
+      "Step 4: Verify the final round has priority_1_count === 0 (convergence criterion).",
+      "Step 5: Verify the tuning log status is 'converged' and meta.json visual_status is 'tuned'.",
+      "Step 6: This validates TC-15 for the tunnel geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "All three tunnel-compatible cameras produce valid renders without errors",
+    "steps": [
+      "Step 1: Render a test clip with tunnel geometry + static camera. Verify success.",
+      "Step 2: Render a test clip with tunnel geometry + tunnel_push_forward camera. Verify success.",
+      "Step 3: Render a test clip with tunnel geometry + gentle_float camera. Verify success.",
+      "Step 4: Verify all three renders produce valid MP4 files with correct resolution.",
+      "Step 5: Verify no OrchestratorError is thrown for any of the three camera paths.",
+      "Step 6: This confirms the tunnel geometry works correctly with all cameras being tuned in OBJ-060."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "style",
+    "description": "Tunnel renders demonstrate distinguishable camera behaviors across all three paths",
+    "steps": [
+      "Step 1: Render three 10-second test clips with tunnel geometry, one for each camera: static, tunnel_push_forward, gentle_float.",
+      "Step 2: Extract the 50% keyframe from each render.",
+      "Step 3: The static keyframe should be identical to the first frame (no motion).",
+      "Step 4: The tunnel_push_forward keyframe should show the camera significantly deeper in the corridor compared to the static keyframe.",
+      "Step 5: The gentle_float keyframe should show a subtle shift from the static position but not a dramatic forward push.",
+      "Step 6: Verify the three keyframes are visually distinguishable, confirming each camera path produces a distinct visual result."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Tunnel with incompatible camera is rejected by manifest validation",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry and camera 'lateral_track_left' (not in tunnel's compatible_cameras).",
+      "Step 2: Attempt to validate the manifest against a registry that includes both 'tunnel' geometry and 'lateral_track_left' camera.",
+      "Step 3: Verify manifest validation fails with an error about incompatible camera for the tunnel geometry.",
+      "Step 4: Verify the error message names the incompatible camera and lists the compatible options.",
+      "Step 5: This confirms the geometry-camera compatibility check prevents unsafe combinations per OBJ-019 D8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Tunnel with missing required slot (floor omitted) is rejected",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry that omits the floor slot (only provides ceiling, left_wall, right_wall, end_wall).",
+      "Step 2: Validate the manifest against the registry.",
+      "Step 3: Verify validation fails with an error about missing required slot 'floor'.",
+      "Step 4: Verify the error is caught during manifest validation (before rendering), enforcing C-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Tunnel with extra unknown slot is rejected",
+    "steps": [
+      "Step 1: Create a test manifest with tunnel geometry that includes all 5 valid slots plus an extra 'subject' slot not defined in the tunnel geometry.",
+      "Step 2: Validate the manifest.",
+      "Step 3: Verify validation fails with an error: 'Plane subject is not a valid slot for geometry tunnel'.",
+      "Step 4: Per OBJ-019 edge cases: unknown plane keys should be caught by manifest validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Tuning changes are committed with descriptive messages referencing round number",
+    "steps": [
+      "Step 1: After each tuning round where changes are made, verify the changes_made field in the tuning log is populated.",
+      "Step 2: Verify changes_made describes what was adjusted (e.g., 'Increased corridor depth by moving end_wall from z=-45 to z=-50', 'Reduced fog near from 15 to 12 for more visible distant surfaces').",
+      "Step 3: Verify the changes reference the round number and the feedback that prompted them.",
+      "Step 4: This satisfies seed Section 10.7 criterion 3: 'Code Agent has committed tuned parameters with a descriptive message.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Tunnel tuning preserves spatial constraints after parameter changes",
+    "steps": [
+      "Step 1: After any tuning-round parameter changes, re-verify the tunnel geometry passes validateGeometryDefinition().",
+      "Step 2: Verify floor and ceiling Y-positions remain symmetric about Y=0.",
+      "Step 3: Verify left and right wall X-positions remain symmetric about X=0.",
+      "Step 4: Verify end_wall size still matches the tunnel cross-section.",
+      "Step 5: Verify corridor planes' Z-extent still spans from at least DEFAULT_CAMERA.position[2] to end_wall.position[2].",
+      "Step 6: Verify all OBJ-019 acceptance criteria still pass — tuning changes must not break spatial validity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Final proof-quality render at 1920x1080 confirms production readiness",
+    "steps": [
+      "Step 1: After tuning converges, render a final proof-quality test clip: tunnel geometry, tunnel_push_forward camera, 10-second duration, quality='proof' (1920x1080, crf 20, 30fps).",
+      "Step 2: Verify the output is a valid H.264 MP4 at 1920x1080 resolution.",
+      "Step 3: Extract keyframes at 25%, 50%, 75% and verify the vanishing-point corridor effect reads correctly at full production resolution.",
+      "Step 4: Verify no edge reveals, no seam artifacts, no fog issues at this resolution.",
+      "Step 5: Verify the render completes within a reasonable time (should be faster than the 15-minute budget for 60 seconds since this is only 10 seconds).",
+      "Step 6: This final proof render is the basis for the human sign-off that marks the tunnel as 'tuned'."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1257 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module exports: orchestrator.ts exports Orchestrator class, OrchestratorConfig, OrchestratorResult, OrchestratorError, RenderProgress, OrchestratorErrorCode, and renderFromFile",
+    "steps": [
+      "Step 1: Import from 'src/engine/orchestrator.ts' (or its compiled output).",
+      "Step 2: Verify 'Orchestrator' is exported and is a class (typeof === 'function', has prototype).",
+      "Step 3: Verify 'OrchestratorError' is exported and is a class extending Error.",
+      "Step 4: Verify 'renderFromFile' is exported and is a function.",
+      "Step 5: Verify the module also exports the types OrchestratorConfig, OrchestratorResult, RenderProgress, OrchestratorErrorCode (verify via TypeScript compilation, not runtime)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: orchestrator.ts is at src/engine/orchestrator.ts per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/orchestrator.ts.",
+      "Step 2: Verify the file is not empty (has substantial implementation code, not just 'export {}')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "OrchestratorError class has code, frame, cause, and validationErrors properties",
+    "steps": [
+      "Step 1: Create new OrchestratorError('MANIFEST_INVALID', 'test error', { frame: 5, cause: new Error('inner'), validationErrors: [{ path: '', code: 'SCHEMA_VALIDATION', message: 'bad', severity: 'error' }] }).",
+      "Step 2: Verify error.code === 'MANIFEST_INVALID'.",
+      "Step 3: Verify error.frame === 5.",
+      "Step 4: Verify error.cause instanceof Error and error.cause.message === 'inner'.",
+      "Step 5: Verify error.validationErrors is an array with one element.",
+      "Step 6: Verify error instanceof Error is true.",
+      "Step 7: Verify error instanceof OrchestratorError is true.",
+      "Step 8: Verify error.message === 'test error'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "OrchestratorError defaults frame to -1 when not provided",
+    "steps": [
+      "Step 1: Create new OrchestratorError('RENDER_FAILED', 'no frame info').",
+      "Step 2: Verify error.frame === -1.",
+      "Step 3: Verify error.cause === undefined.",
+      "Step 4: Verify error.validationErrors === undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Validation gate (AC-01): manifest with unknown geometry throws MANIFEST_INVALID before browser launch",
+    "steps": [
+      "Step 1: Create a ManifestRegistry with createRegistry() and register a geometry named 'stage' with slots {backdrop: {required: true, description: 'bg'}} and compatibleCameras ['slow_push_forward']. Register a camera 'slow_push_forward' with compatibleGeometries ['stage'].",
+      "Step 2: Create a manifest object with version '3.0', composition {width: 320, height: 240, fps: 10}, and one scene with geometry 'nonexistent_type', camera 'slow_push_forward', planes: {backdrop: {src: './test.png'}}.",
+      "Step 3: Create an Orchestrator with this manifest, registry, empty geometryRegistry {}, empty cameraRegistry {}, and a valid outputPath.",
+      "Step 4: Call orchestrator.render() and expect it to reject.",
+      "Step 5: Verify the rejection is an OrchestratorError with code 'MANIFEST_INVALID'.",
+      "Step 6: Verify no Chromium process was spawned (render should fail fast without launching a browser)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Validation gate (AC-02): manifest missing required plane slots throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create a registry with geometry 'tunnel' having required slots: floor, left_wall, right_wall, end_wall. Register camera 'tunnel_push_forward' compatible with 'tunnel'.",
+      "Step 2: Create a manifest with one scene using geometry 'tunnel' but planes only containing {floor: {src: './f.png'}} (missing left_wall, right_wall, end_wall).",
+      "Step 3: Create Orchestrator and call render().",
+      "Step 4: Verify OrchestratorError with code 'MANIFEST_INVALID'.",
+      "Step 5: Verify no FFmpeg process was spawned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Validation gate (AC-03): OrchestratorError for MANIFEST_INVALID includes all validation errors, not just the first",
+    "steps": [
+      "Step 1: Create a manifest with two scenes: scene 1 has unknown geometry 'bad_geo', scene 2 has unknown camera 'bad_cam'.",
+      "Step 2: Create a registry with one geometry 'stage' and one camera 'static'.",
+      "Step 3: Create Orchestrator and call render().",
+      "Step 4: Catch the OrchestratorError.",
+      "Step 5: Verify error.validationErrors is an array with length >= 2 (at least one error per scene).",
+      "Step 6: Verify at least one error has code 'UNKNOWN_GEOMETRY' and at least one has code 'UNKNOWN_CAMERA'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Validation gate (AC-04): valid manifest with SCENE_ORDER_MISMATCH warning renders successfully",
+    "steps": [
+      "Step 1: Create a registry with geometry 'stage' (one required slot 'backdrop') and camera 'static' compatible with 'stage'.",
+      "Step 2: Create geometryRegistry with a full SceneGeometry 'stage' having slot 'backdrop' with position, rotation, size.",
+      "Step 3: Create cameraRegistry with a 'static' CameraPathPreset that returns a fixed camera state.",
+      "Step 4: Create a manifest with two scenes: scene_b (start_time: 1.0, duration: 0.5) listed BEFORE scene_a (start_time: 0.0, duration: 0.5) in the array. Both use geometry 'stage' and camera 'static'. Provide valid image files for plane sources.",
+      "Step 5: Create a small test image file (e.g., 2x2 PNG) at the referenced path.",
+      "Step 6: Create Orchestrator and call render().",
+      "Step 7: Verify render succeeds and returns OrchestratorResult.",
+      "Step 8: Verify result.warnings contains at least one ManifestError with code 'SCENE_ORDER_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "skipValidation: true bypasses manifest validation",
+    "steps": [
+      "Step 1: Create a clearly invalid manifest (e.g., missing 'version' field) but cast it to the expected Manifest type.",
+      "Step 2: Create Orchestrator with skipValidation: true.",
+      "Step 3: Call render(). It should NOT throw MANIFEST_INVALID (it may fail later for other reasons like missing images or geometry resolution, but not validation).",
+      "Step 4: Verify the error code, if any, is NOT 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Deterministic timing (AC-08): 30fps and 2.0s duration produces exactly 60 frames",
+    "steps": [
+      "Step 1: Create a valid single-scene manifest with composition fps=30 and scene duration=2.0 (start_time=0).",
+      "Step 2: Register matching geometry and camera. Provide a valid test image for the plane.",
+      "Step 3: Create Orchestrator and call render().",
+      "Step 4: Verify result.totalFrames === 60.",
+      "Step 5: Verify result.encoderResult.frameCount === 60."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Deterministic timing (AC-09): same manifest rendered twice produces identical totalFrames and videoDurationSeconds",
+    "steps": [
+      "Step 1: Create a valid single-scene manifest (0.5s at 10fps = 5 frames) with a test image.",
+      "Step 2: Render it once, capture result1.",
+      "Step 3: Render it again (new Orchestrator instance), capture result2.",
+      "Step 4: Verify result1.totalFrames === result2.totalFrames.",
+      "Step 5: Verify result1.videoDurationSeconds === result2.videoDurationSeconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Orchestrator never uses requestAnimationFrame (AC-10) -- frame iteration via FrameClock.frames()",
+    "steps": [
+      "Step 1: Read the source code of src/engine/orchestrator.ts.",
+      "Step 2: Verify the string 'requestAnimationFrame' does NOT appear in the file.",
+      "Step 3: Verify the code uses FrameClock (imported from frame-clock.ts) and calls its frames() method or frameToTimestamp() for iteration.",
+      "Step 4: Verify that Date.now() or performance.now() is NOT used for frame timing (only for wall-clock elapsed measurement in progress stats)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Audio mux (AC-11): manifest with audio produces MP4 with both video and audio streams",
+    "steps": [
+      "Step 1: Create a short test audio file (e.g., a 0.5s silent WAV or MP3) at a known path.",
+      "Step 2: Create a manifest with composition.audio.src pointing to the audio file, and a single scene of 0.5s.",
+      "Step 3: Render the manifest.",
+      "Step 4: Run ffprobe on the output MP4.",
+      "Step 5: Verify ffprobe reports at least 2 streams: one video (codec_type=video) and one audio (codec_type=audio)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "No audio (AC-12): manifest without composition.audio produces video-only MP4",
+    "steps": [
+      "Step 1: Create a manifest with no composition.audio field.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify result.audioResult === null.",
+      "Step 4: Run ffprobe and verify only one stream (video)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Audio mux cleanup (AC-13): temp video file is deleted after successful audio mux",
+    "steps": [
+      "Step 1: Create a manifest with audio.",
+      "Step 2: Render the manifest to outputPath '/tmp/claude/test-output.mp4'.",
+      "Step 3: After successful render, verify the temporary file '{outputPath}.tmp.video.mp4' does NOT exist on disk.",
+      "Step 4: Verify the final output file at outputPath DOES exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Image path resolution (AC-14): relative paths resolved against assetsDir",
+    "steps": [
+      "Step 1: Create a test image at '/tmp/claude/test-assets/images/bg.png'.",
+      "Step 2: Create a manifest where a plane src is './images/bg.png'.",
+      "Step 3: Create Orchestrator with assetsDir: '/tmp/claude/test-assets'.",
+      "Step 4: Render should succeed (image is found via path resolution).",
+      "Step 5: Verify the image was loaded correctly (render does not throw SCENE_SETUP_FAILED)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Pre-flight image check (AC-15): missing images cause SCENE_SETUP_FAILED before browser launch",
+    "steps": [
+      "Step 1: Create a valid manifest referencing two non-existent images: './images/missing1.png' and './images/missing2.png' in two different scenes.",
+      "Step 2: Create Orchestrator and call render().",
+      "Step 3: Verify OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 4: Verify the error message lists BOTH missing file paths, not just the first.",
+      "Step 5: Verify no browser was launched (the error occurs in pre-flight, before infrastructure launch)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Pre-flight skips protocol-prefixed paths (http, https, data URIs)",
+    "steps": [
+      "Step 1: Create a manifest with plane src set to 'https://example.com/image.png'.",
+      "Step 2: Create Orchestrator and call render(). Pre-flight should NOT throw SCENE_SETUP_FAILED for the https URL.",
+      "Step 3: The error, if any, should occur during scene setup on the page (not pre-flight). Verify the pre-flight phase completes without error for URLs.",
+      "Step 4: Similarly test that a 'data:image/png;base64,...' src passes pre-flight without filesystem check."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Scene lifecycle (AC-16): at most 2 scenes active simultaneously during a 5-scene render",
+    "steps": [
+      "Step 1: Create a manifest with 5 sequential scenes, each 0.3s, with cut transitions (no overlap).",
+      "Step 2: Instrument or mock the PageProtocol to track setupScene/teardownScene calls.",
+      "Step 3: Render the manifest.",
+      "Step 4: Verify that at no point during the render were more than 2 scenes active on the page simultaneously.",
+      "Step 5: Verify that each scene was set up before it was needed and torn down after it was no longer needed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Transition crossfade (AC-17): overlap frames rendered as multi-pass commands",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (start_time: 0, duration: 1.0, transition_out: crossfade 0.5s), scene_b (start_time: 0.5, duration: 1.0, transition_in: crossfade 0.5s). fps=10.",
+      "Step 2: Render at a small viewport (e.g., 320x240).",
+      "Step 3: Verify the total frame count accounts for the overlap (total duration is 1.5s, not 2.0s, so expect ceil(1.5*10)=15 frames).",
+      "Step 4: Verify the captured frames during the 0.5-1.0s window are visually distinct from either scene alone (transition is visible)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Transition cut (AC-18): no overlap, instant scene switch at boundary",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (start_time: 0, duration: 0.5), scene_b (start_time: 0.5, duration: 0.5). No transition_in/out specified (defaults to cut). fps=10.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify total frame count = 10 (1.0s * 10fps).",
+      "Step 4: Verify there is no overlap period — each frame is rendered with a single-pass command."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Transition dip_to_black (AC-19): frames fade through black between scenes",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (start_time: 0, duration: 1.0, transition_out: {type: 'dip_to_black', duration: 0.3}), scene_b (start_time: 1.0, duration: 1.0, transition_in: {type: 'dip_to_black', duration: 0.3}). fps=10.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: The fade-out and fade-in windows should produce frames with reduced opacity progressing toward/from black."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Gap frames (AC-20): time gap between scenes renders black frames",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (start_time: 0, duration: 0.5), scene_b (start_time: 1.0, duration: 0.5). Gap of 0.5s between them. fps=10.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify total frame count = ceil(1.5 * 10) = 15.",
+      "Step 4: Verify the orchestrator does NOT call protocol.renderFrame() for gap frames (frames 5-9).",
+      "Step 5: Verify the orchestrator explicitly clears the canvas for gap frames (calls renderer.clear() via bridge.evaluate())."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Camera state computation (D4): per-scene normalized time computed correctly",
+    "steps": [
+      "Step 1: Create a mock CameraPathPreset with an evaluate() function that records the 't' values it receives.",
+      "Step 2: Create a single scene: start_time=0, duration=1.0, fps=10 (10 frames).",
+      "Step 3: Render with this mock camera preset.",
+      "Step 4: Verify evaluate() was called 10 times.",
+      "Step 5: Verify the first call had t approximately 0.0 and the last call had t approximately 0.9 (frame 9 / 10 frames = t for frame 9 within the scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Camera offset (AC-22): camera_params.offset shifts position without affecting lookAt",
+    "steps": [
+      "Step 1: Create a mock CameraPathPreset.evaluate() that returns position [0,0,5], lookAt [0,0,0], fov 50.",
+      "Step 2: Create a manifest scene with camera_params containing offset [2, 0, 0] (if the manifest schema supports offset; if not, verify the orchestrator reads it from CameraParams type).",
+      "Step 3: Intercept the RenderFrameCommand sent to protocol.renderFrame().",
+      "Step 4: Verify the camera position in the command is [2, 0, 5] (original + offset).",
+      "Step 5: Verify the camera lookAt is still [0, 0, 0] (unchanged by offset)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Geometry slot to SlotSetup mapping (D5): position, rotation, size from geometry + scale from PlaneRef",
+    "steps": [
+      "Step 1: Create a GeometryRegistry with geometry 'test_geo' having a slot 'backdrop' at position [0,0,-30], rotation [0,0,0], size [50,28].",
+      "Step 2: Create a manifest with a scene using geometry 'test_geo' and planes: {backdrop: {src: './bg.png', scale: 2.0}}.",
+      "Step 3: Intercept the SceneSetupConfig sent to protocol.setupScene().",
+      "Step 4: Verify the slot setup has size [100, 56] (doubled by scale=2.0).",
+      "Step 5: Verify position is [0, 0, -30] and rotation is [0, 0, 0] (from geometry defaults)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "SlotSetup with position_override and rotation_override (D5)",
+    "steps": [
+      "Step 1: Create a geometry with slot 'backdrop' at default position [0,0,-30] and rotation [0,0,0].",
+      "Step 2: Create a manifest with PlaneRef having position_override: [1, 2, 3] and rotation_override: [0.1, 0.2, 0.3].",
+      "Step 3: Intercept the SceneSetupConfig sent to protocol.setupScene().",
+      "Step 4: Verify the slot setup has position [1, 2, 3] (override replaces default entirely).",
+      "Step 5: Verify the slot setup has rotation [0.1, 0.2, 0.3] (override replaces default entirely)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Per-plane opacity warning (AC-34/D18): PlaneRef with opacity < 1.0 renders at full opacity with warning",
+    "steps": [
+      "Step 1: Create a manifest with a PlaneRef having opacity: 0.5.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify the render succeeds (does not throw).",
+      "Step 4: Verify result.warnings contains at least one ManifestError about unsupported per-plane opacity.",
+      "Step 5: Verify the plane renders at full opacity (no per-slot opacity in SlotSetup)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Progress callback (AC-27): onProgress called once per frame with correct fields",
+    "steps": [
+      "Step 1: Create a manifest with 0.5s at 10fps (5 frames).",
+      "Step 2: Create an onProgress callback that records all RenderProgress objects.",
+      "Step 3: Render the manifest.",
+      "Step 4: Verify onProgress was called exactly 5 times.",
+      "Step 5: Verify frame fields increment from 0 to 4.",
+      "Step 6: Verify ratio on the last call is 1.0 (5/5).",
+      "Step 7: Verify elapsedMs is a positive number on each call.",
+      "Step 8: Verify estimatedRemainingMs is 0 on the last call.",
+      "Step 9: Verify throughputFps is a positive number.",
+      "Step 10: Verify activeSceneIds is an array of strings for each call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Cancellation via onProgress returning false (AC-28)",
+    "steps": [
+      "Step 1: Create a manifest with 1.0s at 10fps (10 frames).",
+      "Step 2: Create onProgress that returns false when frame === 2.",
+      "Step 3: Call render().",
+      "Step 4: Verify render() rejects with OrchestratorError code 'CANCELLED'.",
+      "Step 5: Verify fewer than 10 frames were written (result not available, but the error happens before completion).",
+      "Step 6: Verify all resources are cleaned up (no zombie browser process, no zombie FFmpeg process).",
+      "Step 7: Verify partial output file is deleted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Cancellation via onProgress throwing (AC-29)",
+    "steps": [
+      "Step 1: Create onProgress that throws new Error('user abort') when frame === 3.",
+      "Step 2: Call render().",
+      "Step 3: Verify render() rejects with OrchestratorError code 'CANCELLED'.",
+      "Step 4: Verify the OrchestratorError's cause is the original Error('user abort').",
+      "Step 5: Verify all resources are cleaned up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Double render throws (AC-26/D10): render() called twice on same instance",
+    "steps": [
+      "Step 1: Create an Orchestrator with a valid manifest and valid test images.",
+      "Step 2: Call render() and await its completion (success or failure).",
+      "Step 3: Call render() a second time on the same instance.",
+      "Step 4: Verify the second call throws OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 5: Verify the error message contains 'already been used'.",
+      "Step 6: Verify no new resources (browser, FFmpeg) were allocated for the second call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Geometry resolution at render start (D12): unknown geometry in geometryRegistry throws GEOMETRY_NOT_FOUND",
+    "steps": [
+      "Step 1: Create a ManifestRegistry that registers geometry 'stage' and camera 'static' (so manifest validation passes).",
+      "Step 2: Create a manifest using geometry 'stage'.",
+      "Step 3: Pass an EMPTY geometryRegistry {} (no 'stage' entry) to the Orchestrator.",
+      "Step 4: Call render().",
+      "Step 5: Verify OrchestratorError with code 'GEOMETRY_NOT_FOUND'.",
+      "Step 6: Verify the error message names the missing geometry 'stage' and the scene that requires it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Camera resolution at render start (D12): unknown camera in cameraRegistry throws CAMERA_NOT_FOUND",
+    "steps": [
+      "Step 1: Create a ManifestRegistry that registers geometry 'stage' and camera 'static' (validation passes).",
+      "Step 2: Create a manifest using camera 'static'.",
+      "Step 3: Pass an EMPTY cameraRegistry {} (no 'static' entry) to the Orchestrator.",
+      "Step 4: Call render().",
+      "Step 5: Verify OrchestratorError with code 'CAMERA_NOT_FOUND'.",
+      "Step 6: Verify the error message names the missing camera 'static' and the scene that requires it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Scene setup failure propagation (D5): protocol.setupScene returns success:false throws SCENE_SETUP_FAILED",
+    "steps": [
+      "Step 1: Mock or configure PageProtocol.setupScene() to return { success: false, sceneId: 'scene_001', slots: { floor: { status: 'error', error: 'timeout loading texture' } } }.",
+      "Step 2: Create and render a manifest with a scene that triggers this setup.",
+      "Step 3: Verify OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 4: Verify the error message includes the slot name 'floor' and the error 'timeout loading texture'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Total duration computation (D17): computed as max(start_time + duration) across scenes",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene_a (start: 0, dur: 5), scene_b (start: 3, dur: 4), scene_c (start: 6, dur: 2).",
+      "Step 2: Expected total duration = max(5, 7, 8) = 8.0 seconds.",
+      "Step 3: Render with fps=10. Verify result.totalFrames === Math.ceil(8.0 * 10) = 80.",
+      "Step 4: Verify result.videoDurationSeconds === 80 / 10 = 8.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Single-scene end-to-end (AC-05): single-scene manifest renders to valid MP4",
+    "steps": [
+      "Step 1: Create a solid-color test image (e.g., red 100x100 PNG) at a temp path.",
+      "Step 2: Register a 'test_geo' geometry with one required slot 'backdrop' at position [0,0,-10], rotation [0,0,0], size [20,11.25].",
+      "Step 3: Register a 'static' camera preset that returns fixed position [0,0,5], lookAt [0,0,0], fov 50.",
+      "Step 4: Create a manifest: version '3.0', composition {width: 320, height: 240, fps: 10}, one scene duration 0.5s with geometry 'test_geo', camera 'static', planes: {backdrop: {src: '<path to test image>'}}.",
+      "Step 5: Create Orchestrator and call render() with outputPath pointing to a temp file.",
+      "Step 6: Verify render completes successfully.",
+      "Step 7: Run ffprobe on the output file. Verify H.264 codec, 320x240 resolution, approximately 5 frames, approximately 0.5s duration.",
+      "Step 8: Verify result.encoderResult.frameCount === 5.",
+      "Step 9: Verify result.totalFrames === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Multi-scene with different geometries (AC-06): 3 scenes render to valid MP4",
+    "steps": [
+      "Step 1: Create two geometries: 'geo_a' with slot 'bg' and 'geo_b' with slot 'wall'.",
+      "Step 2: Create camera 'static' compatible with both.",
+      "Step 3: Create test images for each slot.",
+      "Step 4: Create a manifest with 3 scenes: scene_1 (0-0.3s, geo_a), scene_2 (0.3-0.6s, geo_b), scene_3 (0.6-0.9s, geo_a).",
+      "Step 5: Render at 320x240, 10fps.",
+      "Step 6: Verify output MP4 is valid and has approximately 9 frames.",
+      "Step 7: Verify render completes without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Output MP4 includes movflags +faststart (AC-07)",
+    "steps": [
+      "Step 1: Render any valid single-scene manifest to MP4.",
+      "Step 2: Run 'ffprobe -v quiet -show_format <output>' on the result.",
+      "Step 3: Verify the output format is 'mov,mp4,m4a,3gp,3g2,mj2' (MP4 container).",
+      "Step 4: Verify the moov atom is at the beginning of the file (faststart moves it). This can be checked by reading the first bytes of the file and looking for 'moov' atom before 'mdat', or simply verifying ffprobe reports it correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Renderer info populated (AC-33): OrchestratorResult.rendererInfo has valid data",
+    "steps": [
+      "Step 1: Render a valid single-scene manifest.",
+      "Step 2: Verify result.rendererInfo.initialized === true.",
+      "Step 3: Verify result.rendererInfo.webglVersion is a non-empty string.",
+      "Step 4: Verify result.rendererInfo.canvasSize is [width, height] matching the composition dimensions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "renderFromFile convenience function (AC-31): valid manifest file produces same result",
+    "steps": [
+      "Step 1: Create a valid manifest JSON object and write it to a temp file.",
+      "Step 2: Create matching registries (manifest, geometry, camera).",
+      "Step 3: Call renderFromFile() with the file path, registries, and output options.",
+      "Step 4: Verify the result is an OrchestratorResult with successful render.",
+      "Step 5: Verify the output MP4 exists and is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "renderFromFile with non-existent file (AC-32): throws MANIFEST_INVALID with FILE_NOT_FOUND",
+    "steps": [
+      "Step 1: Call renderFromFile() with path '/tmp/claude/nonexistent-manifest-xyz.json'.",
+      "Step 2: Verify it throws OrchestratorError with code 'MANIFEST_INVALID'.",
+      "Step 3: Verify error.validationErrors contains an error with code 'FILE_NOT_FOUND'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Multi-scene with crossfade: frame count accounts for overlap",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (start: 0, dur: 0.5, transition_out: crossfade 0.2), scene_b (start: 0.3, dur: 0.5, transition_in: crossfade 0.2). fps=10.",
+      "Step 2: Total duration = max(0.5, 0.8) = 0.8s. Expected frames = ceil(0.8 * 10) = 8.",
+      "Step 3: Render and verify totalFrames === 8.",
+      "Step 4: Verify the output MP4 is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Audio muxing end-to-end: short WAV muxed into final MP4",
+    "steps": [
+      "Step 1: Generate a short WAV file (0.5s of silence) using FFmpeg: 'ffmpeg -f lavfi -i anullsrc=r=44100:cl=mono -t 0.5 -q:a 9 test.wav'.",
+      "Step 2: Create a manifest with composition.audio.src pointing to the WAV file, single scene 0.5s.",
+      "Step 3: Render.",
+      "Step 4: Run ffprobe on output. Verify both video and audio streams exist.",
+      "Step 5: Verify result.audioResult is not null.",
+      "Step 6: Verify temp file '{output}.tmp.video.mp4' is deleted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Cleanup on FFmpeg failure (AC-23): browser is closed when encoding fails",
+    "steps": [
+      "Step 1: Create an Orchestrator with an invalid ffmpegPath (e.g., '/nonexistent/ffmpeg').",
+      "Step 2: Provide a valid manifest with valid images.",
+      "Step 3: Call render().",
+      "Step 4: Verify OrchestratorError is thrown (either ENCODE_FAILED or similar).",
+      "Step 5: Verify no zombie Chromium processes remain (check process list or verify bridge.isLaunched === false)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Cleanup on page error (AC-24): FFmpeg aborted and browser closed on render failure",
+    "steps": [
+      "Step 1: Configure a scenario where page rendering fails (e.g., by providing a scene setup that causes protocol.renderFrame() to throw).",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 4: Verify FFmpeg process is aborted (not hanging).",
+      "Step 5: Verify browser is closed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Partial output cleanup on failure (AC-25): no corrupted MP4 left at outputPath",
+    "steps": [
+      "Step 1: Create a scenario that fails mid-render (e.g., cancel via onProgress at frame 2).",
+      "Step 2: After the error, verify the outputPath does NOT contain a file.",
+      "Step 3: Also verify any temp files (*.tmp.video.mp4) are cleaned up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Manifest is null: throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create Orchestrator with manifest: null.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Manifest is a number: throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create Orchestrator with manifest: 42.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Manifest is undefined: throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create Orchestrator with manifest: undefined.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Valid manifest but empty geometryRegistry: GEOMETRY_NOT_FOUND at preset resolution",
+    "steps": [
+      "Step 1: Create a ManifestRegistry with geometry 'stage' and camera 'static' (validation passes).",
+      "Step 2: Create a valid manifest using geometry 'stage'.",
+      "Step 3: Pass geometryRegistry: {} and valid cameraRegistry to Orchestrator.",
+      "Step 4: Call render().",
+      "Step 5: Verify OrchestratorError with code 'GEOMETRY_NOT_FOUND'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Valid manifest but empty cameraRegistry: CAMERA_NOT_FOUND at preset resolution",
+    "steps": [
+      "Step 1: Create a ManifestRegistry with geometry 'stage' and camera 'static' (validation passes).",
+      "Step 2: Create a valid manifest using camera 'static'.",
+      "Step 3: Pass valid geometryRegistry and cameraRegistry: {} to Orchestrator.",
+      "Step 4: Call render().",
+      "Step 5: Verify OrchestratorError with code 'CAMERA_NOT_FOUND'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Image path is absolute and exists: used as-is",
+    "steps": [
+      "Step 1: Create a test image at an absolute path '/tmp/claude/abs-test-image.png'.",
+      "Step 2: Create a manifest with plane src: '/tmp/claude/abs-test-image.png'.",
+      "Step 3: Create Orchestrator with assetsDir set to a DIFFERENT directory (e.g., '/tmp/claude/other/').",
+      "Step 4: Render should succeed because absolute paths bypass assetsDir resolution."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Image path is relative and assetsDir not set: resolves against process.cwd()",
+    "steps": [
+      "Step 1: Create a test image at '<cwd>/test-images/img.png'.",
+      "Step 2: Create a manifest with plane src: './test-images/img.png'.",
+      "Step 3: Create Orchestrator WITHOUT assetsDir config.",
+      "Step 4: Pre-flight should resolve against process.cwd() and find the image."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Multiple missing images across different scenes: all listed in error",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes, each referencing a different non-existent image.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError code 'SCENE_SETUP_FAILED'.",
+      "Step 4: Verify the error message mentions all 3 missing file paths with their scene IDs and slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Scenes not in start_time order: sorted internally before rendering",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes in array order [C, A, B] by start_time (C at 2.0, A at 0.0, B at 1.0).",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify the render succeeds (scenes are sorted by start_time internally).",
+      "Step 4: Verify result.warnings contains SCENE_ORDER_MISMATCH warning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Single scene with no transitions: all frames single-pass, no overlap",
+    "steps": [
+      "Step 1: Create a single-scene manifest with 0.5s at 10fps.",
+      "Step 2: Render the manifest.",
+      "Step 3: Verify result.totalFrames === 5.",
+      "Step 4: Verify render completes without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Two scenes with no overlap and no gap: cut transition at boundary",
+    "steps": [
+      "Step 1: Create manifest: scene_a (start: 0, dur: 0.5), scene_b (start: 0.5, dur: 0.5). fps=10.",
+      "Step 2: Render. Verify 10 total frames.",
+      "Step 3: Verify scene switches cleanly at the boundary frame (frame 5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Crossfade where both scenes use the same geometry: works correctly",
+    "steps": [
+      "Step 1: Create two scenes both using geometry 'stage' with crossfade transition, but different images.",
+      "Step 2: Render.",
+      "Step 3: Verify two separate scene instances are set up (different scene IDs).",
+      "Step 4: Verify the render completes without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Crossfade progress exactly 0.0: only scene A visible",
+    "steps": [
+      "Step 1: At the exact start of a crossfade overlap window, the progress should be 0.0.",
+      "Step 2: Verify the render pass for scene B has opacity 0.0 at this frame.",
+      "Step 3: Verify scene A is at full opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Crossfade progress exactly 1.0: scene B fully covers A",
+    "steps": [
+      "Step 1: At the exact end of a crossfade overlap window, the progress should be 1.0.",
+      "Step 2: Verify the render pass for scene B has opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Dip-to-black on last scene with no subsequent scene: fades to black, remaining frames are black",
+    "steps": [
+      "Step 1: Create a single-scene manifest with transition_out: {type: 'dip_to_black', duration: 0.2}, duration 0.5s, fps=10.",
+      "Step 2: Render.",
+      "Step 3: Verify the last 2 frames have the scene fading out (opacity decreasing).",
+      "Step 4: Verify render completes without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Scene with zero-length cut transition: equivalent to instant cut",
+    "steps": [
+      "Step 1: Create two scenes with transition_out: {type: 'cut', duration: 0}.",
+      "Step 2: Render.",
+      "Step 3: Verify no overlap between scenes — single pass per frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Puppeteer fails to launch: BROWSER_LAUNCH_FAILED error",
+    "steps": [
+      "Step 1: Create Orchestrator with chromiumPath set to '/nonexistent/chromium'.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'BROWSER_LAUNCH_FAILED'.",
+      "Step 4: Verify no FFmpeg process was spawned (browser must launch first)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Output directory doesn't exist: ENCODE_FAILED",
+    "steps": [
+      "Step 1: Create Orchestrator with outputPath: '/tmp/claude/nonexistent-dir/output.mp4'.",
+      "Step 2: Ensure '/tmp/claude/nonexistent-dir/' does not exist.",
+      "Step 3: Call render().",
+      "Step 4: Verify OrchestratorError (likely ENCODE_FAILED because FFmpeg can't open output).",
+      "Step 5: Verify browser is cleaned up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "skipValidation: true with a structurally valid Manifest that has geometry not in geometryRegistry",
+    "steps": [
+      "Step 1: Create a structurally valid Manifest object with geometry 'missing_geo'.",
+      "Step 2: Set skipValidation: true. Provide empty geometryRegistry.",
+      "Step 3: Call render().",
+      "Step 4: Verify error is GEOMETRY_NOT_FOUND (not MANIFEST_INVALID, since validation was skipped)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Transition computation -- crossfade at midpoint: scene A opacity 1.0, scene B opacity 0.5",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with crossfade. Overlap window from t=0.5 to t=1.0.",
+      "Step 2: At t=0.75 (midpoint of crossfade), progress p = (0.75-0.5)/(1.0-0.5) = 0.5.",
+      "Step 3: Verify the multi-pass RenderFrameCommand has: pass 1 (scene A, opacity 1.0) and pass 2 (scene B, opacity 0.5).",
+      "Step 4: This matches D13's compositing model: over-paint produces A*(1-p) + B*p."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Transition computation -- dip_to_black fade-out at progress 0.7",
+    "steps": [
+      "Step 1: Create a scene with transition_out: {type: 'dip_to_black', duration: 0.3}, duration 1.0s.",
+      "Step 2: Fade-out window: [0.7, 1.0]. At t=0.91, p_out = (0.91 - 0.7) / 0.3 = 0.7.",
+      "Step 3: Verify the render pass has opacity = 1 - 0.7 = 0.3 for the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Gap frame detection: orchestrator identifies gap frames correctly",
+    "steps": [
+      "Step 1: Create manifest: scene_a ends at t=0.5, scene_b starts at t=1.0. Gap from 0.5 to 1.0.",
+      "Step 2: At t=0.75 (in the gap), verify the orchestrator produces no RenderFrameCommand.",
+      "Step 3: Verify the canvas is cleared and the frame is captured (black frame piped to FFmpeg)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Scene lifecycle tracking: setup/teardown calls in correct order for 3 scenes with one crossfade",
+    "steps": [
+      "Step 1: Create 3-scene manifest: scene_1 (0-1s), scene_2 (0.8-1.8s, crossfade with scene_1), scene_3 (1.8-2.8s, cut).",
+      "Step 2: Track all setupScene and teardownScene calls.",
+      "Step 3: Verify scene_1 is set up before frame 0.",
+      "Step 4: Verify scene_2 is set up before the crossfade starts (before t=0.8).",
+      "Step 5: Verify scene_1 is torn down after the crossfade ends (after t=1.0).",
+      "Step 6: Verify scene_3 is set up before t=1.8.",
+      "Step 7: Verify scene_2 is torn down when no longer needed.",
+      "Step 8: Verify at no point are more than 2 scenes active."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Progress callback: activeSceneIds correctly reflects state for normal, transition, and gap frames",
+    "steps": [
+      "Step 1: Create a manifest with: scene_a (0-0.5s), gap (0.5-0.8s), scene_b (0.8-1.3s) with a crossfade transition. fps=10.",
+      "Step 2: Record all onProgress calls.",
+      "Step 3: For frames during scene_a (t < 0.5): verify activeSceneIds === ['scene_a'].",
+      "Step 4: For frames during the gap (0.5 <= t < 0.8): verify activeSceneIds === [] (empty array).",
+      "Step 5: For frames during scene_b (t >= 0.8): verify activeSceneIds contains 'scene_b'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "OrchestratorResult contains correct timing statistics",
+    "steps": [
+      "Step 1: Render a single-scene manifest (0.5s at 10fps = 5 frames).",
+      "Step 2: Verify result.totalFrames === 5.",
+      "Step 3: Verify result.renderDurationMs > 0 (positive number).",
+      "Step 4: Verify result.totalDurationMs >= result.renderDurationMs.",
+      "Step 5: Verify result.averageFrameMs approximately equals result.renderDurationMs / 5.",
+      "Step 6: Verify result.videoDurationSeconds === 0.5.",
+      "Step 7: Verify result.captureStats is a valid CaptureStats object with captureCount === 5.",
+      "Step 8: Verify result.encoderResult.frameCount === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "PageInitConfig: orchestrator passes correct width, height, and fov to protocol.initialize()",
+    "steps": [
+      "Step 1: Create a manifest with composition width=640, height=480.",
+      "Step 2: Intercept or observe the PageInitConfig passed to protocol.initialize().",
+      "Step 3: Verify width === 640 and height === 480.",
+      "Step 4: Verify fov is set (either from geometry default or camera config)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Fog config from geometry passed to SceneSetupConfig",
+    "steps": [
+      "Step 1: Create a geometry with fog: { color: '#000000', near: 10, far: 40 }.",
+      "Step 2: Create a manifest using this geometry.",
+      "Step 3: Intercept the SceneSetupConfig passed to protocol.setupScene().",
+      "Step 4: Verify fog is { color: '#000000', near: 10, far: 40 }."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Geometry with no fog: SceneSetupConfig.fog is null or undefined",
+    "steps": [
+      "Step 1: Create a geometry without a fog property.",
+      "Step 2: Intercept the SceneSetupConfig passed to protocol.setupScene().",
+      "Step 3: Verify fog is null or undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "SlotSetup.transparent and renderOrder and fogImmune passed from PlaneSlot",
+    "steps": [
+      "Step 1: Create a geometry with slot 'subject' having transparent: true, renderOrder: 5, fogImmune: true.",
+      "Step 2: Create a manifest with a plane mapped to 'subject'.",
+      "Step 3: Intercept the SlotSetup passed to protocol.setupScene().",
+      "Step 4: Verify transparent === true, renderOrder === 5, fogImmune === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Audio file missing: AUDIO_MUX_FAILED error",
+    "steps": [
+      "Step 1: Create a manifest with composition.audio.src pointing to a non-existent audio file.",
+      "Step 2: Note: audio file existence is NOT checked in pre-flight (per OQ-C). It surfaces at mux time.",
+      "Step 3: Render should succeed through the video encoding phase.",
+      "Step 4: Verify OrchestratorError with code 'AUDIO_MUX_FAILED' when audio muxing fails.",
+      "Step 5: Verify the temp video file is deleted on failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "onProgress callback returning undefined/void: does not cancel",
+    "steps": [
+      "Step 1: Create onProgress that returns undefined (no explicit return).",
+      "Step 2: Render should complete successfully without cancellation.",
+      "Step 3: Verify all frames were rendered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "onProgress callback returning true: does not cancel",
+    "steps": [
+      "Step 1: Create onProgress that returns true.",
+      "Step 2: Render should complete successfully.",
+      "Step 3: Verify all frames were rendered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Lazy scene setup: scene is not set up until its first frame",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (0-0.5s), scene_b (0.5-1.0s) with cut transition. fps=10.",
+      "Step 2: Track setupScene calls.",
+      "Step 3: Verify scene_b is NOT set up during frame 0 (it's not needed yet).",
+      "Step 4: Verify scene_b IS set up before its first frame (frame 5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Eager teardown: scene is torn down immediately after its last frame",
+    "steps": [
+      "Step 1: Create a 2-scene manifest: scene_a (0-0.5s), scene_b (0.5-1.0s). fps=10.",
+      "Step 2: Track teardownScene calls.",
+      "Step 3: Verify scene_a is torn down after frame 4 (its last frame), not held until the end.",
+      "Step 4: This frees GPU memory for scene_b."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Determinism test (TC-06): same manifest twice produces identical frame count",
+    "steps": [
+      "Step 1: Create a valid manifest with 2 scenes and a crossfade.",
+      "Step 2: Render with deterministic FFmpeg encoding (if supported).",
+      "Step 3: Record result1.totalFrames and result1.encoderResult.frameCount.",
+      "Step 4: Render the same manifest again with a new Orchestrator instance.",
+      "Step 5: Record result2.totalFrames and result2.encoderResult.frameCount.",
+      "Step 6: Verify result1.totalFrames === result2.totalFrames.",
+      "Step 7: Verify result1.encoderResult.frameCount === result2.encoderResult.frameCount."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Gap frames produce valid output: 2 scenes with gap render correct total duration",
+    "steps": [
+      "Step 1: Create manifest: scene_a (0-0.3s), scene_b (0.6-0.9s). Gap from 0.3 to 0.6. fps=10.",
+      "Step 2: Total duration = 0.9s. Expected frames = 9.",
+      "Step 3: Render and verify result.totalFrames === 9.",
+      "Step 4: Run ffprobe on output. Verify duration is approximately 0.9s.",
+      "Step 5: Verify the output MP4 is valid and playable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Cancellation cleanup: no zombie processes after onProgress cancellation",
+    "steps": [
+      "Step 1: Create a manifest with 1.0s at 10fps (10 frames).",
+      "Step 2: Create onProgress returning false at frame 3.",
+      "Step 3: Call render() and catch the CANCELLED error.",
+      "Step 4: Wait 1 second.",
+      "Step 5: Verify no orphaned Chromium or FFmpeg processes (check via process listing or bridge.isLaunched === false).",
+      "Step 6: Verify the output file does not exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "RenderFrameCommand debug metadata: frame number, fps, totalFrames passed correctly",
+    "steps": [
+      "Step 1: Create a manifest at 10fps.",
+      "Step 2: Intercept the RenderFrameCommand passed to protocol.renderFrame().",
+      "Step 3: Verify debug.frame matches the current frame number.",
+      "Step 4: Verify debug.fps matches the composition fps.",
+      "Step 5: Verify debug.totalFrames matches the total frame count."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Orchestrator uses gpu config: passes gpu flag to PuppeteerBridge",
+    "steps": [
+      "Step 1: Create Orchestrator with gpu: false (default).",
+      "Step 2: Verify the PuppeteerBridge is created/launched with gpu: false.",
+      "Step 3: Create another Orchestrator with gpu: true.",
+      "Step 4: Verify the PuppeteerBridge is created/launched with gpu: true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Orchestrator uses captureStrategy config: passes to FrameCapture",
+    "steps": [
+      "Step 1: Create Orchestrator with captureStrategy: 'canvas-png'.",
+      "Step 2: Verify the FrameCapture is created with strategy: 'canvas-png'.",
+      "Step 3: Default should be 'viewport-png' when not specified."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Orchestrator uses encodingPreset and crf config: passes to FFmpegEncoder",
+    "steps": [
+      "Step 1: Create Orchestrator with encodingPreset: 'fast', crf: 18.",
+      "Step 2: Verify the FFmpegEncoder is created with preset: 'fast' and crf: 18.",
+      "Step 3: Render and verify the output is valid (FFmpeg accepts these parameters)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Debug mode: console forwarding enabled when debug: true",
+    "steps": [
+      "Step 1: Create Orchestrator with debug: true.",
+      "Step 2: Verify the PuppeteerBridge is launched with debug: true (which enables console forwarding)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "First scene has crossfade transition_in: validation should catch CROSSFADE_NO_ADJACENT",
+    "steps": [
+      "Step 1: Create a single-scene manifest with transition_in: {type: 'crossfade', duration: 0.5}.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'MANIFEST_INVALID'.",
+      "Step 4: Verify validationErrors contains CROSSFADE_NO_ADJACENT."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "Last scene has crossfade transition_out: validation should catch CROSSFADE_NO_ADJACENT",
+    "steps": [
+      "Step 1: Create a 2-scene manifest where the last scene has transition_out: {type: 'crossfade', duration: 0.5}.",
+      "Step 2: Call render().",
+      "Step 3: Verify OrchestratorError with code 'MANIFEST_INVALID'.",
+      "Step 4: Verify validationErrors contains CROSSFADE_NO_ADJACENT."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Scene textureSrc: resolved file path converted for page consumption",
+    "steps": [
+      "Step 1: Create a test image at '/tmp/claude/test-scene-tex.png'.",
+      "Step 2: Create manifest with plane src: '/tmp/claude/test-scene-tex.png' (absolute path).",
+      "Step 3: Intercept SlotSetup passed to setupScene().",
+      "Step 4: Verify textureSrc contains the resolved path (as file:// URL or absolute path)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "FrameClock creation: manifest fps and total duration correctly create FrameClock",
+    "steps": [
+      "Step 1: Create a manifest with fps=24 and scenes totaling 5.0s.",
+      "Step 2: The orchestrator should create FrameClock.fromDuration(24, 5.0).",
+      "Step 3: Verify result.totalFrames === Math.ceil(5.0 * 24) = 120."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Portrait mode (9:16): 1080x1920 renders correctly",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1080, height=1920 (portrait 9:16).",
+      "Step 2: Register geometry with appropriately sized slots.",
+      "Step 3: Render at a small scale (e.g., 108x192 for speed).",
+      "Step 4: Run ffprobe and verify the output has the correct portrait dimensions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "integration",
+    "description": "Software WebGL rendering (C-11): renders correctly without GPU",
+    "steps": [
+      "Step 1: Create Orchestrator with gpu: false (default).",
+      "Step 2: Render a valid manifest.",
+      "Step 3: Verify render completes successfully.",
+      "Step 4: Verify result.rendererInfo indicates software rendering (e.g., gpuRenderer contains 'SwiftShader' or similar)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "Resource cleanup order on failure: encoder abort, protocol dispose, bridge close",
+    "steps": [
+      "Step 1: Create a scenario where render fails mid-frame (e.g., page error during renderFrame).",
+      "Step 2: Track the order of cleanup calls: encoder.abort(), protocol.dispose(), bridge.close().",
+      "Step 3: Verify they are called in that order (encoder first, then protocol, then bridge).",
+      "Step 4: Verify all cleanup calls complete without throwing (idempotent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "Orchestrator wraps original errors as cause in OrchestratorError",
+    "steps": [
+      "Step 1: Create a scenario where an internal component throws a specific error.",
+      "Step 2: Catch the OrchestratorError.",
+      "Step 3: Verify error.cause is the original error (or at least contains its message)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "integration",
+    "description": "End-to-end: 3-scene video with crossfade and dip_to_black renders valid MP4",
+    "steps": [
+      "Step 1: Create test images for 3 scenes (different solid colors).",
+      "Step 2: Create a geometry 'simple_bg' with one slot 'backdrop'.",
+      "Step 3: Create a camera 'static' that returns a fixed state.",
+      "Step 4: Create manifest: scene_1 (0-1.0s, transition_out: crossfade 0.3), scene_2 (0.7-2.0s, transition_in: crossfade 0.3, transition_out: dip_to_black 0.3), scene_3 (2.0-3.0s, transition_in: dip_to_black 0.3). fps=10.",
+      "Step 5: Render at 320x240.",
+      "Step 6: Verify output is a valid MP4 via ffprobe.",
+      "Step 7: Verify total frame count matches expected composition duration.",
+      "Step 8: Verify result.captureStats.captureCount equals result.totalFrames.",
+      "Step 9: Verify result.rendererInfo.initialized === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Vocabulary compliance: code uses 'plane' not 'layer', uses seed terminology",
+    "steps": [
+      "Step 1: Read src/engine/orchestrator.ts.",
+      "Step 2: Verify the word 'layer' does not appear in variable names or comments (except 'HUD Layer' references if quoting the seed).",
+      "Step 3: Verify the code uses 'plane', 'slot', 'geometry', 'camera path' per the seed vocabulary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "No restricted dependencies: orchestrator does not import Remotion or other banned frameworks",
+    "steps": [
+      "Step 1: Read src/engine/orchestrator.ts import statements.",
+      "Step 2: Verify no import from 'remotion', '@remotion/*', 'creatomate', 'shotstack', or similar restricted frameworks (C-01).",
+      "Step 3: Verify imports are limited to project modules, Node.js builtins, and allowed dependencies."
+    ],
+    "passes": true
+  }
+]

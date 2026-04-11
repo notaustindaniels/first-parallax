@@ -1,0 +1,884 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "composite-path.ts file exists at the correct location",
+    "steps": [
+      "Step 1: Verify that `src/scenes/cameras/composite-path.ts` exists in the project",
+      "Step 2: Verify it is a TypeScript file (not .js) per the project convention for new modules in src/scenes/cameras/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "PathSegment interface is exported with correct shape",
+    "steps": [
+      "Step 1: Import from `src/scenes/cameras/composite-path.ts`",
+      "Step 2: Verify that `PathSegment` is exported as a TypeScript interface",
+      "Step 3: Verify PathSegment has property `path: string` (camera path preset name)",
+      "Step 4: Verify PathSegment has optional property `pathConfig?: Record<string, any>` for segment-specific overrides",
+      "Step 5: Verify PathSegment has `startT: number` and `endT: number` (normalized time range [0,1])",
+      "Step 6: Verify PathSegment has `blendIn: number` (blend duration at segment start, default 0.5)",
+      "Step 7: Verify PathSegment has `blendOut: number` (blend duration at segment end, default 0.5)",
+      "Step 8: Verify PathSegment has `weight: number` (blending weight, default 1.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "CompositePathConfig interface is exported with correct shape",
+    "steps": [
+      "Step 1: Import from `src/scenes/cameras/composite-path.ts`",
+      "Step 2: Verify that `CompositePathConfig` is exported as a TypeScript interface",
+      "Step 3: Verify it has `segments: PathSegment[]` property",
+      "Step 4: Verify it has `blendEasing: string` property (easing for segment transitions, default 'ease_in_out')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "CompositePath class is exported with correct methods",
+    "steps": [
+      "Step 1: Import `CompositePath` from `src/scenes/cameras/composite-path.ts`",
+      "Step 2: Verify `CompositePath` is a class (can be instantiated with `new`)",
+      "Step 3: Verify the constructor accepts `(config: CompositePathConfig, pathRegistry: Map<string, CameraPathPreset>)` or equivalent registry type",
+      "Step 4: Verify instance has method `getPosition(t: number): [number, number, number]`",
+      "Step 5: Verify instance has method `getLookAt(t: number): [number, number, number]`",
+      "Step 6: Verify instance has method `getFov(t: number): number`",
+      "Step 7: Verify instance has method `getActiveSegment(t: number): PathSegment`",
+      "Step 8: Verify instance has method `getSegmentCount(): number`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "CompositePath registered as 'composite' in the camera path registry",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts` (or the appropriate registry initialization)",
+      "Step 2: Initialize the registries",
+      "Step 3: Verify that the camera registry contains a preset with name 'composite'",
+      "Step 4: Verify the 'composite' preset has an `evaluate` function",
+      "Step 5: Verify the 'composite' preset's compatibleGeometries includes at least all geometries that any single path supports (or is configured broadly)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "CompositePath is also exported from the camera presets barrel (index.ts)",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/index.ts`",
+      "Step 2: Verify that composite path functionality is re-exported or accessible from the barrel",
+      "Step 3: If a default preset is exported, verify its name is 'composite'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Single-segment composite behaves identically to that segment's path alone",
+    "steps": [
+      "Step 1: Create a CameraPathPreset registry containing `slow_push_forward` (import from `src/camera/presets/push_pull.ts`)",
+      "Step 2: Create a CompositePathConfig with one segment: `{ path: 'slow_push_forward', startT: 0, endT: 1, blendIn: 0, blendOut: 0, weight: 1.0 }`",
+      "Step 3: Instantiate a CompositePath with this config and the registry",
+      "Step 4: Evaluate the slow_push_forward preset directly at t=0, t=0.25, t=0.5, t=0.75, t=1.0",
+      "Step 5: Call `getPosition(t)` on the CompositePath at the same t values",
+      "Step 6: Verify positions match within floating-point tolerance (< 1e-6) for all 5 values",
+      "Step 7: Call `getLookAt(t)` and compare to the preset's lookAt at same t values — must match",
+      "Step 8: Call `getFov(t)` and compare to the preset's fov at same t values — must match"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "getSegmentCount returns the correct number of segments",
+    "steps": [
+      "Step 1: Create a CompositePath with 1 segment covering [0, 1]",
+      "Step 2: Verify `getSegmentCount()` returns 1",
+      "Step 3: Create a CompositePath with 3 segments covering [0, 0.33], [0.33, 0.66], [0.66, 1.0]",
+      "Step 4: Verify `getSegmentCount()` returns 3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Two-segment composite: position continuity at boundary",
+    "steps": [
+      "Step 1: Create a registry with `slow_push_forward` and `orbit` presets",
+      "Step 2: Create a CompositePathConfig with two segments: slow_push_forward [0, 0.5] and orbit [0.5, 1.0], with blendIn=0 and blendOut=0 (no blending)",
+      "Step 3: Instantiate CompositePath",
+      "Step 4: Evaluate `getPosition(0.499)` — should come from slow_push_forward near its end",
+      "Step 5: Evaluate `getPosition(0.501)` — should come from orbit near its start",
+      "Step 6: Verify positions at t=0.0 match slow_push_forward at its internal t=0",
+      "Step 7: Verify positions at t=1.0 match orbit at its internal t=1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Two-segment composite: time remapping maps composite t to segment-local t correctly",
+    "steps": [
+      "Step 1: Create a CompositePath with two segments: segment A at [0, 0.4] and segment B at [0.4, 1.0]",
+      "Step 2: At composite t=0.0, segment A should receive local t=0.0",
+      "Step 3: At composite t=0.2, segment A should receive local t=0.5 (midpoint of [0, 0.4])",
+      "Step 4: At composite t=0.4, segment B should receive local t=0.0 (start of [0.4, 1.0])",
+      "Step 5: At composite t=0.7, segment B should receive local t=0.5 (midpoint of [0.4, 1.0])",
+      "Step 6: At composite t=1.0, segment B should receive local t=1.0",
+      "Step 7: Verify by comparing positions against directly evaluating each segment's preset at the expected local t values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Three-segment composite: all transitions smooth (push → orbit → descent)",
+    "steps": [
+      "Step 1: Create a registry with `slow_push_forward`, `orbit`, and `vertical_descent` presets",
+      "Step 2: Create three segments: push_forward [0, 0.3], orbit [0.25, 0.65] (overlapping), vertical_descent [0.6, 1.0] (overlapping)",
+      "Step 3: Set blendIn/blendOut to 0.5 seconds each for smooth transitions",
+      "Step 4: Instantiate CompositePath",
+      "Step 5: Sample positions at 20 evenly spaced t values from 0 to 1",
+      "Step 6: Compute the distance between each consecutive pair of positions",
+      "Step 7: Verify no consecutive distance exceeds 5x the average distance (no teleporting/discontinuities)",
+      "Step 8: Verify `getPosition(0.0)` is valid (not NaN or undefined)",
+      "Step 9: Verify `getPosition(1.0)` is valid (not NaN or undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Blending at overlapping segment boundaries produces interpolated position",
+    "steps": [
+      "Step 1: Create two segments: segment A (slow_push_forward) [0, 0.6] with blendOut=0.5, and segment B (orbit) [0.4, 1.0] with blendIn=0.5",
+      "Step 2: The overlap region is [0.4, 0.6] — this is where blending occurs",
+      "Step 3: Evaluate getPosition(0.5) — this is the midpoint of the blend",
+      "Step 4: Evaluate slow_push_forward at its local t corresponding to composite t=0.5",
+      "Step 5: Evaluate orbit at its local t corresponding to composite t=0.5",
+      "Step 6: Verify the CompositePath position at t=0.5 is between the two segment positions (i.e., it's a blend, not one or the other)",
+      "Step 7: Verify the position is approximately the lerp midpoint of the two segment positions (blendFactor ~ 0.5 at the overlap midpoint)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "LookAt transitions smoothly at segment boundaries (no snapping)",
+    "steps": [
+      "Step 1: Create two segments with different lookAt targets: slow_push_forward (looks at [0,0,-30]) and orbit (looks at center [0,0,0])",
+      "Step 2: Create overlapping time ranges for blending: segment A [0, 0.55], segment B [0.45, 1.0]",
+      "Step 3: Sample getLookAt at 10 points across the blend region [0.45, 0.55]",
+      "Step 4: Verify the lookAt x,y,z values change smoothly (no abrupt jumps > 2 world units between consecutive samples)",
+      "Step 5: Verify getLookAt at the start of the blend (t=0.45) is close to segment A's lookAt",
+      "Step 6: Verify getLookAt at the end of the blend (t=0.55) is close to segment B's lookAt"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "FOV transitions smoothly between segments with different FOV values",
+    "steps": [
+      "Step 1: Create a mock camera preset A with static FOV=50 and mock preset B with static FOV=70",
+      "Step 2: Create overlapping segments: A [0, 0.6], B [0.4, 1.0]",
+      "Step 3: Sample getFov at the blend midpoint (t=0.5)",
+      "Step 4: Verify FOV is approximately 60 (midpoint between 50 and 70) at the blend center",
+      "Step 5: Verify getFov(0.0) is approximately 50 (segment A's FOV)",
+      "Step 6: Verify getFov(1.0) is approximately 70 (segment B's FOV)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Non-overlapping segments with gap: position is held during gap",
+    "steps": [
+      "Step 1: Create two segments: segment A [0, 0.3] and segment B [0.7, 1.0], with a gap from 0.3 to 0.7",
+      "Step 2: Evaluate getPosition(0.29) — should be near segment A's end position",
+      "Step 3: Evaluate getPosition(0.5) — in the gap region",
+      "Step 4: Verify getPosition(0.5) holds the last position of segment A (or interpolates to segment B's start)",
+      "Step 5: Evaluate getPosition(0.71) — should be near segment B's start position",
+      "Step 6: Verify no NaN or undefined values are returned during the gap"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "getActiveSegment returns correct segment at various t values",
+    "steps": [
+      "Step 1: Create three segments: A [0, 0.3], B [0.3, 0.7], C [0.7, 1.0]",
+      "Step 2: Call getActiveSegment(0.0) — verify it returns segment A (path matches A's path name)",
+      "Step 3: Call getActiveSegment(0.15) — verify it returns segment A",
+      "Step 4: Call getActiveSegment(0.3) — verify it returns segment B (boundary belongs to next segment)",
+      "Step 5: Call getActiveSegment(0.5) — verify it returns segment B",
+      "Step 6: Call getActiveSegment(0.7) — verify it returns segment C",
+      "Step 7: Call getActiveSegment(1.0) — verify it returns segment C (last segment owns t=1.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "getActiveSegment returns correct segment when segments overlap",
+    "steps": [
+      "Step 1: Create two overlapping segments: A [0, 0.6] and B [0.4, 1.0]",
+      "Step 2: Call getActiveSegment(0.2) — should return segment A (only A covers this range)",
+      "Step 3: Call getActiveSegment(0.5) — in the overlap [0.4, 0.6], should return whichever segment has higher blend weight or the later segment",
+      "Step 4: Call getActiveSegment(0.8) — should return segment B (only B covers this range)",
+      "Step 5: Verify the returned segment object has the correct `path` property matching the expected segment"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Segment-specific pathConfig overrides apply only to that segment",
+    "steps": [
+      "Step 1: Create a registry containing the `orbit` preset",
+      "Step 2: Create segment A: orbit [0, 0.5] with pathConfig: { endAngle: Math.PI } (half orbit)",
+      "Step 3: Create segment B: orbit [0.5, 1.0] with NO pathConfig (full orbit defaults)",
+      "Step 4: Instantiate CompositePath",
+      "Step 5: Evaluate getPosition at t=0.25 (midpoint of segment A) — position should correspond to a half-orbit at its midpoint (quarter orbit angle)",
+      "Step 6: Evaluate getPosition at t=0.75 (midpoint of segment B) — position should correspond to a full orbit at its midpoint (π angle, half orbit)",
+      "Step 7: Verify the two segments produce different positions, confirming pathConfig override is segment-scoped"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Blend easing is applied to the blend transition curve",
+    "steps": [
+      "Step 1: Create two overlapping segments: A [0, 0.6], B [0.4, 1.0] with blendIn/blendOut = 0.5",
+      "Step 2: Create a CompositePath with blendEasing: 'ease_in_out'",
+      "Step 3: Sample positions at 5 points across the blend region [0.4, 0.6]",
+      "Step 4: Create the same CompositePath with blendEasing: 'linear'",
+      "Step 5: Sample positions at the same 5 points",
+      "Step 6: Verify the blend-region positions differ between the two easing choices (proving the easing is applied)",
+      "Step 7: Verify that at the exact blend start (t=0.4) and blend end (t=0.6), both versions produce similar results (easing f(0)=0, f(1)=1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Position returned at t=0 matches first segment's start position",
+    "steps": [
+      "Step 1: Create a CompositePath with slow_push_forward as the first segment [0, 0.5]",
+      "Step 2: Evaluate getPosition(0.0)",
+      "Step 3: Evaluate slow_push_forward preset at t=0 directly",
+      "Step 4: Verify both positions match within floating-point tolerance (< 1e-6)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Position returned at t=1 matches last segment's end position",
+    "steps": [
+      "Step 1: Create a CompositePath with vertical_descent as the last segment [0.5, 1.0]",
+      "Step 2: Evaluate getPosition(1.0)",
+      "Step 3: Evaluate vertical_descent preset at t=1 directly",
+      "Step 4: Verify both positions match within floating-point tolerance (< 1e-6)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "CameraPathPreset wrapper: the 'composite' preset evaluate() delegates to CompositePath",
+    "steps": [
+      "Step 1: Retrieve the 'composite' CameraPathPreset from the camera registry",
+      "Step 2: Create CameraParams with composite_path segments array: [{ path: 'slow_push_forward', startT: 0, endT: 0.5 }, { path: 'gentle_float', startT: 0.5, endT: 1.0 }]",
+      "Step 3: Call preset.evaluate(0.25, params) — should return a valid CameraFrameState",
+      "Step 4: Verify the returned state has position (array of 3 numbers), lookAt (array of 3 numbers), and fov (number > 0)",
+      "Step 5: Call preset.evaluate(0.75, params) — should reflect the second segment (gentle_float)",
+      "Step 6: Verify the two states differ (proving segments are switching correctly)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Segment blendIn defaults to 0.5 when not specified",
+    "steps": [
+      "Step 1: Create a PathSegment object without specifying blendIn: `{ path: 'slow_push_forward', startT: 0, endT: 0.5, blendOut: 0.3, weight: 1.0 }`",
+      "Step 2: Pass it through the CompositePathConfig and construct a CompositePath",
+      "Step 3: Verify the segment's effective blendIn is 0.5 (the spec default)",
+      "Step 4: Alternatively, verify through the Zod PathSegmentSchema that parsing a segment without blendIn produces blendIn=0.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Segment blendOut defaults to 0.5 when not specified",
+    "steps": [
+      "Step 1: Create a PathSegment object without specifying blendOut: `{ path: 'orbit', startT: 0.5, endT: 1.0, blendIn: 0.3, weight: 1.0 }`",
+      "Step 2: Verify the segment's effective blendOut is 0.5 (the spec default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Segment weight defaults to 1.0 when not specified",
+    "steps": [
+      "Step 1: Create a PathSegment object without specifying weight",
+      "Step 2: Verify the effective weight used in blending is 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "CompositePathConfig blendEasing defaults to 'ease_in_out'",
+    "steps": [
+      "Step 1: Create a CompositePathConfig without specifying blendEasing",
+      "Step 2: Construct a CompositePath with this config",
+      "Step 3: Create overlapping segments and verify the blend behavior matches ease_in_out (by comparing against explicit ease_in_out results)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Manifest schema validates composite_path segments array in CameraParams",
+    "steps": [
+      "Step 1: Import `CameraParamsSchema` from `src/manifest/schema.ts`",
+      "Step 2: Parse a valid camera params object with composite_path: [{ path: 'slow_push_forward', startT: 0, endT: 0.5, blendIn: 0.3, blendOut: 0.3 }, { path: 'orbit', startT: 0.5, endT: 1.0, blendIn: 0.3, blendOut: 0 }]",
+      "Step 3: Verify parsing succeeds without errors",
+      "Step 4: Verify the parsed result contains the composite_path array with correct values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "PathSegmentSchema validates that endT > startT",
+    "steps": [
+      "Step 1: Import `PathSegmentSchema` from `src/manifest/schema.ts`",
+      "Step 2: Parse a segment with startT: 0.5, endT: 0.3 (endT < startT)",
+      "Step 3: Verify parsing fails with an error message containing 'endT must be greater than startT'",
+      "Step 4: Parse a segment with startT: 0.5, endT: 0.5 (endT === startT)",
+      "Step 5: Verify this also fails (endT must be strictly greater)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "PathSegmentSchema validates startT and endT are in [0, 1]",
+    "steps": [
+      "Step 1: Parse a segment with startT: -0.1 — verify failure",
+      "Step 2: Parse a segment with endT: 1.5 — verify failure",
+      "Step 3: Parse a segment with startT: 0, endT: 1 — verify success",
+      "Step 4: Parse a segment with startT: 0.5, endT: 0.8 — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "PathSegmentSchema validates blendIn and blendOut are non-negative",
+    "steps": [
+      "Step 1: Parse a segment with blendIn: -0.5 — verify failure",
+      "Step 2: Parse a segment with blendOut: -1 — verify failure",
+      "Step 3: Parse a segment with blendIn: 0, blendOut: 0 — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Composite_path in CameraParamsSchema requires at least 1 segment",
+    "steps": [
+      "Step 1: Parse CameraParamsSchema with composite_path: [] (empty array)",
+      "Step 2: Verify parsing fails with a minimum length error",
+      "Step 3: Parse with composite_path: [{ path: 'orbit', startT: 0, endT: 1 }]",
+      "Step 4: Verify parsing succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Error when first segment startT is not 0",
+    "steps": [
+      "Step 1: Create a CompositePathConfig where the first segment has startT: 0.1 (not 0)",
+      "Step 2: Attempt to construct a CompositePath",
+      "Step 3: Verify construction throws an error",
+      "Step 4: Verify the error message indicates that the first segment must start at 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Error when last segment endT is not 1",
+    "steps": [
+      "Step 1: Create a CompositePathConfig where the last segment has endT: 0.9 (not 1)",
+      "Step 2: Attempt to construct a CompositePath",
+      "Step 3: Verify construction throws an error",
+      "Step 4: Verify the error message indicates that the last segment must end at 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Error when segments array is empty",
+    "steps": [
+      "Step 1: Create a CompositePathConfig with segments: []",
+      "Step 2: Attempt to construct a CompositePath",
+      "Step 3: Verify construction throws an error about empty segments"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Error when a segment references a path name not in the registry",
+    "steps": [
+      "Step 1: Create a registry containing only 'slow_push_forward'",
+      "Step 2: Create a segment referencing path: 'nonexistent_path'",
+      "Step 3: Attempt to construct a CompositePath",
+      "Step 4: Verify construction throws an error",
+      "Step 5: Verify the error message includes the invalid path name 'nonexistent_path'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "getPosition at t < 0 is clamped to t=0 behavior",
+    "steps": [
+      "Step 1: Create a single-segment CompositePath covering [0, 1]",
+      "Step 2: Evaluate getPosition(-0.1)",
+      "Step 3: Evaluate getPosition(0.0)",
+      "Step 4: Verify both return the same position (t is clamped to 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "getPosition at t > 1 is clamped to t=1 behavior",
+    "steps": [
+      "Step 1: Create a single-segment CompositePath covering [0, 1]",
+      "Step 2: Evaluate getPosition(1.5)",
+      "Step 3: Evaluate getPosition(1.0)",
+      "Step 4: Verify both return the same position (t is clamped to 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Segments with zero-duration blendIn/blendOut produce hard cuts (no blending)",
+    "steps": [
+      "Step 1: Create two non-overlapping segments A [0, 0.5] and B [0.5, 1.0] with blendIn=0 and blendOut=0",
+      "Step 2: Evaluate getPosition(0.49) — should be pure segment A",
+      "Step 3: Evaluate getPosition(0.51) — should be pure segment B",
+      "Step 4: Verify there is a clear position change between 0.49 and 0.51 (no blending, just a cut)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Very short segment (startT nearly equals endT) still produces valid output",
+    "steps": [
+      "Step 1: Create three segments: A [0, 0.01], B [0.01, 0.99], C [0.99, 1.0], blendIn=0, blendOut=0",
+      "Step 2: Evaluate getPosition(0.005) — should be in segment A",
+      "Step 3: Evaluate getPosition(0.5) — should be in segment B",
+      "Step 4: Evaluate getPosition(0.995) — should be in segment C",
+      "Step 5: Verify all return valid non-NaN positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Many segments (10+) works correctly",
+    "steps": [
+      "Step 1: Create 10 segments each covering 10% of the time range: [0, 0.1], [0.1, 0.2], ..., [0.9, 1.0]",
+      "Step 2: Assign alternating presets (e.g., slow_push_forward and gentle_float)",
+      "Step 3: Verify getSegmentCount() returns 10",
+      "Step 4: Evaluate getPosition at t=0.05, 0.15, 0.25, ..., 0.95",
+      "Step 5: Verify all return valid positions",
+      "Step 6: Verify getActiveSegment returns the correct segment for each t value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Segment with pathConfig that has no matching config property passes through gracefully",
+    "steps": [
+      "Step 1: Create a segment using 'slow_push_forward' with pathConfig: { nonExistentParam: 42 }",
+      "Step 2: Construct a CompositePath",
+      "Step 3: Evaluate getPosition(0.5)",
+      "Step 4: Verify the position is valid (the unknown pathConfig key is ignored, not an error)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "CompositePath works with orbit preset path segments",
+    "steps": [
+      "Step 1: Create a registry with the `orbit` preset from `src/camera/presets/orbit.ts`",
+      "Step 2: Create a CompositePathConfig with a single orbit segment [0, 1]",
+      "Step 3: Evaluate getPosition(0.0), getPosition(0.5), getPosition(1.0)",
+      "Step 4: Verify positions trace points on the orbit circle (within tolerance)",
+      "Step 5: Verify getLookAt always points at the orbit center [0, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "CompositePath works with vertical_descent preset path segments",
+    "steps": [
+      "Step 1: Create a registry with the `vertical_descent` preset from `src/camera/presets/vertical_motion.ts`",
+      "Step 2: Create a CompositePathConfig with a single vertical_descent segment [0, 1]",
+      "Step 3: Evaluate getPosition(0.0) — verify Y is at the start Y (approximately 4)",
+      "Step 4: Evaluate getPosition(1.0) — verify Y is at the end Y (approximately -12)",
+      "Step 5: Verify Y decreases monotonically from t=0 to t=1 (sampling at 10 points)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "CompositePath works with whip_pan_right preset path segments",
+    "steps": [
+      "Step 1: Create a registry with `whip_pan_right` from `src/camera/presets/whip_pan.ts`",
+      "Step 2: Create a single-segment CompositePath with whip_pan_right [0, 1]",
+      "Step 3: Evaluate getLookAt(0.0) — should be the base movement's initial lookAt direction",
+      "Step 4: Evaluate getLookAt(0.6) — should reflect the whip rotation (lookAt shifted right)",
+      "Step 5: Verify lookAt changes significantly between t=0.3 (before whip) and t=0.6 (after whip)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Composite push_forward → orbit → vertical_descent produces end-to-end valid trajectory",
+    "steps": [
+      "Step 1: Create a registry with slow_push_forward, orbit (half orbit, endAngle=π), and vertical_descent",
+      "Step 2: Create three segments with overlapping ranges for blending: push [0, 0.35], orbit [0.3, 0.7], descent [0.65, 1.0]",
+      "Step 3: Set blendIn=0.5, blendOut=0.5 for all segments",
+      "Step 4: Instantiate CompositePath with blendEasing: 'ease_in_out'",
+      "Step 5: Sample positions at 50 evenly spaced t values",
+      "Step 6: Verify all 50 positions are valid (non-NaN, finite numbers)",
+      "Step 7: Verify overall trajectory: starts near slow_push_forward start, ends near vertical_descent end",
+      "Step 8: Verify no position jumps > 3 world units between consecutive samples (smooth trajectory)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "CompositePath integrates with existing composeCameraPath for CameraPathPreset creation",
+    "steps": [
+      "Step 1: The 'composite' preset registered in the camera registry must conform to the CameraPathPreset interface",
+      "Step 2: Verify it has: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify defaultStartState and defaultEndState are valid CameraFrameState objects with position (Vec3), lookAt (Vec3), and fov (number)",
+      "Step 4: Verify oversizeRequirements has maxDisplacementX, maxDisplacementY, maxDisplacementZ, fovRange, and recommendedOversizeFactor"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "CompositePath works with physics camera: attractor follows composite trajectory",
+    "steps": [
+      "Step 1: Import `PhysicsCamera` from `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Create a CompositePath with slow_push_forward [0, 0.5] → orbit [0.5, 1.0]",
+      "Step 3: Create a PhysicsCamera with default config",
+      "Step 4: Reset the PhysicsCamera to the CompositePath's starting position and lookAt",
+      "Step 5: Simulate 90 frames (3 seconds at 30fps): for each frame, compute t, get attractor position from CompositePath.getPosition(t + leadTime), call physics.step()",
+      "Step 6: Verify the PhysicsCamera position generally follows the composite path (within 5 world units of the attractor at all times)",
+      "Step 7: Verify the physics camera transitions through the segment boundary without large jumps",
+      "Step 8: Verify the physics camera eventually converges near the composite path's final position"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "CompositePath with physics camera: each segment's path becomes the attractor",
+    "steps": [
+      "Step 1: Create a CompositePath: push_forward [0, 0.5] → vertical_descent [0.5, 1.0]",
+      "Step 2: Create a PhysicsCamera with fpv_cinematic profile",
+      "Step 3: In the first half (frames 0-44 of 90 total), verify the attractor target comes from slow_push_forward",
+      "Step 4: In the second half (frames 45-89), verify the attractor target comes from vertical_descent",
+      "Step 5: Verify the physics camera's Y position starts decreasing in the second half (influenced by vertical_descent attractor)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Blend region: position at blend start equals outgoing segment's position",
+    "steps": [
+      "Step 1: Create overlapping segments A [0, 0.6] and B [0.4, 1.0], blendOut/blendIn = 0.5",
+      "Step 2: Evaluate getPosition at the exact start of the blend (t ≈ 0.4)",
+      "Step 3: Evaluate segment A's preset at its corresponding local t for composite t=0.4",
+      "Step 4: Verify the CompositePath position at blend start matches segment A's position closely (blend factor ~ 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Blend region: position at blend end equals incoming segment's position",
+    "steps": [
+      "Step 1: Create overlapping segments A [0, 0.6] and B [0.4, 1.0], blendOut/blendIn = 0.5",
+      "Step 2: Evaluate getPosition at the exact end of the blend (t ≈ 0.6)",
+      "Step 3: Evaluate segment B's preset at its corresponding local t for composite t=0.6",
+      "Step 4: Verify the CompositePath position at blend end matches segment B's position closely (blend factor ~ 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Lerp is used for position blending (linear interpolation)",
+    "steps": [
+      "Step 1: Create two segments with known, distinct positions at the blend midpoint",
+      "Step 2: Use mock presets that return constant positions: preset A returns [0, 0, 0], preset B returns [10, 0, 0]",
+      "Step 3: Create overlapping segments with linear blendEasing and symmetric blend",
+      "Step 4: At the exact blend midpoint, verify getPosition returns approximately [5, 0, 0] (linear interpolation midpoint)",
+      "Step 5: At 25% through the blend, verify getPosition returns approximately [2.5, 0, 0]",
+      "Step 6: At 75% through the blend, verify getPosition returns approximately [7.5, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Module is isomorphic: no Node.js-specific or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/cameras/composite-path.ts`",
+      "Step 2: Verify it does not import from 'fs', 'path', 'http', 'child_process', or any Node.js built-in",
+      "Step 3: Verify it does not reference `window`, `document`, `navigator`, or other browser globals",
+      "Step 4: Verify it does not import from 'three' or any WebGL-specific module",
+      "Step 5: Verify the module header comment includes 'Isomorphic module' per project convention"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Uses correct vocabulary: 'plane' not 'layer', standard terminology",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/cameras/composite-path.ts`",
+      "Step 2: Search for the word 'layer' — should not appear (except in JSDoc referencing HUD Layer which is correct)",
+      "Step 3: Verify comments and descriptions use 'segment' for path segments, 'blend' for transitions between segments"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Three overlapping segments all covering the same time range blend correctly",
+    "steps": [
+      "Step 1: Create three segments all covering [0, 1] (complete overlap): preset A, B, C",
+      "Step 2: Construct CompositePath with these three segments",
+      "Step 3: Evaluate getPosition(0.5)",
+      "Step 4: Verify the result is valid (not NaN) — the implementation must handle multi-segment overlap gracefully",
+      "Step 5: Verify the result is an interpolation influenced by all three segments' positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Single segment covering exactly [0, 1] with large blendIn/blendOut still works",
+    "steps": [
+      "Step 1: Create a single segment: slow_push_forward [0, 1] with blendIn=2.0, blendOut=2.0",
+      "Step 2: Construct CompositePath (blend values may be clamped or ignored for single segments)",
+      "Step 3: Evaluate getPosition(0.0), getPosition(0.5), getPosition(1.0)",
+      "Step 4: Verify all positions are valid and match the underlying preset's behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Manifest scene with camera: 'composite' and composite_path segments validates and renders",
+    "steps": [
+      "Step 1: Create a complete manifest JSON object with a scene that has camera: 'composite'",
+      "Step 2: In camera_params, include composite_path with 2 segments: slow_push_forward [0, 0.5] and gentle_float [0.5, 1.0]",
+      "Step 3: Validate the manifest using the manifest validation pipeline (schema.ts)",
+      "Step 4: Verify validation passes with no errors",
+      "Step 5: Verify the parsed manifest contains the composite_path segments with correct values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Composite path oversizeRequirements aggregates across all segments",
+    "steps": [
+      "Step 1: Create a CompositePath with slow_push_forward (maxDisplacementZ=8) and orbit (maxDisplacementX=15, maxDisplacementZ=15)",
+      "Step 2: Retrieve the composite preset's oversizeRequirements",
+      "Step 3: Verify maxDisplacementX >= 15 (max of both segments)",
+      "Step 4: Verify maxDisplacementZ >= 15 (max of both segments)",
+      "Step 5: Verify fovRange covers the union of both segments' fov ranges",
+      "Step 6: Verify recommendedOversizeFactor is the max of both segments' factors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Composite path compatibleGeometries is intersection of all segments",
+    "steps": [
+      "Step 1: Retrieve the compatibleGeometries of slow_push_forward (stage, tunnel, canyon, flyover, diorama, portal, close_up)",
+      "Step 2: Retrieve the compatibleGeometries of orbit (cylindrical_backdrop, stage, diorama, close_up)",
+      "Step 3: Create a CompositePath with both segments",
+      "Step 4: Verify the composite's compatibleGeometries is the intersection: stage, diorama, close_up",
+      "Step 5: Verify geometries unique to one segment (e.g., tunnel, cylindrical_backdrop) are NOT in the intersection"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Composite path returns valid CameraFrameState objects at all sampled t values",
+    "steps": [
+      "Step 1: Create a three-segment CompositePath: push [0, 0.3], orbit [0.25, 0.7], descent [0.65, 1.0]",
+      "Step 2: Sample at 100 evenly spaced t values from 0.0 to 1.0",
+      "Step 3: For each sample, call getPosition(t), getLookAt(t), getFov(t)",
+      "Step 4: Verify every position is [number, number, number] with no NaN or Infinity values",
+      "Step 5: Verify every lookAt is [number, number, number] with no NaN or Infinity values",
+      "Step 6: Verify every fov is a positive number in the range (0, 180)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Segment with endT very close to startT (degenerate segment) produces valid output",
+    "steps": [
+      "Step 1: Create segments: A [0, 0.001], B [0.001, 1.0]",
+      "Step 2: Verify construction succeeds",
+      "Step 3: Evaluate getPosition(0.0005) — inside segment A",
+      "Step 4: Verify the position is valid (no NaN, no division by zero errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Segment with startT = 0 and endT = 1 as the only segment handles exact boundary conditions",
+    "steps": [
+      "Step 1: Create a single segment [0, 1] using slow_push_forward",
+      "Step 2: Evaluate at t=0.0 exactly — must return the preset's start position",
+      "Step 3: Evaluate at t=1.0 exactly — must return the preset's end position",
+      "Step 4: Evaluate at t=0.5 — must return the preset's midpoint position",
+      "Step 5: Verify no off-by-one errors in the time mapping"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "CompositePath supports all registered easing names for blendEasing",
+    "steps": [
+      "Step 1: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 2: Create a CompositePath with blendEasing set to that name and two overlapping segments",
+      "Step 3: Verify construction succeeds without errors",
+      "Step 4: Evaluate getPosition(0.5) and verify the result is valid",
+      "Step 5: Verify that using an invalid easing name (e.g., 'invalid_easing') throws an error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Invalid blendEasing name throws descriptive error",
+    "steps": [
+      "Step 1: Create a CompositePathConfig with blendEasing: 'nonexistent_easing'",
+      "Step 2: Attempt to construct a CompositePath",
+      "Step 3: Verify it throws an error",
+      "Step 4: Verify the error message includes the invalid name and/or lists valid easing names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Adjacent non-overlapping segments with matching endpoints produce continuous position",
+    "steps": [
+      "Step 1: Create mock preset A that ends at position [5, 0, -10] at t=1.0",
+      "Step 2: Create mock preset B that starts at position [5, 0, -10] at t=0.0 (same as A's end)",
+      "Step 3: Create segments A [0, 0.5] and B [0.5, 1.0] with no blending (blendIn=0, blendOut=0)",
+      "Step 4: Evaluate getPosition at t=0.499 and t=0.501",
+      "Step 5: Verify both positions are very close to [5, 0, -10] (continuous at the boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Composite path module follows project code conventions",
+    "steps": [
+      "Step 1: Verify the file has a JSDoc module header with @module tag",
+      "Step 2: Verify all exported interfaces and classes have JSDoc comments",
+      "Step 3: Verify the file uses `import type` for type-only imports per project convention",
+      "Step 4: Verify all constants use UPPER_SNAKE_CASE or are frozen objects",
+      "Step 5: Verify the module does not use `any` type except in pathConfig (Record<string, any>) per spec"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Exported types use naming conventions consistent with the codebase",
+    "steps": [
+      "Step 1: Verify `PathSegment` interface name matches OBJ-212 spec exactly",
+      "Step 2: Verify `CompositePathConfig` interface name matches OBJ-212 spec exactly",
+      "Step 3: Verify `CompositePath` class name matches OBJ-212 spec exactly",
+      "Step 4: Verify method names getPosition, getLookAt, getFov, getActiveSegment, getSegmentCount match the spec"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "CompositePath can use the existing composeCameraPath utility to generate a CameraPathPreset wrapper",
+    "steps": [
+      "Step 1: The CompositePath class should either produce or integrate with a CameraPathPreset interface",
+      "Step 2: Verify the 'composite' preset in the registry produces valid CameraFrameState from evaluate()",
+      "Step 3: Verify evaluate() at t=0 returns defaultStartState-compatible values",
+      "Step 4: Verify evaluate() at t=1 returns defaultEndState-compatible values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Handling of exactly two segments that share a single boundary point (no overlap, no gap)",
+    "steps": [
+      "Step 1: Create segments A [0, 0.5] and B [0.5, 1.0] (share boundary at 0.5)",
+      "Step 2: Set blendIn=0, blendOut=0 for both",
+      "Step 3: Verify getPosition(0.5) returns a valid position (belongs to either A at t=1 or B at t=0)",
+      "Step 4: Verify no error or undefined at the exact boundary",
+      "Step 5: Verify getActiveSegment(0.5) returns a deterministic segment (consistently A's end or B's start)"
+    ],
+    "passes": true
+  }
+]

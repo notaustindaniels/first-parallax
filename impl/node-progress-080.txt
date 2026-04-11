@@ -1,0 +1,41 @@
+Session 1 - OBJ-080: Dynamic Plane Count Exploration
+Date: 2026-03-29
+Status: COMPLETE - 55/55 tests passing
+
+## What was implemented
+
+### types.ts
+- Added `DynamicSlotDefinition` interface with fields: template (PlaneSlot), min, max, namePattern, zSpacing, and optional zDirection ('recede' | 'approach')
+- Extended `SceneGeometry` with optional `dynamic_slots?: Record<string, DynamicSlotDefinition>`
+
+### validate.ts
+- Extended `validateGeometryDefinition` with dynamic_slots validation:
+  - Group key naming regex check
+  - min >= 0, max >= 1, max >= min
+  - zSpacing > 0
+  - namePattern must contain {n}
+  - namePattern must generate valid slot names (matching regex)
+  - Duplicate namePattern detection across groups
+  - Name conflict detection between dynamic and fixed slots
+  - Template description and size validation
+- Fixed existing rule 4 to also report "at least one slot must be required" when slots is empty
+
+### slot-utils.ts
+- Added `expandDynamicSlots(geometry, counts)` — generates concrete PlaneSlot instances from dynamic slot groups
+  - Respects zDirection (recede/approach)
+  - Sets required based on min count threshold
+  - Generates unique descriptions per instance ("X (i of n)")
+  - Preserves renderOrder, transparent, fogImmune from template
+  - Returns new objects (no mutation of template)
+  - Uses min as default when group omitted from counts
+- Added `getMergedSlots(geometry, dynamicCounts?)` — combines fixed + dynamic slots
+- Added `getDynamicSlotGroups(geometry)` — returns dynamic_slots record or empty object
+- Added `isDynamicGeometry(geometry)` — checks if geometry has non-empty dynamic_slots
+
+### index.ts (barrel export)
+- Added exports for DynamicSlotDefinition type and all new functions
+
+## Backward compatibility
+- All existing geometries (stage, tunnel, etc.) work unchanged
+- All existing OBJ-005 functions work unchanged
+- dynamic_slots is optional on SceneGeometry

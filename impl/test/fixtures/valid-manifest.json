@@ -1,0 +1,47 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "audio": {
+      "src": "./audio/narration.mp3",
+      "volume": 1.0
+    }
+  },
+  "scenes": [
+    {
+      "id": "scene_001",
+      "duration": 8.5,
+      "start_time": 0,
+      "geometry": "tunnel",
+      "camera": "tunnel_push_forward",
+      "camera_params": {
+        "speed": 1.0,
+        "easing": "ease_in_out"
+      },
+      "transition_in": { "type": "dip_to_black", "duration": 1.0 },
+      "transition_out": { "type": "dip_to_black", "duration": 0.5 },
+      "planes": {
+        "floor": { "src": "./images/scene1_floor.png" },
+        "ceiling": { "src": "./images/scene1_ceiling.png" },
+        "left_wall": { "src": "./images/scene1_left.png" },
+        "right_wall": { "src": "./images/scene1_right.png" },
+        "end_wall": { "src": "./images/scene1_end.png" }
+      }
+    },
+    {
+      "id": "scene_002",
+      "duration": 10.0,
+      "start_time": 8.0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": { "type": "crossfade", "duration": 1.0 },
+      "planes": {
+        "backdrop": { "src": "./images/scene2_bg.png" },
+        "floor": { "src": "./images/scene2_floor.png" },
+        "subject": { "src": "./images/scene2_person.png" }
+      }
+    }
+  ]
+}

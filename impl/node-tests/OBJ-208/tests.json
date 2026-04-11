@@ -1,0 +1,1049 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Geometry source file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/vertical_shaft.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript file that compiles without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports verticalShaftGeometry as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify that `verticalShaftGeometry` is a named export.",
+      "Step 3: Verify it is a non-null object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports verticalShaftSlotGuidance as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify that `verticalShaftSlotGuidance` is a named export.",
+      "Step 3: Verify it is a non-null object with keys matching the geometry's slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "integration",
+    "description": "Barrel export in index.ts re-exports vertical_shaft geometry",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it contains an export statement for `verticalShaftGeometry` from `./vertical_shaft.js`.",
+      "Step 3: Verify it contains an export statement for `verticalShaftSlotGuidance` from `./vertical_shaft.js`.",
+      "Step 4: Verify the import line includes a comment referencing OBJ-208."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Geometry name is 'vertical_shaft' matching snake_case convention",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` from the geometry module.",
+      "Step 2: Verify `verticalShaftGeometry.name` equals exactly `'vertical_shaft'`.",
+      "Step 3: Verify the name matches the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Geometry has a non-empty description string mentioning vertical shaft/underground transition concepts",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.description` is a string.",
+      "Step 3: Verify it is non-empty (length > 0).",
+      "Step 4: Verify the description mentions vertical shaft, underground, or descent/transition concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Geometry conforms to SceneGeometry interface",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` and the `SceneGeometry` type from `src/scenes/geometries/types.ts`.",
+      "Step 2: Verify the object has all required SceneGeometry fields: `name` (string), `slots` (Record<string, PlaneSlot>), `compatible_cameras` (readonly string[]), `default_camera` (string), `description` (string).",
+      "Step 3: Verify TypeScript accepts `const g: SceneGeometry = verticalShaftGeometry` without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Self-registers with the geometry registry on import",
+    "steps": [
+      "Step 1: Call `_resetRegistry()` to clear any existing registrations.",
+      "Step 2: Dynamically import `src/scenes/geometries/vertical_shaft.ts` (or trigger its side effect).",
+      "Step 3: Call `getGeometry('vertical_shaft')`.",
+      "Step 4: Verify the returned object is defined and has `name === 'vertical_shaft'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Passes validateGeometryDefinition with zero errors",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` and `validateGeometryDefinition` from the geometry module.",
+      "Step 2: Call `validateGeometryDefinition(verticalShaftGeometry)`.",
+      "Step 3: Verify the returned array is empty (length === 0), meaning no validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Geometry has exactly the 10 slots defined in the spec",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Get all slot keys via `Object.keys(verticalShaftGeometry.slots)`.",
+      "Step 3: Verify the slot keys include: `surface`, `sky_above`, `shaft_north`, `shaft_south`, `shaft_east`, `shaft_west`, `shaft_floor`, `embedded_1`, `embedded_2`, `embedded_3`.",
+      "Step 4: Verify there are exactly 10 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Surface slot exists with correct properties as a horizontal plane at Y=0",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.surface` exists and `required` is `true`.",
+      "Step 3: Verify `slots.surface.position[1]` (Y) is `0` (ground level).",
+      "Step 4: Verify `slots.surface.rotation` uses FLOOR rotation `[-Math.PI/2, 0, 0]` (lies flat, facing up).",
+      "Step 5: Verify `slots.surface.size` is `[20, 20]` as specified.",
+      "Step 6: Verify `slots.surface.description` is a non-empty string mentioning ground surface, hole, or opening."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Surface slot has transparent flag set to true for the alpha cutout hole",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.surface.transparent` is `true`.",
+      "Step 3: The surface plane must support alpha transparency because it has a hole in the center through which the shaft is visible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Sky above slot exists as optional at correct elevated position",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.sky_above` exists and `required` is `false`.",
+      "Step 3: Verify `slots.sky_above.position[1]` (Y) is approximately 8 (well above surface at Y=0).",
+      "Step 4: Verify `slots.sky_above.rotation` uses FLOOR rotation `[-Math.PI/2, 0, 0]` (horizontal plane facing down toward the shaft).",
+      "Step 5: Verify `slots.sky_above.size` is `[30, 30]` (larger than surface to prevent edge reveals from below).",
+      "Step 6: Verify `slots.sky_above.description` mentions sky visible from inside the shaft."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Sky above slot is fog-immune so it remains bright when viewed from deep in the shaft",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.sky_above.fogImmune` is `true`.",
+      "Step 3: The sky seen from underground should remain bright and visible even through atmospheric fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Shaft north wall slot exists with correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_north` exists and `required` is `true`.",
+      "Step 3: Verify `slots.shaft_north.position` is approximately `[0, -7.5, -3]` (Y = -depth/2 = -7.5, Z = -half_width = -3).",
+      "Step 4: Verify `slots.shaft_north.rotation` is `[0, 0, 0]` (facing camera / FACING_CAMERA), since it's the far wall of the shaft.",
+      "Step 5: Verify `slots.shaft_north.size` is approximately `[6, 15]` (width=shaft_width, height=depth).",
+      "Step 6: Verify `slots.shaft_north.description` mentions north wall or cross-section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Shaft south wall slot exists with correct position and \u03c0 rotation (facing inward)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_south` exists and `required` is `true`.",
+      "Step 3: Verify `slots.shaft_south.position` is approximately `[0, -7.5, 3]` (Y = -depth/2, Z = +half_width).",
+      "Step 4: Verify `slots.shaft_south.rotation` is `[0, Math.PI, 0]` (rotated 180\u00b0 to face inward toward shaft center).",
+      "Step 5: Verify `slots.shaft_south.size` is approximately `[6, 15]` (width=shaft_width, height=depth).",
+      "Step 6: Verify `slots.shaft_south.description` mentions south wall or cross-section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Shaft east wall slot exists with RIGHT_WALL rotation",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_east` exists and `required` is `true`.",
+      "Step 3: Verify `slots.shaft_east.position` is approximately `[3, -7.5, 0]` (X = +half_width, Y = -depth/2).",
+      "Step 4: Verify `slots.shaft_east.rotation` is `[0, -Math.PI/2, 0]` (RIGHT_WALL rotation, facing inward).",
+      "Step 5: Verify `slots.shaft_east.size` is approximately `[6, 15]` (depth along Z, height=depth).",
+      "Step 6: Verify `slots.shaft_east.description` mentions east wall or cross-section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Shaft west wall slot exists with LEFT_WALL rotation",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_west` exists and `required` is `true`.",
+      "Step 3: Verify `slots.shaft_west.position` is approximately `[-3, -7.5, 0]` (X = -half_width, Y = -depth/2).",
+      "Step 4: Verify `slots.shaft_west.rotation` is `[0, Math.PI/2, 0]` (LEFT_WALL rotation, facing inward).",
+      "Step 5: Verify `slots.shaft_west.size` is approximately `[6, 15]` (depth along Z, height=depth).",
+      "Step 6: Verify `slots.shaft_west.description` mentions west wall or cross-section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Shaft floor slot exists at the bottom of the shaft",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_floor` exists and `required` is `true`.",
+      "Step 3: Verify `slots.shaft_floor.position[1]` (Y) is approximately `-15` (Y = -depth).",
+      "Step 4: Verify `slots.shaft_floor.rotation` uses FLOOR rotation `[-Math.PI/2, 0, 0]` (lies flat, facing up).",
+      "Step 5: Verify `slots.shaft_floor.size` is approximately `[6, 6]` (matches shaft width).",
+      "Step 6: Verify `slots.shaft_floor.description` mentions bottom of shaft or shaft floor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Embedded object slots 1, 2, 3 exist as optional",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.embedded_1` exists and `required` is `false`.",
+      "Step 3: Verify `slots.embedded_2` exists and `required` is `false`.",
+      "Step 4: Verify `slots.embedded_3` exists and `required` is `false`.",
+      "Step 5: Verify all three have non-empty description strings mentioning embedded objects (bones, roots, artifacts)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Embedded object slots have transparent flag set to true",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.embedded_1.transparent` is `true`.",
+      "Step 3: Verify `slots.embedded_2.transparent` is `true`.",
+      "Step 4: Verify `slots.embedded_3.transparent` is `true`.",
+      "Step 5: Embedded objects (bones, roots, artifacts) need alpha transparency to blend naturally against shaft walls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Embedded object slots are positioned at different Y-depths along the shaft walls",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.embedded_1.position[1]` is between 0 (surface) and -15 (shaft_floor).",
+      "Step 3: Verify `slots.embedded_2.position[1]` is between 0 and -15.",
+      "Step 4: Verify `slots.embedded_3.position[1]` is between 0 and -15.",
+      "Step 5: Verify the three embedded slots are at different Y positions (not all at the same depth).",
+      "Step 6: Verify at least one embedded slot is in the upper third (Y > -5), one in the middle (Y between -5 and -10), to represent different geological layers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Embedded object slots are positioned near the shaft walls (not floating in center)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: For each embedded slot, verify that its X or Z position places it near one of the shaft walls.",
+      "Step 3: Specifically, verify that `Math.abs(position[0])` or `Math.abs(position[2])` is close to the half-width (3), so the object appears to be protruding from a wall.",
+      "Step 4: Embedded objects should look like they are part of the geological cross-section, not floating in mid-air."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Embedded object slots have appropriate sizes (smaller than wall planes)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.embedded_1.size` has both dimensions > 0 and both <= 3 (small relative to shaft width of 6).",
+      "Step 3: Verify `slots.embedded_2.size` has both dimensions > 0 and both <= 3.",
+      "Step 4: Verify `slots.embedded_3.size` has both dimensions > 0 and both <= 3.",
+      "Step 5: The spec says approximately [2, 1.5], [1.5, 1], and [1, 1] for the three embedded slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Required slots are exactly: surface, shaft_north, shaft_south, shaft_east, shaft_west, shaft_floor",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Filter all slots where `required === true`.",
+      "Step 3: Verify the required slot names are exactly: `surface`, `shaft_north`, `shaft_south`, `shaft_east`, `shaft_west`, `shaft_floor`.",
+      "Step 4: Verify there are exactly 6 required slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Optional slots are exactly: sky_above, embedded_1, embedded_2, embedded_3",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Filter all slots where `required === false`.",
+      "Step 3: Verify the optional slot names are exactly: `sky_above`, `embedded_1`, `embedded_2`, `embedded_3`.",
+      "Step 4: Verify there are exactly 4 optional slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "All slot keys match the naming convention regex",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Get all slot keys via `Object.keys(verticalShaftGeometry.slots)`.",
+      "Step 3: Verify every key matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "All slots have non-empty description strings",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slot values.",
+      "Step 3: Verify every slot has a `description` field that is a non-empty string (length > 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "All slot sizes have positive dimensions",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slot values.",
+      "Step 3: Verify every slot's `size[0]` (width) is > 0.",
+      "Step 4: Verify every slot's `size[1]` (height) is > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Default camera is 'vertical_descent'",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.default_camera` equals `'vertical_descent'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Compatible cameras include all specified presets plus debug_observer",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'vertical_descent'`.",
+      "Step 3: Verify `compatible_cameras` includes `'spiral_descent'`.",
+      "Step 4: Verify `compatible_cameras` includes `'static'`.",
+      "Step 5: Verify `compatible_cameras` includes `'debug_observer'`.",
+      "Step 6: Verify `compatible_cameras` includes the default_camera value (`'vertical_descent'`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Compatible cameras also include vertical_ascent for reverse usage",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'vertical_ascent'`.",
+      "Step 3: The vertical shaft should work in reverse (ascending from underground to surface)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Fog configuration is defined with dark color for underground atmosphere",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.fog` is defined.",
+      "Step 3: Verify `fog.color` is a valid 6-digit hex string matching `/^#[0-9a-fA-F]{6}$/`.",
+      "Step 4: Verify the fog color is dark (R, G, B components all below 0x40) to represent underground darkness.",
+      "Step 5: Verify `fog.near` is >= 0.",
+      "Step 6: Verify `fog.far` is > `fog.near`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Preferred aspect ratio is set to landscape",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.preferred_aspect` is `'landscape'` or `'both'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Shaft walls form a square column in XZ plane (symmetric positioning)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify shaft_north Z position is the negative of shaft_south Z position (e.g., -3 vs +3).",
+      "Step 3: Verify shaft_east X position is the positive of shaft_west X position (e.g., +3 vs -3).",
+      "Step 4: Verify shaft_north and shaft_south are on the Z-axis (X position = 0).",
+      "Step 5: Verify shaft_east and shaft_west are on the X-axis (Z position = 0).",
+      "Step 6: Verify all four walls have the same Y position (centered vertically in the shaft)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Shaft walls all have the same Y-position (vertically centered at -depth/2)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Get the Y-position of all four shaft walls: shaft_north, shaft_south, shaft_east, shaft_west.",
+      "Step 3: Verify all four have the same Y-position value.",
+      "Step 4: Verify this Y-position is approximately -7.5 (-depth/2 where depth=15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Shaft wall heights match the shaft depth (15 units)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: For each shaft wall slot (shaft_north, shaft_south, shaft_east, shaft_west), check the size.",
+      "Step 3: Verify the vertical dimension (height) of each wall is approximately 15 (matching the shaft depth).",
+      "Step 4: This ensures the walls span the full distance from surface (Y=0) to shaft floor (Y=-15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Shaft wall widths match the shaft width (6 units)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: For each shaft wall slot (shaft_north, shaft_south, shaft_east, shaft_west), check the size.",
+      "Step 3: Verify the horizontal dimension (width) of each wall is approximately 6 (matching the shaft width).",
+      "Step 4: This ensures the walls fully cover each side of the shaft without gaps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Surface plane is large enough to prevent edge reveals from above-ground camera positions",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.surface.size[0]` (width) is >= 20.",
+      "Step 3: Verify `slots.surface.size[1]` (depth) is >= 20.",
+      "Step 4: At camera Y=5, FOV=50, the visible ground area at Y=0 (distance=5 units) is approximately 2*5*tan(25) * 1.778 = 8.3 x 4.66 units. The surface at [20, 20] provides ample margin for camera movement.",
+      "Step 5: Verify the surface is significantly larger than the shaft opening to provide a solid ground plane around the hole."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Shaft floor position Y equals negative depth and is below all wall positions",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_floor.position[1]` is approximately -15 (= -depth).",
+      "Step 3: Verify the shaft floor Y-position is below all shaft wall Y-positions (walls are centered at -7.5, floor is at -15).",
+      "Step 4: Verify the shaft floor is the lowest Y-positioned slot in the entire geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Shaft floor is centered at X=0, Z=0 (centered under the shaft opening)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_floor.position[0]` (X) is 0.",
+      "Step 3: Verify `slots.shaft_floor.position[2]` (Z) is 0.",
+      "Step 4: The floor should be directly beneath the surface opening."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "RenderOrder values create correct layering for the shaft geometry",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify that structural slots (walls, floor, surface) have lower or equal renderOrder compared to overlay slots (embedded objects).",
+      "Step 3: Verify embedded object slots have higher renderOrder than wall slots so they render on top when overlapping.",
+      "Step 4: Verify surface slot has appropriate renderOrder to render on top of sky_above when seen from above."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Slot guidance exists for all geometry slots",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance` from the vertical shaft module.",
+      "Step 2: Get all keys from `verticalShaftGeometry.slots`.",
+      "Step 3: Verify every slot key exists as a key in `verticalShaftSlotGuidance`.",
+      "Step 4: Verify each guidance entry has `promptGuidance` (non-empty string) and `expectsAlpha` (boolean) fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Slot guidance for surface expects alpha (for the hole cutout)",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `verticalShaftSlotGuidance.surface.expectsAlpha` is `true`.",
+      "Step 3: The surface texture must have alpha transparency in the center to create the shaft opening."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Slot guidance for embedded objects expects alpha",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `verticalShaftSlotGuidance.embedded_1.expectsAlpha` is `true`.",
+      "Step 3: Verify `verticalShaftSlotGuidance.embedded_2.expectsAlpha` is `true`.",
+      "Step 4: Verify `verticalShaftSlotGuidance.embedded_3.expectsAlpha` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Slot guidance for shaft walls does not expect alpha",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `verticalShaftSlotGuidance.shaft_north.expectsAlpha` is `false`.",
+      "Step 3: Verify `verticalShaftSlotGuidance.shaft_south.expectsAlpha` is `false`.",
+      "Step 4: Verify `verticalShaftSlotGuidance.shaft_east.expectsAlpha` is `false`.",
+      "Step 5: Verify `verticalShaftSlotGuidance.shaft_west.expectsAlpha` is `false`.",
+      "Step 6: Verify `verticalShaftSlotGuidance.shaft_floor.expectsAlpha` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Slot guidance prompt text references geological cross-section for wall slots",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `shaft_north.promptGuidance` mentions geological cross-section, soil layers, rock strata, or underground texture.",
+      "Step 3: Verify `shaft_south.promptGuidance` mentions similar geological concepts.",
+      "Step 4: Verify `shaft_east.promptGuidance` mentions similar geological concepts.",
+      "Step 5: Verify `shaft_west.promptGuidance` mentions similar geological concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Slot guidance prompt text references embedded objects for embedded slots",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `embedded_1.promptGuidance` mentions embedded objects like bones, roots, artifacts, or fossils.",
+      "Step 3: Verify `embedded_2.promptGuidance` mentions similar embedded object concepts.",
+      "Step 4: Verify `embedded_3.promptGuidance` mentions similar embedded object concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Slot guidance prompt text for surface mentions ground with a hole or opening",
+    "steps": [
+      "Step 1: Import `verticalShaftSlotGuidance`.",
+      "Step 2: Verify `surface.promptGuidance` mentions ground surface with a hole, opening, or transparent center.",
+      "Step 3: Verify `sky_above.promptGuidance` mentions sky or surface light visible from underground."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "vertical_descent camera preset lists 'vertical_shaft' in its compatibleGeometries",
+    "steps": [
+      "Step 1: Import `verticalDescent` from `src/camera/presets/vertical_motion.ts`.",
+      "Step 2: Verify `verticalDescent.compatibleGeometries` includes `'vertical_shaft'`.",
+      "Step 3: This confirms the camera preset and geometry are mutually compatible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "spiral_descent camera preset lists 'vertical_shaft' in its compatibleGeometries",
+    "steps": [
+      "Step 1: Import `spiralDescent` from `src/camera/presets/vertical_motion.ts`.",
+      "Step 2: Verify `spiralDescent.compatibleGeometries` includes `'vertical_shaft'`.",
+      "Step 3: This confirms the spiral descent camera preset works with the vertical shaft geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "vertical_ascent camera preset lists 'vertical_shaft' in its compatibleGeometries",
+    "steps": [
+      "Step 1: Import `verticalAscent` from `src/camera/presets/vertical_motion.ts`.",
+      "Step 2: Verify `verticalAscent.compatibleGeometries` includes `'vertical_shaft'`.",
+      "Step 3: The vertical shaft should support ascending camera movement as well."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Camera descent range covers the shaft geometry from above surface to near shaft floor",
+    "steps": [
+      "Step 1: Import `verticalDescent` from `src/camera/presets/vertical_motion.ts`.",
+      "Step 2: Evaluate the camera at t=0: verify position Y is above the surface (Y > 0, approximately Y=5).",
+      "Step 3: Evaluate the camera at t=1: verify position Y is underground (Y < 0, approximately Y=-12).",
+      "Step 4: Verify the camera start Y (5) is above the surface slot Y (0).",
+      "Step 5: Verify the camera end Y (-12) is above the shaft floor Y (-15) so the floor is visible ahead.",
+      "Step 6: The camera should descend through the full shaft but stop before hitting the floor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Spiral descent stays within shaft bounds (radius < half-width)",
+    "steps": [
+      "Step 1: Import `spiralDescent` from `src/camera/presets/vertical_motion.ts`.",
+      "Step 2: Evaluate the camera at 20 evenly-spaced t values from 0 to 1.",
+      "Step 3: For each evaluation, verify that `Math.abs(position[0])` (X) is less than 3 (half the shaft width).",
+      "Step 4: For each evaluation, verify that `Math.abs(position[2])` (Z) is less than 3 (half the shaft width).",
+      "Step 5: The spiral radius must be small enough that the camera never intersects the shaft walls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Shaft geometry and cavern geometry have compatible Y-ranges for scene transition",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` and `cavernGeometry`.",
+      "Step 2: Verify the shaft floor Y position (-15) is at a depth compatible with the cavern ceiling Y position (~3.5).",
+      "Step 3: Note: The shaft and cavern are separate scene geometries used in sequence (not simultaneously). The visual transition is handled by the scene sequencer with a crossfade. The shaft descends to Y=-15, and the cavern then starts with its own camera/layout.",
+      "Step 4: Verify both geometries use compatible fog colors (both dark, underground-themed) so a crossfade transition looks natural."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "Surface slot is significantly larger than shaft opening to create solid ground around the hole",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Calculate the shaft opening area: approximately 6x6 (shaft width squared).",
+      "Step 3: Calculate the surface area: 20x20 = 400 square units.",
+      "Step 4: Verify the surface area is at least 4x larger than the shaft opening area.",
+      "Step 5: This ensures there is plenty of visible ground surface around the hole, creating a convincing 'opening in the earth' effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "Sky above slot is larger than surface slot to prevent edge reveals from below",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.sky_above.size[0]` (30) > `slots.surface.size[0]` (20).",
+      "Step 3: Verify `slots.sky_above.size[1]` (30) > `slots.surface.size[1]` (20).",
+      "Step 4: When looking up from inside the shaft, the sky plane must be large enough to fill the view even at wide angles."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "style",
+    "description": "Sky above is positioned higher than the surface to create vertical separation",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.sky_above.position[1]` (Y=8) > `slots.surface.position[1]` (Y=0).",
+      "Step 3: The vertical gap between sky and surface creates a sense of height when looking up from inside the shaft."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "style",
+    "description": "Shaft walls use PLANE_ROTATIONS constants from spatial/constants.ts where applicable",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify the file imports `PLANE_ROTATIONS` from `../../spatial/constants.js`.",
+      "Step 3: Verify shaft_east uses `PLANE_ROTATIONS.RIGHT_WALL` or equivalent `[0, -Math.PI/2, 0]`.",
+      "Step 4: Verify shaft_west uses `PLANE_ROTATIONS.LEFT_WALL` or equivalent `[0, Math.PI/2, 0]`.",
+      "Step 5: Verify shaft_floor uses `PLANE_ROTATIONS.FLOOR` or equivalent `[-Math.PI/2, 0, 0]`.",
+      "Step 6: Verify surface uses `PLANE_ROTATIONS.FLOOR` or equivalent `[-Math.PI/2, 0, 0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Geometry definition has no slots with duplicate positions (no overlapping planes at exact same transform)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Collect all slot positions as `[x, y, z]` strings for comparison.",
+      "Step 3: Verify no two slots share the exact same position (allowing for embedded objects to share positions with walls is acceptable, but structural slots should not overlap).",
+      "Step 4: Specifically verify shaft_north and shaft_south have different Z positions, shaft_east and shaft_west have different X positions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "All slot rotations are valid Euler angles (finite numbers)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: For each slot, verify rotation[0], rotation[1], and rotation[2] are all finite numbers (not NaN, not Infinity).",
+      "Step 4: Verify each rotation component is within a reasonable range (-2*Math.PI to 2*Math.PI)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "All slot positions are valid 3D coordinates (finite numbers)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: For each slot, verify position[0], position[1], and position[2] are all finite numbers (not NaN, not Infinity).",
+      "Step 4: Verify all positions are within a reasonable world-space range (absolute value < 100)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Shaft wall opposite pairs face each other (north/south rotations are \u03c0 apart, east/west are \u03c0 apart)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify shaft_north rotation[1] and shaft_south rotation[1] differ by approximately Math.PI (\u03c0 radians = 180\u00b0).",
+      "Step 3: Verify shaft_east rotation[1] and shaft_west rotation[1] differ by approximately Math.PI.",
+      "Step 4: Opposite walls must face inward toward each other to be visible from inside the shaft."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "No edge reveals at camera start position (Y=5, looking down)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: At camera position Y=5 looking down (toward Y=0), calculate the visible area at the surface plane (Y=0, distance=5).",
+      "Step 3: Visible height = 2 * 5 * tan(25\u00b0) \u2248 4.66 units. Visible width \u2248 4.66 * 1.778 \u2248 8.29 units.",
+      "Step 4: Verify `slots.surface.size[0]` (20) > visible width (8.29) by a comfortable margin.",
+      "Step 5: Verify `slots.surface.size[1]` (20) > visible height (4.66) by a comfortable margin.",
+      "Step 6: The surface plane should comfortably fill the frame when the camera is at its starting position above ground."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "No edge reveals at camera mid-descent (Y=-7.5, looking down, inside shaft)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: At camera Y=-7.5 (mid-shaft), the camera is equidistant from all four walls at distance 3 units.",
+      "Step 3: Calculate visible area at distance 3: height = 2 * 3 * tan(25\u00b0) \u2248 2.8 units, width \u2248 4.97 units.",
+      "Step 4: Verify each shaft wall's visible face dimension (width=6) is larger than the maximum visible dimension at that distance.",
+      "Step 5: The walls should fill the peripheral view when descending through the shaft center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Shaft floor is visible when camera reaches near-bottom position (Y=-12)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: At camera Y=-12 (near vertical_descent end), the shaft floor at Y=-15 is 3 units below.",
+      "Step 3: Calculate visible area at the floor: height = 2 * 3 * tan(25\u00b0) \u2248 2.8 units, width \u2248 4.97 units.",
+      "Step 4: Verify `slots.shaft_floor.size[0]` (6) > visible width (4.97).",
+      "Step 5: Verify `slots.shaft_floor.size[1]` (6) > visible height (2.8).",
+      "Step 6: The floor should be fully visible and fill the frame when the camera reaches the bottom of its descent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Geometry module file header includes OBJ-208 reference in comment",
+    "steps": [
+      "Step 1: Read the first 20 lines of `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify the file contains a comment block mentioning OBJ-208.",
+      "Step 3: Verify the comment describes the vertical shaft transition geometry purpose."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Geometry module imports registerGeometry and calls it at module level",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify the file imports `registerGeometry` from `./registry.js`.",
+      "Step 3: Verify the file calls `registerGeometry(verticalShaftGeometry)` at module scope (outside any function).",
+      "Step 4: This self-registration pattern matches the convention used by all other geometry modules (cavern, tunnel, stage, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "style",
+    "description": "Geometry module imports PLANE_ROTATIONS from spatial constants",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify the file imports `PLANE_ROTATIONS` from `../../spatial/constants.js`.",
+      "Step 3: Verify at least one slot rotation references PLANE_ROTATIONS (e.g., PLANE_ROTATIONS.FLOOR, PLANE_ROTATIONS.LEFT_WALL, PLANE_ROTATIONS.FACING_CAMERA)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Geometry appears in the global registry after all geometries are imported",
+    "steps": [
+      "Step 1: Import everything from `src/scenes/geometries/index.ts` (triggers all self-registrations).",
+      "Step 2: Call `getGeometryNames()`.",
+      "Step 3: Verify `'vertical_shaft'` appears in the returned array.",
+      "Step 4: Call `getGeometry('vertical_shaft')`.",
+      "Step 5: Verify the returned geometry object has `name === 'vertical_shaft'` and the expected number of slots (10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Slot utility functions work correctly with vertical_shaft geometry",
+    "steps": [
+      "Step 1: Import `getRequiredSlotNames`, `getOptionalSlotNames`, `getAllSlotNames` from the geometry module.",
+      "Step 2: Call `getRequiredSlotNames(verticalShaftGeometry)` and verify it returns 6 names: surface, shaft_north, shaft_south, shaft_east, shaft_west, shaft_floor.",
+      "Step 3: Call `getOptionalSlotNames(verticalShaftGeometry)` and verify it returns 4 names: sky_above, embedded_1, embedded_2, embedded_3.",
+      "Step 4: Call `getAllSlotNames(verticalShaftGeometry)` and verify it returns all 10 slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "isCameraCompatible correctly validates camera-geometry compatibility",
+    "steps": [
+      "Step 1: Import `isCameraCompatible` from the geometry module.",
+      "Step 2: Verify `isCameraCompatible(verticalShaftGeometry, 'vertical_descent')` returns `true`.",
+      "Step 3: Verify `isCameraCompatible(verticalShaftGeometry, 'spiral_descent')` returns `true`.",
+      "Step 4: Verify `isCameraCompatible(verticalShaftGeometry, 'static')` returns `true`.",
+      "Step 5: Verify `isCameraCompatible(verticalShaftGeometry, 'slow_push_forward')` returns `false` (not in compatible_cameras for shaft).",
+      "Step 6: Verify `isCameraCompatible(verticalShaftGeometry, 'tunnel_push_forward')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "No shaft wall intersects another shaft wall in 3D space",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify that north wall (Z=-3) and south wall (Z=+3) are on opposite sides of the shaft center (Z=0).",
+      "Step 3: Verify that east wall (X=+3) and west wall (X=-3) are on opposite sides of the shaft center (X=0).",
+      "Step 4: Verify no wall plane's position places it inside the space occupied by an adjacent wall.",
+      "Step 5: Since all walls are flat planes at the shaft boundary, they form the edges of a box \u2014 they should meet at corners, not overlap."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Surface plane center is at the shaft opening (both X=0, Z=0)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.surface.position[0]` (X) is 0.",
+      "Step 3: Verify `slots.surface.position[2]` (Z) is 0.",
+      "Step 4: The surface plane is centered so the alpha-channel hole aligns with the shaft walls below."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "style",
+    "description": "Comprehensive vertical descent visual test: camera sees correct elements at each depth stage [KNOWN: test Y values assume linear but vertical_descent uses ease_in]",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` and `verticalDescent` camera preset.",
+      "Step 2: At t=0 (camera Y=5, above ground): the camera looks down and should see the surface plane with hole, and sky_above is behind/above the camera. Verify the surface slot is between the camera and the lookAt target.",
+      "Step 3: At t=0.15 (camera Y\u22482.4, still above ground): the camera is closer to the surface, approaching the hole. Verify surface is still visible.",
+      "Step 4: At t=0.3 (camera Y\u2248-0.1, entering shaft): camera has crossed below the surface plane. Shaft walls should now surround the camera. Verify camera Y is near or below slot surface Y (0).",
+      "Step 5: At t=0.5 (camera Y\u2248-3.5, upper shaft): camera is descending. All four shaft walls should be at distance \u22483 units. Verify camera X=0 and Z=0, placing it centered in the shaft.",
+      "Step 6: At t=0.7 (camera Y\u2248-6.9, mid shaft): camera continues descent. Verify position is between surface and floor.",
+      "Step 7: At t=1.0 (camera Y=-12, near bottom): camera is near shaft floor (3 units above). Shaft floor should be visible below. Verify camera end position Y > shaft_floor Y.",
+      "Step 8: Throughout descent, verify the camera stays centered (X=0, Z=0) within the shaft walls at X=\u00b13, Z=\u00b13."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "style",
+    "description": "Comprehensive spiral descent visual test: camera stays within shaft bounds at all t values",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry` and `spiralDescent` camera preset.",
+      "Step 2: Evaluate the camera position at 50 evenly-spaced t values from 0 to 1.",
+      "Step 3: For each position, verify `Math.abs(position[0])` < 3 (within shaft east/west walls).",
+      "Step 4: For each position, verify `Math.abs(position[2])` < 3 (within shaft north/south walls).",
+      "Step 5: For each position, verify `position[1]` is between the surface Y (0) + some margin and the shaft floor Y (-15).",
+      "Step 6: Verify the camera traces a helical path: X and Z values should trace a circular pattern while Y decreases monotonically.",
+      "Step 7: Verify the spiral radius (sqrt(x^2 + z^2)) is less than 2.5 at all points, giving 0.5 units clearance from walls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Geometry does not use meshType other than default 'plane'",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: Verify that no slot has `meshType` set to `'cylinder'` or `'sphere'`.",
+      "Step 4: The vertical shaft uses only flat plane geometry \u2014 no cylindrical or spherical meshes.",
+      "Step 5: Verify no slot has `cylinderConfig` or `sphereConfig` defined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "No slot uses displacementConfig (shaft walls are flat, not displaced like cavern)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: Verify that no slot has `displacementConfig` defined.",
+      "Step 4: Unlike the cavern geometry (OBJ-207) which uses vertex displacement for organic surfaces, the vertical shaft has clean flat walls representing a geological cross-section. Displacement is not appropriate here."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "No slot uses litMaterial (shaft uses unlit MeshBasicMaterial)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: Verify that no slot has `litMaterial` set to `true`.",
+      "Step 4: The vertical shaft uses standard unlit materials \u2014 textures display at full brightness. Lighting is not needed for the geological cross-section effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "Geometry has no dynamic_slots defined (fixed slot layout)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.dynamic_slots` is either undefined or an empty object.",
+      "Step 3: The vertical shaft uses fixed named slots, not variable-count dynamic slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "Geometry has no lighting configuration (unlit scene)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `verticalShaftGeometry.lighting` is undefined.",
+      "Step 3: The vertical shaft relies on fog and texture brightness for atmosphere, not dynamic lighting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Shaft north wall uses FACING_CAMERA rotation for viewing from the south (camera default)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_north.rotation` is `[0, 0, 0]` (FACING_CAMERA / PLANE_ROTATIONS.FACING_CAMERA).",
+      "Step 3: The north wall faces toward positive Z (toward the camera's default position), so when the camera looks toward it from inside the shaft, the wall is visible face-on."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Shaft south wall uses \u03c0 rotation to face inward (toward camera)",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify `slots.shaft_south.rotation` is `[0, Math.PI, 0]` (rotated 180\u00b0 around Y-axis).",
+      "Step 3: The south wall is at positive Z and must face inward (toward negative Z / toward the shaft center), hence the \u03c0 rotation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "VerticalShaftConfig interface concept: default depth is 15, width is 6, surfaceHoleRadius is 2.5",
+    "steps": [
+      "Step 1: Import `verticalShaftGeometry`.",
+      "Step 2: Verify the shaft depth is 15 by checking: shaft_floor Y position is -15, wall height is 15, wall Y-center is -7.5.",
+      "Step 3: Verify the shaft width is 6 by checking: east wall X is +3, west wall X is -3, north wall Z is -3, south wall Z is +3 (half-width = 3).",
+      "Step 4: Verify the shaft floor size matches the width: size is [6, 6].",
+      "Step 5: Verify the surface slot description or guidance mentions a hole radius of approximately 2.5 units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "style",
+    "description": "Module follows the same export pattern as cavern.ts (OBJ-207)",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/vertical_shaft.ts`.",
+      "Step 2: Verify it exports a const named `verticalShaftGeometry` of type `SceneGeometry`.",
+      "Step 3: Verify it exports a const named `verticalShaftSlotGuidance` with the same Record<string, { promptGuidance, expectsAlpha }> pattern.",
+      "Step 4: Verify it imports `SceneGeometry` type from `./types.js`.",
+      "Step 5: Verify it imports `registerGeometry` from `./registry.js`.",
+      "Step 6: Verify it calls `registerGeometry(verticalShaftGeometry)` as the last statement."
+    ],
+    "passes": true
+  }
+]

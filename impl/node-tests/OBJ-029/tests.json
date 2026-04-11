@@ -1,0 +1,1045 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at the correct path: src/camera/presets/tunnel_push.ts",
+    "steps": [
+      "Step 1: Check that the file src/camera/presets/tunnel_push.ts exists on disk.",
+      "Step 2: Verify it is a TypeScript file (not .js)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports tunnelPushForward as a named export",
+    "steps": [
+      "Step 1: Import { tunnelPushForward } from '../src/camera/presets/tunnel_push.js'.",
+      "Step 2: Verify tunnelPushForward is defined and not null/undefined.",
+      "Step 3: Verify typeof tunnelPushForward is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Barrel export re-exports tunnelPushForward from presets/index.ts",
+    "steps": [
+      "Step 1: Import { tunnelPushForward } from '../src/camera/presets/index.js'.",
+      "Step 2: Verify tunnelPushForward is defined and not null/undefined.",
+      "Step 3: Verify it is the same object as the direct import from tunnel_push.js."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "tunnelPushForward conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import tunnelPushForward from src/camera/presets/tunnel_push.js.",
+      "Step 2: Verify tunnelPushForward has a 'name' property of type string.",
+      "Step 3: Verify tunnelPushForward has a 'description' property of type string.",
+      "Step 4: Verify tunnelPushForward has an 'evaluate' property of type function.",
+      "Step 5: Verify tunnelPushForward has a 'defaultStartState' object with position (Vec3), lookAt (Vec3), and fov (number).",
+      "Step 6: Verify tunnelPushForward has a 'defaultEndState' object with position (Vec3), lookAt (Vec3), and fov (number).",
+      "Step 7: Verify tunnelPushForward has a 'defaultEasing' property of type string.",
+      "Step 8: Verify tunnelPushForward has a 'compatibleGeometries' property that is an array.",
+      "Step 9: Verify tunnelPushForward has an 'oversizeRequirements' object with maxDisplacementX, maxDisplacementY, maxDisplacementZ, fovRange, and recommendedOversizeFactor.",
+      "Step 10: Verify tunnelPushForward has a 'tags' property that is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AC-26: Preset name is 'tunnel_push_forward' and matches snake_case pattern",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.name === 'tunnel_push_forward'.",
+      "Step 2: Verify tunnelPushForward.name matches the regex /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-27: Default easing is 'ease_in_out_cubic'",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.defaultEasing === 'ease_in_out_cubic'.",
+      "Step 2: Verify 'ease_in_out_cubic' is a valid EasingName by calling isEasingName('ease_in_out_cubic')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-28: Compatible geometries deep-equals ['tunnel']",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.compatibleGeometries is an array with exactly 1 element.",
+      "Step 2: Verify tunnelPushForward.compatibleGeometries[0] === 'tunnel'.",
+      "Step 3: Verify deep equality: JSON.stringify(tunnelPushForward.compatibleGeometries) equals JSON.stringify(['tunnel'])."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-29: Tags include 'push', 'forward', and 'tunnel'",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.tags is a non-empty array.",
+      "Step 2: Verify tunnelPushForward.tags includes 'push'.",
+      "Step 3: Verify tunnelPushForward.tags includes 'forward'.",
+      "Step 4: Verify tunnelPushForward.tags includes 'tunnel'.",
+      "Step 5: Verify all tag values are lowercase strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-30: Description is non-empty and mentions tunnel/corridor and vanishing point",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.description is a non-empty string.",
+      "Step 2: Verify description.toLowerCase() includes 'tunnel' or 'corridor'.",
+      "Step 3: Verify description.toLowerCase() includes 'vanishing point'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-01: evaluate(0) returns defaultStartState position [0, -0.3, 5]",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0) with no params.",
+      "Step 2: Verify result.position[0] === 0.",
+      "Step 3: Verify result.position[1] is within 1e-6 of -0.3.",
+      "Step 4: Verify result.position[2] is within 1e-6 of 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-01 continued: evaluate(0) returns correct lookAt and fov",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0) with no params.",
+      "Step 2: Verify result.lookAt deep-equals [0, 0, -45] (within 1e-6 per component).",
+      "Step 3: Verify result.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-02: evaluate(1) returns defaultEndState position [0, 0, -20]",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1) with no params.",
+      "Step 2: Verify result.position[0] === 0.",
+      "Step 3: Verify result.position[1] is within 1e-6 of 0.",
+      "Step 4: Verify result.position[2] is within 1e-6 of -20."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-02 continued: evaluate(1) returns correct lookAt and fov",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1) with no params.",
+      "Step 2: Verify result.lookAt deep-equals [0, 0, -45] (within 1e-6 per component).",
+      "Step 3: Verify result.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-03: evaluate(0) matches defaultStartState within 1e-6 per component",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0).",
+      "Step 2: Compare result.position[0] to tunnelPushForward.defaultStartState.position[0] — difference < 1e-6.",
+      "Step 3: Compare result.position[1] to tunnelPushForward.defaultStartState.position[1] — difference < 1e-6.",
+      "Step 4: Compare result.position[2] to tunnelPushForward.defaultStartState.position[2] — difference < 1e-6.",
+      "Step 5: Compare result.lookAt to defaultStartState.lookAt per component — each difference < 1e-6.",
+      "Step 6: Verify Math.abs(result.fov - tunnelPushForward.defaultStartState.fov) < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-04: evaluate(1) matches defaultEndState within 1e-6 per component",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1).",
+      "Step 2: Compare result.position to tunnelPushForward.defaultEndState.position per component — each difference < 1e-6.",
+      "Step 3: Compare result.lookAt to defaultEndState.lookAt per component — each difference < 1e-6.",
+      "Step 4: Verify Math.abs(result.fov - tunnelPushForward.defaultEndState.fov) < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-05: 100 evenly-spaced t values produce no NaN, no Infinity, and valid FOV",
+    "steps": [
+      "Step 1: For i = 0 to 99, compute t = i / 99.",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each t value.",
+      "Step 3: For every result, verify position[0], position[1], position[2] are finite (not NaN, not Infinity).",
+      "Step 4: For every result, verify lookAt[0], lookAt[1], lookAt[2] are finite.",
+      "Step 5: For every result, verify fov > 0 and fov < 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-06: 1000 calls to evaluate(0.5) produce identical results (determinism)",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5) once and store the result as 'reference'.",
+      "Step 2: Call tunnelPushForward.evaluate(0.5) 999 more times.",
+      "Step 3: For each call, verify position[0] === reference.position[0], position[1] === reference.position[1], position[2] === reference.position[2].",
+      "Step 4: For each call, verify lookAt and fov match reference exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-07: Z position is monotonically non-increasing across 100 samples (default params)",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1 (t = i/99 for i=0..99).",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each t.",
+      "Step 3: For each consecutive pair (i, i+1), verify result[i+1].position[2] <= result[i].position[2].",
+      "Step 4: The check must pass for all 99 consecutive pairs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-08: evaluate(0.5, { easing: 'linear' }) returns Z = -7.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'linear' }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -7.5.",
+      "Step 3: Rationale: with linear easing, easedT=0.5, Z = 5 - 25*1.0*0.5 = 5 - 12.5 = -7.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-09: X component of position is exactly 0 for all t values",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each.",
+      "Step 3: Verify result.position[0] === 0 for every sample."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-10: Y position at t=0 with default params is exactly -0.3",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0) with no params.",
+      "Step 2: Verify result.position[1] is within 1e-6 of -0.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-11: Y position at t=1 with default params is exactly 0",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1) with no params.",
+      "Step 2: Verify result.position[1] is within 1e-6 of 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-12: Y position is monotonically non-decreasing across 100 samples (default params)",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1 (t = i/99 for i=0..99).",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each t.",
+      "Step 3: For each consecutive pair (i, i+1), verify result[i+1].position[1] >= result[i].position[1].",
+      "Step 4: The check must pass for all 99 consecutive pairs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-13: At speed=0.5, Y position at t=0 is -0.15",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0, { speed: 0.5 }).",
+      "Step 2: Verify result.position[1] is within 1e-6 of -0.15.",
+      "Step 3: Rationale: Y offset = -0.3 * speed = -0.3 * 0.5 = -0.15."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-14: At speed=2.0, Y position at t=0 is -0.6",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0, { speed: 2.0 }).",
+      "Step 2: Verify result.position[1] is within 1e-6 of -0.6.",
+      "Step 3: Rationale: Y offset = -0.3 * speed = -0.3 * 2.0 = -0.6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-15: lookAt is [0, 0, -45] for all t in [0,1]",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each.",
+      "Step 3: For every result, verify lookAt[0] === 0, lookAt[1] === 0, lookAt[2] === -45."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-16: FOV is exactly 50 for all t in [0,1]",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: Call tunnelPushForward.evaluate(t) for each.",
+      "Step 3: For every result, verify fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-17: evaluate(1, { speed: 0.5 }) returns Z = -7.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 0.5 }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -7.5.",
+      "Step 3: Rationale: Z = 5 - (25 * 0.5 * easing(1)) = 5 - 12.5 = -7.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-18: evaluate(1, { speed: 2.0 }) returns Z = -45",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 2.0 }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -45.",
+      "Step 3: Rationale: Z = 5 - (25 * 2.0 * easing(1)) = 5 - 50 = -45."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-19: Max Euclidean distance from start at speed=0.5 < speed=1.0",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: For speed=0.5, compute evaluate(t, { speed: 0.5 }) for each t. Compute Euclidean distance from defaultStartState.position = [0, -0.3, 5] to each sample's position. Record the maximum distance.",
+      "Step 3: Note: At speed=0.5 the start position is [0, -0.15, 5], not [0, -0.3, 5]. Use the start from evaluate(0, { speed: 0.5 }) as the reference point for that speed.",
+      "Step 4: For speed=1.0, compute evaluate(t) for each t. Compute Euclidean distance from evaluate(0).position to each sample's position. Record the maximum distance.",
+      "Step 5: Verify maxDistance_speed05 < maxDistance_speed10 (strictly less)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-20: evaluate(0.5, { easing: 'linear' }) returns Z=-7.5 and Y=-0.15",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'linear' }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -7.5 (linear midpoint for Z: 5 - 25*0.5 = -7.5).",
+      "Step 3: Verify result.position[1] is within 1e-6 of -0.15 (linear midpoint for Y: -0.3*(1-0.5) = -0.15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-21: evaluate(0.5, { easing: 'ease_in' }) returns Z > -7.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'ease_in' }).",
+      "Step 2: Verify result.position[2] > -7.5.",
+      "Step 3: Rationale: ease_in(0.5) = 0.25 (quadratic), so Z = 5 - 25*0.25 = -1.25 which is > -7.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-22: evaluate(0.5, { easing: 'linear' }) differs from evaluate(0.5, { easing: 'ease_in' })",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'linear' }) and store as resultLinear.",
+      "Step 2: Call tunnelPushForward.evaluate(0.5, { easing: 'ease_in' }) and store as resultEaseIn.",
+      "Step 3: Verify that at least one position component differs between resultLinear and resultEaseIn.",
+      "Step 4: Specifically, verify resultLinear.position[2] !== resultEaseIn.position[2]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "AC-23: evaluate(0.5, { speed: -1 }) throws an Error via resolveCameraParams",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { speed: -1 }).",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message includes 'speed' and '-1' (or the value -1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "AC-24: evaluate(0.5, { speed: 0 }) throws an Error",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { speed: 0 }).",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message includes 'speed' and '0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "AC-25: evaluate(0.5, { easing: 'invalid_name' }) throws an Error mentioning the invalid name",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'invalid_name' as any }).",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message includes the string 'invalid_name'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-31: oversizeRequirements.maxDisplacementX === 0",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.oversizeRequirements.maxDisplacementX === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-32: oversizeRequirements.maxDisplacementY === 0.3",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.oversizeRequirements.maxDisplacementY === 0.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "AC-33: oversizeRequirements.maxDisplacementZ === 25",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.oversizeRequirements.maxDisplacementZ === 25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "AC-34: oversizeRequirements.fovRange deep-equals [50, 50]",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.oversizeRequirements.fovRange[0] === 50.",
+      "Step 2: Verify tunnelPushForward.oversizeRequirements.fovRange[1] === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "AC-35: oversizeRequirements.recommendedOversizeFactor === 1.0",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.oversizeRequirements.recommendedOversizeFactor === 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "AC-36: All sampled FOV values fall within declared fovRange [50, 50]",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: For each t, call tunnelPushForward.evaluate(t).",
+      "Step 3: For each result, verify Math.abs(result.fov - 50) < 1e-6.",
+      "Step 4: This confirms fov is within fovRange [50, 50] with 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "AC-37: validateCameraPathPreset(tunnelPushForward) returns an empty array",
+    "steps": [
+      "Step 1: Import validateCameraPathPreset from src/camera/validate.js.",
+      "Step 2: Import tunnelPushForward from src/camera/presets/tunnel_push.js.",
+      "Step 3: Call validateCameraPathPreset(tunnelPushForward).",
+      "Step 4: Verify the returned array has length 0 (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "AC-38: Camera start Z position (5) does not exceed DEFAULT_CAMERA.position[2]",
+    "steps": [
+      "Step 1: Import DEFAULT_CAMERA from src/spatial/constants.js.",
+      "Step 2: Verify tunnelPushForward.defaultStartState.position[2] <= DEFAULT_CAMERA.position[2].",
+      "Step 3: Specifically, verify tunnelPushForward.defaultStartState.position[2] === 5 and DEFAULT_CAMERA.position[2] === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "AC-39: At default speed=1.0, end Z (-20) has 25+ units clearance from end wall (z=-45)",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1) with no params.",
+      "Step 2: Compute clearance = (-45) - result.position[2]. That is, clearance = -45 - (-20) = -25. Take the absolute value: 25.",
+      "Step 3: Verify clearance >= 25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "AC-40: Camera remains within tunnel cross-section at all times (default speed)",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: For each t, call tunnelPushForward.evaluate(t).",
+      "Step 3: Verify position[0] === 0, which is within [-4, 4] (tunnel wall bounds).",
+      "Step 4: Verify position[1] is within [-3, 3] (tunnel floor/ceiling bounds, with safety).",
+      "Step 5: Specifically, Y ranges from -0.3 to 0, both well within [-3, 3]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Speed=0.5: evaluate(1) returns Z = -7.5 and Y = 0",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 0.5 }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -7.5 (5 - 25*0.5 = -7.5).",
+      "Step 3: Verify result.position[1] is within 1e-6 of 0 (Y always ends at 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Speed=2.0: evaluate(0) returns Y = -0.6 and Z = 5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0, { speed: 2.0 }).",
+      "Step 2: Verify result.position[1] is within 1e-6 of -0.6.",
+      "Step 3: Verify result.position[2] is within 1e-6 of 5.",
+      "Step 4: Verify result.position[0] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Speed=2.0: evaluate(1) returns Y = 0 and Z = -45",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 2.0 }).",
+      "Step 2: Verify result.position[1] is within 1e-6 of 0.",
+      "Step 3: Verify result.position[2] is within 1e-6 of -45 (5 - 25*2.0 = -45)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Speed=1.5: evaluate(1) returns Z = -32.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 1.5 }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of -32.5 (5 - 25*1.5 = -32.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Very small speed (0.001): valid, nearly imperceptible movement",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 0.001 }).",
+      "Step 2: Verify result.position[2] is within 1e-6 of (5 - 25*0.001) = 4.975.",
+      "Step 3: Verify the call does not throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Default params (undefined): uses speed=1.0 and ease_in_out_cubic easing",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5) with no params.",
+      "Step 2: Call tunnelPushForward.evaluate(0.5, { speed: 1.0, easing: 'ease_in_out_cubic' }).",
+      "Step 3: Verify both calls return identical position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Empty params object ({}): uses defaults same as undefined",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, {}).",
+      "Step 2: Call tunnelPushForward.evaluate(0.5).",
+      "Step 3: Verify both results are identical in position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Easing 'ease_out' produces different results than 'ease_in' at t=0.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'ease_out' }).",
+      "Step 2: Call tunnelPushForward.evaluate(0.5, { easing: 'ease_in' }).",
+      "Step 3: Verify the Z positions differ.",
+      "Step 4: Verify ease_out result has a more negative Z (further along) than ease_in result at t=0.5, because ease_out is fast-start (eased t > 0.5) while ease_in is slow-start (eased t < 0.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Each evaluate() call returns a fresh object (no mutation hazard)",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5) and store as result1.",
+      "Step 2: Call tunnelPushForward.evaluate(0.5) and store as result2.",
+      "Step 3: Verify result1 !== result2 (not the same reference).",
+      "Step 4: Verify result1.position !== result2.position (position arrays are distinct references).",
+      "Step 5: Verify result1.lookAt !== result2.lookAt (lookAt arrays are distinct references).",
+      "Step 6: Mutate result1.position[0] = 999. Verify result2.position[0] === 0 (unaffected)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Z motion with ease_in_out_cubic at t=0.5 is close to linear midpoint",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5) (default easing: ease_in_out_cubic).",
+      "Step 2: Compute the expected Z: ease_in_out_cubic(0.5) = 0.5 (cubic ease-in-out has f(0.5)=0.5), so Z = 5 - 25*0.5 = -7.5.",
+      "Step 3: Verify result.position[2] is within 1e-6 of -7.5.",
+      "Step 4: Note: ease_in_out_cubic's midpoint equals the linear midpoint because all ease-in-out functions pass through (0.5, 0.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Z motion with ease_in_out_cubic at t=0.25 differs from linear t=0.25",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.25, { easing: 'ease_in_out_cubic' }).",
+      "Step 2: Call tunnelPushForward.evaluate(0.25, { easing: 'linear' }).",
+      "Step 3: Verify the Z values differ. ease_in_out_cubic(0.25) = 4*(0.25)^3 = 0.0625, while linear(0.25) = 0.25.",
+      "Step 4: Linear Z = 5 - 25*0.25 = -1.25. Cubic Z = 5 - 25*0.0625 = 3.4375. Verify cubic Z > linear Z (less forward progress)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Y interpolation uses same easing as Z interpolation",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.25, { easing: 'linear' }).",
+      "Step 2: With linear easing at t=0.25: easedT=0.25, Y = -0.3 * (1 - 0.25) = -0.225.",
+      "Step 3: Verify result.position[1] is within 1e-6 of -0.225.",
+      "Step 4: Call tunnelPushForward.evaluate(0.75, { easing: 'linear' }).",
+      "Step 5: Y = -0.3 * (1 - 0.75) = -0.075.",
+      "Step 6: Verify result.position[1] is within 1e-6 of -0.075."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Speed and easing combined: speed=0.5 with linear easing at t=0.5",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { speed: 0.5, easing: 'linear' }).",
+      "Step 2: Expected Z = 5 - 25 * 0.5 * 0.5 = 5 - 6.25 = -1.25. Verify within 1e-6.",
+      "Step 3: Expected Y = -0.3 * 0.5 * (1 - 0.5) = -0.075. Verify within 1e-6.",
+      "Step 4: Verify position[0] === 0, lookAt === [0, 0, -45], fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Speed=3.0: camera passes through end wall (Z < -45) — no error from preset itself",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1, { speed: 3.0 }).",
+      "Step 2: Verify it does NOT throw (preset does not enforce max speed — that's OBJ-040's job).",
+      "Step 3: Verify result.position[2] is within 1e-6 of (5 - 25*3.0) = -70.",
+      "Step 4: This is a valid evaluate() call even though the spatial result is unsafe for the tunnel geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Easing override 'ease_out_cubic' works correctly",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5, { easing: 'ease_out_cubic' }).",
+      "Step 2: Verify it does not throw.",
+      "Step 3: ease_out_cubic(0.5) = 1 - (0.5)^3 = 0.875. Z = 5 - 25*0.875 = -16.875.",
+      "Step 4: Verify result.position[2] is within 1e-6 of -16.875."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Easing override 'linear' at boundary t=0 and t=1 matches defaults",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0, { easing: 'linear' }). Verify position equals [0, -0.3, 5] within 1e-6.",
+      "Step 2: Call tunnelPushForward.evaluate(1, { easing: 'linear' }). Verify position equals [0, 0, -20] within 1e-6.",
+      "Step 3: Boundaries are easing-independent because all valid easings satisfy f(0)=0 and f(1)=1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Speed=0.5 at boundaries: correct start and end positions",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0, { speed: 0.5 }). Verify position = [0, -0.15, 5] within 1e-6.",
+      "Step 2: Call tunnelPushForward.evaluate(1, { speed: 0.5 }). Verify position = [0, 0, -7.5] within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Preset imports resolveCameraParams from src/camera/types.js correctly",
+    "steps": [
+      "Step 1: Read the source of src/camera/presets/tunnel_push.ts.",
+      "Step 2: Verify it imports resolveCameraParams from '../types.js' (or equivalent path).",
+      "Step 3: Verify evaluate() calls resolveCameraParams internally by testing that invalid speed throws the expected error from resolveCameraParams."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Preset uses Vec3 type from spatial module for position and lookAt",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0.5).",
+      "Step 2: Verify result.position is an array of exactly 3 numbers.",
+      "Step 3: Verify result.lookAt is an array of exactly 3 numbers.",
+      "Step 4: Verify both are plain number arrays (not Three.js Vector3 objects)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "toCameraState works with tunnelPushForward evaluate output",
+    "steps": [
+      "Step 1: Import toCameraState from src/camera/types.js.",
+      "Step 2: Call tunnelPushForward.evaluate(0.5) and store as frameState.",
+      "Step 3: Call toCameraState(frameState, 16/9).",
+      "Step 4: Verify the returned CameraState has position matching frameState.position.",
+      "Step 5: Verify the returned CameraState has lookAt matching frameState.lookAt.",
+      "Step 6: Verify the returned CameraState has fov matching frameState.fov.",
+      "Step 7: Verify the returned CameraState has aspectRatio = 16/9, near = 0.1, far = 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "OBJ-006 conformance: boundary start — evaluate(0) matches defaultStartState within 1e-6",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(0).",
+      "Step 2: For each of position[0..2], lookAt[0..2], fov: verify Math.abs(evaluate_result - defaultStartState_value) < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "OBJ-006 conformance: boundary end — evaluate(1) matches defaultEndState within 1e-6",
+    "steps": [
+      "Step 1: Call tunnelPushForward.evaluate(1).",
+      "Step 2: For each of position[0..2], lookAt[0..2], fov: verify Math.abs(evaluate_result - defaultEndState_value) < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "OBJ-006 conformance: continuity — 100 samples, no NaN/Infinity in any field",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values in [0, 1].",
+      "Step 2: For each, call evaluate(t).",
+      "Step 3: Verify Number.isFinite() for all 7 numeric values (position[0..2], lookAt[0..2], fov)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "OBJ-006 conformance: FOV range — all sampled FOV within fovRange",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values in [0, 1].",
+      "Step 2: For each, verify fov >= fovRange[0] - 1e-6 and fov <= fovRange[1] + 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "OBJ-006 conformance: determinism — 100 calls with same t produce identical output",
+    "steps": [
+      "Step 1: Call evaluate(0.33) once, store reference.",
+      "Step 2: Call evaluate(0.33) 99 more times.",
+      "Step 3: Every call must return position, lookAt, and fov identical to reference."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "OBJ-006 conformance: full validation passes",
+    "steps": [
+      "Step 1: Call validateCameraPathPreset(tunnelPushForward).",
+      "Step 2: Verify result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "OBJ-006 conformance: speed scaling — max distance with speed=0.5 < speed=1.0",
+    "steps": [
+      "Step 1: Sample 100 t values in [0, 1].",
+      "Step 2: For speed=0.5: compute max Euclidean distance from evaluate(0, {speed:0.5}).position to evaluate(t, {speed:0.5}).position over all t.",
+      "Step 3: For speed=1.0: compute max Euclidean distance from evaluate(0).position to evaluate(t).position over all t.",
+      "Step 4: Verify max_distance_half < max_distance_full (strictly)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "OBJ-006 conformance: easing override produces different midpoint position",
+    "steps": [
+      "Step 1: Call evaluate(0.5, { easing: 'linear' }).",
+      "Step 2: Call evaluate(0.5, { easing: 'ease_in' }).",
+      "Step 3: Verify at least one position component differs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "defaultStartState has correct static values",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.defaultStartState.position deep-equals [0, -0.3, 5].",
+      "Step 2: Verify tunnelPushForward.defaultStartState.lookAt deep-equals [0, 0, -45].",
+      "Step 3: Verify tunnelPushForward.defaultStartState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "defaultEndState has correct static values",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.defaultEndState.position deep-equals [0, 0, -20].",
+      "Step 2: Verify tunnelPushForward.defaultEndState.lookAt deep-equals [0, 0, -45].",
+      "Step 3: Verify tunnelPushForward.defaultEndState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Tags include additional expected values from spec",
+    "steps": [
+      "Step 1: Verify tunnelPushForward.tags includes 'z_axis'.",
+      "Step 2: Verify tunnelPushForward.tags includes 'deep'.",
+      "Step 3: Verify tunnelPushForward.tags includes 'corridor'.",
+      "Step 4: Verify tunnelPushForward.tags includes 'vanishing_point'.",
+      "Step 5: Verify tunnelPushForward.tags includes 'dramatic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Monotonic Z with speed=0.5 and linear easing",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: For each t, call evaluate(t, { speed: 0.5, easing: 'linear' }).",
+      "Step 3: Verify Z is monotonically non-increasing across all consecutive pairs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Monotonic Y with speed=0.5 and linear easing",
+    "steps": [
+      "Step 1: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 2: For each t, call evaluate(t, { speed: 0.5, easing: 'linear' }).",
+      "Step 3: Verify Y is monotonically non-decreasing across all consecutive pairs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "lookAt remains constant even with different speed/easing params",
+    "steps": [
+      "Step 1: Call evaluate(0.5, { speed: 0.5 }). Verify lookAt === [0, 0, -45].",
+      "Step 2: Call evaluate(0.5, { speed: 2.0 }). Verify lookAt === [0, 0, -45].",
+      "Step 3: Call evaluate(0.5, { easing: 'ease_in' }). Verify lookAt === [0, 0, -45].",
+      "Step 4: Call evaluate(0.5, { speed: 1.5, easing: 'ease_out' }). Verify lookAt === [0, 0, -45]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "FOV remains 50 regardless of speed/easing params",
+    "steps": [
+      "Step 1: Call evaluate(0.5, { speed: 0.5 }). Verify fov === 50.",
+      "Step 2: Call evaluate(0.5, { speed: 2.0 }). Verify fov === 50.",
+      "Step 3: Call evaluate(0.25, { easing: 'ease_out_cubic' }). Verify fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Offset in CameraParams is ignored by evaluate() — not processed inside",
+    "steps": [
+      "Step 1: Call evaluate(0.5, { offset: [5, 5, 5] }).",
+      "Step 2: Call evaluate(0.5).",
+      "Step 3: Verify both results have identical position, lookAt, and fov.",
+      "Step 4: This confirms offset is not consumed by evaluate() — it is applied externally by the renderer."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Module is isomorphic — no Node.js-specific or browser-specific API usage",
+    "steps": [
+      "Step 1: Read the source file src/camera/presets/tunnel_push.ts.",
+      "Step 2: Verify the file does not import from 'fs', 'path', 'process', 'child_process', or other Node.js builtins.",
+      "Step 3: Verify the file does not reference 'window', 'document', 'requestAnimationFrame', or other browser-specific APIs.",
+      "Step 4: Verify all imports are from within src/camera/ or src/interpolation/ or src/spatial/ only."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: full trajectory with linear easing, verify all computed positions",
+    "steps": [
+      "Step 1: Use easing: 'linear' and default speed for predictable math.",
+      "Step 2: Evaluate at t=0.0: expect position [0, -0.3, 5].",
+      "Step 3: Evaluate at t=0.25: Z = 5-25*0.25 = -1.25, Y = -0.3*(1-0.25) = -0.225. Expect [0, -0.225, -1.25].",
+      "Step 4: Evaluate at t=0.5: Z = 5-25*0.5 = -7.5, Y = -0.3*(1-0.5) = -0.15. Expect [0, -0.15, -7.5].",
+      "Step 5: Evaluate at t=0.75: Z = 5-25*0.75 = -13.75, Y = -0.3*(1-0.75) = -0.075. Expect [0, -0.075, -13.75].",
+      "Step 6: Evaluate at t=1.0: Z = 5-25*1.0 = -20, Y = -0.3*(1-1.0) = 0. Expect [0, 0, -20].",
+      "Step 7: All lookAt values = [0, 0, -45], all fov = 50.",
+      "Step 8: Verify each position within 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Comprehensive: speed=0.5 with linear easing full trajectory",
+    "steps": [
+      "Step 1: Use easing: 'linear' and speed: 0.5.",
+      "Step 2: Evaluate at t=0: Z=5, Y = -0.3*0.5*(1-0) = -0.15. Expect [0, -0.15, 5].",
+      "Step 3: Evaluate at t=0.5: Z = 5-25*0.5*0.5 = -1.25, Y = -0.15*(1-0.5) = -0.075. Expect [0, -0.075, -1.25].",
+      "Step 4: Evaluate at t=1: Z = 5-25*0.5 = -7.5, Y = 0. Expect [0, 0, -7.5].",
+      "Step 5: All lookAt = [0, 0, -45], fov = 50.",
+      "Step 6: Verify each within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Comprehensive: speed=2.0 with linear easing full trajectory",
+    "steps": [
+      "Step 1: Use easing: 'linear' and speed: 2.0.",
+      "Step 2: Evaluate at t=0: Y = -0.3*2.0 = -0.6, Z = 5. Expect [0, -0.6, 5].",
+      "Step 3: Evaluate at t=0.25: Z = 5-50*0.25 = -7.5, Y = -0.6*(1-0.25) = -0.45. Expect [0, -0.45, -7.5].",
+      "Step 4: Evaluate at t=0.5: Z = 5-50*0.5 = -20, Y = -0.6*(1-0.5) = -0.3. Expect [0, -0.3, -20].",
+      "Step 5: Evaluate at t=1: Z = 5-50 = -45, Y = 0. Expect [0, 0, -45].",
+      "Step 6: All lookAt = [0, 0, -45], fov = 50.",
+      "Step 7: Verify each within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "Comprehensive: validate all OBJ-006 conformance tests in one pass",
+    "steps": [
+      "Step 1: Import validateCameraPathPreset from src/camera/validate.js.",
+      "Step 2: Call validateCameraPathPreset(tunnelPushForward). Verify empty array.",
+      "Step 3: Verify evaluate(0) matches defaultStartState within 1e-6 (all components).",
+      "Step 4: Verify evaluate(1) matches defaultEndState within 1e-6 (all components).",
+      "Step 5: Sample 100 t values: verify no NaN, no Infinity, FOV in (0,180) for all.",
+      "Step 6: Verify 100 calls to evaluate(0.5) all produce identical results.",
+      "Step 7: Verify max distance at speed=0.5 < max distance at speed=1.0.",
+      "Step 8: Verify evaluate(0.5, {easing:'linear'}) differs from evaluate(0.5, {easing:'ease_in'})."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "All six easing names are accepted without errors",
+    "steps": [
+      "Step 1: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 2: Call tunnelPushForward.evaluate(0.5, { easing }).",
+      "Step 3: Verify no errors thrown.",
+      "Step 4: Verify returned position has 3 finite numbers.",
+      "Step 5: Verify returned fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Boundary easings: all easings return same position at t=0 and t=1",
+    "steps": [
+      "Step 1: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 2: Call evaluate(0, { easing }) and verify position matches [0, -0.3, 5] within 1e-6.",
+      "Step 3: Call evaluate(1, { easing }) and verify position matches [0, 0, -20] within 1e-6.",
+      "Step 4: This confirms boundary invariance across all easing functions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Monotonic Z holds for all standard easings (they are all monotonically non-decreasing on [0,1])",
+    "steps": [
+      "Step 1: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 2: Sample 100 t values from 0 to 1.",
+      "Step 3: Call evaluate(t, { easing }) for each.",
+      "Step 4: Verify Z is monotonically non-increasing for all 99 consecutive pairs.",
+      "Step 5: This confirms no easing causes the camera to reverse direction."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1195 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Directory structure: src/server/ directory exists for HTTP server code",
+    "steps": [
+      "Step 1: Verify the directory src/server/ exists.",
+      "Step 2: Verify it contains at minimum: index.ts (barrel export), server.ts (Express/Fastify app), routes.ts (endpoint definitions), job-queue.ts (async job management), types.ts (shared types)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "src/server/types.ts exports JobStatus union type with all required states",
+    "steps": [
+      "Step 1: Import JobStatus type from src/server/types.ts.",
+      "Step 2: Verify JobStatus is a union type or enum covering at minimum: 'queued', 'rendering', 'complete', 'failed'.",
+      "Step 3: Verify there is a Job interface/type with fields: id (string), status (JobStatus), topic (string), duration (number), createdAt (Date or ISO string), updatedAt (Date or ISO string).",
+      "Step 4: Verify Job has optional fields for: outputPath (string), error (string), progress (number or object with frame/total/percent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "src/server/types.ts exports CreateJobRequest type for POST body validation",
+    "steps": [
+      "Step 1: Import CreateJobRequest type from src/server/types.ts.",
+      "Step 2: Verify CreateJobRequest has required field: topic (string).",
+      "Step 3: Verify CreateJobRequest has required field: duration (number, in seconds).",
+      "Step 4: Verify CreateJobRequest has optional fields for customization: style (string), width (number), height (number), fps (number)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "src/server/types.ts exports JobStatusResponse type for GET status response",
+    "steps": [
+      "Step 1: Import JobStatusResponse type from src/server/types.ts.",
+      "Step 2: Verify JobStatusResponse includes: id (string), status (JobStatus), createdAt (string), updatedAt (string).",
+      "Step 3: Verify it includes optional progress information: progress (object with percent, frame, totalFrames).",
+      "Step 4: Verify it includes optional error field (string) for failed jobs.",
+      "Step 5: Verify it includes optional downloadUrl field (string) for completed jobs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "src/server/job-queue.ts exports JobQueue class with enqueue, getJob, and getStatus methods",
+    "steps": [
+      "Step 1: Import { JobQueue } from src/server/job-queue.ts.",
+      "Step 2: Verify JobQueue is a class that can be instantiated.",
+      "Step 3: Verify it has an enqueue() method that accepts job parameters and returns a job ID (string).",
+      "Step 4: Verify it has a getJob(id: string) method that returns a Job or undefined.",
+      "Step 5: Verify it has a getStatus(id: string) method that returns JobStatus or undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "JobQueue.enqueue() creates a new job with 'queued' status and returns a unique ID",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Call enqueue({ topic: 'deep sea creatures', duration: 60 }).",
+      "Step 3: Verify the returned job ID is a non-empty string.",
+      "Step 4: Call getJob() with the returned ID and verify the job has status 'queued'.",
+      "Step 5: Call enqueue() again with different params and verify a different ID is returned.",
+      "Step 6: Verify both jobs exist independently via getJob()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "JobQueue.enqueue() records topic, duration, and timestamps on created job",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Record the current time before enqueue.",
+      "Step 3: Call enqueue({ topic: 'space exploration', duration: 90 }).",
+      "Step 4: Retrieve the job via getJob().",
+      "Step 5: Verify job.topic is 'space exploration'.",
+      "Step 6: Verify job.duration is 90.",
+      "Step 7: Verify job.createdAt is a valid date/timestamp close to the recorded time.",
+      "Step 8: Verify job.updatedAt is a valid date/timestamp equal to or after createdAt."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "JobQueue job IDs are unique across multiple enqueue calls",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Enqueue 100 jobs in a loop with different topics.",
+      "Step 3: Collect all returned job IDs into a Set.",
+      "Step 4: Verify the Set has exactly 100 entries (all IDs unique)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "JobQueue supports status transitions: queued -> rendering -> complete",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Enqueue a job and get its ID.",
+      "Step 3: Verify initial status is 'queued'.",
+      "Step 4: Call a method to update status to 'rendering' (e.g., updateStatus(id, 'rendering')).",
+      "Step 5: Verify getStatus(id) returns 'rendering'.",
+      "Step 6: Call updateStatus(id, 'complete') with an outputPath.",
+      "Step 7: Verify getStatus(id) returns 'complete'.",
+      "Step 8: Verify the job's outputPath is set."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "JobQueue supports status transition: queued -> rendering -> failed",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Enqueue a job and get its ID.",
+      "Step 3: Update status to 'rendering'.",
+      "Step 4: Update status to 'failed' with an error message.",
+      "Step 5: Verify getStatus(id) returns 'failed'.",
+      "Step 6: Verify the job's error field contains the error message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "JobQueue supports progress updates during rendering",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Enqueue a job, get its ID, and update status to 'rendering'.",
+      "Step 3: Call a method to update progress (e.g., updateProgress(id, { frame: 50, totalFrames: 100, percent: 50 })).",
+      "Step 4: Retrieve the job and verify progress fields are set correctly.",
+      "Step 5: Update progress to { frame: 100, totalFrames: 100, percent: 100 }.",
+      "Step 6: Verify the progress was updated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "JobQueue.getJob() returns undefined for non-existent job IDs",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Call getJob('nonexistent-id-12345').",
+      "Step 3: Verify the result is undefined.",
+      "Step 4: Call getStatus('nonexistent-id-12345').",
+      "Step 5: Verify the result is undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "JobQueue updatedAt timestamp changes on status updates",
+    "steps": [
+      "Step 1: Create a new JobQueue instance and enqueue a job.",
+      "Step 2: Record the initial updatedAt timestamp.",
+      "Step 3: Wait a small amount of time (or use a mockable clock).",
+      "Step 4: Update the job status to 'rendering'.",
+      "Step 5: Retrieve the job and verify updatedAt is after the initial timestamp.",
+      "Step 6: Record the new updatedAt.",
+      "Step 7: Update to 'complete'.",
+      "Step 8: Verify updatedAt changed again."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "JobQueue supports listing all jobs",
+    "steps": [
+      "Step 1: Create a new JobQueue instance.",
+      "Step 2: Enqueue 3 jobs with different topics.",
+      "Step 3: Call a listJobs() method (or equivalent).",
+      "Step 4: Verify 3 jobs are returned.",
+      "Step 5: Verify each job has the correct topic and 'queued' status."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "JobQueue supports concurrency limit configuration",
+    "steps": [
+      "Step 1: Create a JobQueue with maxConcurrent: 2.",
+      "Step 2: Enqueue 5 jobs.",
+      "Step 3: Verify at most 2 jobs can be in 'rendering' status simultaneously.",
+      "Step 4: Verify remaining jobs stay in 'queued' status until a rendering slot opens."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Server module exports a createServer() function",
+    "steps": [
+      "Step 1: Import { createServer } from src/server/server.ts (or src/server/index.ts).",
+      "Step 2: Verify createServer is a function.",
+      "Step 3: Verify it accepts a configuration object (e.g., port, host, outputDir, maxConcurrent).",
+      "Step 4: Verify it returns a server instance with listen() and close() methods."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Server instance can start and stop listening on a port",
+    "steps": [
+      "Step 1: Call createServer({ port: 0 }) to get a random available port.",
+      "Step 2: Call server.listen() or equivalent start method.",
+      "Step 3: Verify the server is listening (e.g., check the assigned port).",
+      "Step 4: Call server.close() to stop the server.",
+      "Step 5: Verify the server has stopped (attempting a connection should fail)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "POST /jobs endpoint accepts topic and duration, returns 201 with job ID",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Send a POST request to /jobs with body { \"topic\": \"deep sea creatures\", \"duration\": 60 }.",
+      "Step 3: Verify the response status is 201 (Created).",
+      "Step 4: Verify the response body contains a 'jobId' field (non-empty string).",
+      "Step 5: Verify the response Content-Type is application/json.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "POST /jobs returns the job in 'queued' status immediately",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": \"space\", \"duration\": 30 }.",
+      "Step 3: Extract the jobId from the response.",
+      "Step 4: Immediately GET /jobs/{jobId}.",
+      "Step 5: Verify the status is 'queued' (the render hasn't started instantly for async queue).",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "GET /jobs/:id returns 200 with job status for valid job ID",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs to create a job and get jobId.",
+      "Step 3: GET /jobs/{jobId}.",
+      "Step 4: Verify response status is 200.",
+      "Step 5: Verify response body contains: id, status, createdAt, updatedAt.",
+      "Step 6: Verify status is one of: 'queued', 'rendering', 'complete', 'failed'.",
+      "Step 7: Verify Content-Type is application/json.",
+      "Step 8: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "GET /jobs/:id returns 404 for non-existent job ID",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: GET /jobs/nonexistent-id-99999.",
+      "Step 3: Verify response status is 404.",
+      "Step 4: Verify response body contains an error message indicating job not found.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "GET /jobs/:id/download returns the MP4 file for a completed job",
+    "steps": [
+      "Step 1: Start the server with a configured output directory.",
+      "Step 2: Create a job and manually set it to 'complete' with an outputPath pointing to a test MP4 file.",
+      "Step 3: GET /jobs/{jobId}/download.",
+      "Step 4: Verify response status is 200.",
+      "Step 5: Verify Content-Type is 'video/mp4' (or application/octet-stream).",
+      "Step 6: Verify the Content-Disposition header suggests a file download.",
+      "Step 7: Verify the response body contains the MP4 file bytes.",
+      "Step 8: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "GET /jobs/:id/download returns 404 for non-existent job",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: GET /jobs/nonexistent-id/download.",
+      "Step 3: Verify response status is 404.",
+      "Step 4: Verify error message indicates job not found.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "GET /jobs/:id/download returns 409 (or 400) for jobs not yet complete",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs to create a job (status will be 'queued').",
+      "Step 3: GET /jobs/{jobId}/download before the job completes.",
+      "Step 4: Verify response status is 409 (Conflict) or 400 (Bad Request).",
+      "Step 5: Verify error message indicates the job is not yet complete, including current status.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "GET /jobs/:id/download returns appropriate error for failed jobs",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Create a job and set it to 'failed' with an error message.",
+      "Step 3: GET /jobs/{jobId}/download.",
+      "Step 4: Verify response status is 409 or 400.",
+      "Step 5: Verify the error message references the job failure.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "POST /jobs with missing topic returns 400 validation error",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with body { \"duration\": 60 } (no topic).",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify response body contains an error message mentioning 'topic' is required.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "POST /jobs with missing duration returns 400 validation error",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with body { \"topic\": \"deep sea\" } (no duration).",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify response body contains an error message mentioning 'duration' is required.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "POST /jobs with empty body returns 400 validation error",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with empty body {}.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify response body describes the missing required fields.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "POST /jobs with non-JSON body returns 400",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with Content-Type text/plain and body 'not json'.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify error message indicates invalid or missing JSON body.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "POST /jobs with negative duration returns 400 validation error",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": \"test\", \"duration\": -5 }.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify error message indicates duration must be positive.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "POST /jobs with zero duration returns 400 validation error",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": \"test\", \"duration\": 0 }.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify error message indicates duration must be positive.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "POST /jobs with non-string topic returns 400",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": 12345, \"duration\": 60 }.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify error message indicates topic must be a string.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "POST /jobs with non-number duration returns 400",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": \"test\", \"duration\": \"sixty\" }.",
+      "Step 3: Verify response status is 400.",
+      "Step 4: Verify error message indicates duration must be a number.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "POST /jobs with extremely long topic string still works or is bounded",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with topic of 10,000 characters and duration 30.",
+      "Step 3: Verify the response is either 201 (accepted) or 400 with a message about max topic length.",
+      "Step 4: If 201, verify the job was created successfully.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "POST /jobs response includes all expected fields",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with { \"topic\": \"jazz history\", \"duration\": 45 }.",
+      "Step 3: Verify response body has 'jobId' (string).",
+      "Step 4: Verify response body has 'status' equal to 'queued'.",
+      "Step 5: Verify the response body structure is consistent (no extraneous undefined fields).",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "GET /jobs/:id status response includes progress during rendering",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Create a job and manually advance it to 'rendering' with progress { frame: 30, totalFrames: 300, percent: 10 }.",
+      "Step 3: GET /jobs/{jobId}.",
+      "Step 4: Verify response has status 'rendering'.",
+      "Step 5: Verify response includes progress object with frame, totalFrames, and percent.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "GET /jobs/:id for completed job includes downloadUrl or outputPath",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Create a job and mark it as 'complete' with an outputPath.",
+      "Step 3: GET /jobs/{jobId}.",
+      "Step 4: Verify response has status 'complete'.",
+      "Step 5: Verify response includes a downloadUrl field (e.g., '/jobs/{jobId}/download') or outputPath.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "GET /jobs/:id for failed job includes error message",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Create a job and mark it as 'failed' with error 'Manifest validation failed'.",
+      "Step 3: GET /jobs/{jobId}.",
+      "Step 4: Verify response has status 'failed'.",
+      "Step 5: Verify response includes error field containing 'Manifest validation failed'.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Server supports GET /health endpoint for n8n polling",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: GET /health.",
+      "Step 3: Verify response status is 200.",
+      "Step 4: Verify response body indicates the server is healthy (e.g., { \"status\": \"ok\" }).",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Server barrel export (src/server/index.ts) re-exports createServer, JobQueue, and all types",
+    "steps": [
+      "Step 1: Import { createServer } from src/server/index.ts.",
+      "Step 2: Verify createServer is a function.",
+      "Step 3: Import { JobQueue } from src/server/index.ts.",
+      "Step 4: Verify JobQueue is a class/constructor.",
+      "Step 5: Verify types (JobStatus, Job, CreateJobRequest, JobStatusResponse) are importable from src/server/index.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Server imports render() from depthkit Library API (OBJ-047) for job execution",
+    "steps": [
+      "Step 1: Inspect src/server/server.ts or its job execution module.",
+      "Step 2: Verify it imports { render } or { renderFile } from '../api.js' or '../index.js'.",
+      "Step 3: Verify the job execution path calls render() with a manifest and outputPath.",
+      "Step 4: Verify it uses hooks.onFrameRendered for progress tracking on the job."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Server uses RenderHooks.onFrameRendered to update job progress during rendering",
+    "steps": [
+      "Step 1: Examine the server's job execution code.",
+      "Step 2: Verify it passes an onFrameRendered hook that updates the job's progress in the queue.",
+      "Step 3: Verify the hook extracts frame, totalFrames, and percent from FrameEvent.",
+      "Step 4: Verify these values are accessible via GET /jobs/:id during rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Server uses RenderHooks.onComplete to transition job to 'complete' status",
+    "steps": [
+      "Step 1: Examine the server's job execution code.",
+      "Step 2: Verify it uses either the render() promise resolution or hooks.onComplete to set the job to 'complete'.",
+      "Step 3: Verify it stores the RenderResult.outputPath on the job for download."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Server uses RenderHooks.onError or catch to transition job to 'failed' status",
+    "steps": [
+      "Step 1: Examine the server's job execution code.",
+      "Step 2: Verify that when render() rejects, the job status transitions to 'failed'.",
+      "Step 3: Verify the error message from OrchestratorError is stored on the job."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Server configuration accepts port, host, outputDir, and maxConcurrent options",
+    "steps": [
+      "Step 1: Call createServer with { port: 3456, host: '127.0.0.1', outputDir: '/tmp/depthkit-output', maxConcurrent: 2 }.",
+      "Step 2: Verify the server starts on port 3456.",
+      "Step 3: Verify the outputDir is used for storing rendered MP4 files.",
+      "Step 4: Verify maxConcurrent limits the number of jobs rendering simultaneously.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Server output directory is auto-created if it does not exist",
+    "steps": [
+      "Step 1: Create a server with outputDir set to a non-existent path (e.g., $TMPDIR/depthkit-test-output-{random}).",
+      "Step 2: Start the server.",
+      "Step 3: Verify the outputDir directory was created (or will be created when the first job completes).",
+      "Step 4: Stop the server and clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Job queue processes jobs in FIFO order",
+    "steps": [
+      "Step 1: Create a JobQueue with maxConcurrent: 1.",
+      "Step 2: Enqueue 3 jobs: job_A, job_B, job_C (in that order).",
+      "Step 3: Verify job_A is the first to transition from 'queued' to 'rendering'.",
+      "Step 4: Complete job_A.",
+      "Step 5: Verify job_B is the next to transition to 'rendering'.",
+      "Step 6: Complete job_B.",
+      "Step 7: Verify job_C is the last to transition to 'rendering'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Job queue respects maxConcurrent limit",
+    "steps": [
+      "Step 1: Create a JobQueue with maxConcurrent: 2.",
+      "Step 2: Enqueue 4 jobs.",
+      "Step 3: Start processing. Verify only 2 jobs are in 'rendering' status.",
+      "Step 4: The other 2 remain 'queued'.",
+      "Step 5: Complete one rendering job.",
+      "Step 6: Verify a third job transitions to 'rendering'.",
+      "Step 7: Verify the total in 'rendering' is still at most 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Job queue default maxConcurrent is 1 if not specified",
+    "steps": [
+      "Step 1: Create a JobQueue without specifying maxConcurrent.",
+      "Step 2: Enqueue 3 jobs.",
+      "Step 3: Verify only 1 job is in 'rendering' status at a time.",
+      "Step 4: This confirms the default is 1 (sequential processing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "GET /jobs/:id with invalid ID format still returns 404 not 500",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: GET /jobs/!@#$%^&*().",
+      "Step 3: Verify response status is 404 (not 500 or crash).",
+      "Step 4: Verify the response is valid JSON with an error message.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Requesting unknown routes returns 404",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: GET /nonexistent-route.",
+      "Step 3: Verify response status is 404.",
+      "Step 4: PUT /jobs should return 404 or 405 (Method Not Allowed).",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Server handles concurrent POST /jobs requests without race conditions",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: Send 10 POST /jobs requests simultaneously (Promise.all).",
+      "Step 3: Verify all 10 return 201 with unique job IDs.",
+      "Step 4: Verify 10 distinct jobs exist (GET each ID returns 200).",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "POST /jobs request body validation uses Zod schema",
+    "steps": [
+      "Step 1: Inspect src/server/routes.ts or equivalent.",
+      "Step 2: Verify the POST /jobs handler validates the request body using a Zod schema.",
+      "Step 3: Verify the Zod schema requires 'topic' (string) and 'duration' (positive number).",
+      "Step 4: Verify validation errors return 400 with descriptive messages from Zod."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Server JSON responses include correct Content-Type header",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with valid body. Verify Content-Type includes 'application/json'.",
+      "Step 3: GET /jobs/{id}. Verify Content-Type includes 'application/json'.",
+      "Step 4: GET /health. Verify Content-Type includes 'application/json'.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Job cleanup: completed jobs and their output files can be cleaned up",
+    "steps": [
+      "Step 1: Create a JobQueue.",
+      "Step 2: Enqueue a job, mark it complete with an outputPath.",
+      "Step 3: Call a cleanup method (e.g., cleanupJob(id) or removeJob(id)).",
+      "Step 4: Verify getJob(id) returns undefined after cleanup.",
+      "Step 5: Verify the outputPath file is deleted (or scheduled for deletion) if it exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Job cleanup method does not affect other jobs",
+    "steps": [
+      "Step 1: Create a JobQueue and enqueue 3 jobs (A, B, C).",
+      "Step 2: Complete job A and job B.",
+      "Step 3: Clean up job A.",
+      "Step 4: Verify job B still exists and is complete.",
+      "Step 5: Verify job C still exists and is queued."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Package.json does not add restricted dependencies (C-01 compliance)",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify 'express' or 'fastify' is added as a dependency (allowed for HTTP server).",
+      "Step 3: Verify no restricted video framework dependencies are added (no remotion, creatomate, shotstack).",
+      "Step 4: Verify the HTTP framework dependency is MIT, Apache-2.0, or BSD licensed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Server graceful shutdown waits for in-progress renders before closing",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Create a job and let it start rendering (mock or real).",
+      "Step 3: Call server.close() while the job is in 'rendering' status.",
+      "Step 4: Verify the server waits for the in-progress render to complete (or cancels it gracefully) before fully shutting down.",
+      "Step 5: Verify the server no longer accepts new connections after close() is called."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Server error responses have consistent JSON format",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Trigger a 400 error (bad POST body).",
+      "Step 3: Verify response body has { \"error\": \"...\", ... } format.",
+      "Step 4: Trigger a 404 error (bad job ID).",
+      "Step 5: Verify response body has the same { \"error\": \"...\" } format.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "n8n workflow simulation: POST -> poll -> download lifecycle",
+    "steps": [
+      "Step 1: Start the server on a random port with a mock render function that completes quickly.",
+      "Step 2: POST /jobs with { \"topic\": \"cooking basics\", \"duration\": 10 }.",
+      "Step 3: Extract jobId from response.",
+      "Step 4: Poll GET /jobs/{jobId} every 100ms until status is 'complete' or timeout after 30s.",
+      "Step 5: Verify the status transitioned through 'queued' -> 'rendering' -> 'complete'.",
+      "Step 6: GET /jobs/{jobId}/download.",
+      "Step 7: Verify 200 response with MP4 content.",
+      "Step 8: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "n8n workflow simulation: POST -> poll -> failure lifecycle",
+    "steps": [
+      "Step 1: Start the server with a mock render function that always fails with an OrchestratorError.",
+      "Step 2: POST /jobs with { \"topic\": \"test failure\", \"duration\": 10 }.",
+      "Step 3: Extract jobId from response.",
+      "Step 4: Poll GET /jobs/{jobId} until status is 'failed' or timeout after 30s.",
+      "Step 5: Verify the job ended in 'failed' status with an error message.",
+      "Step 6: Verify GET /jobs/{jobId}/download returns 409 (not ready).",
+      "Step 7: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Multiple jobs can be created and tracked independently",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST /jobs three times with different topics.",
+      "Step 3: Collect all three job IDs.",
+      "Step 4: GET each job by ID and verify they all have independent statuses.",
+      "Step 5: Verify topics match what was submitted.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "GET /jobs/:id/download when output file is missing returns 500 with error",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Create a job and mark it as 'complete' with an outputPath that does not exist on disk.",
+      "Step 3: GET /jobs/{jobId}/download.",
+      "Step 4: Verify response is 500 (Internal Server Error) or 404 with a message indicating the output file is missing.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Server assigns output file paths based on job ID and outputDir",
+    "steps": [
+      "Step 1: Create a server with outputDir set to $TMPDIR/depthkit-test.",
+      "Step 2: POST /jobs to create a job.",
+      "Step 3: Verify the job's eventual output path will be within the configured outputDir.",
+      "Step 4: Verify the filename includes the job ID for traceability (e.g., {jobId}.mp4).",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Server does not crash on malformed JSON in POST body",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST to /jobs with Content-Type: application/json and body '{bad json'.",
+      "Step 3: Verify response status is 400 (not 500).",
+      "Step 4: Verify the server is still running (send a GET /health and verify 200).",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Server handles very large duration values gracefully",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST /jobs with { \"topic\": \"test\", \"duration\": 999999 }.",
+      "Step 3: Verify the response is either 201 (accepted for queuing) or 400 with a max duration message.",
+      "Step 4: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Server supports optional style parameter in POST /jobs",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST /jobs with { \"topic\": \"jazz history\", \"duration\": 60, \"style\": \"cinematic documentary\" }.",
+      "Step 3: Verify response status is 201.",
+      "Step 4: GET the job and verify the style parameter is stored on the job.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Server supports optional resolution overrides in POST /jobs",
+    "steps": [
+      "Step 1: Start the server on a random port.",
+      "Step 2: POST /jobs with { \"topic\": \"test\", \"duration\": 30, \"width\": 1080, \"height\": 1920, \"fps\": 24 }.",
+      "Step 3: Verify response status is 201.",
+      "Step 4: GET the job and verify the resolution overrides are stored.",
+      "Step 5: These overrides should be passed to render() as RenderOverrides when the job is processed.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "src/server/index.ts is not imported by src/index.ts (server is separate entry point)",
+    "steps": [
+      "Step 1: Read src/index.ts.",
+      "Step 2: Verify it does NOT import from './server' or './server/index'.",
+      "Step 3: The server module is a separate entry point — it imports from the library API, not the other way around.",
+      "Step 4: This ensures depthkit can be used as a library without pulling in HTTP server dependencies."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "JobQueue emits or supports event listeners for state changes",
+    "steps": [
+      "Step 1: Create a JobQueue.",
+      "Step 2: Register a listener/callback for job state changes (if supported via EventEmitter or callback pattern).",
+      "Step 3: Enqueue a job.",
+      "Step 4: Verify the listener was called with the 'queued' event.",
+      "Step 5: Transition to 'rendering'.",
+      "Step 6: Verify the listener was called with the 'rendering' event.",
+      "Step 7: This is optional — if the queue uses a pull model instead of push, verify the pull interface works."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Cleaning up a non-existent job does not throw",
+    "steps": [
+      "Step 1: Create a JobQueue.",
+      "Step 2: Call cleanup/remove with a non-existent job ID.",
+      "Step 3: Verify it does not throw (returns false, undefined, or a 'not found' result)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Updating status of a non-existent job does not throw or returns error",
+    "steps": [
+      "Step 1: Create a JobQueue.",
+      "Step 2: Call updateStatus with a non-existent ID.",
+      "Step 3: Verify it either throws a specific error or returns false/undefined (not a crash)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Job execution wraps render() call with proper outputPath and hooks",
+    "steps": [
+      "Step 1: Inspect the server's job execution logic.",
+      "Step 2: Verify it constructs a RenderOptions object with: manifest (from job data or manifest generation), outputPath (in the server's outputDir), and hooks for progress tracking.",
+      "Step 3: Verify hooks.onFrameRendered updates the job queue's progress for that job.",
+      "Step 4: Verify the render() promise resolution sets job to 'complete'.",
+      "Step 5: Verify the render() promise rejection sets job to 'failed' with error details."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Server separates HTTP lifecycle from rendering concerns (AP-04 compliance)",
+    "steps": [
+      "Step 1: Verify the server code does NOT import image generation APIs, LLM APIs, or TTS APIs directly.",
+      "Step 2: Verify the server's job execution calls render() from the depthkit Library API.",
+      "Step 3: Verify asset generation (images, audio, manifests) is either stubbed or delegated to separate modules (OBJ-056, OBJ-057).",
+      "Step 4: Per AP-04, the rendering engine accepts a manifest and pre-existing files — the server must respect this separation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Server can be started via a CLI command or programmatic API",
+    "steps": [
+      "Step 1: Verify createServer() works programmatically (import and call).",
+      "Step 2: Verify there is either a CLI command (e.g., depthkit serve) or a standalone script to start the server.",
+      "Step 3: If CLI command exists, verify it accepts --port, --host, --output-dir flags.",
+      "Step 4: Verify the server starts and responds to /health."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Server rejects POST /jobs if the queue is full (optional backpressure)",
+    "steps": [
+      "Step 1: Create a server with a maxQueueSize option (if supported).",
+      "Step 2: Enqueue jobs up to the limit.",
+      "Step 3: POST /jobs one more time.",
+      "Step 4: Verify either 503 (Service Unavailable) or 429 (Too Many Requests) is returned.",
+      "Step 5: If maxQueueSize is not implemented, verify the test documents this as a future feature and the queue accepts unbounded jobs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "TypeScript types compile without errors",
+    "steps": [
+      "Step 1: Run tsc --noEmit on the project.",
+      "Step 2: Verify no TypeScript compilation errors in src/server/ files.",
+      "Step 3: Verify all imports from src/api.ts and src/index.ts resolve correctly.",
+      "Step 4: Verify Zod schemas in the server module type-check correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Server handles request to download while render is still in progress",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Create a job that enters 'rendering' state.",
+      "Step 3: GET /jobs/{jobId}/download while status is 'rendering'.",
+      "Step 4: Verify response is 409 with body { \"error\": \"Job is not yet complete\", \"status\": \"rendering\" } or similar.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "End-to-end: server with mocked render creates job, processes it, and serves download",
+    "steps": [
+      "Step 1: Create a server that uses a mock render function. The mock writes a small valid MP4 (or any file) to the outputPath and resolves with a RenderResult.",
+      "Step 2: Start the server.",
+      "Step 3: POST /jobs with { \"topic\": \"test e2e\", \"duration\": 5 }.",
+      "Step 4: Poll GET /jobs/{jobId} until status is 'complete' (timeout 10s).",
+      "Step 5: Verify the job transitioned: queued -> rendering -> complete.",
+      "Step 6: GET /jobs/{jobId}/download.",
+      "Step 7: Verify 200 response with file content matching the mock output.",
+      "Step 8: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Server with mocked render: failed render sets job to 'failed' with error",
+    "steps": [
+      "Step 1: Create a server with a mock render function that throws OrchestratorError('RENDER_FAILED', 'GPU timeout').",
+      "Step 2: Start the server.",
+      "Step 3: POST /jobs with valid body.",
+      "Step 4: Poll GET /jobs/{jobId} until status is 'failed' (timeout 10s).",
+      "Step 5: Verify the job error field contains 'GPU timeout' or similar.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Job ID format is URL-safe",
+    "steps": [
+      "Step 1: Create a JobQueue.",
+      "Step 2: Enqueue 20 jobs.",
+      "Step 3: For each returned job ID, verify it contains only URL-safe characters (alphanumeric, hyphens, underscores).",
+      "Step 4: Verify no ID contains spaces, slashes, query parameters, or special characters that would break URL routing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Server remains operational after a job fails",
+    "steps": [
+      "Step 1: Start the server with a mock render that fails on the first call.",
+      "Step 2: POST /jobs — first job.",
+      "Step 3: Wait for it to fail.",
+      "Step 4: POST /jobs — second job (with a mock render that succeeds).",
+      "Step 5: Wait for it to complete.",
+      "Step 6: Verify GET /health returns 200 throughout.",
+      "Step 7: Verify both jobs are accessible via GET /jobs/{id}.",
+      "Step 8: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Server CORS headers allow cross-origin requests from n8n",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Send an OPTIONS preflight request to /jobs.",
+      "Step 3: Verify Access-Control-Allow-Origin is set (either '*' or configurable).",
+      "Step 4: Verify Access-Control-Allow-Methods includes POST, GET.",
+      "Step 5: Verify Access-Control-Allow-Headers includes Content-Type.",
+      "Step 6: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "POST /jobs with extra unknown fields in body is handled gracefully",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: POST /jobs with { \"topic\": \"test\", \"duration\": 30, \"unknownField\": true, \"foo\": \"bar\" }.",
+      "Step 3: Verify response is 201 (extra fields are stripped/ignored, not rejected).",
+      "Step 4: GET the job and verify only recognized fields are stored.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Server listens on configurable host and port",
+    "steps": [
+      "Step 1: Create server with port: 0 (random).",
+      "Step 2: Start it and verify it reports the actual assigned port.",
+      "Step 3: Send a request to the reported port and verify 200.",
+      "Step 4: Create another server with port: 3456, host: '127.0.0.1'.",
+      "Step 5: Start it and verify it's accessible at 127.0.0.1:3456.",
+      "Step 6: Stop both servers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "File placement matches seed Section 4.5 conventions",
+    "steps": [
+      "Step 1: Verify server code is within src/ directory (not a separate top-level directory).",
+      "Step 2: Verify src/server/ contains the HTTP/job queue code.",
+      "Step 3: Verify test files are in test/unit/ and/or test/integration/ directories.",
+      "Step 4: Verify no server files are placed in src/engine/ (engine is for rendering, not HTTP)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "JobQueue job processing invokes the registered handler/executor function",
+    "steps": [
+      "Step 1: Create a JobQueue with a custom executor function (e.g., a mock that records calls).",
+      "Step 2: Enqueue a job.",
+      "Step 3: Verify the executor function is called with the job data.",
+      "Step 4: Verify the executor receives enough information to call render() (topic, duration, outputPath).",
+      "Step 5: When the executor resolves, verify the job transitions to 'complete'.",
+      "Step 6: When the executor rejects, verify the job transitions to 'failed'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Server port conflict is handled gracefully",
+    "steps": [
+      "Step 1: Start a server on a specific port (e.g., 9876).",
+      "Step 2: Attempt to start a second server on the same port.",
+      "Step 3: Verify the second server fails with a descriptive error (EADDRINUSE).",
+      "Step 4: Verify the first server continues operating normally.",
+      "Step 5: Stop both servers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "GET /jobs endpoint lists all jobs (optional list endpoint)",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Create 3 jobs via POST /jobs.",
+      "Step 3: GET /jobs (no ID).",
+      "Step 4: Verify response is 200 with an array of 3 job status objects.",
+      "Step 5: Verify each object has id, status, topic, createdAt.",
+      "Step 6: If GET /jobs is not implemented (optional), verify it returns 404 or the test documents this as not required.",
+      "Step 7: Stop the server."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Concurrent GET /jobs/:id requests for the same job do not interfere",
+    "steps": [
+      "Step 1: Start the server.",
+      "Step 2: Create a job.",
+      "Step 3: Send 20 simultaneous GET /jobs/{jobId} requests (Promise.all).",
+      "Step 4: Verify all 20 return 200 with identical job data.",
+      "Step 5: Stop the server."
+    ],
+    "passes": true
+  }
+]

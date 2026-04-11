@@ -1,0 +1,26 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "scene_001",
+      "duration": 10,
+      "start_time": 0,
+      "geometry": "tunnel",
+      "camera": "tunnel_push_forward",
+      "planes": {}
+    },
+    {
+      "id": "scene_002",
+      "duration": 10,
+      "start_time": 5,
+      "geometry": "tunnel",
+      "camera": "tunnel_push_forward",
+      "planes": {}
+    }
+  ]
+}

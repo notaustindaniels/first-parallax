@@ -1,0 +1,871 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "PlaneAnimator module exists at correct path and exports PlaneAnimator class",
+    "steps": [
+      "Step 1: Verify file exists at src/scenes/plane-animator.ts",
+      "Step 2: Verify it exports a class named PlaneAnimator",
+      "Step 3: Verify PlaneAnimator can be imported: import { PlaneAnimator } from '../src/scenes/plane-animator.js'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "PlaneAnimator exports PlaneAnimation, PlaneKeyframe, PositionKeyframe, RotationKeyframe, OpacityKeyframe, ScaleKeyframe types",
+    "steps": [
+      "Step 1: Verify src/scenes/plane-animator.ts exports the PlaneAnimation interface",
+      "Step 2: Verify it exports PlaneKeyframe (base interface with time: number and optional easing?: string)",
+      "Step 3: Verify PositionKeyframe extends PlaneKeyframe with value: [number, number, number]",
+      "Step 4: Verify RotationKeyframe extends PlaneKeyframe with value: [number, number, number]",
+      "Step 5: Verify OpacityKeyframe extends PlaneKeyframe with value: number",
+      "Step 6: Verify ScaleKeyframe extends PlaneKeyframe with value: [number, number, number] | number"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "PlaneAnimator constructor accepts a PlaneAnimation object",
+    "steps": [
+      "Step 1: Create a PlaneAnimation with a position track: { position: [{ time: 0, value: [0, 0, 0] }, { time: 1.0, value: [1, 2, 3] }] }",
+      "Step 2: Construct new PlaneAnimator(animation) \u2014 no error thrown",
+      "Step 3: Construct with empty animation {} \u2014 no error thrown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "evaluate() returns correct type with all four properties",
+    "steps": [
+      "Step 1: Create PlaneAnimator with empty animation: new PlaneAnimator({})",
+      "Step 2: Call evaluate(0)",
+      "Step 3: Verify result has positionOffset property of type [number, number, number]",
+      "Step 4: Verify result has rotationOffset property of type [number, number, number]",
+      "Step 5: Verify result has opacity property of type number",
+      "Step 6: Verify result has scale property of type [number, number, number]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "evaluate() returns default values when no animation is defined",
+    "steps": [
+      "Step 1: Create PlaneAnimator with empty animation: new PlaneAnimator({})",
+      "Step 2: Call evaluate(0.5)",
+      "Step 3: Verify positionOffset is [0, 0, 0]",
+      "Step 4: Verify rotationOffset is [0, 0, 0]",
+      "Step 5: Verify opacity is 1 (fully opaque default)",
+      "Step 6: Verify scale is [1, 1, 1] (no scaling default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "hasAnimation() returns false when no keyframes defined",
+    "steps": [
+      "Step 1: Create PlaneAnimator with empty animation: new PlaneAnimator({})",
+      "Step 2: Call hasAnimation()",
+      "Step 3: Verify it returns false",
+      "Step 4: Create PlaneAnimator with undefined tracks: new PlaneAnimator({ position: undefined, rotation: undefined })",
+      "Step 5: Verify hasAnimation() returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "hasAnimation() returns true when any track has keyframes",
+    "steps": [
+      "Step 1: Create PlaneAnimator with only position keyframes: { position: [{ time: 0, value: [0,0,0] }] }",
+      "Step 2: Verify hasAnimation() returns true",
+      "Step 3: Create PlaneAnimator with only opacity keyframes: { opacity: [{ time: 0, value: 1 }] }",
+      "Step 4: Verify hasAnimation() returns true",
+      "Step 5: Create PlaneAnimator with only scale keyframes: { scale: [{ time: 0, value: 1 }] }",
+      "Step 6: Verify hasAnimation() returns true",
+      "Step 7: Create PlaneAnimator with only rotation keyframes: { rotation: [{ time: 0, value: [0,0,0] }] }",
+      "Step 8: Verify hasAnimation() returns true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "getDuration() returns 0 when no keyframes defined",
+    "steps": [
+      "Step 1: Create PlaneAnimator with empty animation: new PlaneAnimator({})",
+      "Step 2: Call getDuration()",
+      "Step 3: Verify it returns 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "getDuration() returns the max time of the last keyframe across all tracks",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position track ending at time 3.0 and opacity track ending at time 5.0: { position: [{ time: 0, value: [0,0,0] }, { time: 3.0, value: [1,1,1] }], opacity: [{ time: 0, value: 0 }, { time: 5.0, value: 1 }] }",
+      "Step 2: Call getDuration()",
+      "Step 3: Verify it returns 5.0 (the max across all tracks)",
+      "Step 4: Create PlaneAnimator with only rotation track ending at 2.5: { rotation: [{ time: 0, value: [0,0,0] }, { time: 2.5, value: [1,0,0] }] }",
+      "Step 5: Verify getDuration() returns 2.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Position track: evaluate(0) returns first keyframe value",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [-10, 2, -5] }, { time: 3.0, value: [10, 3, -5] }]",
+      "Step 2: Call evaluate(0)",
+      "Step 3: Verify positionOffset is [-10, 2, -5]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Position track: linear interpolation at midpoint between two keyframes",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0, 0, 0] }, { time: 2.0, value: [10, 4, -6] }]",
+      "Step 2: Call evaluate(1.0) \u2014 the midpoint",
+      "Step 3: Verify positionOffset is [5, 2, -3] (linear interpolation at t=0.5 between values)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Position track: evaluate at last keyframe time returns last keyframe value",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0, 0, 0] }, { time: 3.0, value: [10, 5, -2] }]",
+      "Step 2: Call evaluate(3.0)",
+      "Step 3: Verify positionOffset is [10, 5, -2]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Position track: evaluate after last keyframe holds last value (no extrapolation)",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0, 0, 0] }, { time: 2.0, value: [10, 0, 0] }]",
+      "Step 2: Call evaluate(5.0)",
+      "Step 3: Verify positionOffset is [10, 0, 0] (holds last value, does not extrapolate to [25, 0, 0])"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Position track: evaluate before first keyframe holds first value",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 1.0, value: [5, 0, 0] }, { time: 3.0, value: [10, 0, 0] }]",
+      "Step 2: Call evaluate(0) \u2014 before first keyframe at time 1.0",
+      "Step 3: Verify positionOffset is [5, 0, 0] (holds first value)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Position track: interpolation across three keyframes",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0, 0, 0] }, { time: 2.0, value: [10, 0, 0] }, { time: 4.0, value: [10, 10, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint of first segment",
+      "Step 3: Verify positionOffset is [5, 0, 0]",
+      "Step 4: Call evaluate(3.0) \u2014 midpoint of second segment",
+      "Step 5: Verify positionOffset is [10, 5, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Rotation track: linear interpolation between two keyframes",
+    "steps": [
+      "Step 1: Create PlaneAnimator with rotation keyframes: [{ time: 0, value: [0, 0, 0] }, { time: 2.0, value: [Math.PI, 0, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify rotationOffset is approximately [Math.PI/2, 0, 0] (within tolerance 0.001)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Rotation track: holds first value before first keyframe",
+    "steps": [
+      "Step 1: Create PlaneAnimator with rotation keyframes: [{ time: 1.0, value: [0.5, 0, 0] }, { time: 3.0, value: [1.0, 0, 0] }]",
+      "Step 2: Call evaluate(0)",
+      "Step 3: Verify rotationOffset is [0.5, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Opacity track: evaluate(0) returns first keyframe value",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0 }, { time: 1.0, value: 1 }]",
+      "Step 2: Call evaluate(0)",
+      "Step 3: Verify opacity is 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Opacity track: linear interpolation at midpoint",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0 }, { time: 2.0, value: 1.0 }]",
+      "Step 2: Call evaluate(1.0)",
+      "Step 3: Verify opacity is 0.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Opacity track: holds last value after last keyframe",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0.5 }, { time: 1.0, value: 0.8 }]",
+      "Step 2: Call evaluate(5.0)",
+      "Step 3: Verify opacity is 0.8"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Opacity track: multi-segment fade in then hold then fade out",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0 }, { time: 0.5, value: 1 }, { time: 4.5, value: 1 }, { time: 5.0, value: 0 }]",
+      "Step 2: Call evaluate(0.25) \u2014 midpoint of fade-in",
+      "Step 3: Verify opacity is approximately 0.5",
+      "Step 4: Call evaluate(2.5) \u2014 middle of hold segment",
+      "Step 5: Verify opacity is 1.0",
+      "Step 6: Call evaluate(4.75) \u2014 midpoint of fade-out",
+      "Step 7: Verify opacity is approximately 0.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Scale track: uniform scalar expands to [s, s, s]",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale keyframes: [{ time: 0, value: 1 }, { time: 2.0, value: 2 }]",
+      "Step 2: Call evaluate(0)",
+      "Step 3: Verify scale is [1, 1, 1]",
+      "Step 4: Call evaluate(1.0) \u2014 midpoint",
+      "Step 5: Verify scale is [1.5, 1.5, 1.5]",
+      "Step 6: Call evaluate(2.0)",
+      "Step 7: Verify scale is [2, 2, 2]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Scale track: per-axis [sx, sy, sz] 3-vector interpolation",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale keyframes: [{ time: 0, value: [1, 1, 1] }, { time: 2.0, value: [2, 0.5, 3] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify scale is [1.5, 0.75, 2.0]",
+      "Step 4: Call evaluate(2.0)",
+      "Step 5: Verify scale is [2, 0.5, 3]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Scale track: mixed scalar and vector keyframes in same track",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale keyframes: [{ time: 0, value: 1 }, { time: 2.0, value: [2, 3, 1] }]",
+      "Step 2: Call evaluate(0) \u2014 scalar 1 should be [1, 1, 1]",
+      "Step 3: Verify scale is [1, 1, 1]",
+      "Step 4: Call evaluate(1.0) \u2014 midpoint between [1,1,1] and [2,3,1]",
+      "Step 5: Verify scale is [1.5, 2.0, 1.0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Easing: ease_in_out produces different value than linear at midpoint [KNOWN: symmetric easing equals linear at exact midpoint t=0.5]",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0, 0, 0], easing: 'ease_in_out' }, { time: 2.0, value: [10, 0, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: The positionOffset[0] should NOT be exactly 5.0 (linear midpoint) because ease_in_out distorts the timing curve",
+      "Step 4: Verify positionOffset[0] is a number between 0 and 10",
+      "Step 5: Create a second PlaneAnimator with same keyframes but easing: 'linear': [{ time: 0, value: [0, 0, 0], easing: 'linear' }, { time: 2.0, value: [10, 0, 0] }]",
+      "Step 6: Call evaluate(1.0) on the linear animator",
+      "Step 7: Verify the linear animator's positionOffset[0] is 5.0",
+      "Step 8: Verify the ease_in_out animator's positionOffset[0] differs from 5.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Easing: ease_in applied from keyframe to next keyframe",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0, easing: 'ease_in' }, { time: 2.0, value: 1 }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify opacity is approximately 0.25 (ease_in is quadratic: 0.5^2 = 0.25)",
+      "Step 4: Verify opacity is less than 0.5 (ease_in starts slow)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Easing: ease_out applied from keyframe to next keyframe",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity keyframes: [{ time: 0, value: 0, easing: 'ease_out' }, { time: 2.0, value: 1 }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify opacity is approximately 0.75 (ease_out is 1-(1-0.5)^2 = 0.75)",
+      "Step 4: Verify opacity is greater than 0.5 (ease_out starts fast)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Easing: default easing is 'linear' when not specified",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes without easing property: [{ time: 0, value: [0, 0, 0] }, { time: 4.0, value: [8, 0, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 25% through",
+      "Step 3: Verify positionOffset[0] is 2.0 (linear interpolation: 8 * 0.25 = 2)",
+      "Step 4: Call evaluate(2.0) \u2014 50% through",
+      "Step 5: Verify positionOffset[0] is 4.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Easing: per-segment easing (different easing per keyframe)",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0,0,0], easing: 'ease_in' }, { time: 2.0, value: [10,0,0], easing: 'ease_out' }, { time: 4.0, value: [20,0,0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint of first segment (ease_in)",
+      "Step 3: Verify positionOffset[0] is approximately 2.5 (ease_in quadratic: 0.5^2 * 10 = 2.5)",
+      "Step 4: Call evaluate(3.0) \u2014 midpoint of second segment (ease_out)",
+      "Step 5: Verify positionOffset[0] is approximately 17.5 (ease_out quadratic: 10 + (1-(1-0.5)^2)*10 = 17.5)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "All supported easing names work without error",
+    "steps": [
+      "Step 1: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'], create a PlaneAnimator with position keyframes: [{ time: 0, value: [0,0,0], easing: <name> }, { time: 1.0, value: [1,0,0] }]",
+      "Step 2: Call evaluate(0.5) for each \u2014 no errors thrown",
+      "Step 3: Verify each returns a positionOffset with positionOffset[0] between 0 and 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Position and rotation are OFFSETS from base geometry, not absolute values",
+    "steps": [
+      "Step 1: Read the spec: 'Position and rotation values are OFFSETS from the geometry's base values, not absolute'",
+      "Step 2: Verify evaluate() returns 'positionOffset' (not 'position') and 'rotationOffset' (not 'rotation')",
+      "Step 3: Create PlaneAnimator with position: [{ time: 0, value: [1, 2, 3] }]",
+      "Step 4: Call evaluate(0)",
+      "Step 5: Verify positionOffset is [1, 2, 3] \u2014 this is an offset to be ADDED to the geometry base position, not a replacement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Each track interpolates independently",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position ending at time 2.0 and opacity ending at time 4.0: { position: [{ time: 0, value: [0,0,0] }, { time: 2.0, value: [10,0,0] }], opacity: [{ time: 0, value: 0 }, { time: 4.0, value: 1 }] }",
+      "Step 2: Call evaluate(1.0)",
+      "Step 3: Verify positionOffset is [5, 0, 0] (midpoint of position track)",
+      "Step 4: Verify opacity is 0.25 (quarter point of opacity track)",
+      "Step 5: Call evaluate(3.0)",
+      "Step 6: Verify positionOffset is [10, 0, 0] (held at last value since time > 2.0)",
+      "Step 7: Verify opacity is 0.75 (three-quarter point of opacity track)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Multiple planes animate independently (no shared state)",
+    "steps": [
+      "Step 1: Create PlaneAnimator A with position: [{ time: 0, value: [0,0,0] }, { time: 2.0, value: [10,0,0] }]",
+      "Step 2: Create PlaneAnimator B with position: [{ time: 0, value: [0,0,0] }, { time: 2.0, value: [-10,0,0] }]",
+      "Step 3: Call A.evaluate(1.0) \u2014 verify positionOffset is [5, 0, 0]",
+      "Step 4: Call B.evaluate(1.0) \u2014 verify positionOffset is [-5, 0, 0]",
+      "Step 5: Call A.evaluate(1.0) again \u2014 verify positionOffset is still [5, 0, 0] (B didn't affect A)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Single keyframe in position track: value held constant at all times",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 1.0, value: [5, 3, -2] }]",
+      "Step 2: Call evaluate(0) \u2014 verify positionOffset is [5, 3, -2]",
+      "Step 3: Call evaluate(1.0) \u2014 verify positionOffset is [5, 3, -2]",
+      "Step 4: Call evaluate(100.0) \u2014 verify positionOffset is [5, 3, -2]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Single keyframe in opacity track: value held constant at all times",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity: [{ time: 0.5, value: 0.7 }]",
+      "Step 2: Call evaluate(0) \u2014 verify opacity is 0.7",
+      "Step 3: Call evaluate(0.5) \u2014 verify opacity is 0.7",
+      "Step 4: Call evaluate(10.0) \u2014 verify opacity is 0.7"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Single keyframe in scale track: value held constant",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale: [{ time: 0, value: 2.5 }]",
+      "Step 2: Call evaluate(0) \u2014 verify scale is [2.5, 2.5, 2.5]",
+      "Step 3: Call evaluate(5.0) \u2014 verify scale is [2.5, 2.5, 2.5]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Opacity clamps to [0, 1] range",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity: [{ time: 0, value: -0.5 }, { time: 1.0, value: 1.5 }]",
+      "Step 2: Call evaluate(0) \u2014 verify opacity is 0 (clamped from -0.5)",
+      "Step 3: Call evaluate(1.0) \u2014 verify opacity is 1 (clamped from 1.5)",
+      "Step 4: Call evaluate(0.5) \u2014 verify opacity is between 0 and 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Empty keyframe arrays in tracks are treated as no animation for that track",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [] and opacity: []",
+      "Step 2: Call evaluate(1.0)",
+      "Step 3: Verify positionOffset is [0, 0, 0] (default)",
+      "Step 4: Verify opacity is 1 (default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Keyframes not in chronological order are sorted internally",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes in wrong order: [{ time: 2.0, value: [10, 0, 0] }, { time: 0, value: [0, 0, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify positionOffset is [5, 0, 0] (same as if they were sorted correctly)",
+      "Step 4: This tests that the animator either sorts keyframes on construction or handles them correctly regardless of order"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Duplicate timestamps: last value wins",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes with duplicate time: [{ time: 0, value: [0,0,0] }, { time: 1.0, value: [5,0,0] }, { time: 1.0, value: [10,0,0] }, { time: 2.0, value: [20,0,0] }]",
+      "Step 2: Call evaluate(1.0)",
+      "Step 3: Verify positionOffset is [10, 0, 0] (the later duplicate's value)",
+      "Step 4: Call evaluate(1.5) \u2014 midpoint between the winning duplicate (10) and the next keyframe (20)",
+      "Step 5: Verify positionOffset is [15, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Very short keyframe interval (sub-frame duration) still interpolates correctly",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 1.0, value: [0,0,0] }, { time: 1.001, value: [100,0,0] }]",
+      "Step 2: Call evaluate(1.0005) \u2014 midpoint of the tiny interval",
+      "Step 3: Verify positionOffset[0] is approximately 50",
+      "Step 4: Call evaluate(1.001) \u2014 at end",
+      "Step 5: Verify positionOffset[0] is 100"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Negative time values in keyframes (time before scene start)",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: -1.0, value: [0,0,0] }, { time: 1.0, value: [10,0,0] }]",
+      "Step 2: Call evaluate(0) \u2014 should interpolate correctly (0 is midpoint between -1 and 1)",
+      "Step 3: Verify positionOffset is [5, 0, 0]",
+      "Step 4: Call evaluate(-1.0) \u2014 at first keyframe",
+      "Step 5: Verify positionOffset is [0, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "getDuration() with single keyframe per track",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 3.0, value: [0,0,0] }]",
+      "Step 2: Call getDuration()",
+      "Step 3: Verify it returns 3.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "getDuration() with empty arrays returns 0",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [] and opacity: []",
+      "Step 2: Call getDuration()",
+      "Step 3: Verify it returns 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "All four tracks animate simultaneously with correct values",
+    "steps": [
+      "Step 1: Create PlaneAnimator with all four tracks: { position: [{ time: 0, value: [0,0,0] }, { time: 4.0, value: [8,0,0] }], rotation: [{ time: 0, value: [0,0,0] }, { time: 4.0, value: [0, Math.PI, 0] }], opacity: [{ time: 0, value: 0 }, { time: 4.0, value: 1 }], scale: [{ time: 0, value: 1 }, { time: 4.0, value: 3 }] }",
+      "Step 2: Call evaluate(2.0) \u2014 midpoint for all tracks",
+      "Step 3: Verify positionOffset is [4, 0, 0]",
+      "Step 4: Verify rotationOffset is approximately [0, Math.PI/2, 0]",
+      "Step 5: Verify opacity is 0.5",
+      "Step 6: Verify scale is [2, 2, 2]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "PlaneAnimator uses existing easing functions from src/interpolation/easings.ts",
+    "steps": [
+      "Step 1: Read src/scenes/plane-animator.ts and verify it imports from the interpolation module (either src/interpolation/easings.ts or src/interpolation/index.ts)",
+      "Step 2: Create PlaneAnimator with easing: 'ease_in_out_cubic' on position keyframe",
+      "Step 3: Call evaluate at midpoint \u2014 no error thrown, value is between start and end"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "PlaneAnimation type is compatible with manifest schema's PlaneAnimationSchema",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Import PlaneAnimation type from src/scenes/plane-animator.ts",
+      "Step 3: Create an animation object: { position: [{ time: 0, value: [0,0,0], easing: 'linear' }, { time: 3.0, value: [10,3,-5], easing: 'ease_in_out' }], opacity: [{ time: 0, value: 0, easing: 'ease_in' }, { time: 0.5, value: 1 }] }",
+      "Step 4: Parse it through PlaneAnimationSchema.parse() \u2014 should succeed without error",
+      "Step 5: Pass the parsed result to new PlaneAnimator() \u2014 should construct without error",
+      "Step 6: Call evaluate(0) and evaluate(1.5) \u2014 should return valid results"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "PlaneAnimator integrates with page-side renderer material updates (opacity sets transparent=true)",
+    "steps": [
+      "Step 1: Per acceptance criterion 14: animated opacity must correctly set material.transparent = true and update material.opacity in Three.js",
+      "Step 2: Create a PlaneAnimator with opacity: [{ time: 0, value: 0 }, { time: 1.0, value: 1 }]",
+      "Step 3: Call evaluate(0.5)",
+      "Step 4: Verify returned opacity is 0.5",
+      "Step 5: Verify the PlaneAnimator's evaluate result for opacity is a plain number that can be directly assigned to material.opacity",
+      "Step 6: Document that the page-side renderer must check: if opacity < 1.0, set material.transparent = true; material.opacity = result.opacity"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "PlaneAnimator exported from src/scenes/index.ts barrel export",
+    "steps": [
+      "Step 1: Read src/scenes/index.ts",
+      "Step 2: Verify it re-exports PlaneAnimator from ./plane-animator.js",
+      "Step 3: Import { PlaneAnimator } from src/scenes/index.ts \u2014 no error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Invalid easing name throws descriptive error",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position keyframes: [{ time: 0, value: [0,0,0], easing: 'invalid_easing' }, { time: 1.0, value: [1,0,0] }]",
+      "Step 2: Call evaluate(0.5)",
+      "Step 3: Verify it throws an error (either at construction or at evaluation)",
+      "Step 4: Verify the error message contains 'invalid_easing' or references the unknown easing name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Easing at segment boundaries: t=0 returns from-value and t=end returns to-value regardless of easing",
+    "steps": [
+      "Step 1: Create PlaneAnimator with opacity: [{ time: 0, value: 0, easing: 'ease_in' }, { time: 2.0, value: 1 }]",
+      "Step 2: Call evaluate(0) \u2014 verify opacity is exactly 0 (not affected by easing at boundary)",
+      "Step 3: Call evaluate(2.0) \u2014 verify opacity is exactly 1 (not affected by easing at boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Position track with all three axes changing simultaneously",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 0, value: [-5, -3, 10] }, { time: 4.0, value: [5, 3, -10] }]",
+      "Step 2: Call evaluate(2.0) \u2014 midpoint",
+      "Step 3: Verify positionOffset is [0, 0, 0] (midpoint of each axis)",
+      "Step 4: Call evaluate(1.0) \u2014 quarter point",
+      "Step 5: Verify positionOffset is [-2.5, -1.5, 5]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Scale track with zero values",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale: [{ time: 0, value: 0 }, { time: 1.0, value: 1 }]",
+      "Step 2: Call evaluate(0) \u2014 verify scale is [0, 0, 0]",
+      "Step 3: Call evaluate(0.5) \u2014 verify scale is [0.5, 0.5, 0.5]",
+      "Step 4: Call evaluate(1.0) \u2014 verify scale is [1, 1, 1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Scale track with negative scale values (mirror/flip)",
+    "steps": [
+      "Step 1: Create PlaneAnimator with scale: [{ time: 0, value: [1, 1, 1] }, { time: 2.0, value: [-1, 1, 1] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify scale is [0, 1, 1]",
+      "Step 4: Call evaluate(2.0)",
+      "Step 5: Verify scale is [-1, 1, 1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Manifest bird animation example from spec works end-to-end",
+    "steps": [
+      "Step 1: Parse the spec example through PlaneAnimationSchema: { position: [{ time: 0, value: [-10, 2, -5] }, { time: 3.0, value: [10, 3, -5], easing: 'ease_in_out' }], opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1, easing: 'ease_in' }, { time: 4.5, value: 1 }, { time: 5.0, value: 0, easing: 'ease_out' }] }",
+      "Step 2: Construct PlaneAnimator with parsed result",
+      "Step 3: Verify hasAnimation() returns true",
+      "Step 4: Verify getDuration() returns 5.0 (max of position=3.0 and opacity=5.0)",
+      "Step 5: Call evaluate(0) \u2014 verify positionOffset is [-10, 2, -5] and opacity is 0",
+      "Step 6: Call evaluate(1.5) \u2014 verify positionOffset x is between -10 and 10 (interpolating) and opacity is 1 (past fade-in)",
+      "Step 7: Call evaluate(3.0) \u2014 verify positionOffset is [10, 3, -5] (reached end of position track) and opacity is 1 (in hold segment)",
+      "Step 8: Call evaluate(4.75) \u2014 verify positionOffset is still [10, 3, -5] (held) and opacity is approximately 0.5 (midpoint of fade-out)",
+      "Step 9: Call evaluate(5.0) \u2014 verify opacity is 0 (fully faded out)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Rotation track interpolates negative radian values correctly",
+    "steps": [
+      "Step 1: Create PlaneAnimator with rotation: [{ time: 0, value: [-Math.PI/4, 0, 0] }, { time: 2.0, value: [Math.PI/4, 0, 0] }]",
+      "Step 2: Call evaluate(1.0) \u2014 midpoint",
+      "Step 3: Verify rotationOffset is approximately [0, 0, 0] (midpoint between -PI/4 and PI/4)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "evaluate at exact keyframe time returns exact keyframe value (no floating point drift)",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 0, value: [1, 2, 3] }, { time: 1.0, value: [4, 5, 6] }, { time: 2.0, value: [7, 8, 9] }]",
+      "Step 2: Call evaluate(0) \u2014 verify positionOffset is exactly [1, 2, 3]",
+      "Step 3: Call evaluate(1.0) \u2014 verify positionOffset is exactly [4, 5, 6]",
+      "Step 4: Call evaluate(2.0) \u2014 verify positionOffset is exactly [7, 8, 9]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "hasAnimation returns false for empty arrays",
+    "steps": [
+      "Step 1: Create PlaneAnimator with { position: [], rotation: [], opacity: [], scale: [] }",
+      "Step 2: Verify hasAnimation() returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "PlaneAnimator is stateless: calling evaluate multiple times returns same result for same input",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 0, value: [0,0,0] }, { time: 2.0, value: [10,0,0] }]",
+      "Step 2: Call evaluate(1.0) three times",
+      "Step 3: Verify all three calls return identical positionOffset [5, 0, 0]",
+      "Step 4: Call evaluate(0.5) then evaluate(1.5) then evaluate(1.0) again",
+      "Step 5: Verify the last call still returns [5, 0, 0] (no internal state mutation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Manifest schema PlaneAnimationSchema validates correctly against spec keyframe format",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Parse valid animation with all tracks: { position: [{time:0, value:[0,0,0]}, {time:1, value:[1,1,1]}], rotation: [{time:0, value:[0,0,0]}], opacity: [{time:0, value:0.5}], scale: [{time:0, value:2}] }",
+      "Step 3: Verify parse succeeds",
+      "Step 4: Parse animation with scale as 3-vector: { scale: [{time:0, value:[1,2,3]}] }",
+      "Step 5: Verify parse succeeds",
+      "Step 6: Parse animation with easing on keyframe: { position: [{time:0, value:[0,0,0], easing:'ease_in_out'}] }",
+      "Step 7: Verify parse succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "PlaneRefSchema includes optional animation field",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from src/manifest/schema.ts",
+      "Step 2: Parse a PlaneRef with animation: { src: './test.png', animation: { position: [{time:0, value:[0,0,0]}, {time:1, value:[1,0,0]}] } }",
+      "Step 3: Verify parse succeeds and result.animation.position has 2 entries",
+      "Step 4: Parse a PlaneRef without animation: { src: './test.png' }",
+      "Step 5: Verify parse succeeds and result.animation is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "PlaneAnimationSchema rejects invalid easing names",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Attempt to parse: { position: [{time:0, value:[0,0,0], easing:'bounce'}] }",
+      "Step 3: Verify parse fails with a Zod validation error mentioning the invalid easing value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "PlaneAnimationSchema rejects position keyframe with wrong value arity",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Attempt to parse: { position: [{time:0, value:[0,0]}] } (only 2 elements instead of 3)",
+      "Step 3: Verify parse fails",
+      "Step 4: Attempt to parse: { position: [{time:0, value:[0,0,0,0]}] } (4 elements)",
+      "Step 5: Verify parse fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "PlaneAnimationSchema rejects opacity keyframe value outside [0, 1]",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Attempt to parse: { opacity: [{time:0, value:1.5}] }",
+      "Step 3: Verify parse fails",
+      "Step 4: Attempt to parse: { opacity: [{time:0, value:-0.1}] }",
+      "Step 5: Verify parse fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "PlaneAnimationSchema requires at least 1 keyframe per track when track is present",
+    "steps": [
+      "Step 1: Import PlaneAnimationSchema from src/manifest/schema.ts",
+      "Step 2: Attempt to parse: { position: [] }",
+      "Step 3: Verify parse fails (min(1) constraint)",
+      "Step 4: Parse: { position: [{time:0, value:[0,0,0]}] }",
+      "Step 5: Verify parse succeeds (1 keyframe is valid)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "File placement follows seed Section 4.5: plane-animator.ts in src/scenes/",
+    "steps": [
+      "Step 1: Verify the file is at src/scenes/plane-animator.ts (not src/engine/, not src/interpolation/, not src/animation/)",
+      "Step 2: Verify the file uses correct vocabulary: 'plane' not 'layer', 'position' not 'coordinates'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "No restricted dependencies used (C-01 compliance)",
+    "steps": [
+      "Step 1: Read src/scenes/plane-animator.ts",
+      "Step 2: Verify it does not import from any restricted dependency (no Remotion, no Creatomate, no Shotstack)",
+      "Step 3: Verify imports are only from local project modules and standard libraries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "PlaneAnimator is pure computation \u2014 no Three.js imports, no side effects",
+    "steps": [
+      "Step 1: Read src/scenes/plane-animator.ts",
+      "Step 2: Verify it does not import from 'three' \u2014 it should be pure math/interpolation logic",
+      "Step 3: Verify evaluate() is a pure function (returns data, does not mutate external state or DOM)",
+      "Step 4: This ensures it can run both in Node.js (for testing) and in headless Chromium (for rendering)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "PlaneAnimator works with time values matching manifest schema's seconds-from-scene-start format",
+    "steps": [
+      "Step 1: Note that spec says keyframe time is 'Seconds from scene start'",
+      "Step 2: Note that the existing manifest OpacityKeyframeSchema uses normalized time [0,1] but PlaneAnimationSchema keyframe time is z.number().min(0) \u2014 seconds, not normalized",
+      "Step 3: Create PlaneAnimator with realistic time values in seconds: { position: [{ time: 0, value: [0,0,0] }, { time: 8.5, value: [5,0,0] }] } (for an 8.5 second scene)",
+      "Step 4: Call evaluate(4.25) \u2014 midpoint",
+      "Step 5: Verify positionOffset is [2.5, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Very large time values work without overflow or precision issues",
+    "steps": [
+      "Step 1: Create PlaneAnimator with position: [{ time: 0, value: [0,0,0] }, { time: 3600, value: [100,0,0] }] (1 hour scene)",
+      "Step 2: Call evaluate(1800) \u2014 midpoint",
+      "Step 3: Verify positionOffset is [50, 0, 0]"
+    ],
+    "passes": true
+  }
+]

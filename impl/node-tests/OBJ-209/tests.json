@@ -1,0 +1,1161 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists: src/camera/presets/orbit.ts is created in the correct directory",
+    "steps": [
+      "Step 1: Verify the file src/camera/presets/orbit.ts exists.",
+      "Step 2: Verify it is a TypeScript file that can be parsed without syntax errors.",
+      "Step 3: Verify it imports CameraPathPreset, CameraFrameState, CameraParams, and resolveCameraParams from '../types.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module export: orbit.ts exports a CameraPathPreset named 'orbit'",
+    "steps": [
+      "Step 1: Import from src/camera/presets/orbit.ts (or .js after compilation).",
+      "Step 2: Verify a named export called `orbit` (or `orbitPreset`) exists.",
+      "Step 3: Verify the exported object has `name` property equal to 'orbit'.",
+      "Step 4: Verify it satisfies the CameraPathPreset interface (has all required fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Barrel export: src/camera/presets/index.ts re-exports the orbit preset",
+    "steps": [
+      "Step 1: Read src/camera/presets/index.ts.",
+      "Step 2: Verify it contains an export line for the orbit preset (e.g., `export { orbit } from './orbit.js'` or similar).",
+      "Step 3: Import from src/camera/presets/index.ts and verify the orbit preset is accessible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Registry integration: the orbit preset is included in buildCameraRegistry() in src/registry.ts",
+    "steps": [
+      "Step 1: Read src/registry.ts.",
+      "Step 2: Verify it imports the orbit preset from the camera presets barrel.",
+      "Step 3: Verify the orbit preset is included in the presets array inside buildCameraRegistry().",
+      "Step 4: Call initRegistries() and verify cameraRegistry contains a key 'orbit'.",
+      "Step 5: Verify getCameraPath(cameraRegistry, 'orbit') returns the orbit preset without throwing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Preset name is lowercase snake_case 'orbit'",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.name === 'orbit'.",
+      "Step 3: Verify the name matches the regex /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/ (snake_case)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Preset has a meaningful description string",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.description is a non-empty string.",
+      "Step 3: Verify the description mentions 'orbit' or 'circle' or 'revolve' (describes the camera motion).",
+      "Step 4: Verify the description is at least 20 characters long (meaningful, not placeholder)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Compatible geometries include cylindrical_backdrop, stage, diorama, and close_up",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.compatibleGeometries includes 'cylindrical_backdrop'.",
+      "Step 3: Verify preset.compatibleGeometries includes 'stage'.",
+      "Step 4: Verify preset.compatibleGeometries includes 'diorama'.",
+      "Step 5: Verify preset.compatibleGeometries includes 'close_up'.",
+      "Step 6: Verify preset.compatibleGeometries is a non-empty readonly array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Default easing is a valid EasingName",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.defaultEasing is one of: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'.",
+      "Step 3: Verify getEasing(preset.defaultEasing) does not throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Tags include relevant orbit-related tags",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.tags is a non-empty readonly array.",
+      "Step 3: Verify all tag values are lowercase strings.",
+      "Step 4: Verify tags include 'orbit' as a tag.",
+      "Step 5: Verify tags include at least one of: 'circular', 'revolve', 'rotation', '360', 'reveal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Oversize requirements: maxDisplacementX equals the orbit radius (default 8)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.oversizeRequirements.maxDisplacementX >= 8 (the default orbit radius).",
+      "Step 3: Verify preset.oversizeRequirements.maxDisplacementX is a finite number >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Oversize requirements: maxDisplacementZ equals the orbit radius (default 8)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.oversizeRequirements.maxDisplacementZ >= 8 (the default orbit radius).",
+      "Step 3: Verify preset.oversizeRequirements.maxDisplacementZ is a finite number >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Oversize requirements: fovRange, recommendedOversizeFactor, and maxDisplacementY are valid",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Verify preset.oversizeRequirements.fovRange is a readonly tuple [min, max] where both are in (0, 180) and min <= max.",
+      "Step 3: Verify preset.oversizeRequirements.recommendedOversizeFactor >= 1.0.",
+      "Step 4: Verify preset.oversizeRequirements.maxDisplacementY >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "validateCameraPathPreset() returns no errors for the orbit preset",
+    "steps": [
+      "Step 1: Import the orbit preset and validateCameraPathPreset from src/camera/validate.ts.",
+      "Step 2: Call validateCameraPathPreset(orbitPreset).",
+      "Step 3: Verify the returned array is empty (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "evaluate(0) returns the defaultStartState (camera at startAngle on the orbit circle)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) with no params.",
+      "Step 3: Verify the returned CameraFrameState matches preset.defaultStartState within tolerance 1e-6 for position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "evaluate(1) returns the defaultEndState",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(1) with no params.",
+      "Step 3: Verify the returned CameraFrameState matches preset.defaultEndState within tolerance 1e-6 for position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Full 360-degree orbit: camera returns to start position at t=1.0 (default config with endAngle=2*PI)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) and store the start position.",
+      "Step 3: Call preset.evaluate(1) and store the end position.",
+      "Step 4: Verify start position and end position are equal within tolerance 1e-4 (camera returns to start for a full 360-degree orbit).",
+      "Step 5: Verify the lookAt target is also the same at t=0 and t=1 within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Position at t=0: camera is at radius distance from the center point",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) with default params.",
+      "Step 3: Compute the distance from the returned position to the default center point [0, 0, -10] in the XZ plane: sqrt((x - cx)^2 + (z - cz)^2).",
+      "Step 4: Verify this distance equals the default radius (8) within tolerance 1e-4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Position at t=0.25: camera is 90 degrees around the orbit from t=0",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) and preset.evaluate(0.25) with default params (linear easing to make angle proportional).",
+      "Step 3: Compute the angle at t=0 and t=0.25 relative to center point in XZ plane using atan2.",
+      "Step 4: Verify the angular difference is approximately PI/2 radians (90 degrees) within tolerance 0.01.",
+      "Step 5: Verify the radius at t=0.25 is still the default radius (8) within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Position at t=0.5: camera is 180 degrees around the orbit from t=0",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) and preset.evaluate(0.5) with params { easing: 'linear' }.",
+      "Step 3: Compute angles in XZ plane relative to center point.",
+      "Step 4: Verify angular difference is approximately PI radians (180 degrees) within tolerance 0.01.",
+      "Step 5: Verify the radius at t=0.5 equals the default radius within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Position at t=0.75: camera is 270 degrees around the orbit from t=0",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call preset.evaluate(0) and preset.evaluate(0.75) with params { easing: 'linear' }.",
+      "Step 3: Compute angles in XZ plane relative to center point.",
+      "Step 4: Verify angular difference is approximately 3*PI/2 radians (270 degrees) within tolerance 0.01.",
+      "Step 5: Verify radius is constant at default value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Camera stays at constant radius throughout the entire orbit (sampled at 20 points)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 20 evenly spaced values of t from 0 to 1 with params { easing: 'linear' }.",
+      "Step 3: For each sample, compute the XZ-plane distance from position to the default center point [0, 0, -10].",
+      "Step 4: Verify all 20 distances are equal to the default radius (8) within tolerance 1e-3.",
+      "Step 5: Verify the maximum deviation from the expected radius across all samples is less than 0.01."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Camera Y position stays at the default elevation throughout the orbit",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 10 evenly spaced values of t from 0 to 1.",
+      "Step 3: For each sample, verify position[1] (Y) equals the default elevation (0) within tolerance 1e-4.",
+      "Step 4: Confirm the Y position is constant across all samples."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "LookAt always points at centerPoint when lookAtCenter is true (default)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 20 evenly spaced values of t from 0 to 1 with default params.",
+      "Step 3: For each sample, verify lookAt equals the default center point [0, 0, -10] (or center + lookAtOffset [0,0,0]) within tolerance 1e-4.",
+      "Step 4: Confirm lookAt is constant across all samples."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "FOV is constant at 50 throughout the orbit (no FOV animation)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 10 evenly spaced values of t from 0 to 1.",
+      "Step 3: For each sample, verify fov equals 50 within tolerance 1e-6.",
+      "Step 4: Confirm the fovRange in oversizeRequirements is [50, 50]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Easing is applied to the angle progression, not just the position",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5) with params { easing: 'linear' } and store the position as pos_linear.",
+      "Step 3: Call evaluate(0.5) with params { easing: 'ease_in' } and store as pos_ease_in.",
+      "Step 4: Verify pos_linear and pos_ease_in are different (easing affects angle, which changes position).",
+      "Step 5: For ease_in at t=0.5, the eased t should be 0.25 (quadratic), so the angle should be at 25% of full arc, not 50%. Verify that pos_ease_in is closer to the t=0 position than pos_linear is.",
+      "Step 6: Verify both positions are still at the correct radius from center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Speed parameter scales the orbit (more or less angular coverage or displacement)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5) with params { speed: 1.0, easing: 'linear' } and store the position.",
+      "Step 3: Call evaluate(0.5) with params { speed: 0.5, easing: 'linear' } and store the position.",
+      "Step 4: Verify the two positions are different, demonstrating speed affects the orbit.",
+      "Step 5: Both positions must still be at a valid distance from the center (constant radius)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "evaluate() returns fresh CameraFrameState objects (no shared references)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.3) and store the result as state1.",
+      "Step 3: Call evaluate(0.7) and store the result as state2.",
+      "Step 4: Verify state1 !== state2 (different object references).",
+      "Step 5: Verify state1.position !== state2.position (different array references).",
+      "Step 6: Verify state1.lookAt !== state2.lookAt (different array references).",
+      "Step 7: Mutate state1.position[0] = 999 and verify state2.position[0] is unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "evaluate() is deterministic: same input produces same output",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.42) with default params and store all position/lookAt/fov values.",
+      "Step 3: Call evaluate(0.42) again with the same params.",
+      "Step 4: Verify both calls return identical position, lookAt, and fov values (within tolerance 1e-10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "evaluate() returns finite values for all components at all sampled t values",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 101 evenly spaced values of t from 0 to 1 (step 0.01).",
+      "Step 3: For each sample, verify position[0], position[1], position[2] are all finite numbers (not NaN, not Infinity).",
+      "Step 4: For each sample, verify lookAt[0], lookAt[1], lookAt[2] are all finite numbers.",
+      "Step 5: For each sample, verify fov is a finite number in (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Default startAngle is 0 radians: camera starts at positive X offset from center (or positive Z depending on convention)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0) with default params.",
+      "Step 3: Compute the angle using atan2(x - cx, z - cz) where [cx, cy, cz] = [0, 0, -10] (default center).",
+      "Step 4: Verify the computed angle is 0 radians (the default startAngle), meaning the camera is at [cx + radius, elevation, cz] or [cx, elevation, cz + radius] depending on convention.",
+      "Step 5: Verify the position matches the expected trigonometric result: x = cx + radius * cos(0) or x = cx + radius * sin(0) depending on the implemented angle convention."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Counter-clockwise direction (default 'ccw'): angle increases as t increases (when viewed from above, Y+)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0) and evaluate(0.1) with params { easing: 'linear' }.",
+      "Step 3: Compute angles in the XZ plane relative to center using atan2.",
+      "Step 4: Verify that the angle at t=0.1 is greater than (or counter-clockwise from) the angle at t=0.",
+      "Step 5: Verify this matches the expected CCW direction when viewed from above."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Clockwise direction ('cw'): angle decreases as t increases (mirror of ccw)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.25) with default params (ccw) and store position as pos_ccw.",
+      "Step 3: The orbit preset may accept direction via camera_params or a separate config mechanism. If direction is part of OrbitPathConfig defaults, verify that a mechanism exists to select 'cw' direction.",
+      "Step 4: If direction is configurable through CameraParams or a separate preset variant, evaluate at t=0.25 with 'cw' direction and store as pos_cw.",
+      "Step 5: Verify pos_cw and pos_ccw are different positions, and that pos_cw is the mirror reflection of pos_ccw across the start angle axis.",
+      "Step 6: If 'cw' is a separate preset export (e.g., orbitCW), verify it exists and has name containing 'cw' or 'clockwise'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Trigonometric position formula: x = center.x + radius * cos(angle), z = center.z + radius * sin(angle)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Use default config: center=[0,0,-10], radius=8, startAngle=0, endAngle=2*PI.",
+      "Step 3: At t=0 with linear easing: angle=0. Expected x = 0 + 8*cos(0) = 8, z = -10 + 8*sin(0) = -10. Verify position matches.",
+      "Step 4: At t=0.25 with linear easing: angle=PI/2. Expected x = 0 + 8*cos(PI/2) ~ 0, z = -10 + 8*sin(PI/2) = -2. Verify position matches within tolerance 1e-3.",
+      "Step 5: At t=0.5 with linear easing: angle=PI. Expected x = 0 + 8*cos(PI) = -8, z = -10 + 8*sin(PI) ~ -10. Verify position matches within tolerance 1e-3.",
+      "Step 6: Note: if the implementation uses sin for x and cos for z (common convention), adjust expected values accordingly. The key invariant is that the position traces a circle of radius 8 centered at [0, -10] in the XZ plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Orbit traces a smooth circular path (consecutive positions have similar angular spacing)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 100 evenly spaced t values from 0 to 1 with params { easing: 'linear' }.",
+      "Step 3: Compute the angle at each sample point relative to center using atan2.",
+      "Step 4: Compute the angular difference between consecutive samples.",
+      "Step 5: Verify all angular differences are approximately equal (within 5% of the mean angular step).",
+      "Step 6: Verify the total angular sweep is approximately 2*PI (360 degrees) for a full orbit."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "defaultStartState position is on the orbit circle at the start angle",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Compute the expected position for startAngle=0, radius=8, center=[0,0,-10], elevation=0.",
+      "Step 3: Verify preset.defaultStartState.position matches this expected position within tolerance 1e-4.",
+      "Step 4: Verify preset.defaultStartState.lookAt matches the default center point [0,0,-10] within tolerance.",
+      "Step 5: Verify preset.defaultStartState.fov equals 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "defaultEndState position is on the orbit circle at the end angle (same as start for full 360)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: For a full orbit (endAngle=2*PI), the end position should equal the start position.",
+      "Step 3: Verify preset.defaultEndState.position matches preset.defaultStartState.position within tolerance 1e-4.",
+      "Step 4: Verify preset.defaultEndState.lookAt matches the default center point within tolerance.",
+      "Step 5: Verify preset.defaultEndState.fov equals 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "resolveCameraParams is used internally with the preset's defaultEasing",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5) with no params (undefined).",
+      "Step 3: Verify the call does not throw (resolveCameraParams handles undefined params with default easing).",
+      "Step 4: Call evaluate(0.5) with params { easing: 'ease_out_cubic' }.",
+      "Step 5: Verify the call does not throw and returns a valid CameraFrameState.",
+      "Step 6: Verify the two results are different (easing override affects the angle progression)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "evaluate(0) and evaluate(1) with params { speed: 0.5 } still produces valid states",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0, { speed: 0.5 }) and verify it returns a valid CameraFrameState with finite values.",
+      "Step 3: Call evaluate(1, { speed: 0.5 }) and verify it returns a valid CameraFrameState with finite values.",
+      "Step 4: Verify both positions are at a valid distance from center (on the orbit circle)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "evaluate() with speed: 2.0 still produces valid positions on the circle",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 10 t values with params { speed: 2.0, easing: 'linear' }.",
+      "Step 3: For each sample, verify all position, lookAt, and fov values are finite.",
+      "Step 4: For each sample, verify the XZ-plane distance from center equals the orbit radius (radius stays constant regardless of speed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "evaluate() with speed: 0 throws an error (speed must be > 0)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5, { speed: 0 }).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message contains 'speed' and mentions it must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "evaluate() with negative speed throws an error",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5, { speed: -1 }).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message references 'speed'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "evaluate() with invalid easing name throws an error",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5, { easing: 'invalid_easing' as any }).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions 'easing' or lists valid easing names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "evaluate() at t boundary values: t=0 and t=1 produce valid finite states",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0) and verify position, lookAt, fov are all finite.",
+      "Step 3: Call evaluate(1) and verify position, lookAt, fov are all finite.",
+      "Step 4: For t=0 and t=1, verify no NaN or Infinity in any returned value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "evaluate() at t values very close to boundaries (epsilon values)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(1e-10) and verify all values are finite.",
+      "Step 3: Call evaluate(1 - 1e-10) and verify all values are finite.",
+      "Step 4: Verify evaluate(1e-10) produces a position very close to evaluate(0).",
+      "Step 5: Verify evaluate(1 - 1e-10) produces a position very close to evaluate(1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate() with all easing functions produces valid output",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: For each valid easing name: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic':",
+      "Step 3: Call evaluate(0.5, { easing: easingName }).",
+      "Step 4: Verify the returned CameraFrameState has finite position, lookAt, and fov.",
+      "Step 5: Verify the position is at the correct radius from center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "evaluate() with undefined params uses defaults (does not crash)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5, undefined).",
+      "Step 3: Verify it returns a valid CameraFrameState.",
+      "Step 4: Call evaluate(0.5) with no second argument.",
+      "Step 5: Verify both calls return identical results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "evaluate() with empty params object {} uses defaults",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5, {}).",
+      "Step 3: Verify it returns a valid CameraFrameState.",
+      "Step 4: Call evaluate(0.5, undefined).",
+      "Step 5: Verify both calls return identical positions within tolerance 1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Orbit preset is discoverable via getCameraPathsForGeometry() for cylindrical_backdrop",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() and get the cameraRegistry.",
+      "Step 3: Call getCameraPathsForGeometry(cameraRegistry, 'cylindrical_backdrop').",
+      "Step 4: Verify the returned array includes a preset with name 'orbit'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Orbit preset is discoverable via getCameraPathsForGeometry() for stage",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() and get the cameraRegistry.",
+      "Step 3: Call getCameraPathsForGeometry(cameraRegistry, 'stage').",
+      "Step 4: Verify the returned array includes a preset with name 'orbit'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Orbit preset is listed in listCameraPathNames()",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() and get the cameraRegistry.",
+      "Step 3: Call listCameraPathNames(cameraRegistry).",
+      "Step 4: Verify 'orbit' is in the returned array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "isCameraPathName returns true for 'orbit'",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() and get the cameraRegistry.",
+      "Step 3: Call isCameraPathName(cameraRegistry, 'orbit').",
+      "Step 4: Verify it returns true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "cylindrical_backdrop geometry lists 'orbit' in its compatible_cameras",
+    "steps": [
+      "Step 1: Import the cylindrical_backdrop geometry definition from src/scenes/geometries/cylindrical_backdrop.ts.",
+      "Step 2: Verify cylindricalBackdropGeometry.compatible_cameras includes 'orbit'.",
+      "Step 3: This confirms bidirectional compatibility: orbit lists cylindrical_backdrop, and cylindrical_backdrop lists orbit."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "fpv_stage_orbit FPV preset references 'orbit' as its basePath",
+    "steps": [
+      "Step 1: Import FPV_PRESETS or getFPVPreset from src/scenes/cameras/fpv-presets.ts.",
+      "Step 2: Get the 'fpv_stage_orbit' preset.",
+      "Step 3: Verify its basePath property equals 'orbit'.",
+      "Step 4: Verify its compatibleGeometries includes 'stage' and 'cylindrical_backdrop'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Orbit preset works with composeCameraPath (can be used as a segment)",
+    "steps": [
+      "Step 1: Import the orbit preset and composeCameraPath from src/camera/compose.ts.",
+      "Step 2: Import slowPushForward from src/camera/presets/push_pull.ts.",
+      "Step 3: Create a composed path with two segments: [{ preset: slowPushForward, weight: 0.5 }, { preset: orbitPreset, weight: 0.5 }].",
+      "Step 4: Verify composeCameraPath does not throw.",
+      "Step 5: Evaluate the composed path at t=0.75 (which maps to t=0.5 within the orbit segment).",
+      "Step 6: Verify the returned state has finite position, lookAt, and fov values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Orbit preset output is compatible with scene-renderer.js camera state format",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Call evaluate(0.5) with default params.",
+      "Step 3: Verify the returned object has: position as [number, number, number], lookAt as [number, number, number], fov as number.",
+      "Step 4: Verify position is an array of exactly 3 numbers.",
+      "Step 5: Verify lookAt is an array of exactly 3 numbers.",
+      "Step 6: Verify fov is a positive number less than 180.",
+      "Step 7: This confirms the output format matches what scene-renderer.js expects for camera.position.set() and camera.lookAt()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "toCameraState() works with orbit evaluate output",
+    "steps": [
+      "Step 1: Import the orbit preset and toCameraState from src/camera/types.ts.",
+      "Step 2: Call evaluate(0.5) to get a CameraFrameState.",
+      "Step 3: Call toCameraState(frameState, 16/9) to produce a full CameraState.",
+      "Step 4: Verify the CameraState has all required fields: position, lookAt, fov, aspectRatio, near, far.",
+      "Step 5: Verify aspectRatio is 16/9 and near/far have default values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "validateCameraParams accepts valid params for use with orbit",
+    "steps": [
+      "Step 1: Import validateCameraParams from src/camera/validate.ts.",
+      "Step 2: Call validateCameraParams({ speed: 1.0, easing: 'ease_in_out' }).",
+      "Step 3: Verify the returned array is empty (no errors).",
+      "Step 4: Call validateCameraParams({ speed: 0.5 }).",
+      "Step 5: Verify the returned array is empty.",
+      "Step 6: Call validateCameraParams(undefined).",
+      "Step 7: Verify the returned array is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Half orbit (180 degrees): camera covers half circle when configured for partial orbit",
+    "steps": [
+      "Step 1: The orbit preset should support partial orbits. This could be via OrbitPathConfig, custom params, or separate preset variants.",
+      "Step 2: If configurable via params or config: set endAngle to PI (180 degrees) and evaluate at t=0 and t=1 with linear easing.",
+      "Step 3: Compute the angular sweep between t=0 and t=1 positions relative to center.",
+      "Step 4: Verify the angular sweep is approximately PI radians (180 degrees).",
+      "Step 5: Verify the camera does NOT return to start position (half orbit, not full).",
+      "Step 6: If not configurable at runtime, verify there is documentation or a separate mechanism for creating partial orbit presets."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Quarter orbit (90 degrees): camera covers 90 degrees of the circle",
+    "steps": [
+      "Step 1: Configure or create an orbit with endAngle = PI/2 (90 degrees).",
+      "Step 2: Evaluate at t=0 and t=1 with linear easing.",
+      "Step 3: Compute the angular difference between start and end positions.",
+      "Step 4: Verify the angular sweep is approximately PI/2 radians (90 degrees).",
+      "Step 5: Verify both positions are at the correct radius from center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Three-quarter orbit (270 degrees): camera covers 270 degrees",
+    "steps": [
+      "Step 1: Configure or create an orbit with endAngle = 3*PI/2 (270 degrees).",
+      "Step 2: Evaluate at t=0 and t=1 with linear easing.",
+      "Step 3: Compute the angular difference between start and end positions.",
+      "Step 4: Verify the angular sweep is approximately 3*PI/2 radians (270 degrees).",
+      "Step 5: Verify both positions are at the correct radius from center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "OrbitPathConfig interface is exported with all specified fields",
+    "steps": [
+      "Step 1: Import OrbitPathConfig type from the orbit module (src/camera/presets/orbit.ts or wherever it's exported).",
+      "Step 2: Verify it has a centerPoint field typed as [number, number, number] or Vec3.",
+      "Step 3: Verify it has a radius field typed as number.",
+      "Step 4: Verify it has an elevation field typed as number.",
+      "Step 5: Verify it has a startAngle field typed as number.",
+      "Step 6: Verify it has an endAngle field typed as number.",
+      "Step 7: Verify it has a direction field typed as 'cw' | 'ccw'.",
+      "Step 8: Verify it has a lookAtCenter field typed as boolean.",
+      "Step 9: Verify it has a lookAtOffset field typed as [number, number, number] or Vec3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Default OrbitPathConfig values match specification defaults",
+    "steps": [
+      "Step 1: Import the orbit preset or its default config.",
+      "Step 2: Verify the default centerPoint is [0, 0, -10].",
+      "Step 3: Verify the default radius is 8.",
+      "Step 4: Verify the default elevation is 0.",
+      "Step 5: Verify the default startAngle is 0.",
+      "Step 6: Verify the default endAngle is 2*PI (approximately 6.2832).",
+      "Step 7: Verify the default direction is 'ccw'.",
+      "Step 8: Verify the default lookAtCenter is true.",
+      "Step 9: Verify the default lookAtOffset is [0, 0, 0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Custom radius: orbit with radius 4 keeps camera at distance 4 from center",
+    "steps": [
+      "Step 1: Create or configure an orbit with radius=4 (either through a factory function, modified config, or by creating a custom preset).",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75 with linear easing.",
+      "Step 3: For each sample, compute XZ-plane distance from center.",
+      "Step 4: Verify all distances are 4 within tolerance 1e-3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Custom elevation: orbit at elevation=3 keeps camera Y at 3",
+    "steps": [
+      "Step 1: Create or configure an orbit with elevation=3.",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75.",
+      "Step 3: For each sample, verify position[1] (Y) equals 3 within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Custom center point: orbit around [5, 0, -20] places camera on circle centered there",
+    "steps": [
+      "Step 1: Create or configure an orbit with centerPoint=[5, 0, -20] and radius=8.",
+      "Step 2: Evaluate at t=0 and t=0.5 with linear easing.",
+      "Step 3: Compute XZ-plane distance from [5, -20] for both positions.",
+      "Step 4: Verify both distances equal 8 within tolerance.",
+      "Step 5: Verify lookAt points at [5, 0, -20] (the custom center) within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "lookAtOffset shifts the lookAt target relative to center",
+    "steps": [
+      "Step 1: Create or configure an orbit with centerPoint=[0,0,-10] and lookAtOffset=[0, 2, 0].",
+      "Step 2: Evaluate at t=0 and t=0.5.",
+      "Step 3: Verify lookAt for both samples is [0, 2, -10] (center + offset) within tolerance.",
+      "Step 4: Verify the offset is applied consistently across all t values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Orbit with radius < cylindrical_backdrop radius * 0.7 produces no edge reveals",
+    "steps": [
+      "Step 1: The cylindrical backdrop has radius 25.",
+      "Step 2: The orbit default radius is 8, which is 8/25 = 0.32, well below 0.7.",
+      "Step 3: Verify 8 < 25 * 0.7 = 17.5 (confirms acceptance criterion 9).",
+      "Step 4: Sample the orbit at 100 points and verify all camera positions are within the cylindrical backdrop radius.",
+      "Step 5: For each sample position, verify sqrt(x^2 + (z+10)^2) < 25 (camera inside cylinder, accounting for center offset)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Orbit with very small radius (0.1) still produces valid circular motion",
+    "steps": [
+      "Step 1: Create or configure an orbit with radius=0.1.",
+      "Step 2: Sample at 10 t values with linear easing.",
+      "Step 3: Verify all positions are finite.",
+      "Step 4: Verify all XZ-plane distances from center equal 0.1 within tolerance 1e-4.",
+      "Step 5: Verify the camera still traces a circle (angular coverage is correct)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Orbit with very large radius (50) still produces valid positions",
+    "steps": [
+      "Step 1: Create or configure an orbit with radius=50.",
+      "Step 2: Sample at 10 t values with linear easing.",
+      "Step 3: Verify all positions are finite.",
+      "Step 4: Verify all XZ-plane distances from center equal 50 within tolerance 1e-2.",
+      "Step 5: Verify oversizeRequirements correctly accounts for the large radius."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "startAngle != 0: orbit starting at PI/2 shifts the initial position 90 degrees",
+    "steps": [
+      "Step 1: Create or configure an orbit with startAngle=PI/2.",
+      "Step 2: Evaluate at t=0.",
+      "Step 3: Verify the position is at the expected trigonometric location for angle PI/2.",
+      "Step 4: Compare with the default startAngle=0 position and confirm they are 90 degrees apart."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "style",
+    "description": "Orbit produces distinctly circular parallax: objects at different distances move at different angular rates",
+    "steps": [
+      "Step 1: Consider a setup with the orbit camera and two objects: one at center (distance 0 from center) and one at distance 4 from center.",
+      "Step 2: As the camera orbits, the center object should appear to rotate slowly (it's at the orbit center, so it barely moves in screen space), while the off-center object should have significant apparent motion.",
+      "Step 3: Sample the orbit at t=0 and t=0.25.",
+      "Step 4: Compute the viewing direction (camera position to lookAt) at both times.",
+      "Step 5: Verify the viewing direction has changed by approximately 90 degrees (the camera has rotated 90 degrees around the center).",
+      "Step 6: This differential motion between center and off-center objects is the 'distinctly circular parallax' described in acceptance criterion 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "style",
+    "description": "Orbit motion is smooth with no sudden jumps (position continuity)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 1000 evenly spaced t values from 0 to 1 with linear easing.",
+      "Step 3: Compute the Euclidean distance between consecutive positions.",
+      "Step 4: Verify no consecutive distance exceeds 2x the median distance (no sudden jumps).",
+      "Step 5: Verify the standard deviation of consecutive distances is less than 10% of the mean distance (smooth motion)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "style",
+    "description": "Orbit with ease_in_out easing produces slower motion at start and end, faster in middle",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 100 evenly spaced t values with params { easing: 'ease_in_out' }.",
+      "Step 3: Compute angular velocity (angular change per t-step) at the start (t=0 to 0.1), middle (t=0.45 to 0.55), and end (t=0.9 to 1.0).",
+      "Step 4: Verify the middle angular velocity is greater than both the start and end angular velocities.",
+      "Step 5: This confirms easing is correctly applied to the angle progression, creating the 'slow start, fast middle, slow end' feel."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "style",
+    "description": "Camera always faces the center point (viewing direction test)",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample evaluate(t) at 20 evenly spaced t values.",
+      "Step 3: For each sample, compute the vector from position to lookAt.",
+      "Step 4: Compute the vector from position to the center point [0, 0, -10].",
+      "Step 5: Verify these two vectors are parallel (or nearly parallel) by checking that their cross product magnitude is near zero or that the normalized vectors have a dot product near 1.0.",
+      "Step 6: This confirms the camera is always looking at (or toward) the orbit center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Comprehensive orbit evaluation: full 360-degree orbit with 5 checkpoints matches trigonometric expectations",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Define expected positions for a full orbit with center=[0,0,-10], radius=8, elevation=0, startAngle=0, using the implemented trigonometric convention (sin/cos assignment to x/z).",
+      "Step 3: Evaluate at t=0.0 with linear easing. Verify position matches the trigonometric result for angle=0.",
+      "Step 4: Evaluate at t=0.25 with linear easing. Verify position matches the trigonometric result for angle=PI/2.",
+      "Step 5: Evaluate at t=0.5 with linear easing. Verify position matches the trigonometric result for angle=PI.",
+      "Step 6: Evaluate at t=0.75 with linear easing. Verify position matches the trigonometric result for angle=3*PI/2.",
+      "Step 7: Evaluate at t=1.0 with linear easing. Verify position matches the trigonometric result for angle=2*PI (same as angle=0).",
+      "Step 8: Verify all lookAt values point at [0, 0, -10].",
+      "Step 9: Verify all fov values are 50.",
+      "Step 10: Verify all Y positions are 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Comprehensive orbit validation: validateCameraPathPreset passes all 101-point sample checks",
+    "steps": [
+      "Step 1: Import the orbit preset and validateCameraPathPreset.",
+      "Step 2: Call validateCameraPathPreset(orbitPreset).",
+      "Step 3: Verify the returned errors array is empty.",
+      "Step 4: This comprehensive test validates: name is snake_case, compatibleGeometries non-empty, defaultEasing valid, oversizeRequirements valid (displacements >= 0, fovRange in (0,180), recommendedOversizeFactor >= 1.0), evaluate(0) matches defaultStartState, evaluate(1) matches defaultEndState, and 101 sampled points all produce finite values with FOV in (0,180) and within declared fovRange."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Comprehensive registry integration: orbit preset is correctly registered and cross-referenced with all compatible geometries",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() and get all three registries.",
+      "Step 3: Verify cameraRegistry contains 'orbit'.",
+      "Step 4: Verify getCameraPath(cameraRegistry, 'orbit') returns a preset with the correct name.",
+      "Step 5: For each geometry in the orbit preset's compatibleGeometries list, verify that geometry exists in the geometryRegistry.",
+      "Step 6: For each geometry in the orbit preset's compatibleGeometries list, verify that geometry's compatible_cameras includes 'orbit' (bidirectional compatibility).",
+      "Step 7: Verify the manifestRegistry recognizes 'orbit' as a valid camera for any geometry that lists it as compatible.",
+      "Step 8: Verify getCameraPathsForGeometry(cameraRegistry, 'cylindrical_backdrop') includes the orbit preset.",
+      "Step 9: Verify getCameraPathsForGeometry(cameraRegistry, 'stage') includes the orbit preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Comprehensive: orbit preset works end-to-end as an attractor path for physics camera",
+    "steps": [
+      "Step 1: The fpv_stage_orbit FPV preset specifies basePath: 'orbit' and physicsProfile: 'fpv_cinematic'.",
+      "Step 2: Import getCameraPath and initRegistries.",
+      "Step 3: Call initRegistries() and retrieve the orbit preset via getCameraPath(cameraRegistry, 'orbit').",
+      "Step 4: Verify the orbit preset can be used as an attractor source: evaluate it at 100 t values and verify all positions are valid finite [x, y, z] vectors.",
+      "Step 5: Verify each position is on the orbit circle (constant radius from center).",
+      "Step 6: Verify the orbit preset's evaluate output provides the attractor position that the physics camera would chase with momentum.",
+      "Step 7: This confirms acceptance criterion 8: 'Works with physics camera profiles (attractor follows orbit path, camera chases with momentum)'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Module is isomorphic: no Node.js-specific or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source file src/camera/presets/orbit.ts.",
+      "Step 2: Verify it does not import from 'fs', 'path', 'http', 'child_process', 'os', or any Node.js built-in module.",
+      "Step 3: Verify it does not reference 'window', 'document', 'navigator', 'localStorage', or any browser-specific global.",
+      "Step 4: Verify the module header comment includes 'Isomorphic module' or similar (following convention from other preset files)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Uses 'plane' terminology, not 'layer' (vocabulary compliance)",
+    "steps": [
+      "Step 1: Read the source file src/camera/presets/orbit.ts.",
+      "Step 2: Search for the word 'layer' (case-insensitive).",
+      "Step 3: Verify 'layer' does not appear except in comments referencing external concepts.",
+      "Step 4: If any spatial positioning is described, verify it uses 'plane' per seed vocabulary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Factory function or configuration mechanism exists for creating custom orbit variants",
+    "steps": [
+      "Step 1: Import from src/camera/presets/orbit.ts.",
+      "Step 2: Verify there is a mechanism to create orbit presets with custom configurations (e.g., a createOrbitPreset(config) factory function, or the orbit preset accepts OrbitPathConfig via CameraParams).",
+      "Step 3: Verify the mechanism can produce an orbit with custom radius, center point, elevation, start/end angles, and direction.",
+      "Step 4: Verify the created preset satisfies the CameraPathPreset interface.",
+      "Step 5: This is needed because the spec defines OrbitPathConfig with many configurable fields, and a single hardcoded preset cannot cover all use cases (partial orbits, different radii, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Factory-created half orbit preset passes validateCameraPathPreset",
+    "steps": [
+      "Step 1: Use the factory/config mechanism to create a half-orbit preset (endAngle=PI, other defaults).",
+      "Step 2: Call validateCameraPathPreset on the created preset.",
+      "Step 3: Verify no validation errors are returned.",
+      "Step 4: Verify evaluate(0) matches the preset's defaultStartState.",
+      "Step 5: Verify evaluate(1) matches the preset's defaultEndState.",
+      "Step 6: Verify the angular coverage from start to end is approximately PI radians."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Factory-created clockwise orbit: direction reversal produces mirror path",
+    "steps": [
+      "Step 1: Create a CCW orbit preset with defaults and a CW orbit preset with direction='cw'.",
+      "Step 2: Evaluate both at t=0 with linear easing. Verify they start at the same position (same startAngle).",
+      "Step 3: Evaluate both at t=0.25 with linear easing.",
+      "Step 4: The CCW position at t=0.25 should be 90 degrees counter-clockwise from start.",
+      "Step 5: The CW position at t=0.25 should be 90 degrees clockwise from start.",
+      "Step 6: Verify the CW and CCW positions at t=0.25 are reflections of each other across the start-angle axis (their X or Z coordinates differ in sign relative to center)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Factory with negative elevation places camera below the center point's Y",
+    "steps": [
+      "Step 1: Create an orbit preset with elevation=-3.",
+      "Step 2: Sample at 5 t values.",
+      "Step 3: Verify all position[1] (Y) values are -3.",
+      "Step 4: Verify the camera still orbits correctly in the XZ plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Factory with startAngle > endAngle (e.g., start=3*PI/2, end=PI/2) orbits correctly",
+    "steps": [
+      "Step 1: Create an orbit preset with startAngle=3*PI/2, endAngle=PI/2 (going from 270 degrees back to 90 degrees in CCW direction).",
+      "Step 2: Evaluate at t=0 and t=1 with linear easing.",
+      "Step 3: Verify t=0 position is at angle 3*PI/2.",
+      "Step 4: Verify t=1 position is at the expected angle after traversing the angular range.",
+      "Step 5: Verify all intermediate positions are finite and at the correct radius."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Orbit with startAngle === endAngle produces no motion (degenerate case)",
+    "steps": [
+      "Step 1: Create or configure an orbit with startAngle=0 and endAngle=0.",
+      "Step 2: Evaluate at t=0, 0.5, and 1.0.",
+      "Step 3: Verify all three positions are identical (no angular sweep means no motion).",
+      "Step 4: Verify the position is on the circle at angle 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Orbit with endAngle > 2*PI (e.g., 4*PI) produces multi-revolution orbit",
+    "steps": [
+      "Step 1: Create or configure an orbit with startAngle=0 and endAngle=4*PI (two full revolutions).",
+      "Step 2: Evaluate at t=0 and t=1 with linear easing.",
+      "Step 3: Verify positions at t=0 and t=1 are the same (camera returns to start after two full turns).",
+      "Step 4: Evaluate at t=0.25 (one half turn). Verify position is at angle PI (halfway through first revolution).",
+      "Step 5: Evaluate at t=0.5 (one full turn). Verify position is back at angle 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "style",
+    "description": "Orbit camera inside cylindrical backdrop: all positions stay well within the cylinder radius",
+    "steps": [
+      "Step 1: The cylindrical backdrop has radius 25 and center at [0, 0, -15] approximately.",
+      "Step 2: The orbit default has radius 8 and center [0, 0, -10].",
+      "Step 3: Sample the orbit at 100 points.",
+      "Step 4: For each point, verify the camera position's XZ distance from the cylinder center is less than 25 (the backdrop radius).",
+      "Step 5: Verify the margin is at least 30% of the backdrop radius (radius * 0.7 rule from acceptance criterion 9)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "style",
+    "description": "Orbit motion with ease_in_out feels cinematic: gradual start, sustained middle, gradual stop",
+    "steps": [
+      "Step 1: Import the orbit preset.",
+      "Step 2: Sample at 100 points with params { easing: 'ease_in_out' }.",
+      "Step 3: Compute angular position at each sample relative to center.",
+      "Step 4: Compute angular velocity (change in angle per step) for first 10 samples, middle 10 samples (around t=0.5), and last 10 samples.",
+      "Step 5: Verify: mean angular velocity of first 10 < mean angular velocity of middle 10.",
+      "Step 6: Verify: mean angular velocity of last 10 < mean angular velocity of middle 10.",
+      "Step 7: This confirms the ease_in_out easing creates a cinematic feel for orbit motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "TypeScript compilation: orbit.ts compiles without errors in the project context",
+    "steps": [
+      "Step 1: Run `npx tsc --noEmit` from the project root (or the impl/ directory).",
+      "Step 2: Verify there are no TypeScript errors related to src/camera/presets/orbit.ts.",
+      "Step 3: Verify imports from '../types.js' resolve correctly.",
+      "Step 4: Verify the exported preset satisfies the CameraPathPreset interface without type assertion."
+    ],
+    "passes": true
+  }
+]

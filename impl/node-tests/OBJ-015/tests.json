@@ -1,0 +1,987 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "src/page/texture-loader.js file exists",
+    "steps": [
+      "Step 1: Verify file exists at src/page/texture-loader.js",
+      "Step 2: Verify the file is syntactically valid JavaScript (no parse errors when loaded by esbuild or node --check)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "src/engine/texture-types.ts file exists and exports required types",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/texture-types.ts",
+      "Step 2: Verify it exports a TextureMetadata interface with fields: id (string), width (number), height (number), aspectRatio (number), hasAlpha (boolean)",
+      "Step 3: Verify it exports a TextureLoadOptions interface with optional fields: flipY (boolean), colorSpace ('srgb' | 'linear'), skipAlphaDetection (boolean)",
+      "Step 4: Verify it exports a TextureLoadEntry interface with fields: id (string), url (string), options (optional TextureLoadOptions)",
+      "Step 5: Verify it exports a TextureSlotWarning interface with fields: textureId (string), slotName (string), geometryName (string), severity ('warning' | 'info'), message (string)",
+      "Step 6: Verify the file compiles without TypeScript errors via 'npx tsc --noEmit'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "src/engine/texture-warnings.ts file exists and exports checkTextureSlotCompatibility",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/texture-warnings.ts",
+      "Step 2: Verify it exports a function named checkTextureSlotCompatibility",
+      "Step 3: Verify the function accepts three parameters: textureMetadata (Record<string, TextureMetadata>), geometry (SceneGeometry), slotToTextureId (Record<string, string>)",
+      "Step 4: Verify the function returns an array of TextureSlotWarning",
+      "Step 5: Verify the file compiles without TypeScript errors via 'npx tsc --noEmit'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "scene-renderer.js imports texture-loader.js",
+    "steps": [
+      "Step 1: Verify src/page/scene-renderer.js contains an import of './texture-loader.js'",
+      "Step 2: Verify npm run build succeeds without errors (esbuild bundles texture-loader.js into scene-renderer.js)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "texture-loader.js merges functions into window.depthkit namespace (AC-01)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (dist/page/index.html)",
+      "Step 2: Call page.evaluate(() => typeof window.depthkit.loadTexture) and verify it returns 'function'",
+      "Step 3: Call page.evaluate(() => typeof window.depthkit.loadTextures) and verify it returns 'function'",
+      "Step 4: Call page.evaluate(() => typeof window.depthkit.getTexture) and verify it returns 'function'",
+      "Step 5: Call page.evaluate(() => typeof window.depthkit.getTextureMetadata) and verify it returns 'function'",
+      "Step 6: Call page.evaluate(() => typeof window.depthkit.getAllTextureMetadata) and verify it returns 'function'",
+      "Step 7: Call page.evaluate(() => typeof window.depthkit.getTextureCount) and verify it returns 'function'",
+      "Step 8: Call page.evaluate(() => typeof window.depthkit.unloadTexture) and verify it returns 'function'",
+      "Step 9: Call page.evaluate(() => typeof window.depthkit.unloadAllTextures) and verify it returns 'function'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "loadTexture loads a JPEG and returns correct metadata (AC-02, AC-04)",
+    "steps": [
+      "Step 1: Create a small test JPEG image (e.g., 100x75 pixels) and serve it via a local HTTP server or Puppeteer request interception",
+      "Step 2: Launch Puppeteer, load the built page, call window.depthkit.init({ width: 200, height: 200 })",
+      "Step 3: Call window.depthkit.loadTexture('bg', '<test_jpeg_url>') and await the result",
+      "Step 4: Verify the returned TextureMetadata has id === 'bg'",
+      "Step 5: Verify width === 100 and height === 75 (matches original image dimensions, not 64x64 sampling size) (AC-06)",
+      "Step 6: Verify aspectRatio is approximately 100/75 (1.333...)",
+      "Step 7: Verify hasAlpha === false (JPEG cannot have alpha channel)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "loadTexture detects alpha in transparent PNG (AC-03)",
+    "steps": [
+      "Step 1: Create a small PNG image (e.g., 100x100) with transparent background (e.g., a colored circle on transparency) and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call window.depthkit.loadTexture('subject', '<transparent_png_url>') and await the result",
+      "Step 4: Verify the returned metadata has hasAlpha === true",
+      "Step 5: Verify width and height match the PNG's original dimensions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "loadTexture detects fully opaque PNG as hasAlpha: false (AC-05)",
+    "steps": [
+      "Step 1: Create a small PNG image (e.g., 80x60) that is fully opaque (all pixels have alpha 255) and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call window.depthkit.loadTexture('bg', '<opaque_png_url>') and await the result",
+      "Step 4: Verify the returned metadata has hasAlpha === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "loadTexture returns correct metadata dimensions for large images (AC-06)",
+    "steps": [
+      "Step 1: Create a larger image (e.g., 2048x1024 PNG, fully opaque) and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call window.depthkit.loadTexture('wide', '<large_png_url>') and await the result",
+      "Step 4: Verify metadata.width === 2048 and metadata.height === 1024 (original image dimensions, NOT the 64x64 sample size)",
+      "Step 5: Verify metadata.aspectRatio is approximately 2048/1024 === 2.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "getTexture returns a THREE.Texture after load (AC-02)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a test image via window.depthkit.loadTexture('bg', url)",
+      "Step 3: Call window.depthkit.getTexture('bg') and verify it returns a non-null object",
+      "Step 4: Verify the returned texture has an .image property (characteristic of THREE.Texture)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "getTexture returns null for nonexistent ID",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call window.depthkit.getTexture('nonexistent')",
+      "Step 3: Verify it returns null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "getTextureMetadata returns metadata matching loadTexture result",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a test JPEG image via loadTexture('bg', url) and store the returned metadata",
+      "Step 3: Call getTextureMetadata('bg') and verify it returns an object",
+      "Step 4: Verify the returned metadata matches the loadTexture result: same id, width, height, aspectRatio, hasAlpha"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getTextureMetadata returns null for nonexistent ID",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call getTextureMetadata('nonexistent')",
+      "Step 3: Verify it returns null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "getAllTextureMetadata returns array of all loaded textures",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load two test images via loadTexture('a', url1) and loadTexture('b', url2)",
+      "Step 3: Call getAllTextureMetadata()",
+      "Step 4: Verify it returns an array of length 2",
+      "Step 5: Verify the array contains metadata objects with ids 'a' and 'b'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "getTextureCount returns correct count",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Verify getTextureCount() returns 0 before any loads",
+      "Step 3: Load one texture via loadTexture('a', url)",
+      "Step 4: Verify getTextureCount() returns 1",
+      "Step 5: Load another texture via loadTexture('b', url2)",
+      "Step 6: Verify getTextureCount() returns 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "loadTextures loads multiple textures in parallel (AC-07)",
+    "steps": [
+      "Step 1: Create two small test images (e.g., image_a.jpg 100x75 and image_b.png 80x60 opaque) and serve them",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTextures([{ id: 'a', url: url1 }, { id: 'b', url: url2 }]) and await the result",
+      "Step 4: Verify the returned array has length 2",
+      "Step 5: Verify the first element has id === 'a' and the second has id === 'b' (ordered to match input)",
+      "Step 6: Verify getTexture('a') returns non-null",
+      "Step 7: Verify getTexture('b') returns non-null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "loadTextures with three entries returns all metadata in correct order",
+    "steps": [
+      "Step 1: Serve three test images",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTextures with entries [{id:'x',url:url1}, {id:'y',url:url2}, {id:'z',url:url3}]",
+      "Step 4: Verify returned array has length 3 with ids ['x','y','z'] in order",
+      "Step 5: Verify getTextureCount() returns 3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "unloadTexture removes texture and returns true (AC-10)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('bg', url)",
+      "Step 3: Verify getTexture('bg') returns non-null",
+      "Step 4: Call unloadTexture('bg')",
+      "Step 5: Verify it returns true",
+      "Step 6: Verify getTexture('bg') returns null",
+      "Step 7: Verify getTextureMetadata('bg') returns null",
+      "Step 8: Verify getTextureCount() returns 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "unloadTexture calls texture.dispose() (AC-10)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('bg', url)",
+      "Step 3: Via page.evaluate, spy on the texture's dispose method: store a flag on the texture object like window._disposeWasCalled = false; get the texture via getTexture('bg'), override its dispose to set the flag",
+      "Step 4: Call unloadTexture('bg')",
+      "Step 5: Verify window._disposeWasCalled is true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "unloadTexture returns false for nonexistent ID (AC-10)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call unloadTexture('nonexistent')",
+      "Step 3: Verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "unloadAllTextures clears all textures (AC-11)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load three textures via loadTexture('a', url1), loadTexture('b', url2), loadTexture('c', url3)",
+      "Step 3: Verify getTextureCount() returns 3",
+      "Step 4: Call unloadAllTextures()",
+      "Step 5: Verify getTextureCount() returns 0",
+      "Step 6: Verify getTexture('a') returns null",
+      "Step 7: Verify getTexture('b') returns null",
+      "Step 8: Verify getTexture('c') returns null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "unloadAllTextures when no textures loaded is a no-op",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Verify getTextureCount() returns 0",
+      "Step 3: Call unloadAllTextures()",
+      "Step 4: Verify no error is thrown and getTextureCount() still returns 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Replacing existing texture ID disposes old texture and logs warning (AC-09)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Set up a console message listener via page.on('console', ...)",
+      "Step 3: Load a texture via loadTexture('x', url1) and await",
+      "Step 4: Load a different texture with the same ID via loadTexture('x', url2) and await",
+      "Step 5: Verify the console output contains a warning with the string \"replacing existing texture 'x'\"",
+      "Step 6: Verify getTexture('x') returns a non-null texture (the new one)",
+      "Step 7: Verify getTextureCount() is still 1 (not 2)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "skipAlphaDetection option returns hasAlpha: false regardless (AC-14)",
+    "steps": [
+      "Step 1: Serve a transparent PNG image (known to have alpha)",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('subj', url, { skipAlphaDetection: true }) and await the result",
+      "Step 4: Verify returned metadata has hasAlpha === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Default colorSpace is sRGB (AC-15)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('bg', url) with default options",
+      "Step 3: Via page.evaluate, get the texture via getTexture('bg') and check its colorSpace property",
+      "Step 4: Verify texture.colorSpace === THREE.SRGBColorSpace (the string value 'srgb')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "colorSpace: 'linear' sets LinearSRGBColorSpace (AC-15)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('data', url, { colorSpace: 'linear' })",
+      "Step 3: Via page.evaluate, get the texture and check its colorSpace property",
+      "Step 4: Verify texture.colorSpace === THREE.LinearSRGBColorSpace (the string value 'srgb-linear')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Loaded textures have hardcoded minFilter and magFilter (AC-24)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('bg', url)",
+      "Step 3: Via page.evaluate, get the texture and check: texture.minFilter === THREE.LinearMipmapLinearFilter",
+      "Step 4: Verify texture.magFilter === THREE.LinearFilter",
+      "Step 5: These filter values should NOT be configurable via TextureLoadOptions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Texture is renderable: mesh with loaded texture produces non-black frame (AC-23)",
+    "steps": [
+      "Step 1: Serve a small brightly-colored test image (e.g., solid red 100x100 JPEG)",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Load the texture via loadTexture('test', url)",
+      "Step 4: Via page.evaluate, create a mesh: const tex = window.depthkit.getTexture('test'); const mat = new THREE.MeshBasicMaterial({ map: tex }); const geo = new THREE.PlaneGeometry(4, 4); const mesh = new THREE.Mesh(geo, mat); window.depthkit.scene.add(mesh); mesh.position.set(0, 0, 0);",
+      "Step 5: Call window.depthkit.renderFrame({ position: [0, 0, 5], lookAt: [0, 0, 0] })",
+      "Step 6: Capture canvas via page.evaluate(() => document.getElementById('depthkit-canvas').toDataURL())",
+      "Step 7: Verify the captured image is NOT all black (contains non-zero color values)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Semi-transparent PNG detected as hasAlpha: true",
+    "steps": [
+      "Step 1: Create a PNG image with semi-transparent pixels (alpha ~128) and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('semi', url) and await the result",
+      "Step 4: Verify metadata.hasAlpha === true (128 < 250 threshold)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Nearly-opaque pixels (alpha 251-254) detected as hasAlpha: false",
+    "steps": [
+      "Step 1: Create a PNG image where ALL pixels have alpha values between 251-254 (no pixel below 250) and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('near_opaque', url) and await the result",
+      "Step 4: Verify metadata.hasAlpha === false (all alpha > 250)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "loadTexture before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call loadTexture('bg', 'http://example.com/img.jpg') and expect it to throw/reject",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "getTexture before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call getTexture('bg') and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "getTextureMetadata before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call getTextureMetadata('bg') and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "getAllTextureMetadata before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call getAllTextureMetadata() and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "getTextureCount before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call getTextureCount() and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "unloadTexture before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call unloadTexture('bg') and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "unloadAllTextures before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call unloadAllTextures() and expect it to throw",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "loadTextures before init() throws correct error (AC-12)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page (do NOT call init())",
+      "Step 2: Call loadTextures([{id:'a', url:'http://example.com/img.jpg'}]) and expect it to throw/reject",
+      "Step 3: Verify the error message is exactly 'depthkit: not initialized. Call init() first.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "loadTexture with empty id throws correct error (AC-13)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTexture('', 'http://example.com/img.jpg') and expect it to throw/reject",
+      "Step 3: Verify the error message is exactly 'depthkit: texture id is required'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "loadTexture with empty url throws correct error (AC-13)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTexture('x', '') and expect it to throw/reject",
+      "Step 3: Verify the error message is exactly \"depthkit: texture url is required for id 'x'\""
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "loadTexture with null/undefined url throws correct error (AC-13)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTexture('x', null) and expect it to throw/reject",
+      "Step 3: Verify the error message is exactly \"depthkit: texture url is required for id 'x'\"",
+      "Step 4: Call loadTexture('y', undefined) and expect it to throw/reject",
+      "Step 5: Verify the error message is exactly \"depthkit: texture url is required for id 'y'\""
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "loadTexture with 404 URL rejects with informative error",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTexture('missing', 'http://localhost:PORT/nonexistent.jpg') and expect it to reject",
+      "Step 3: Verify the error message matches the format \"depthkit: failed to load texture 'missing' from '<url>': <error>\"",
+      "Step 4: Verify the error message contains both the id 'missing' and the URL"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "loadTextures with one bad URL rejects but retains successful textures (AC-08)",
+    "steps": [
+      "Step 1: Serve one valid test image",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTextures([{id:'good', url: validUrl}, {id:'bad', url:'http://localhost:PORT/missing.jpg'}])",
+      "Step 4: Verify the promise rejects with an error identifying the failed texture 'bad'",
+      "Step 5: Verify getTexture('good') returns non-null (successfully loaded texture remains in cache)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "loadTextures with empty array rejects (AC-22)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTextures([]) and expect it to reject",
+      "Step 3: Verify the error message is exactly 'depthkit: loadTextures requires at least one entry'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "loadTextures with duplicate IDs in batch rejects synchronously (AC-21)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call loadTextures([{id:'a', url:url1}, {id:'a', url:url2}]) and expect it to reject",
+      "Step 3: Verify the error message matches \"depthkit: duplicate texture id 'a' in batch\"",
+      "Step 4: Verify getTextureCount() is 0 (no textures loaded — rejection happened before any loading)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "loadTextures with batch ID matching already-loaded texture replaces it",
+    "steps": [
+      "Step 1: Serve two test images",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Load a texture: loadTexture('a', url1)",
+      "Step 4: Call loadTextures([{id:'a', url:url2}, {id:'b', url:url1}]) and await",
+      "Step 5: Verify getTextureCount() is 2",
+      "Step 6: Verify getTexture('a') returns non-null (replaced, not duplicate)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "dispose() calls unloadAllTextures before renderer disposal (AC-16)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load two textures via loadTexture",
+      "Step 3: Verify getTextureCount() returns 2",
+      "Step 4: Call dispose()",
+      "Step 5: Re-initialize by calling init({ width: 200, height: 200 })",
+      "Step 6: Verify getTextureCount() returns 0 (textures were unloaded during dispose)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "dispose() unloads textures BEFORE calling renderer.forceContextLoss() (AC-16)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture",
+      "Step 3: Via page.evaluate, instrument the code: save reference to the texture, patch renderer.forceContextLoss to record the texture count at the moment it's called",
+      "Step 4: Call dispose()",
+      "Step 5: Verify that at the moment forceContextLoss was called, the texture count was already 0 (unloadAllTextures ran first)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Data URI as texture URL loads normally",
+    "steps": [
+      "Step 1: Create a 1x1 red PNG as a data URI (e.g., data:image/png;base64,...)",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('datauri', dataUri) and await the result",
+      "Step 4: Verify it resolves with valid metadata (id, width, height, aspectRatio, hasAlpha)",
+      "Step 5: Verify getTexture('datauri') returns non-null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "flipY option controls texture flipping",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture with default options: loadTexture('default', url)",
+      "Step 3: Via page.evaluate, verify getTexture('default').flipY === true (Three.js default)",
+      "Step 4: Load another texture with flipY: false: loadTexture('noflip', url, { flipY: false })",
+      "Step 5: Via page.evaluate, verify getTexture('noflip').flipY === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility warns on no-alpha texture in transparent slot (AC-18)",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create a textureMetadata record: { 'subject': { id: 'subject', width: 100, height: 100, aspectRatio: 1, hasAlpha: false } }",
+      "Step 3: Create a mock SceneGeometry with a slot 'subject' that has transparent: true",
+      "Step 4: Create slotToTextureId: { 'subject': 'subject' }",
+      "Step 5: Call checkTextureSlotCompatibility(textureMetadata, geometry, slotToTextureId)",
+      "Step 6: Verify the result is an array with exactly one entry",
+      "Step 7: Verify the entry has severity === 'warning'",
+      "Step 8: Verify the entry's message contains 'no alpha channel' and 'hard-edged rectangle'",
+      "Step 9: Verify the entry has textureId === 'subject' and slotName === 'subject'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility info on alpha texture in non-transparent slot (AC-19)",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create a textureMetadata record: { 'floor': { id: 'floor', width: 200, height: 100, aspectRatio: 2, hasAlpha: true } }",
+      "Step 3: Create a mock SceneGeometry with a slot 'floor' that has transparent: false (or transparent undefined)",
+      "Step 4: Create slotToTextureId: { 'floor': 'floor' }",
+      "Step 5: Call checkTextureSlotCompatibility(textureMetadata, geometry, slotToTextureId)",
+      "Step 6: Verify the result is an array with exactly one entry",
+      "Step 7: Verify the entry has severity === 'info'",
+      "Step 8: Verify the entry's message mentions alpha will be ignored"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility returns empty array when alpha matches (AC-20)",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Test case A: textureMetadata with hasAlpha: true, slot with transparent: true -> call checkTextureSlotCompatibility",
+      "Step 3: Verify it returns an empty array",
+      "Step 4: Test case B: textureMetadata with hasAlpha: false, slot with transparent: false -> call checkTextureSlotCompatibility",
+      "Step 5: Verify it returns an empty array",
+      "Step 6: Test case C: textureMetadata with hasAlpha: false, slot with transparent: undefined -> call checkTextureSlotCompatibility",
+      "Step 7: Verify it returns an empty array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "checkTextureSlotCompatibility skips slots not in slotToTextureId",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create a geometry with two slots: 'floor' (transparent: false) and 'subject' (transparent: true)",
+      "Step 3: Create slotToTextureId with only 'floor': { 'floor': 'floor' } (omitting 'subject')",
+      "Step 4: Create textureMetadata with only floor: { 'floor': { id: 'floor', width: 100, height: 100, aspectRatio: 1, hasAlpha: false } }",
+      "Step 5: Call checkTextureSlotCompatibility",
+      "Step 6: Verify the result is an empty array (subject slot was skipped because not in slotToTextureId)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "checkTextureSlotCompatibility skips texture IDs not in metadata record",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create a geometry with slot 'subject' (transparent: true)",
+      "Step 3: Create slotToTextureId: { 'subject': 'subject_tex' }",
+      "Step 4: Create textureMetadata as empty record: {}",
+      "Step 5: Call checkTextureSlotCompatibility",
+      "Step 6: Verify the result is an empty array (texture ID 'subject_tex' not found in metadata, so skipped)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility handles multiple slots with mixed warnings",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create a geometry with three slots: 'backdrop' (transparent: false), 'subject' (transparent: true), 'floor' (transparent: false)",
+      "Step 3: Create textureMetadata: backdrop has hasAlpha:false, subject has hasAlpha:false, floor has hasAlpha:true",
+      "Step 4: Create slotToTextureId mapping all three",
+      "Step 5: Call checkTextureSlotCompatibility",
+      "Step 6: Verify result contains exactly 2 entries",
+      "Step 7: Verify one is a 'warning' for 'subject' (no alpha but transparent slot)",
+      "Step 8: Verify the other is 'info' for 'floor' (has alpha but non-transparent slot)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "texture-types.ts imports are compatible with scenes/geometries/types.ts",
+    "steps": [
+      "Step 1: Verify src/engine/texture-warnings.ts imports SceneGeometry from src/scenes/geometries/types.ts (or the appropriate path)",
+      "Step 2: Verify the import resolves correctly (no TypeScript errors)",
+      "Step 3: Verify that the PlaneSlot type from the geometries module has a 'transparent' field (boolean or undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "texture-types.ts types are JSON-serializable (no THREE.* references)",
+    "steps": [
+      "Step 1: Read src/engine/texture-types.ts",
+      "Step 2: Verify it does NOT import from 'three' or reference any THREE.* types",
+      "Step 3: Verify TextureMetadata only uses primitive types: string, number, boolean",
+      "Step 4: Verify TextureLoadOptions only uses primitive types and string literals",
+      "Step 5: Verify TextureSlotWarning only uses primitive types and string literals"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Build succeeds after adding texture-loader.js",
+    "steps": [
+      "Step 1: Run npm run build",
+      "Step 2: Verify the build completes without errors",
+      "Step 3: Verify dist/page/scene-renderer.js exists and is > 500KB (includes Three.js + texture-loader)",
+      "Step 4: Verify dist/page/index.html exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "TypeScript compilation succeeds for all texture-related files",
+    "steps": [
+      "Step 1: Run npx tsc --noEmit",
+      "Step 2: Verify no TypeScript errors in src/engine/texture-types.ts",
+      "Step 3: Verify no TypeScript errors in src/engine/texture-warnings.ts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "CORS fallback: alpha detection fails gracefully on cross-origin images",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Set up a console message listener via page.on('console', ...)",
+      "Step 3: Load a texture from a cross-origin URL without CORS headers (or simulate CORS failure by loading a tainted canvas)",
+      "Step 4: Verify the texture loads successfully (does not reject)",
+      "Step 5: Verify hasAlpha is false (CORS fallback default)",
+      "Step 6: Verify a console warning was logged containing 'alpha detection failed' and 'CORS restriction' and 'Assuming opaque'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Alpha detection uses 64x64 max sample size",
+    "steps": [
+      "Step 1: Create a large transparent PNG (e.g., 4000x3000) with transparent background and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('large_alpha', url) and await the result",
+      "Step 4: Verify metadata.hasAlpha === true (transparency detected even via downsampled 64x64 scan)",
+      "Step 5: Verify metadata.width === 4000 and metadata.height === 3000 (original dimensions, not sample)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Alpha detection on small image does not upscale",
+    "steps": [
+      "Step 1: Create a tiny transparent PNG (e.g., 8x8) with transparent background and serve it",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('tiny', url) and await the result",
+      "Step 4: Verify metadata.hasAlpha === true (correctly detected on small image without upscaling)",
+      "Step 5: Verify metadata.width === 8 and metadata.height === 8"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Comprehensive lifecycle: load, retrieve, render, unload, reload",
+    "steps": [
+      "Step 1: Serve two test images: a JPEG and a transparent PNG",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 400, height: 300 })",
+      "Step 3: Load both textures: loadTexture('bg', jpegUrl) and loadTexture('subject', pngUrl)",
+      "Step 4: Verify getTextureCount() === 2",
+      "Step 5: Verify getTexture('bg') is non-null and getTextureMetadata('bg').hasAlpha === false",
+      "Step 6: Verify getTexture('subject') is non-null and getTextureMetadata('subject').hasAlpha === true",
+      "Step 7: Create meshes with both textures, add to scene, call renderFrame() — verify non-black output",
+      "Step 8: Unload 'bg': unloadTexture('bg')",
+      "Step 9: Verify getTextureCount() === 1 and getTexture('bg') === null",
+      "Step 10: Reload 'bg' with the same URL: loadTexture('bg', jpegUrl)",
+      "Step 11: Verify getTextureCount() === 2 and getTexture('bg') is non-null",
+      "Step 12: Call unloadAllTextures()",
+      "Step 13: Verify getTextureCount() === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Comprehensive batch loading and error recovery",
+    "steps": [
+      "Step 1: Serve three valid test images and prepare one invalid URL",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: First batch: loadTextures([{id:'a',url:valid1}, {id:'b',url:valid2}]) — verify resolves with 2 metadata entries",
+      "Step 4: Verify getTextureCount() === 2",
+      "Step 5: Second batch with error: loadTextures([{id:'c',url:valid3}, {id:'d',url:invalidUrl}]) — verify rejects",
+      "Step 6: Verify getTextureCount() === 3 (a, b, c — 'c' loaded before 'd' failed; 'd' not cached)",
+      "Step 7: Verify getTexture('c') is non-null (retained despite batch failure)",
+      "Step 8: Verify getTexture('d') is null",
+      "Step 9: Call unloadAllTextures()",
+      "Step 10: Verify getTextureCount() === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Comprehensive init/dispose/reinit cycle with textures",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page",
+      "Step 2: Call init({ width: 200, height: 200 })",
+      "Step 3: Load two textures via loadTexture",
+      "Step 4: Verify getTextureCount() === 2",
+      "Step 5: Call dispose()",
+      "Step 6: Verify isInitialized() === false",
+      "Step 7: Call init({ width: 300, height: 300 })",
+      "Step 8: Verify isInitialized() === true",
+      "Step 9: Verify getTextureCount() === 0 (textures cleared during dispose)",
+      "Step 10: Load a new texture — verify it succeeds",
+      "Step 11: Verify getTextureCount() === 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility warning message format matches spec exactly",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create textureMetadata: { 'subj': { id: 'subj', width: 100, height: 100, aspectRatio: 1, hasAlpha: false } }",
+      "Step 3: Create a geometry named 'stage' with slot 'subject' having transparent: true",
+      "Step 4: Create slotToTextureId: { 'subject': 'subj' }",
+      "Step 5: Call checkTextureSlotCompatibility",
+      "Step 6: Verify the warning message contains the texture id 'subj'",
+      "Step 7: Verify the warning message contains the slot name 'subject'",
+      "Step 8: Verify the warning message contains the geometry name 'stage'",
+      "Step 9: Verify the warning message mentions 'no alpha channel'",
+      "Step 10: Verify the warning message mentions 'hard-edged rectangle'",
+      "Step 11: Verify the warning message mentions 'transparent background' or 'background removal'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility info message mentions alpha ignored",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create textureMetadata: { 'bg': { id: 'bg', width: 200, height: 100, aspectRatio: 2, hasAlpha: true } }",
+      "Step 3: Create a geometry named 'tunnel' with slot 'backdrop' having transparent: false",
+      "Step 4: Create slotToTextureId: { 'backdrop': 'bg' }",
+      "Step 5: Call checkTextureSlotCompatibility",
+      "Step 6: Verify the info entry's message contains the texture id 'bg'",
+      "Step 7: Verify the info entry's message contains the slot name 'backdrop'",
+      "Step 8: Verify the info entry's message contains the geometry name 'tunnel'",
+      "Step 9: Verify the info entry's message mentions 'alpha' and 'ignored'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "checkTextureSlotCompatibility correctly populates all TextureSlotWarning fields",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts",
+      "Step 2: Create test case with a no-alpha texture in a transparent slot of geometry 'canyon'",
+      "Step 3: Call checkTextureSlotCompatibility",
+      "Step 4: Verify the returned warning has: textureId matching the texture's id",
+      "Step 5: Verify slotName matches the geometry slot name",
+      "Step 6: Verify geometryName === 'canyon'",
+      "Step 7: Verify severity is either 'warning' or 'info' (a string literal, not any other value)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "loadTexture with non-image URL rejects with error format",
+    "steps": [
+      "Step 1: Serve a text file (e.g., Content-Type: text/plain) at a URL",
+      "Step 2: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 3: Call loadTexture('txt', textFileUrl) and expect rejection",
+      "Step 4: Verify the error message matches format \"depthkit: failed to load texture 'txt' from '<url>': <error>\""
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Texture internal maps are separate (texture map vs metadata map)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture via loadTexture('test', url)",
+      "Step 3: Verify getTexture('test') returns an object (THREE.Texture — has .image property)",
+      "Step 4: Verify getTextureMetadata('test') returns a plain object with id, width, height, aspectRatio, hasAlpha (no .image property)",
+      "Step 5: Verify they are different objects (getTexture result !== getTextureMetadata result)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "getAllTextureMetadata returns empty array when no textures loaded",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Call getAllTextureMetadata()",
+      "Step 3: Verify it returns an empty array (not null, not undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "File placement matches spec: texture-loader.js in src/page/, types and warnings in src/engine/",
+    "steps": [
+      "Step 1: Verify src/page/texture-loader.js exists",
+      "Step 2: Verify src/engine/texture-types.ts exists",
+      "Step 3: Verify src/engine/texture-warnings.ts exists",
+      "Step 4: Verify no texture-related files exist outside these locations (e.g., not in src/scenes/ or src/manifest/)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "texture-loader.js uses correct vocabulary (plane not layer)",
+    "steps": [
+      "Step 1: Read src/page/texture-loader.js",
+      "Step 2: Verify the file does not use the word 'layer' in any variable name, function name, or comment that should use 'plane' (per seed AP-06)",
+      "Step 3: Verify console messages and error messages use 'depthkit:' prefix consistently"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "loadTexture with colorSpace: 'srgb' explicitly sets SRGBColorSpace",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the built page, call init({ width: 200, height: 200 })",
+      "Step 2: Load a texture with { colorSpace: 'srgb' } explicitly",
+      "Step 3: Via page.evaluate, verify texture.colorSpace === THREE.SRGBColorSpace"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,234 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "mode": "standard",
+    "audio": {
+      "src": "./audio/narration_30s.mp3",
+      "volume": 1.0
+    }
+  },
+  "scenes": [
+    {
+      "id": "forest_above",
+      "duration": 12,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "camera_params": {
+        "visualize_camera": "slow_push_forward"
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./images/forest_bg.png"
+        },
+        "floor": {
+          "src": "./images/forest_floor.png"
+        },
+        "subject": {
+          "src": "./images/ancient_tree.png",
+          "animation": {
+            "scale": [
+              {
+                "time": 0,
+                "value": 1.0
+              },
+              {
+                "time": 12,
+                "value": 1.05,
+                "easing": "ease_in_out"
+              }
+            ]
+          }
+        },
+        "near_fg": {
+          "src": "./images/ferns.png",
+          "animation": {
+            "position": [
+              {
+                "time": 0,
+                "value": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "time": 12,
+                "value": [
+                  -0.5,
+                  0,
+                  0
+                ],
+                "easing": "linear"
+              }
+            ]
+          }
+        }
+      },
+      "transition_out": {
+        "type": "descent",
+        "duration": 2,
+        "fogFrom": {
+          "color": "#2d5016",
+          "near": 15,
+          "far": 45
+        },
+        "fogTo": {
+          "color": "#0a0a0f",
+          "near": 3,
+          "far": 20
+        }
+      }
+    },
+    {
+      "id": "shaft_descent",
+      "duration": 8,
+      "start_time": 10,
+      "geometry": "vertical_shaft",
+      "camera": "debug_observer",
+      "camera_params": {
+        "visualize_camera": "vertical_descent",
+        "orbitCenter": [
+          0,
+          -12,
+          0
+        ],
+        "lookAtTarget": [
+          0,
+          -7.5,
+          0
+        ]
+      },
+      "planes": {
+        "surface": {
+          "src": "./images/ground_with_hole.png"
+        },
+        "shaft_north": {
+          "src": "./images/soil_cross_section.png"
+        },
+        "shaft_south": {
+          "src": "./images/soil_cross_section.png"
+        },
+        "shaft_east": {
+          "src": "./images/rock_layers.png"
+        },
+        "shaft_west": {
+          "src": "./images/rock_layers.png"
+        },
+        "shaft_floor": {
+          "src": "./images/cave_floor.png"
+        },
+        "embedded_1": {
+          "src": "./images/bones_in_dirt.png",
+          "animation": {
+            "opacity": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 2,
+                "value": 0
+              },
+              {
+                "time": 3,
+                "value": 1,
+                "easing": "ease_in"
+              },
+              {
+                "time": 8,
+                "value": 1
+              }
+            ]
+          }
+        },
+        "embedded_2": {
+          "src": "./images/tree_roots.png"
+        }
+      },
+      "transition_in": {
+        "type": "descent",
+        "duration": 2
+      },
+      "transition_out": {
+        "type": "crossfade",
+        "duration": 1.5
+      }
+    },
+    {
+      "id": "cavern_exploration",
+      "duration": 13.5,
+      "start_time": 16.5,
+      "geometry": "cavern",
+      "camera": "debug_observer",
+      "camera_params": {
+        "visualize_camera": "slow_push_forward"
+      },
+      "planes": {
+        "ceiling": {
+          "src": "./images/cave_ceiling.png"
+        },
+        "floor": {
+          "src": "./images/cave_floor_rubble.png"
+        },
+        "left_wall": {
+          "src": "./images/cave_wall_left.png"
+        },
+        "right_wall": {
+          "src": "./images/cave_wall_right.png"
+        },
+        "end_wall": {
+          "src": "./images/cave_deep_darkness.png"
+        },
+        "light_crack": {
+          "src": "./images/light_beam.png",
+          "animation": {
+            "opacity": [
+              {
+                "time": 0,
+                "value": 0.3
+              },
+              {
+                "time": 7,
+                "value": 0.8,
+                "easing": "ease_in_out"
+              },
+              {
+                "time": 13.5,
+                "value": 0.3,
+                "easing": "ease_in_out"
+              }
+            ]
+          }
+        },
+        "subject": {
+          "src": "./images/ancient_artifact.png",
+          "animation": {
+            "opacity": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 6,
+                "value": 0
+              },
+              {
+                "time": 9,
+                "value": 1,
+                "easing": "ease_in"
+              }
+            ]
+          }
+        }
+      },
+      "transition_in": {
+        "type": "crossfade",
+        "duration": 1.5
+      }
+    }
+  ]
+}

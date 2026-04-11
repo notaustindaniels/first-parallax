@@ -1,0 +1,845 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "PhysicsCameraSchema gains 'profile' enum field",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse an object with { enabled: true, profile: 'fpv_aggressive' }",
+      "Step 3: Verify parsing succeeds and result.profile === 'fpv_aggressive'",
+      "Step 4: Parse with profile: 'fpv_cinematic' — succeeds",
+      "Step 5: Parse with profile: 'fpv_gentle' — succeeds",
+      "Step 6: Parse with profile: 'drone_whip' — succeeds",
+      "Step 7: Parse with profile: 'crane_heavy' — succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "edge_case",
+    "description": "PhysicsCameraSchema rejects invalid profile names",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse an object with { enabled: true, profile: 'nonexistent_profile' }",
+      "Step 3: Verify parsing fails with a ZodError",
+      "Step 4: Verify the error message references the 'profile' field and indicates the invalid value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "PhysicsCameraSchema supports springMode enum",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { enabled: true, springMode: 'critical' } — succeeds",
+      "Step 3: Parse { enabled: true, springMode: 'underdamped' } — succeeds",
+      "Step 4: Parse { enabled: true, springMode: 'overdamped' } — succeeds",
+      "Step 5: Parse { enabled: true, springMode: 'custom' } — succeeds",
+      "Step 6: Parse { enabled: true, springMode: 'invalid' } — fails with ZodError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "PhysicsCameraSchema supports stiffness field",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { enabled: true, stiffness: 10 } — succeeds, result.stiffness === 10",
+      "Step 3: Parse { enabled: true, stiffness: -1 } — fails (must be positive)",
+      "Step 4: Parse { enabled: true, stiffness: 0 } — fails (must be positive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "PhysicsCameraSchema profile + individual overrides coexist",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { enabled: true, profile: 'fpv_cinematic', mass: 2.0, drag: 0.5, stiffness: 15, lookAtSmoothing: 0.8 }",
+      "Step 3: Verify parsing succeeds and all fields are present in the result",
+      "Step 4: Verify result.profile === 'fpv_cinematic' AND result.mass === 2.0 AND result.stiffness === 15"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "PhysicsCameraSchema attractorLeadTime range is 0 to 0.5",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { enabled: true, attractorLeadTime: 0 } — succeeds",
+      "Step 3: Parse { enabled: true, attractorLeadTime: 0.5 } — succeeds",
+      "Step 4: Parse { enabled: true, attractorLeadTime: 0.6 } — fails (exceeds 0.5 max)",
+      "Step 5: Parse { enabled: true, attractorLeadTime: -0.1 } — fails (below 0 min)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "PhysicsCameraSchema 'enabled' defaults to false when not provided",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse an empty object {} or { enabled: false }",
+      "Step 3: Verify parsing succeeds and result.enabled === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "PlaneRefSchema supports per-plane position animation keyframes",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { position: [{ time: 0, value: [0, 0, -5], easing: 'linear' }, { time: 1, value: [0, 0, -10], easing: 'ease_out' }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify the result contains the animation.position array with 2 entries",
+      "Step 5: Verify each keyframe has time, value (3-tuple), and easing fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "PlaneRefSchema supports per-plane rotation animation keyframes",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { rotation: [{ time: 0, value: [0, 0, 0] }, { time: 0.5, value: [0, 3.14, 0] }] }",
+      "Step 3: Verify parsing succeeds and rotation keyframes are preserved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "PlaneRefSchema supports per-plane scale animation keyframes",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { scale: [{ time: 0, value: 1.0 }, { time: 1, value: 2.0, easing: 'ease_in_out' }] }",
+      "Step 3: Verify parsing succeeds — scale value can be a single number",
+      "Step 4: Parse with animation: { scale: [{ time: 0, value: [1, 1, 1] }, { time: 1, value: [2, 2, 2] }] }",
+      "Step 5: Verify parsing succeeds — scale value can also be a 3-tuple"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "PlaneRefSchema supports per-plane opacity animation via animation block",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1 }] }",
+      "Step 3: Verify parsing succeeds and opacity keyframe values are within [0, 1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "Animation position keyframe requires at least 1 entry",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { position: [] }",
+      "Step 3: Verify parsing fails with a ZodError mentioning minimum array length of 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "Animation keyframe time must be non-negative",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { position: [{ time: -0.5, value: [0, 0, 0] }] }",
+      "Step 3: Verify parsing fails with a ZodError",
+      "Step 4: Verify the error message references 'time' and indicates the minimum constraint"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "Animation keyframe easing defaults to 'linear' when omitted",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { position: [{ time: 0, value: [0, 0, 0] }] } — no easing field",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify the resulting keyframe has easing === 'linear'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "Animation keyframe rejects invalid easing names",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a plane ref with animation: { position: [{ time: 0, value: [0, 0, 0], easing: 'bounce' }] }",
+      "Step 3: Verify parsing fails with ZodError referencing invalid easing value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Animation block is fully optional — plane ref without animation still validates",
+    "steps": [
+      "Step 1: Import PlaneRefSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './images/test.png' } with no animation field",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify the result does not have an animation property (or it is undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "ObjectPoolConfigSchema count is capped at 50",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema from 'src/scenes/object-pool.ts' (or from schema.ts re-export)",
+      "Step 2: Parse a valid pool config with objects: [{ src: './img.png', slotType: 'midground', count: 50 }], enabled: true",
+      "Step 3: Verify parsing succeeds with count === 50",
+      "Step 4: Parse with count: 51",
+      "Step 5: Verify parsing fails with a ZodError indicating count exceeds maximum of 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "ObjectPoolConfigSchema validates count minimum is 1",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema from 'src/scenes/object-pool.ts'",
+      "Step 2: Parse with objects: [{ src: './img.png', slotType: 'midground', count: 0 }], enabled: true",
+      "Step 3: Verify parsing fails — count must be >= 1",
+      "Step 4: Parse with count: 1 — succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "SceneSchema supports scene_group optional field",
+    "steps": [
+      "Step 1: Import SceneSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a valid scene object with scene_group: 'underground_arc'",
+      "Step 3: Verify parsing succeeds and result.scene_group === 'underground_arc'",
+      "Step 4: Parse a valid scene object without scene_group field",
+      "Step 5: Verify parsing succeeds and result.scene_group is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "SceneSchema supports narrative_tag optional field",
+    "steps": [
+      "Step 1: Import SceneSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a valid scene with narrative_tag: 'descent'",
+      "Step 3: Verify parsing succeeds and result.narrative_tag === 'descent'",
+      "Step 4: Parse a valid scene with narrative_tag: 'discovery' — succeeds",
+      "Step 5: Parse a valid scene without narrative_tag — succeeds with undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "SceneSchema supports continuous_with_previous boolean field",
+    "steps": [
+      "Step 1: Import SceneSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a valid scene with continuous_with_previous: true",
+      "Step 3: Verify parsing succeeds and result.continuous_with_previous === true",
+      "Step 4: Parse a valid scene without continuous_with_previous",
+      "Step 5: Verify result.continuous_with_previous defaults to false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "CompositionSchema supports mode field with 'standard' and 'oner' values",
+    "steps": [
+      "Step 1: Import CompositionSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { width: 1920, height: 1080, fps: 30, mode: 'oner' }",
+      "Step 3: Verify parsing succeeds and result.mode === 'oner'",
+      "Step 4: Parse { width: 1920, height: 1080, fps: 30, mode: 'standard' }",
+      "Step 5: Verify parsing succeeds and result.mode === 'standard'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "CompositionSchema mode defaults to 'standard' when omitted",
+    "steps": [
+      "Step 1: Import CompositionSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { width: 1920, height: 1080, fps: 30 } — no mode field",
+      "Step 3: Verify parsing succeeds and result.mode === 'standard'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "CompositionSchema rejects invalid mode values",
+    "steps": [
+      "Step 1: Import CompositionSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { width: 1920, height: 1080, fps: 30, mode: 'realtime' }",
+      "Step 3: Verify parsing fails with ZodError referencing invalid enum value for mode"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "CameraParamsSchema supports composite path segments",
+    "steps": [
+      "Step 1: Import CameraParamsSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse camera_params with composite_path: [{ path: 'slow_push_forward', startT: 0, endT: 0.5, blendIn: 0.5, blendOut: 0.5 }, { path: 'lateral_track_left', startT: 0.5, endT: 1.0, blendIn: 0.5, blendOut: 0.5 }]",
+      "Step 3: Verify parsing succeeds and result.composite_path has 2 segments",
+      "Step 4: Verify each segment has path, startT, endT, blendIn, blendOut fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Composite path segment endT must be greater than startT",
+    "steps": [
+      "Step 1: Import CameraParamsSchema (or PathSegmentSchema) from 'src/manifest/schema.ts'",
+      "Step 2: Parse with a segment { path: 'slow_push_forward', startT: 0.5, endT: 0.3 }",
+      "Step 3: Verify parsing fails with ZodError indicating endT must be greater than startT",
+      "Step 4: Parse with startT: 0.5, endT: 0.5 (equal) — also fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "Composite path segment startT and endT must be in [0, 1]",
+    "steps": [
+      "Step 1: Parse a path segment with startT: -0.1, endT: 0.5",
+      "Step 2: Verify parsing fails — startT below 0",
+      "Step 3: Parse with startT: 0, endT: 1.5",
+      "Step 4: Verify parsing fails — endT above 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Composite path segment blendIn and blendOut default to 0.5",
+    "steps": [
+      "Step 1: Parse a path segment with { path: 'gentle_float', startT: 0, endT: 1 } — no blendIn/blendOut",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify result has blendIn === 0.5 and blendOut === 0.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Composite path segments support optional pathConfig record",
+    "steps": [
+      "Step 1: Parse a segment with pathConfig: { speed: 1.5, customParam: true }",
+      "Step 2: Verify parsing succeeds and pathConfig is preserved in the result",
+      "Step 3: Parse a segment without pathConfig — succeeds with pathConfig undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Backward compatibility — basic manifest without new fields validates",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a minimal valid manifest: { version: '3.0', composition: { width: 1920, height: 1080, fps: 30 }, scenes: [{ id: 'scene_001', duration: 5, start_time: 0, geometry: 'stage', camera: 'slow_push_forward', planes: { backdrop: { src: './img.png' } } }] }",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds without any errors",
+      "Step 5: Verify result has no scene_group, narrative_tag, continuous_with_previous, or animation fields set"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Backward compatibility — manifest with existing physics camera (no profile) still validates",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a manifest with a scene that has camera_params: { physics: { enabled: true, mass: 1.5, drag: 0.3 } }",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds — existing physics fields without profile still work"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Backward compatibility — manifest with existing opacity_keyframes still validates",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a manifest scene with planes: { backdrop: { src: './bg.png', opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] } }",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds — existing opacity_keyframes mechanism is preserved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Backward compatibility — manifest with existing object_pool config validates",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a manifest scene with object_pool: { enabled: true, objects: [{ src: './tree.png', slotType: 'midground', count: 5 }] }",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds — no regression on existing ObjectPoolConfigSchema"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Backward compatibility — manifest with HUD elements still validates",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a scene with hud: [{ id: 'title', content: 'Hello', anchor: 'top-center' }]",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds and HUD element is preserved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "New geometry names validate: cavern, vertical_shaft, cylindrical_backdrop",
+    "steps": [
+      "Step 1: Import the registry initialization from 'src/registry.ts' (initRegistries) to populate known geometries",
+      "Step 2: Verify 'cylindrical_backdrop' is already a registered geometry name (it exists from OBJ-203)",
+      "Step 3: Create a manifest with geometry: 'cavern' in a scene",
+      "Step 4: Verify it validates when 'cavern' is registered in the geometry registry (or verify the schema accepts it as a valid string)",
+      "Step 5: Create a manifest with geometry: 'vertical_shaft'",
+      "Step 6: Verify it validates when 'vertical_shaft' is registered"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "New camera path names validate: orbit, vertical_descent, whip_pan variants, composite",
+    "steps": [
+      "Step 1: Verify the camera registry (or schema enum) accepts 'orbit' as a camera name",
+      "Step 2: Verify 'vertical_descent' is accepted",
+      "Step 3: Verify 'spiral_descent' is accepted",
+      "Step 4: Verify 'vertical_ascent' is accepted",
+      "Step 5: Verify 'whip_pan_right' is accepted",
+      "Step 6: Verify 'whip_pan_left' is accepted",
+      "Step 7: Verify 'whip_pan_reveal' is accepted",
+      "Step 8: Verify 'composite' is accepted as a camera name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Full manifest with ALL new features validates simultaneously",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Create a manifest with: composition.mode = 'oner', scene with scene_group, narrative_tag, continuous_with_previous: true, camera_params with physics profile + composite_path, plane with animation keyframes (position, rotation, opacity, scale), and object_pool",
+      "Step 3: Parse with ManifestSchema",
+      "Step 4: Verify parsing succeeds with all fields preserved in the result",
+      "Step 5: Verify composition.mode === 'oner'",
+      "Step 6: Verify scene.scene_group and scene.narrative_tag are present",
+      "Step 7: Verify scene.continuous_with_previous === true",
+      "Step 8: Verify camera_params.physics.profile is set",
+      "Step 9: Verify camera_params.composite_path has segments",
+      "Step 10: Verify plane animation keyframes are preserved",
+      "Step 11: Verify object_pool config is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Schema exports new types: PlaneAnimation, PathSegment",
+    "steps": [
+      "Step 1: Import from 'src/manifest/schema.ts'",
+      "Step 2: Verify PlaneAnimationSchema (or the equivalent Zod schema for plane animation) is exported",
+      "Step 3: Verify PathSegmentSchema (or equivalent for composite camera path segments) is exported",
+      "Step 4: Verify the inferred TypeScript types are usable in type annotations"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Animation with multiple tracks validates when all tracks have valid keyframes",
+    "steps": [
+      "Step 1: Parse a plane ref with animation: { position: [{ time: 0, value: [0,0,0] }], rotation: [{ time: 0, value: [0,0,0] }, { time: 1, value: [0, 3.14, 0] }], opacity: [{ time: 0, value: 1 }], scale: [{ time: 0, value: 1 }] }",
+      "Step 2: Verify parsing succeeds with all four animation tracks present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Animation tracks are independently optional",
+    "steps": [
+      "Step 1: Parse with animation: { position: [{ time: 0, value: [0,0,0] }] } — only position track",
+      "Step 2: Verify succeeds with rotation, opacity, scale undefined",
+      "Step 3: Parse with animation: { opacity: [{ time: 0, value: 0.5 }] } — only opacity track",
+      "Step 4: Verify succeeds with position, rotation, scale undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Position keyframe value must be a 3-tuple",
+    "steps": [
+      "Step 1: Parse animation: { position: [{ time: 0, value: [0, 0] }] } — only 2 elements",
+      "Step 2: Verify parsing fails with ZodError indicating expected tuple of 3 numbers",
+      "Step 3: Parse animation: { position: [{ time: 0, value: [0, 0, 0, 0] }] } — 4 elements",
+      "Step 4: Verify parsing fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Opacity animation keyframe value must be in [0, 1]",
+    "steps": [
+      "Step 1: Parse animation: { opacity: [{ time: 0, value: 1.5 }] }",
+      "Step 2: Verify parsing fails — value exceeds 1",
+      "Step 3: Parse animation: { opacity: [{ time: 0, value: -0.1 }] }",
+      "Step 4: Verify parsing fails — value below 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Object pool count=100 fails validation (exceeds 50 cap)",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema from 'src/scenes/object-pool.ts'",
+      "Step 2: Parse { enabled: true, objects: [{ src: './img.png', slotType: 'midground', count: 100 }] }",
+      "Step 3: Verify parsing fails with error indicating count exceeds maximum",
+      "Step 4: Verify the error message is actionable — it names the 'count' field and the 50 limit"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "composite_path is optional — camera_params without it still validates",
+    "steps": [
+      "Step 1: Import CameraParamsSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { speed: 1.0, easing: 'ease_in_out' } — no composite_path",
+      "Step 3: Verify parsing succeeds and result.composite_path is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "scene_group accepts any string value (free-form grouping)",
+    "steps": [
+      "Step 1: Import SceneSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a scene with scene_group: 'my-custom-group-123'",
+      "Step 3: Verify parsing succeeds — scene_group is a free string, not an enum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "narrative_tag accepts any string value (free-form metadata)",
+    "steps": [
+      "Step 1: Import SceneSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a scene with narrative_tag: 'the_big_reveal'",
+      "Step 3: Verify parsing succeeds — narrative_tag is a free string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "PhysicsCameraSchema is optional within CameraParamsSchema",
+    "steps": [
+      "Step 1: Import CameraParamsSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { speed: 1.0 } — no physics field",
+      "Step 3: Verify parsing succeeds and result.physics is undefined",
+      "Step 4: Parse { speed: 1.0, physics: { enabled: true, profile: 'fpv_aggressive' } }",
+      "Step 5: Verify parsing succeeds and result.physics.profile === 'fpv_aggressive'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Validation errors produce actionable messages naming the specific field",
+    "steps": [
+      "Step 1: Import ManifestSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse a manifest with scenes[0].camera_params.physics.profile = 'invalid_name'",
+      "Step 3: Catch the ZodError and inspect its issues array",
+      "Step 4: Verify at least one issue has a path that includes 'profile' or 'physics'",
+      "Step 5: Verify the message includes the invalid value or describes the constraint violated"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Validation errors for nested animation keyframes include full path",
+    "steps": [
+      "Step 1: Parse a manifest with a plane that has animation: { position: [{ time: -1, value: [0,0,0] }] }",
+      "Step 2: Catch the ZodError",
+      "Step 3: Verify the error path includes the planes key, 'animation', 'position', index, and 'time'",
+      "Step 4: Verify the message mentions the minimum constraint (time >= 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Empty animation object {} is valid (all tracks optional)",
+    "steps": [
+      "Step 1: Parse a plane ref with animation: {}",
+      "Step 2: Verify parsing succeeds — an animation block with no tracks is valid (all optional)"
+    ],
+    "passes": false
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "PathSegmentSchema blendIn min is 0",
+    "steps": [
+      "Step 1: Parse a path segment with blendIn: 0",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Parse with blendIn: -1",
+      "Step 4: Verify parsing fails — blendIn must be >= 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Manifest with multiple scenes using different new features validates",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene 1 has scene_group and narrative_tag, scene 2 has continuous_with_previous: true and animation keyframes, scene 3 has object_pool and physics camera with profile",
+      "Step 2: Parse the manifest",
+      "Step 3: Verify all 3 scenes validate correctly with their respective new features"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Oner mode composition with continuous_with_previous scenes validates",
+    "steps": [
+      "Step 1: Create a manifest with composition.mode = 'oner' and 3 scenes where scenes 2 and 3 have continuous_with_previous: true",
+      "Step 2: Parse with ManifestSchema",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify composition.mode === 'oner' and scenes[1].continuous_with_previous === true and scenes[2].continuous_with_previous === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Scale keyframe value union: number or 3-tuple",
+    "steps": [
+      "Step 1: Parse animation: { scale: [{ time: 0, value: 2.5 }] }",
+      "Step 2: Verify succeeds — scalar number value",
+      "Step 3: Parse animation: { scale: [{ time: 0, value: [1, 2, 1] }] }",
+      "Step 4: Verify succeeds — 3-tuple value",
+      "Step 5: Parse animation: { scale: [{ time: 0, value: [1, 2] }] }",
+      "Step 6: Verify fails — 2-tuple is neither a number nor a 3-tuple",
+      "Step 7: Parse animation: { scale: [{ time: 0, value: 'big' }] }",
+      "Step 8: Verify fails — string is not a valid scale value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Composite path with overlapping time ranges validates (blending is handled at runtime)",
+    "steps": [
+      "Step 1: Parse composite_path: [{ path: 'slow_push_forward', startT: 0, endT: 0.6 }, { path: 'gentle_float', startT: 0.4, endT: 1.0 }]",
+      "Step 2: Verify parsing succeeds — overlapping segments are valid (runtime blending handles them)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Rotation keyframe value must be a 3-tuple (radians)",
+    "steps": [
+      "Step 1: Parse animation: { rotation: [{ time: 0, value: [0, 0] }] } — only 2 elements",
+      "Step 2: Verify parsing fails",
+      "Step 3: Parse animation: { rotation: [{ time: 0, value: 3.14 }] } — scalar instead of tuple",
+      "Step 4: Verify parsing fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "All valid easing names accepted in animation keyframes",
+    "steps": [
+      "Step 1: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'], parse a position keyframe with that easing",
+      "Step 2: Verify all 6 parse successfully"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Existing PlaneRefSchema fields (src, opacity, position_override, rotation_override, scale, opacity_keyframes) still work alongside new animation field",
+    "steps": [
+      "Step 1: Parse a plane ref with ALL existing fields: { src: './img.png', opacity: 0.8, position_override: [1, 2, 3], rotation_override: [0, 0, 0], scale: 1.5, opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] }",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Now add animation: { position: [{ time: 0, value: [0, 0, 0] }] } to the same plane ref",
+      "Step 4: Verify parsing still succeeds with both existing and new fields present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "PhysicsCameraSchema profile is optional — enabled: true without profile is valid",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from 'src/manifest/schema.ts'",
+      "Step 2: Parse { enabled: true } — no profile field",
+      "Step 3: Verify parsing succeeds — profile is optional",
+      "Step 4: Verify result.profile is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Object pool recycleDistanceBehind and spawnDistanceAhead must be positive",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema",
+      "Step 2: Parse with recycleDistanceBehind: 0 — verify passes (nonnegative) or fails (if changed to positive per spec)",
+      "Step 3: Parse with spawnDistanceAhead: -5 — verify fails",
+      "Step 4: Parse with valid positive values — verify passes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Object pool placementStrategy enum includes all three values",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema",
+      "Step 2: Parse with placementStrategy: 'random_offset' — succeeds",
+      "Step 3: Parse with placementStrategy: 'mirrored' — succeeds",
+      "Step 4: Parse with placementStrategy: 'sequential' — succeeds",
+      "Step 5: Parse with placementStrategy: 'grid' — fails with ZodError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Schema type exports include updated Scene type with new optional fields",
+    "steps": [
+      "Step 1: Import the Scene type from 'src/manifest/schema.ts'",
+      "Step 2: Create a type-level check that Scene includes scene_group?: string",
+      "Step 3: Create a type-level check that Scene includes narrative_tag?: string",
+      "Step 4: Create a type-level check that Scene includes continuous_with_previous: boolean (with default false)",
+      "Step 5: Verify compilation succeeds with these type annotations"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Schema type exports include updated Composition type with mode field",
+    "steps": [
+      "Step 1: Import the Composition type from 'src/manifest/schema.ts'",
+      "Step 2: Verify that Composition type includes mode?: 'standard' | 'oner' (or mode with default)",
+      "Step 3: Verify compilation succeeds when assigning mode: 'oner' to a Composition object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Animation keyframe time=0 is valid (minimum boundary)",
+    "steps": [
+      "Step 1: Parse animation: { position: [{ time: 0, value: [0, 0, 0] }] }",
+      "Step 2: Verify parsing succeeds — time=0 is the minimum valid value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "composite_path empty array is invalid (should have at least 1 segment)",
+    "steps": [
+      "Step 1: Parse camera_params with composite_path: []",
+      "Step 2: Verify parsing fails — composite_path should require at least 1 segment when present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Object pool enabled defaults to false when set to false",
+    "steps": [
+      "Step 1: Import ObjectPoolConfigSchema",
+      "Step 2: Parse { enabled: false, objects: [{ src: './img.png', slotType: 'midground', count: 5 }] }",
+      "Step 3: Verify parsing succeeds and result.enabled === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Manifest with oner mode and composite camera path validates end-to-end",
+    "steps": [
+      "Step 1: Create a full manifest with composition.mode = 'oner'",
+      "Step 2: Set scene 1 camera_params with composite_path segments spanning the full [0, 1] range",
+      "Step 3: Set scene 2 with continuous_with_previous: true",
+      "Step 4: Parse with ManifestSchema",
+      "Step 5: Verify all fields validate correctly together"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "PhysicsCameraSchema rejects unknown extra fields (strict mode)",
+    "steps": [
+      "Step 1: Parse { enabled: true, profile: 'fpv_aggressive', unknownField: 42 }",
+      "Step 2: Verify parsing fails — strict mode rejects unrecognized keys"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "SceneSchema rejects unknown extra fields at the scene level (strict mode)",
+    "steps": [
+      "Step 1: Parse a valid scene with an extra field: { ...validScene, unknown_key: 'test' }",
+      "Step 2: Verify parsing fails due to strict mode rejecting unrecognized keys"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "PlaneAnimationSchema rejects unknown animation track names",
+    "steps": [
+      "Step 1: Parse a plane ref with animation: { color: [{ time: 0, value: '#ff0000' }] }",
+      "Step 2: Verify parsing fails — 'color' is not a valid animation track (only position, rotation, opacity, scale)"
+    ],
+    "passes": true
+  }
+]

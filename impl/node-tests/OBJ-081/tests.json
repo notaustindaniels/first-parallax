@@ -1,0 +1,699 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "LightConfig interface exists in geometries/types.ts with required fields",
+    "steps": [
+      "Step 1: Verify that `src/scenes/geometries/types.ts` exports a `LightConfig` interface.",
+      "Step 2: Verify it has an `ambient` optional field of type `AmbientLightConfig` for ambient lighting.",
+      "Step 3: Verify it has a `directional` optional field of type `DirectionalLightConfig` for directional lighting.",
+      "Step 4: Both fields are optional — a LightConfig with neither means no lights (unlit, backward-compatible)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "AmbientLightConfig interface has color and intensity fields",
+    "steps": [
+      "Step 1: Verify that `src/scenes/geometries/types.ts` exports an `AmbientLightConfig` interface.",
+      "Step 2: Verify it includes `color: string` — a CSS-style 6-digit hex color string (e.g., '#ffffff').",
+      "Step 3: Verify it includes `intensity: number` — light intensity multiplier (typically 0.0 to 1.0, but not clamped)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "DirectionalLightConfig interface has color, intensity, and position fields",
+    "steps": [
+      "Step 1: Verify that `src/scenes/geometries/types.ts` exports a `DirectionalLightConfig` interface.",
+      "Step 2: Verify it includes `color: string` — a CSS-style 6-digit hex color string (e.g., '#ffffff').",
+      "Step 3: Verify it includes `intensity: number` — light intensity multiplier.",
+      "Step 4: Verify it includes `position: [number, number, number]` — the position of the directional light in world units [x, y, z]. The light shines from this position toward the scene origin.",
+      "Step 5: Verify it optionally includes `target?: [number, number, number]` — optional explicit target position. When omitted, defaults to [0, 0, 0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "SceneGeometry interface extended with optional lighting field",
+    "steps": [
+      "Step 1: Verify the `SceneGeometry` interface in `src/scenes/geometries/types.ts` includes an optional field `lighting?: LightConfig`.",
+      "Step 2: Verify that `lighting` is optional — existing geometries without it remain valid with no changes.",
+      "Step 3: Import `SceneGeometry` and confirm that the existing `stageGeometry` object (without `lighting`) still satisfies the type.",
+      "Step 4: The `lighting` field is analogous to the existing `fog?: FogConfig` field — optional per-geometry atmospheric configuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Backward compatibility: existing geometries pass validation unchanged after lighting types added",
+    "steps": [
+      "Step 1: Import `_resetRegistry` and `registerGeometry` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Reset the registry.",
+      "Step 3: Register the existing `stageGeometry` (from OBJ-018) — it has no `lighting` field.",
+      "Step 4: Verify registration succeeds without errors.",
+      "Step 5: Import `validateGeometryDefinition` and call it on `stageGeometry`.",
+      "Step 6: Verify it returns an empty error array — the lighting field is optional and does not break existing geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Backward compatibility: all 8 existing geometries still register successfully",
+    "steps": [
+      "Step 1: Import `_resetRegistry` from the registry module.",
+      "Step 2: Reset the registry.",
+      "Step 3: Import and register all 8 existing geometries: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up.",
+      "Step 4: Verify all 8 registrations succeed without validation errors.",
+      "Step 5: Verify `getGeometryNames()` returns all 8 names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "LightConfig, AmbientLightConfig, DirectionalLightConfig exported from barrel index",
+    "steps": [
+      "Step 1: Verify that `import { LightConfig, AmbientLightConfig, DirectionalLightConfig } from '../src/scenes/geometries'` resolves without errors.",
+      "Step 2: Verify the types are importable from the barrel export `src/scenes/geometries/index.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "validateGeometryDefinition validates lighting.ambient fields when present",
+    "steps": [
+      "Step 1: Create a minimal valid SceneGeometry with a `lighting` field containing `ambient: { color: '#ffffff', intensity: 0.5 }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — the ambient light config is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "validateGeometryDefinition validates lighting.directional fields when present",
+    "steps": [
+      "Step 1: Create a minimal valid SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: 1.0, position: [5, 10, 5] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — the directional light config is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "validateGeometryDefinition accepts both ambient and directional together",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: '#404040', intensity: 0.3 }, directional: { color: '#ffffff', intensity: 0.8, position: [10, 10, 10] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects invalid ambient light color",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: 'white', intensity: 0.5 } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns a validation error with path containing 'lighting.ambient.color'.",
+      "Step 4: Verify the error message indicates the color must be a hex color (#RRGGBB)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects negative ambient intensity",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: '#ffffff', intensity: -0.5 } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns a validation error with path containing 'lighting.ambient.intensity'.",
+      "Step 4: Verify the error message indicates intensity must be >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects invalid directional light color",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: 'rgb(255,255,255)', intensity: 1.0, position: [5, 5, 5] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns a validation error with path containing 'lighting.directional.color'.",
+      "Step 4: Verify the error message indicates the color must be a hex color (#RRGGBB)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects negative directional intensity",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: -1, position: [5, 5, 5] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns a validation error with path containing 'lighting.directional.intensity'.",
+      "Step 4: Verify the error message indicates intensity must be >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects directional light missing position",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: 1.0 } }` — no position field.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns a validation error with path containing 'lighting.directional.position'.",
+      "Step 4: Verify the error message indicates position is required for directional lights."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition accepts ambient intensity of 0",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: '#000000', intensity: 0 } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — zero intensity is valid (means the ambient light has no effect)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition accepts intensity greater than 1",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: '#ffffff', intensity: 2.5 } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — intensities > 1.0 are valid (Three.js allows overbright lighting)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition accepts empty lighting object (no ambient, no directional)",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: {}` — an empty LightConfig.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — empty lighting is equivalent to no lighting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition reports multiple lighting errors together",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: 'bad', intensity: -1 }, directional: { color: 'also_bad', intensity: -2, position: [0, 0, 0] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns at least 4 validation errors (one for each invalid field).",
+      "Step 4: Verify all errors have paths under the 'lighting' prefix."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "PlaneSlot.litMaterial optional field controls material type selection",
+    "steps": [
+      "Step 1: Verify that the `PlaneSlot` interface in `src/scenes/geometries/types.ts` includes an optional field `litMaterial?: boolean`.",
+      "Step 2: When `litMaterial` is true, the renderer should use `MeshStandardMaterial` instead of `MeshBasicMaterial` for this slot's mesh.",
+      "Step 3: When `litMaterial` is false or omitted, the renderer continues to use `MeshBasicMaterial` (backward-compatible default).",
+      "Step 4: Verify a PlaneSlot without `litMaterial` passes validation (field is optional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "fogImmune planes always use MeshBasicMaterial regardless of litMaterial",
+    "steps": [
+      "Step 1: Review the spec: PlaneSlot.fogImmune states 'When true, the plane uses meshBasicMaterial regardless of scene fog.'",
+      "Step 2: When both `fogImmune: true` and `litMaterial: true` are set on a slot, `fogImmune` takes precedence — the plane uses `MeshBasicMaterial`.",
+      "Step 3: Create a slot definition with both `fogImmune: true` and `litMaterial: true`.",
+      "Step 4: Verify validation passes (no conflict error — fogImmune simply overrides litMaterial at render time)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "SceneSetupConfig extended with optional lighting field in protocol-types",
+    "steps": [
+      "Step 1: Verify that `src/engine/protocol-types.ts` exports the `LightConfig` type (re-exported from geometries/types).",
+      "Step 2: Verify that the `SceneSetupConfig` interface in protocol-types.ts includes an optional field `lighting?: LightConfig | null`.",
+      "Step 3: The field follows the same pattern as the existing `fog?: FogConfig | null` field.",
+      "Step 4: When null or omitted, the scene has no lighting (uses MeshBasicMaterial everywhere, backward-compatible)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "SlotSetup extended with optional litMaterial field in protocol-types",
+    "steps": [
+      "Step 1: Verify that the `SlotSetup` interface in `src/engine/protocol-types.ts` includes an optional field `litMaterial?: boolean`.",
+      "Step 2: When true, the page-side renderer creates a `MeshStandardMaterial` for this slot instead of `MeshBasicMaterial`.",
+      "Step 3: When false or omitted, the existing `MeshBasicMaterial` behavior is preserved."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "geometry-library.js createSlotMesh uses MeshStandardMaterial when litMaterial is true",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js` and verify the `createSlotMesh()` function checks `slot.litMaterial`.",
+      "Step 2: When `slot.litMaterial` is true and `slot.fogImmune` is not true, the function creates a `THREE.MeshStandardMaterial` instead of `THREE.MeshBasicMaterial`.",
+      "Step 3: The MeshStandardMaterial should have `map: texture`, `transparent`, `alphaTest`, `side: THREE.FrontSide`, `fog`, and `opacity: 1.0` — the same base properties as the MeshBasicMaterial path.",
+      "Step 4: When `slot.litMaterial` is false or omitted, the function creates `THREE.MeshBasicMaterial` as before."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "geometry-library.js createSlotMesh falls back to MeshBasicMaterial when fogImmune overrides litMaterial",
+    "steps": [
+      "Step 1: Call `createSlotMesh` with a slot that has both `litMaterial: true` and `fogImmune: true`.",
+      "Step 2: Verify the created mesh's material is an instance of `THREE.MeshBasicMaterial` (not MeshStandardMaterial).",
+      "Step 3: This ensures fogImmune planes are never affected by scene lighting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "scene-renderer.js _applyLighting creates AmbientLight from config",
+    "steps": [
+      "Step 1: Verify `src/page/scene-renderer.js` has a `_applyLighting(lightingConfig)` method (analogous to existing `_applyFog(fogConfig)`).",
+      "Step 2: When `lightingConfig` has an `ambient` field, the method creates a `THREE.AmbientLight(color, intensity)` and adds it to `this.scene`.",
+      "Step 3: When `lightingConfig` is null/undefined, no lights are added.",
+      "Step 4: When `lightingConfig` is null/undefined after previously having lights, existing lights are removed from the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "scene-renderer.js _applyLighting creates DirectionalLight from config",
+    "steps": [
+      "Step 1: When `lightingConfig` has a `directional` field, `_applyLighting()` creates a `THREE.DirectionalLight(color, intensity)`.",
+      "Step 2: The directional light's position is set to the config's `position` values via `light.position.set(x, y, z)`.",
+      "Step 3: If the config has a `target` field, `light.target.position.set(tx, ty, tz)` is called and `light.target` is added to the scene.",
+      "Step 4: If no `target` field, the default target position is [0, 0, 0] (Three.js default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "scene-renderer.js renderComposite calls _applyLighting for each scene pass",
+    "steps": [
+      "Step 1: Read `src/page/scene-renderer.js` and verify the `renderComposite()` method (or equivalent render path) calls `_applyLighting()` for each render pass.",
+      "Step 2: The lighting config is retrieved from the scene registry entry (stored during `setupScene()`), following the same pattern as fog.",
+      "Step 3: When switching between scenes with different lighting configs, the previous scene's lights are removed and the new scene's lights are applied."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "setupScene stores lighting config in scene registry entry",
+    "steps": [
+      "Step 1: Read `src/page/scene-renderer.js` and verify the `setupScene()` method stores the `config.lighting` value in the scene registry entry.",
+      "Step 2: This follows the existing pattern where `config.fog` is stored as `fog: fogConfig` in the registry entry.",
+      "Step 3: The lighting config should be stored as `lighting: lightingConfig` in the PageSceneEntry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "_applyLighting removes previous lights before adding new ones",
+    "steps": [
+      "Step 1: The `_applyLighting()` method must remove any previously added light objects from `this.scene` before adding new ones.",
+      "Step 2: This prevents light accumulation when switching between scenes with different lighting configurations.",
+      "Step 3: The method should track added lights (e.g., via `this._lights` array or by traversing scene for Light instances) and remove them cleanly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Puppeteer integration: scene with ambient lighting renders brighter than unlit scene",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Create a scene with a single slot using `litMaterial: true`, a simple colored texture, and `lighting: { ambient: { color: '#ffffff', intensity: 1.0 } }`.",
+      "Step 3: Call `renderFrame()` and capture the canvas via `toDataURL()`.",
+      "Step 4: Create a second scene with the same slot using `litMaterial: true` but `lighting: null` (no lights).",
+      "Step 5: Render the second scene and capture the canvas.",
+      "Step 6: Verify the first scene (with ambient light) produces non-black pixel values, while the second scene (lit material but no lights) is darker or black.",
+      "Step 7: This confirms that MeshStandardMaterial responds to ambient lighting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Puppeteer integration: directional light creates visible brightness gradient",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Create a scene with a floor plane (rotated [-PI/2, 0, 0]) using `litMaterial: true`, a white texture, and `lighting: { directional: { color: '#ffffff', intensity: 1.0, position: [5, 10, 5] } }`.",
+      "Step 3: Call `renderFrame()` and capture the canvas.",
+      "Step 4: Verify the captured image is not uniform — the directional light should create a brightness variation across the floor plane based on the angle of incidence.",
+      "Step 5: Dispose the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Puppeteer integration: MeshBasicMaterial slot is unaffected by scene lights",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Create a scene with two slots: slot_a uses `litMaterial: true`, slot_b uses default (no litMaterial). Both have the same texture. Scene has `lighting: { ambient: { color: '#ffffff', intensity: 0.5 } }`.",
+      "Step 3: Render and capture the canvas.",
+      "Step 4: Verify slot_b (MeshBasicMaterial) renders at full texture brightness regardless of lighting.",
+      "Step 5: This confirms that MeshBasicMaterial planes are not affected by lights added to the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Puppeteer integration: fogImmune slot with litMaterial renders as MeshBasicMaterial",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Create a scene with a slot that has `litMaterial: true` and `fogImmune: true`. Scene has `lighting: { ambient: { color: '#ffffff', intensity: 0.3 } }`.",
+      "Step 3: Render and capture the canvas.",
+      "Step 4: Verify the slot renders at full brightness (MeshBasicMaterial behavior) — not dimmed by the low ambient intensity.",
+      "Step 5: This confirms fogImmune overrides litMaterial, keeping the plane on MeshBasicMaterial."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Geometry registration with lighting config succeeds and freezes lighting data",
+    "steps": [
+      "Step 1: Import `_resetRegistry`, `registerGeometry`, `getGeometry` from the registry.",
+      "Step 2: Reset the registry.",
+      "Step 3: Create a SceneGeometry with `lighting: { ambient: { color: '#303030', intensity: 0.3 }, directional: { color: '#ffffff', intensity: 0.8, position: [5, 10, 5] } }`.",
+      "Step 4: Register the geometry.",
+      "Step 5: Retrieve it via `getGeometry(name)`.",
+      "Step 6: Verify `geometry.lighting.ambient.color === '#303030'` and `geometry.lighting.directional.position` is `[5, 10, 5]`.",
+      "Step 7: Attempt to mutate `geometry.lighting.ambient.intensity = 99` — verify it throws TypeError (deep frozen).",
+      "Step 8: Attempt to mutate `geometry.lighting.directional.position[0] = 99` — verify it throws TypeError (deep frozen)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Lighting with only ambient (no directional) is valid",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { ambient: { color: '#ffffff', intensity: 0.5 } }` — no directional field.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Lighting with only directional (no ambient) is valid",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: 1.0, position: [0, 10, 0] } }` — no ambient field.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Directional light with explicit target position is valid",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: 1.0, position: [10, 10, 0], target: [0, 0, -15] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Lighting config with fog config together is valid",
+    "steps": [
+      "Step 1: Create a SceneGeometry with both `fog: { color: '#000000', near: 10, far: 40 }` and `lighting: { ambient: { color: '#404040', intensity: 0.4 } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — fog and lighting are independent atmospheric systems."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Directional light position at origin [0,0,0] is valid but produces no directional effect",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `lighting: { directional: { color: '#ffffff', intensity: 1.0, position: [0, 0, 0] } }`.",
+      "Step 2: Call `validateGeometryDefinition()` on it.",
+      "Step 3: Verify it returns an empty error array — origin position is technically valid even though it produces a degenerate light direction."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "createSlotMesh MeshStandardMaterial preserves existing material properties",
+    "steps": [
+      "Step 1: In geometry-library.js, when `litMaterial: true`, verify the MeshStandardMaterial is created with the same base properties as MeshBasicMaterial: `map: texture`, `color: 0xffffff` (or 0xff00ff fallback), `side: THREE.FrontSide`, `opacity: 1.0`.",
+      "Step 2: Verify `transparent` is set from `slot.transparent ?? false`.",
+      "Step 3: Verify `alphaTest` is set from `isTransparent ? 0.01 : 0`.",
+      "Step 4: Verify `fog` is set from `!(slot.fogImmune ?? false)`.",
+      "Step 5: Verify the mesh's `renderOrder`, `position`, `rotation`, and `name` are set identically to the MeshBasicMaterial path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "createSlotMesh MeshStandardMaterial has roughness and metalness defaults",
+    "steps": [
+      "Step 1: When `litMaterial: true`, verify the MeshStandardMaterial is created with `roughness: 1.0` (fully rough, no specular highlights).",
+      "Step 2: Verify `metalness: 0.0` (non-metallic, pure diffuse).",
+      "Step 3: These defaults produce a matte surface that shows lighting without distracting specular reflections — appropriate for 2D image planes in a 2.5D scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "disposeSceneGroup correctly disposes MeshStandardMaterial resources",
+    "steps": [
+      "Step 1: Verify that `disposeSceneGroup()` in geometry-library.js handles both MeshBasicMaterial and MeshStandardMaterial without errors.",
+      "Step 2: The existing disposal code (dispose geometry, dispose texture map, dispose material) works for both material types since both have `.map`, `.dispose()`, etc.",
+      "Step 3: Create a scene with a litMaterial slot, then call disposeSceneGroup. Verify no errors are thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Puppeteer integration: scene with both fog and lighting renders correctly",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Create a scene with a lit slot at z=-15, fog config `{ color: '#000000', near: 5, far: 30 }`, and lighting `{ ambient: { color: '#ffffff', intensity: 0.8 } }`.",
+      "Step 3: Render and capture the canvas.",
+      "Step 4: Verify the output is not all-black (ambient light illuminates the MeshStandardMaterial plane).",
+      "Step 5: The fog should still apply distance-based fading to the lit plane (MeshStandardMaterial supports fog by default).",
+      "Step 6: Dispose the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Puppeteer integration: switching scenes with different lighting configs",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Set up scene_a with `lighting: { ambient: { color: '#ff0000', intensity: 1.0 } }` and a lit slot.",
+      "Step 3: Render scene_a — verify the output has reddish ambient illumination.",
+      "Step 4: Set up scene_b with `lighting: { ambient: { color: '#0000ff', intensity: 1.0 } }` and a lit slot.",
+      "Step 5: Render scene_b — verify the output has bluish ambient illumination.",
+      "Step 6: Verify that scene_a's red ambient light does not leak into scene_b's render (lights are properly removed and reapplied per scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Puppeteer integration: scene without lighting config renders identically to pre-lighting behavior",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 200, height: 200 })`.",
+      "Step 2: Set up a scene with no `lighting` field (undefined/null), using standard MeshBasicMaterial slots.",
+      "Step 3: Render and capture the canvas as image_a.",
+      "Step 4: This should produce the exact same result as the pre-OBJ-081 engine — full brightness, no lighting calculations.",
+      "Step 5: Verify the scene contains no THREE.Light instances by checking scene children types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "LightConfig types are JSON-serializable (no functions, no class instances)",
+    "steps": [
+      "Step 1: Create a LightConfig object: `{ ambient: { color: '#ffffff', intensity: 0.5 }, directional: { color: '#ffe0c0', intensity: 0.8, position: [5, 10, 5] } }`.",
+      "Step 2: Verify `JSON.parse(JSON.stringify(config))` produces an identical object.",
+      "Step 3: This confirms the type is safe for passing through `page.evaluate()` across the Node/browser boundary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Protocol re-exports LightConfig and AmbientLightConfig and DirectionalLightConfig",
+    "steps": [
+      "Step 1: Verify `src/engine/protocol-types.ts` re-exports `LightConfig` from `../scenes/geometries/types.js`.",
+      "Step 2: Verify the re-export follows the existing pattern used for `FogConfig`.",
+      "Step 3: Downstream protocol consumers should be able to import `LightConfig` from protocol-types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Scene with litMaterial slots but no scene-level lighting produces dark/black output",
+    "steps": [
+      "Step 1: This is an important user-facing behavior to document: if slots are set to `litMaterial: true` but the scene has no `lighting` config, the MeshStandardMaterial planes will render very dark or black.",
+      "Step 2: In a Puppeteer test, set up a scene with `litMaterial: true` slots but `lighting: null`.",
+      "Step 3: Render and capture — verify the lit planes are very dark (Three.js MeshStandardMaterial without lights is black).",
+      "Step 4: This is expected behavior, not an error — it's the user's responsibility to pair litMaterial with lighting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "npm run build succeeds with new lighting types and page-side changes",
+    "steps": [
+      "Step 1: Run `npm run build` from the project root.",
+      "Step 2: Verify the build completes without TypeScript errors.",
+      "Step 3: Verify `dist/page/scene-renderer.js` is produced (includes the updated geometry-library.js with MeshStandardMaterial support).",
+      "Step 4: Verify `dist/page/scene-renderer.js` file size is > 500KB (Three.js included)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "_applyLighting is called during renderComposite with correct timing",
+    "steps": [
+      "Step 1: Read `src/page/scene-renderer.js` and verify that `_applyLighting()` is called at the same point in the render pipeline as `_applyFog()`.",
+      "Step 2: Both should be called before `renderer.render(scene, camera)` for each pass.",
+      "Step 3: The lighting config comes from the scene registry entry's `lighting` field, just as fog comes from the `fog` field.",
+      "Step 4: Verify the call follows the pattern: `this._applyLighting(entry.lighting)` where `entry` is the scene registry entry for the current pass."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Transition between lit scene and unlit scene handles light cleanup",
+    "steps": [
+      "Step 1: Set up scene_a with `lighting: { ambient: { color: '#ffffff', intensity: 0.8 } }` and lit slots.",
+      "Step 2: Set up scene_b with no lighting config and standard MeshBasicMaterial slots.",
+      "Step 3: Render scene_a (lights applied).",
+      "Step 4: Render scene_b (lights should be removed).",
+      "Step 5: After rendering scene_b, verify `this.scene` contains no THREE.AmbientLight or THREE.DirectionalLight objects.",
+      "Step 6: Render scene_a again — verify lights are re-applied correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "MeshStandardMaterial opacity animation works during transitions",
+    "steps": [
+      "Step 1: Verify that MeshStandardMaterial-based meshes respond correctly to opacity changes during transition rendering.",
+      "Step 2: The existing renderComposite code sets `child.material.opacity` and `child.material.transparent` for transitions.",
+      "Step 3: MeshStandardMaterial inherits from Material and supports the same opacity/transparent properties.",
+      "Step 4: Verify that setting opacity on a MeshStandardMaterial mesh (e.g., `mesh.material.opacity = 0.5; mesh.material.transparent = true`) does not throw errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "End-to-end: tunnel geometry with dramatic lighting renders atmospheric scene",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call `init({ width: 400, height: 225 })`.",
+      "Step 2: Set up a tunnel-like scene with 4 slots (floor, left_wall, right_wall, end_wall). Use `litMaterial: true` for floor and walls. Use `litMaterial: false` for end_wall (it's the distant terminus, keeps MeshBasicMaterial).",
+      "Step 3: Configure lighting: `{ ambient: { color: '#101020', intensity: 0.2 }, directional: { color: '#ffe8c0', intensity: 1.0, position: [0, 2, -30], target: [0, 0, -15] } }` — simulating a warm light at the end of a dark tunnel.",
+      "Step 4: Configure fog: `{ color: '#000000', near: 5, far: 35 }`.",
+      "Step 5: Render with camera at position [0, 0, 5] looking at [0, 0, -15].",
+      "Step 6: Capture the frame. Verify it's not all-black (the directional light illuminates the lit planes).",
+      "Step 7: Verify the end_wall (MeshBasicMaterial, fogImmune) is visible at full brightness as the 'light at the end of the tunnel'.",
+      "Step 8: Dispose all scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Very high intensity directional light does not cause errors",
+    "steps": [
+      "Step 1: Create a scene with `lighting: { directional: { color: '#ffffff', intensity: 10.0, position: [0, 10, 0] } }`.",
+      "Step 2: Set up a slot with `litMaterial: true`.",
+      "Step 3: Render the scene — verify no errors thrown.",
+      "Step 4: The output may be overexposed/clipped white, but no runtime errors should occur."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Zero intensity lights have no visible effect but do not error",
+    "steps": [
+      "Step 1: Create a scene with `lighting: { ambient: { color: '#ffffff', intensity: 0 }, directional: { color: '#ffffff', intensity: 0, position: [5, 5, 5] } }`.",
+      "Step 2: Set up a slot with `litMaterial: true`.",
+      "Step 3: Render the scene — verify no errors thrown.",
+      "Step 4: The lit material planes should render very dark (zero-intensity lights provide no illumination)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Existing renderComposite material state save/restore works with MeshStandardMaterial",
+    "steps": [
+      "Step 1: The existing renderComposite code saves and restores material.opacity and material.transparent per mesh during multi-pass transition rendering.",
+      "Step 2: Verify that this save/restore logic works for MeshStandardMaterial meshes — both MeshBasicMaterial and MeshStandardMaterial have these properties.",
+      "Step 3: After a multi-pass render with opacity < 1.0, verify the mesh's original opacity is correctly restored."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "No new external dependencies introduced by lighting system",
+    "steps": [
+      "Step 1: Verify that OBJ-081 does not add any new entries to `package.json` dependencies.",
+      "Step 2: Three.js already includes all required light classes (AmbientLight, DirectionalLight) — no additional packages needed.",
+      "Step 3: This satisfies C-01 (zero-license, minimal dependencies)."
+    ],
+    "passes": true
+  }
+]

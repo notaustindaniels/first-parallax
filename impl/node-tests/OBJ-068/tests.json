@@ -1,0 +1,803 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-068 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-068 node directory with objective_id 'OBJ-068', target 'transitions', camera_paths ['slow_push_forward', 'gentle_float', 'tunnel_push_forward'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4, keyframe_paths as an array of 3 PNG paths, quality='review', render_duration_seconds set to the actual rendered duration.",
+      "Step 3: The preset_snapshot for round 0 should capture: the transition types being tested (crossfade, dip_to_black, cut), the durations being tested (0.5s, 0.75s, 1.0s), and the geometry pairs used in the test scenes (e.g., stage->tunnel, tunnel->canyon, stage->stage).",
+      "Step 4: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 5: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all transition parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Construct a preset_snapshot object containing the current transition implementation parameters: crossfade opacity formula (A at 1.0, B at linear p), dip_to_black formula (1 - p_out for fade-out, p_in for fade-in), and cut behavior (instant switch).",
+      "Step 2: Include the opacity interpolation method (linear in V1, per OBJ-035 D13).",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references).",
+      "Step 5: Verify the snapshot captures enough detail to reconstruct baseline behavior for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Create test manifest with 2-scene crossfade transition (1.0s duration)",
+    "steps": [
+      "Step 1: Create a test manifest JSON with version '3.0', composition {width:1920, height:1080, fps:30}.",
+      "Step 2: Scene 1: geometry 'stage', camera 'slow_push_forward', duration 5.0, start_time 0.0, transition_in {type:'cut'}, transition_out {type:'crossfade', duration:1.0}. Include required stage slots (backdrop, floor, subject) with solid-color test images.",
+      "Step 3: Scene 2: geometry 'stage', camera 'gentle_float', duration 5.0, start_time 4.0, transition_in {type:'crossfade', duration:1.0}, transition_out {type:'cut'}. Include required stage slots with different solid-color test images.",
+      "Step 4: Verify the overlap window is [4.0, 5.0] — scene 2 starts at 4.0, scene 1 ends at 5.0.",
+      "Step 5: Verify the manifest passes validation against a ManifestRegistry containing 'stage' geometry and the required camera registrations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Create test manifest with 2-scene crossfade transition (0.5s duration)",
+    "steps": [
+      "Step 1: Create a test manifest with 2 scenes using stage geometry.",
+      "Step 2: Scene 1: duration 5.0, start_time 0.0, transition_out {type:'crossfade', duration:0.5}.",
+      "Step 3: Scene 2: duration 5.0, start_time 4.5, transition_in {type:'crossfade', duration:0.5}.",
+      "Step 4: Verify the overlap window is [4.5, 5.0] — a 0.5-second crossfade.",
+      "Step 5: Verify the manifest passes validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Create test manifest with 2-scene dip_to_black transition",
+    "steps": [
+      "Step 1: Create a test manifest with 2 scenes using stage geometry.",
+      "Step 2: Scene 1: duration 5.0, start_time 0.0, transition_out {type:'dip_to_black', duration:0.5}.",
+      "Step 3: Scene 2: duration 5.0, start_time 5.0, transition_in {type:'dip_to_black', duration:0.5}.",
+      "Step 4: Note there is no overlap — scene 2 starts exactly when scene 1 ends. Dip_to_black does not require overlap.",
+      "Step 5: Verify the manifest passes validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Create test manifest with 2-scene cut transition (instant switch)",
+    "steps": [
+      "Step 1: Create a test manifest with 2 scenes using stage geometry.",
+      "Step 2: Scene 1: duration 5.0, start_time 0.0, transition_out {type:'cut'}.",
+      "Step 3: Scene 2: duration 5.0, start_time 5.0, transition_in {type:'cut'}.",
+      "Step 4: Verify no overlap exists between scenes.",
+      "Step 5: Verify the manifest passes validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Create multi-scene test manifest with mixed transition types",
+    "steps": [
+      "Step 1: Create a 4-scene manifest mixing geometries and transitions: Scene A (stage, 4s), crossfade 1.0s to Scene B (tunnel, 4s), dip_to_black 0.5s to Scene C (canyon, 4s), cut to Scene D (stage, 4s).",
+      "Step 2: Set scene timing: A start=0, B start=3.0 (overlap with A), C start=7.0 (gap for dip_to_black), D start=11.0.",
+      "Step 3: Assign appropriate camera presets: slow_push_forward for stage, tunnel_push_forward for tunnel, slow_push_forward for canyon, gentle_float for stage.",
+      "Step 4: Include required plane slots for each geometry with distinct solid-color test images.",
+      "Step 5: Verify the manifest passes validation with a registry containing all 3 geometry types and all camera presets used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Generate solid-color test images for transition testing across multiple geometries",
+    "steps": [
+      "Step 1: Create solid-color test PNG images for stage geometry: backdrop (blue #0000FF), floor (gray #808080), subject (red #FF0000 on transparent). Save to test/fixtures/tuning/transitions/stage/.",
+      "Step 2: Create solid-color test PNG images for tunnel geometry: floor (brown #8B4513), ceiling (dark gray #404040), left_wall (green #008000), right_wall (green #008800), end_wall (purple #800080). Save to test/fixtures/tuning/transitions/tunnel/.",
+      "Step 3: Create solid-color test PNG images for canyon geometry slots. Save to test/fixtures/tuning/transitions/canyon/.",
+      "Step 4: Verify all image files exist and are valid PNGs.",
+      "Step 5: Verify images are at least 640x360 for draft-quality renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Create transition-specific review manifest combining all three transition types in one video",
+    "steps": [
+      "Step 1: Create a review manifest with 4 scenes: Scene 1 (stage, 3s) -> crossfade 1.0s -> Scene 2 (stage, 3s) -> dip_to_black 0.75s -> Scene 3 (stage, 3s) -> cut -> Scene 4 (stage, 3s).",
+      "Step 2: Use distinct, highly contrasting colors for each scene so transitions are visually obvious: Scene 1 with blue backdrop, Scene 2 with red backdrop, Scene 3 with green backdrop, Scene 4 with yellow backdrop.",
+      "Step 3: All scenes use slow_push_forward camera.",
+      "Step 4: Set timing so scenes connect properly: scene1 start=0, scene2 start=2.0 (1s overlap for crossfade), scene3 start=5.0 (no overlap, with brief gap for dip_to_black), scene4 start=8.0.",
+      "Step 5: Save manifest as test/fixtures/tuning/transitions/transitions-review-manifest.json.",
+      "Step 6: Verify the manifest passes validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "Render test clip for 2-scene crossfade (1.0s) using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Load or create the 2-scene crossfade manifest (test ID 3) with 1.0s crossfade.",
+      "Step 3: Set up registries with stage geometry and required camera presets.",
+      "Step 4: Call renderTestClip() with quality='draft', maxDuration=10, extractKeyframes=true, gpu=true (hardware rendering on macOS), outputPath pointing to test/fixtures/tuning/transitions/.",
+      "Step 5: Verify the result: orchestratorResult reports success, the MP4 exists at the output path.",
+      "Step 6: Verify totalFrames is approximately (5.0 + 5.0 - 1.0) * 24 = 216 frames (9 seconds at draft fps=24), accounting for the 1.0s overlap.",
+      "Step 7: Verify 3 keyframe PNGs are extracted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "integration",
+    "description": "Render test clip for 2-scene crossfade (0.5s) using renderTestClip()",
+    "steps": [
+      "Step 1: Load or create the 2-scene crossfade manifest (test ID 4) with 0.5s crossfade.",
+      "Step 2: Set up registries with stage geometry and required camera presets.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=10, extractKeyframes=true, gpu=true.",
+      "Step 4: Verify the render succeeds and the MP4 exists.",
+      "Step 5: Verify totalFrames is approximately (5.0 + 5.0 - 0.5) * 24 = 228 frames (9.5 seconds at 24fps).",
+      "Step 6: Verify 3 keyframe PNGs are extracted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "integration",
+    "description": "Render test clip for 2-scene dip_to_black transition",
+    "steps": [
+      "Step 1: Load or create the 2-scene dip_to_black manifest (test ID 5).",
+      "Step 2: Set up registries with stage geometry and required camera presets.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=10, extractKeyframes=true, gpu=true.",
+      "Step 4: Verify the render succeeds and the MP4 exists.",
+      "Step 5: Verify totalFrames is approximately 10 * 24 = 240 frames (10 seconds at 24fps, no overlap).",
+      "Step 6: Verify 3 keyframe PNGs are extracted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "Render test clip for 2-scene cut transition",
+    "steps": [
+      "Step 1: Load or create the 2-scene cut manifest (test ID 6).",
+      "Step 2: Set up registries with stage geometry and required camera presets.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=10, extractKeyframes=true, gpu=true.",
+      "Step 4: Verify the render succeeds and the MP4 exists.",
+      "Step 5: Verify totalFrames is approximately 10 * 24 = 240 frames.",
+      "Step 6: Verify 3 keyframe PNGs are extracted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "integration",
+    "description": "Render combined review video with all three transition types",
+    "steps": [
+      "Step 1: Load the multi-transition review manifest (test ID 9) with crossfade, dip_to_black, and cut transitions.",
+      "Step 2: Set up registries with all required geometries and camera presets.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=15, extractKeyframes=true, gpu=true.",
+      "Step 4: Verify the render succeeds and the MP4 exists.",
+      "Step 5: Verify totalFrames accounts for overlaps and gaps between scenes.",
+      "Step 6: Verify 3 keyframe PNGs are extracted.",
+      "Step 7: Store the output path in the tuning log as the round 0 render_path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "style",
+    "description": "Crossfade (1.0s): mid-transition frames show blended content from both scenes",
+    "steps": [
+      "Step 1: Render a 2-scene crossfade test with 1.0s duration. Scene 1 has a solid blue (#0000FF) backdrop, Scene 2 has a solid red (#FF0000) backdrop. Both use stage geometry.",
+      "Step 2: Extract a frame at the exact midpoint of the crossfade overlap window (50% progress).",
+      "Step 3: Sample pixel colors at the center of the frame. The color should be a blend of blue and red — approximately purple (#800080) or similar mixed color. The red channel should be significantly > 0 and the blue channel should be significantly > 0.",
+      "Step 4: This confirms the crossfade is rendering both scenes simultaneously with blended opacity, not just cutting between them."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "style",
+    "description": "Crossfade (1.0s): beginning of overlap shows scene A dominant",
+    "steps": [
+      "Step 1: Using the same 2-scene crossfade test (blue -> red), extract a frame at 10% progress through the crossfade overlap.",
+      "Step 2: Sample pixel colors at the center. The blue channel should be much higher than the red channel, because scene A (blue) is still near full opacity and scene B (red) is at low opacity (~0.1).",
+      "Step 3: Verify the frame is clearly dominated by the blue scene content.",
+      "Step 4: This confirms the crossfade starts correctly with the outgoing scene dominant."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "style",
+    "description": "Crossfade (1.0s): end of overlap shows scene B dominant",
+    "steps": [
+      "Step 1: Using the same 2-scene crossfade test (blue -> red), extract a frame at 90% progress through the crossfade overlap.",
+      "Step 2: Sample pixel colors at the center. The red channel should be much higher than the blue channel, because scene B (red) is near full opacity (~0.9) and scene A (blue) at opacity 1.0 is partially covered.",
+      "Step 3: Verify the frame is clearly dominated by the red scene content.",
+      "Step 4: This confirms the crossfade ends correctly with the incoming scene dominant."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "style",
+    "description": "Crossfade (0.5s): shorter crossfade still produces smooth blended transition",
+    "steps": [
+      "Step 1: Render a 2-scene crossfade test with 0.5s duration. Scene 1 has green (#00FF00) backdrop, Scene 2 has yellow (#FFFF00) backdrop.",
+      "Step 2: Extract a frame at the midpoint of the 0.5s crossfade overlap.",
+      "Step 3: Sample pixel colors at the center. Verify a blend of green and yellow is visible.",
+      "Step 4: Extract frames at 25% and 75% of the overlap to verify smooth progression.",
+      "Step 5: Verify no sudden jumps or artifacts — the transition should look gradual even at 0.5s duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "style",
+    "description": "Dip_to_black: fade-out produces progressively darker frames toward black",
+    "steps": [
+      "Step 1: Render a 2-scene dip_to_black test. Scene 1 (blue backdrop, 5s) has transition_out dip_to_black 0.5s. Scene 2 (red backdrop, 5s) has transition_in dip_to_black 0.5s.",
+      "Step 2: Extract 3 frames during the fade-out window of scene 1: at 10%, 50%, and 90% of the fade-out duration.",
+      "Step 3: Measure average brightness (luma) of each frame. Frame at 10% should be brightest (near full blue), 50% should be mid-brightness, 90% should be very dark (near black).",
+      "Step 4: Verify each successive frame is darker than the previous — monotonically decreasing brightness.",
+      "Step 5: Verify the darkest frame (90% progress) is close to pure black (average RGB values near 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Dip_to_black: fade-in produces progressively brighter frames from black",
+    "steps": [
+      "Step 1: Using the same 2-scene dip_to_black test, extract 3 frames during the fade-in window of scene 2: at 10%, 50%, and 90% of the fade-in duration.",
+      "Step 2: Measure average brightness of each frame. Frame at 10% should be very dark (near black), 50% should be mid-brightness, 90% should be bright (near full red).",
+      "Step 3: Verify each successive frame is brighter than the previous — monotonically increasing brightness.",
+      "Step 4: Verify the brightest frame (90% progress) shows the red scene content at near-full brightness."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Dip_to_black: gap between scenes renders pure black frames",
+    "steps": [
+      "Step 1: Create a manifest where Scene 1 ends at t=5.0 with dip_to_black 0.5s, and Scene 2 starts at t=5.5 with dip_to_black 0.5s. This creates a 0.5s gap of pure black between the fade-out and fade-in.",
+      "Step 2: Render the test clip.",
+      "Step 3: Extract a frame from the middle of the gap (approximately t=5.25s).",
+      "Step 4: Verify the gap frame is pure black (all RGB channels at or very near 0).",
+      "Step 5: This confirms the orchestrator's gap frame handling (D16) produces black frames during time gaps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Cut transition: instant switch with no blending between scenes",
+    "steps": [
+      "Step 1: Render a 2-scene cut test. Scene 1 (blue #0000FF backdrop, 3s) with transition_out cut. Scene 2 (red #FF0000 backdrop, 3s) with transition_in cut. Scene 2 starts at exactly t=3.0.",
+      "Step 2: Extract the last frame of scene 1 (just before t=3.0) and the first frame of scene 2 (at t=3.0).",
+      "Step 3: Verify the last frame of scene 1 is predominantly blue (no red blending).",
+      "Step 4: Verify the first frame of scene 2 is predominantly red (no blue blending).",
+      "Step 5: Verify there is an instant visual switch with no gradual transition between the two frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Crossfade between different geometries: stage -> tunnel produces smooth visual blend",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with Scene 1 using stage geometry (blue backdrop) and Scene 2 using tunnel geometry (green walls). Crossfade 1.0s.",
+      "Step 2: Render the test clip with quality='review', gpu=true.",
+      "Step 3: Extract frames at 25%, 50%, and 75% of the crossfade overlap.",
+      "Step 4: Verify the mid-transition frame shows visual content from both scenes — the stage backdrop colors and the tunnel wall colors should both be partially visible.",
+      "Step 5: Verify no rendering artifacts (z-fighting, flickering, or garbage pixels) at scene boundaries.",
+      "Step 6: Verify the transition looks visually smooth, not jarring or broken."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "style",
+    "description": "Crossfade between same geometry, different images: visually smooth color transition",
+    "steps": [
+      "Step 1: Create a 2-scene manifest both using stage geometry. Scene 1 has cold colors (blue backdrop, gray floor). Scene 2 has warm colors (orange backdrop, brown floor). Crossfade 1.0s.",
+      "Step 2: Render the test clip.",
+      "Step 3: Extract the midpoint frame of the crossfade.",
+      "Step 4: Verify the transition frame shows a blend of cold and warm tones — neither purely blue nor purely orange.",
+      "Step 5: Verify the blend appears smooth and natural, not like two images stacked with hard edges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "TC-10 validation: 0.5s crossfade masks compositing seams at scene boundaries",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade test with 0.5s duration. Use distinctly different content (different geometry, different colors) to maximize the potential for visible artifacts.",
+      "Step 2: Render at review quality (1280x720) for higher visual fidelity.",
+      "Step 3: Extract every frame during the 0.5s transition window (approximately 15 frames at 30fps).",
+      "Step 4: Inspect each frame for compositing artifacts: hard rectangular edges, z-fighting between planes from different scenes, partially rendered scenes, flash frames, or sudden pops.",
+      "Step 5: Verify that NO frame in the transition window shows visible compositing seams or artifacts.",
+      "Step 6: Verify the opacity progression across transition frames is monotonically smooth — no jumps or stutters.",
+      "Step 7: This directly validates TC-10: 'A 0.5-1.0 second crossfade between scenes is sufficient to mask any visible artifacts at scene boundaries.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "style",
+    "description": "TC-10 validation: 1.0s crossfade masks compositing seams at scene boundaries",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade test with 1.0s duration. Use maximally different content (e.g., stage vs tunnel geometry).",
+      "Step 2: Render at review quality.",
+      "Step 3: Extract every frame during the 1.0s transition window (approximately 30 frames at 30fps).",
+      "Step 4: Inspect each frame for compositing artifacts: hard edges, z-fighting, partially rendered scenes.",
+      "Step 5: Verify NO frame shows visible compositing seams.",
+      "Step 6: Verify opacity progression is smooth and gradual over the 30-frame window.",
+      "Step 7: This validates the upper end of TC-10's 0.5-1.0 second range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "style",
+    "description": "Crossfade with camera motion: both cameras interpolate correctly during overlap",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade test where Scene 1 uses slow_push_forward and Scene 2 uses gentle_float. Crossfade 1.0s.",
+      "Step 2: Render the test clip.",
+      "Step 3: Extract 5 frames evenly spaced across the crossfade window.",
+      "Step 4: Verify that during the crossfade, both scenes show camera motion appropriate to their respective presets — Scene 1 should still be pushing forward while fading out, and Scene 2 should be gently floating while fading in.",
+      "Step 5: Verify neither camera motion freezes or jumps during the transition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "style",
+    "description": "Dip_to_black (0.75s): smooth fade-out and fade-in with longer duration",
+    "steps": [
+      "Step 1: Create a 2-scene dip_to_black test with 0.75s duration for both fade-out and fade-in.",
+      "Step 2: Render the test clip.",
+      "Step 3: Extract frames at 25%, 50%, 75% of the fade-out, and 25%, 50%, 75% of the fade-in.",
+      "Step 4: Verify fade-out brightness decreases monotonically.",
+      "Step 5: Verify fade-in brightness increases monotonically.",
+      "Step 6: Verify no color banding, posterization, or sudden brightness jumps in the fade."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Crossfade with very short duration (0.25s): still renders without artifacts",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade test with 0.25s duration (only ~7-8 frames at 30fps).",
+      "Step 2: Render the test clip.",
+      "Step 3: Verify the render completes successfully without errors.",
+      "Step 4: Extract the transition frames and verify they show a blend (not a hard cut).",
+      "Step 5: Verify no artifacts even with very few transition frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Dip_to_black with very short duration (0.25s): still produces visible fade",
+    "steps": [
+      "Step 1: Create a 2-scene dip_to_black test with 0.25s fade-out and 0.25s fade-in.",
+      "Step 2: Render the test clip.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Extract frames during the fade windows and verify brightness progression exists (not a hard cut to/from black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Consecutive crossfades: Scene A -> crossfade -> Scene B -> crossfade -> Scene C",
+    "steps": [
+      "Step 1: Create a 3-scene manifest with crossfade between all adjacent scenes: A (3s) -> 1.0s crossfade -> B (3s) -> 1.0s crossfade -> C (3s).",
+      "Step 2: Set timing so overlaps don't conflict: A start=0, B start=2.0, C start=4.0.",
+      "Step 3: Use three distinct colors: A=blue, B=green, C=red.",
+      "Step 4: Render the test clip.",
+      "Step 5: Extract midpoint frames from both crossfade windows.",
+      "Step 6: Verify first crossfade shows blue+green blend, second shows green+red blend.",
+      "Step 7: Verify no frame shows content from all three scenes simultaneously (at most 2 scenes overlap at any time per OBJ-035 D14)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Mixed transitions: crossfade followed by dip_to_black in same composition",
+    "steps": [
+      "Step 1: Create a 3-scene manifest: A -> crossfade 1.0s -> B -> dip_to_black 0.5s -> C.",
+      "Step 2: Render the test clip.",
+      "Step 3: Verify the crossfade between A and B produces smooth blending.",
+      "Step 4: Verify the dip_to_black between B and C produces fade-to-black then fade-from-black.",
+      "Step 5: Verify each transition type renders correctly without interfering with the other."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Crossfade between scenes with different numbers of planes",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade where Scene 1 (stage) has 6 planes (all slots filled) and Scene 2 (stage) has only 3 required planes (backdrop, floor, subject).",
+      "Step 2: Render the test clip with 1.0s crossfade.",
+      "Step 3: Verify the crossfade renders without errors — missing optional planes in Scene 2 should not cause artifacts.",
+      "Step 4: Verify mid-transition frames show the extra planes from Scene 1 fading out while Scene 2's minimal planes fade in."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "style",
+    "description": "Crossfade opacity is linear (not eased) in V1 per OBJ-035 D13",
+    "steps": [
+      "Step 1: Render a 2-scene crossfade with 1.0s duration at review quality. Use pure white (#FFFFFF) backdrop for scene A and pure black (#000000) backdrop for scene B.",
+      "Step 2: Extract 10 evenly-spaced frames across the crossfade window.",
+      "Step 3: Measure average brightness (luma) of each frame.",
+      "Step 4: Plot brightness values against frame position. The brightness should decrease approximately linearly from white to black.",
+      "Step 5: Verify the curve is roughly linear, not ease-in-out or exponential. Per OBJ-035 D13: 'Transition progress values are NOT eased in V1 — linear opacity ramps.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Render transition review video with all camera preset combinations",
+    "steps": [
+      "Step 1: Create a comprehensive review manifest testing crossfade between different camera presets: slow_push_forward -> gentle_float -> slow_pull_back -> static.",
+      "Step 2: Each transition uses a 1.0s crossfade.",
+      "Step 3: Render at review quality with extractKeyframes=true.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify keyframes are extracted from the transition windows.",
+      "Step 6: This render will serve as material for Director Agent review."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Render debug observer video for transition validation",
+    "steps": [
+      "Step 1: Create a transition review manifest with a debug_observer camera that shows the scene from a third-person perspective.",
+      "Step 2: If debug_observer preset exists in src/camera/presets/, use it. Otherwise, use a camera positioned at [15, 10, 10] looking at [0, 0, -15] to provide a wide overhead view.",
+      "Step 3: Render the debug video showing the scene geometry during transitions.",
+      "Step 4: Verify the debug video renders successfully.",
+      "Step 5: The debug video helps identify plane visibility issues, edge reveals, and geometry overlap during transitions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Render combined review+debug stacked video for transition review",
+    "steps": [
+      "Step 1: After rendering both review and debug videos for transitions, use FFmpeg to stack them vertically (review on top, debug on bottom) into a combined video.",
+      "Step 2: Run FFmpeg with filter: -filter_complex '[0:v][1:v]vstack=inputs=2' to create the combined video.",
+      "Step 3: Verify the combined video exists and has approximately double the height of the individual videos.",
+      "Step 4: Save the combined video as transitions-combined.mp4 in test/fixtures/tuning/transitions/.",
+      "Step 5: This combined video is the primary artifact for Director Agent review per CLAUDE.md instructions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "style",
+    "description": "No edge reveals during crossfade transition between stage scenes",
+    "steps": [
+      "Step 1: Render a 2-scene stage crossfade with 1.0s duration and slow_push_forward camera for both scenes.",
+      "Step 2: Extract all frames during the transition window.",
+      "Step 3: For each frame, check the border pixels (top/bottom/left/right 10-pixel strips). These should contain scene content (plane colors), not the clear color (black background).",
+      "Step 4: Verify no plane edges are visible as rectangular boundaries within the frame.",
+      "Step 5: This validates that plane oversizing is sufficient to prevent edge reveals during transitions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "style",
+    "description": "No edge reveals during crossfade transition between tunnel and canyon geometries",
+    "steps": [
+      "Step 1: Render a crossfade between tunnel geometry and canyon geometry with 1.0s duration.",
+      "Step 2: Extract frames at 25%, 50%, 75% of the crossfade.",
+      "Step 3: Check border pixels of each frame for the clear color (black).",
+      "Step 4: Verify no plane edges from either geometry are visible during the transition.",
+      "Step 5: This tests cross-geometry transitions where plane layouts differ significantly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "style",
+    "description": "Dip_to_black transition provides clean visual separation between dissimilar scenes",
+    "steps": [
+      "Step 1: Render a dip_to_black transition between a stage scene and a tunnel scene with 0.5s fade-out and 0.5s fade-in.",
+      "Step 2: Extract the frame at the darkest point (between fade-out end and fade-in start).",
+      "Step 3: Verify the darkest frame is near-black, providing a clean visual break between the two different geometries.",
+      "Step 4: Verify the fade-out smoothly transitions the stage scene to black.",
+      "Step 5: Verify the fade-in smoothly reveals the tunnel scene from black.",
+      "Step 6: The dip_to_black should completely mask any geometry change — the viewer should never see both geometries simultaneously."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "style",
+    "description": "Overall transition quality assessment: all three types render at cinematic quality",
+    "steps": [
+      "Step 1: Render the comprehensive multi-transition review manifest (test ID 9) at proof quality (1920x1080).",
+      "Step 2: Watch or extract frames from each transition segment.",
+      "Step 3: Crossfade segment: verify smooth opacity blend, no flickering, no hard edges during blend.",
+      "Step 4: Dip_to_black segment: verify smooth fade to complete black and smooth fade from black, no color banding.",
+      "Step 5: Cut segment: verify clean instant switch with no flash frame, no partial render, no ghosting from previous scene.",
+      "Step 6: Verify all transitions look intentional and polished, not like rendering errors.",
+      "Step 7: Store this proof-quality render as the primary visual tuning artifact."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Crossfade opacity math matches OBJ-035 D13 specification",
+    "steps": [
+      "Step 1: For a crossfade between Scene A (start=0, duration=5) and Scene B (start=4, duration=5) with 1.0s crossfade, the overlap window is [4.0, 5.0].",
+      "Step 2: At timestamp 4.0 (overlap start): progress p = 0.0. Scene A opacity = 1.0, Scene B opacity = 0.0.",
+      "Step 3: At timestamp 4.5 (midpoint): progress p = 0.5. Scene A opacity = 1.0, Scene B opacity = 0.5.",
+      "Step 4: At timestamp 5.0 (overlap end): progress p = 1.0. Scene A opacity = 1.0, Scene B opacity = 1.0.",
+      "Step 5: Verify by rendering with white scene A and black scene B that measured brightness at midpoint is approximately 50% (since A is full brightness and B at 50% opacity paints over it).",
+      "Step 6: Note: per D13, A stays at 1.0 throughout — the 'crossfade' is actually over-paint compositing where B opacity increases from 0 to 1 on top of A."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Dip_to_black opacity math matches OBJ-035 D13 specification",
+    "steps": [
+      "Step 1: For dip_to_black fade-out of Scene A (start=0, duration=5) with transition_out duration 0.5s: fade-out window is [4.5, 5.0].",
+      "Step 2: At timestamp 4.5: p_out = 0.0, opacity = 1.0 (full brightness).",
+      "Step 3: At timestamp 4.75: p_out = 0.5, opacity = 0.5 (half brightness).",
+      "Step 4: At timestamp 5.0: p_out = 1.0, opacity = 0.0 (black).",
+      "Step 5: Verify by rendering with a bright scene that brightness decreases linearly during the fade-out window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Dip_to_black fade-in opacity math matches specification",
+    "steps": [
+      "Step 1: For dip_to_black fade-in of Scene B (start=5.0, duration=5) with transition_in duration 0.5s: fade-in window is [5.0, 5.5].",
+      "Step 2: At timestamp 5.0: p_in = 0.0, opacity = 0.0 (black).",
+      "Step 3: At timestamp 5.25: p_in = 0.5, opacity = 0.5 (half brightness).",
+      "Step 4: At timestamp 5.5: p_in = 1.0, opacity = 1.0 (full brightness).",
+      "Step 5: Verify by rendering that brightness increases linearly during the fade-in window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Transition rendering with different geometry pairs: stage -> canyon",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade manifest: stage -> canyon with 1.0s crossfade.",
+      "Step 2: Use appropriate camera presets for each geometry (slow_push_forward for both).",
+      "Step 3: Render at draft quality.",
+      "Step 4: Verify the render completes without errors — different geometries with different slot layouts should not cause conflicts during crossfade.",
+      "Step 5: Verify mid-transition frames show content from both geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Transition rendering with different geometry pairs: tunnel -> portal",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade manifest: tunnel -> portal with 1.0s crossfade.",
+      "Step 2: Use tunnel_push_forward for tunnel and slow_push_forward for portal.",
+      "Step 3: Render at draft quality.",
+      "Step 4: Verify the render completes without errors.",
+      "Step 5: Verify mid-transition frames are a visual blend of both geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Transition rendering with different geometry pairs: flyover -> diorama",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade manifest: flyover -> diorama with 1.0s crossfade.",
+      "Step 2: Use flyover_glide for flyover and slow_push_forward for diorama.",
+      "Step 3: Render at draft quality.",
+      "Step 4: Verify the render completes without errors.",
+      "Step 5: Verify mid-transition frames show blended content from both geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Transition rendering with different geometry pairs: panorama -> close_up",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade manifest: panorama -> close_up with 1.0s crossfade.",
+      "Step 2: Use gentle_float for both.",
+      "Step 3: Render at draft quality.",
+      "Step 4: Verify the render completes without errors.",
+      "Step 5: Verify mid-transition frames show blended content. This tests the extreme case of a very wide scene transitioning to a very focused scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "style",
+    "description": "Crossfade visual smoothness: no frame-level flicker or brightness oscillation",
+    "steps": [
+      "Step 1: Render a 2-scene crossfade (1.0s) with distinct colors at review quality.",
+      "Step 2: Extract all ~30 frames during the transition window.",
+      "Step 3: Compute average brightness (luma) for each frame.",
+      "Step 4: Verify brightness values change monotonically — no frame is significantly brighter or darker than its neighbors (no flicker).",
+      "Step 5: Compute frame-to-frame brightness deltas. Verify no delta exceeds 2x the average delta (no sudden jumps).",
+      "Step 6: This validates perceptual smoothness of the crossfade."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "style",
+    "description": "Dip_to_black visual smoothness: no brightness oscillation during fade",
+    "steps": [
+      "Step 1: Render a dip_to_black transition (0.5s fade-out, 0.5s fade-in) at review quality.",
+      "Step 2: Extract all frames during the fade-out window (~15 frames at 30fps).",
+      "Step 3: Compute average brightness for each frame.",
+      "Step 4: Verify brightness decreases monotonically through the fade-out.",
+      "Step 5: Extract all frames during the fade-in window (~15 frames).",
+      "Step 6: Verify brightness increases monotonically through the fade-in.",
+      "Step 7: Verify no brightness oscillation or flicker in either direction."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Crossfade at the very beginning of the composition (first scene fades in)",
+    "steps": [
+      "Step 1: Create a manifest where Scene 1 has transition_in {type:'dip_to_black', duration:0.5} (fade-in from black at start).",
+      "Step 2: Render the test clip.",
+      "Step 3: Verify the render succeeds — the first scene should fade in from black.",
+      "Step 4: Extract the very first frame. It should be near-black (opacity ~0).",
+      "Step 5: Extract a frame at 0.5s. It should be at full brightness.",
+      "Step 6: Note: per OBJ-016 validation, crossfade on the first scene without a preceding scene should produce a warning or be handled as dip_to_black."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Dip_to_black at the very end of the composition (last scene fades out)",
+    "steps": [
+      "Step 1: Create a manifest where the last scene has transition_out {type:'dip_to_black', duration:0.5}.",
+      "Step 2: Render the test clip.",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Extract the last few frames. The final frame should be near-black.",
+      "Step 5: Verify the fade-out looks smooth and intentional, ending the video by fading to black."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Crossfade with scene using fog: fog does not create visual artifacts during blend",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade where Scene 1 uses a geometry with fog (e.g., tunnel with fog {color:'#000000', near:10, far:40}) and Scene 2 uses a geometry without fog (e.g., stage).",
+      "Step 2: Render with 1.0s crossfade.",
+      "Step 3: Extract mid-transition frames.",
+      "Step 4: Verify the fog from Scene 1 does not create unexpected visual artifacts when blended with the non-fog Scene 2.",
+      "Step 5: The crossfade should look like a normal opacity blend — the fog fades away with Scene 1's opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Scene setup and teardown during transitions follows OBJ-035 D14 lazy setup/eager teardown",
+    "steps": [
+      "Step 1: Create a 3-scene manifest with crossfade transitions between scenes.",
+      "Step 2: Render the test clip with debug=true to capture console output.",
+      "Step 3: Verify that at most 2 scenes are set up simultaneously (active on the page) at any point during the render.",
+      "Step 4: Verify Scene 2 is set up before the crossfade overlap window starts (lazy setup).",
+      "Step 5: Verify Scene 1 is torn down after the crossfade overlap window ends (eager teardown).",
+      "Step 6: Verify Scene 3 is not set up until the second crossfade overlap window begins."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Transition frame count is deterministic: same manifest produces identical frame counts",
+    "steps": [
+      "Step 1: Create a 2-scene crossfade manifest with precise timing (1.0s crossfade).",
+      "Step 2: Render the manifest twice.",
+      "Step 3: Verify both renders produce identical totalFrames in their OrchestratorResult.",
+      "Step 4: This validates C-05 (deterministic output) specifically for transition scenarios."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Render all three transition review videos (review, debug, combined) for Director Agent review",
+    "steps": [
+      "Step 1: Render the transition review video using the comprehensive multi-transition manifest at review quality (1280x720). Save as transitions-review.mp4 in test/fixtures/tuning/transitions/.",
+      "Step 2: Render the debug video using a debug_observer camera showing the scene from a third-person perspective. Save as transitions-debug.mp4.",
+      "Step 3: Use FFmpeg to stack the review and debug videos vertically into transitions-combined.mp4.",
+      "Step 4: Verify all three video files exist and have valid H.264 encoding.",
+      "Step 5: Verify the combined video has approximately double the height of the individual videos.",
+      "Step 6: These three videos are the required artifacts for Director Agent review per CLAUDE.md: --video transitions-review.mp4 --video transitions-debug.mp4 --video transitions-combined.mp4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Visual Critique template includes transition-specific evaluation criteria",
+    "steps": [
+      "Step 1: Verify the Visual Critique template from OBJ-058 includes sections applicable to transition evaluation: Timestamped Observations, Edge Reveals, Motion Feel.",
+      "Step 2: For transition-specific reviews, the 'Overall Impression' should assess: crossfade smoothness, dip_to_black completeness, cut cleanliness.",
+      "Step 3: Verify the critique template can capture transition-specific observations like: 'At 00:04-00:05, the crossfade shows a brief flash of black between scenes' or 'The dip_to_black at 00:08 does not reach full black before the next scene begins.'",
+      "Step 4: Ensure the Priority Tweaks section can classify transition issues as P1 (e.g., rendering artifacts visible during transition) or P2 (e.g., crossfade could benefit from eased opacity curve in future version)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Tuning log records transition-specific convergence metrics",
+    "steps": [
+      "Step 1: After a Director review round, update tuning-log.json with the round's data.",
+      "Step 2: The director_critique field should contain the full Visual Critique markdown text.",
+      "Step 3: The priority_1_count should reflect the number of P1 issues specific to transitions (e.g., artifacts during blend, incomplete fade-to-black, flash frames).",
+      "Step 4: Validate the updated tuning-log.json against TuningLogSchema.",
+      "Step 5: Verify the log's status remains 'in_progress' until convergence criteria are met."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Convergence criteria for transitions: zero P1 issues across all transition types",
+    "steps": [
+      "Step 1: After the final tuning round, verify the most recent Director critique reports zero P1 issues for crossfade transitions.",
+      "Step 2: Verify zero P1 issues for dip_to_black transitions.",
+      "Step 3: Verify zero P1 issues for cut transitions.",
+      "Step 4: Verify the human has explicitly signed off on all transition types.",
+      "Step 5: Update meta.json with visual_status='tuned' and tuning_rounds set to the final count.",
+      "Step 6: Update tuning-log.json status to 'converged'.",
+      "Step 7: Verify convergence was achieved within <= 5 budget-counted rounds per TC-15."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Mark OBJ-068 as done with visual_status='tuned' after convergence",
+    "steps": [
+      "Step 1: After convergence (zero P1 issues, human sign-off), update the OBJ-068 meta.json visual_status from 'needs_tuning' to 'tuned'.",
+      "Step 2: Set tuning_rounds to the total number of budget-counted rounds (excluding rejected rounds and round 0).",
+      "Step 3: Verify the exec_status is updated to 'done'.",
+      "Step 4: Commit all changes with a descriptive message referencing OBJ-068 and the tuning outcome.",
+      "Step 5: Record the completion in the execution feed."
+    ],
+    "passes": true
+  }
+]

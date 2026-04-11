@@ -1,0 +1,1231 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "SKILL.md exists at the repository root",
+    "steps": [
+      "Step 1: Check that the file SKILL.md exists at the repository root directory.",
+      "Step 2: Verify it is a non-empty file with Markdown content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "docs/skill/geometry-reference.md exists",
+    "steps": [
+      "Step 1: Check that the file docs/skill/geometry-reference.md exists.",
+      "Step 2: Verify it is a non-empty Markdown file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "docs/skill/camera-reference.md exists",
+    "steps": [
+      "Step 1: Check that the file docs/skill/camera-reference.md exists.",
+      "Step 2: Verify it is a non-empty Markdown file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "docs/skill/prompt-templates.md exists",
+    "steps": [
+      "Step 1: Check that the file docs/skill/prompt-templates.md exists.",
+      "Step 2: Verify it is a non-empty Markdown file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "docs/skill/manifest-schema-reference.md exists",
+    "steps": [
+      "Step 1: Check that the file docs/skill/manifest-schema-reference.md exists.",
+      "Step 2: Verify it is a non-empty Markdown file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "docs/skill/patterns.md exists",
+    "steps": [
+      "Step 1: Check that the file docs/skill/patterns.md exists.",
+      "Step 2: Verify it is a non-empty Markdown file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "SKILL.md contains a purpose statement explaining depthkit and blind-authoring constraint",
+    "steps": [
+      "Step 1: Read SKILL.md and search for a section that explains what depthkit is.",
+      "Step 2: Verify the text mentions '2.5D' or '2.5D parallax' video generation.",
+      "Step 3: Verify the text mentions the blind-authoring constraint — that an LLM with no visual perception must be able to author valid manifests.",
+      "Step 4: Verify the text mentions that manifests are declarative JSON documents."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "SKILL.md contains a minimal quick-start manifest example using stage + slow_push_forward",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a 'quick start' or 'minimal' manifest example.",
+      "Step 2: Verify the example is a JSON code block containing a complete manifest.",
+      "Step 3: Verify the example uses 'geometry': 'stage'.",
+      "Step 4: Verify the example uses 'camera': 'slow_push_forward'.",
+      "Step 5: Verify the example's planes contain exactly the 3 required stage slots: 'backdrop', 'floor', 'subject'.",
+      "Step 6: Verify the example does NOT include optional slots (sky, midground, near_fg) — it is minimal."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "integration",
+    "description": "Quick-start example passes loadManifest() validation",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md (the minimal single-scene manifest).",
+      "Step 2: Import createRegistry from src/manifest/schema.ts and loadManifest from src/manifest/loader.ts.",
+      "Step 3: Create a registry and register the stage geometry (import stageGeometry from src/scenes/geometries/stage.ts) by converting it to a GeometryRegistration with name, slots (each with required and description), compatibleCameras, and defaultCamera.",
+      "Step 4: Register the slow_push_forward camera (import slowPushForward from src/camera/presets/push_pull.ts) by converting it to a CameraRegistration with name, compatibleGeometries, and supportsFovAnimation.",
+      "Step 5: Call loadManifest(parsedJson, registry).",
+      "Step 6: Verify the result has success: true with zero errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Quick-start example uses version 3.0",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md.",
+      "Step 2: Parse it as JSON.",
+      "Step 3: Verify the 'version' field is exactly '3.0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Quick-start example uses relative image paths in the correct form",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md.",
+      "Step 2: Parse it as JSON.",
+      "Step 3: Verify all plane src paths match the pattern ./images/<scene_id>_<slot_name>.png or similar relative path format.",
+      "Step 4: Verify no absolute paths are used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "SKILL.md contains a complete annotated production example with 3+ scenes and 2+ geometries",
+    "steps": [
+      "Step 1: Read SKILL.md and locate the complete/production annotated manifest example (distinct from the quick-start).",
+      "Step 2: Parse the JSON example.",
+      "Step 3: Verify it contains at least 3 scenes in the scenes array.",
+      "Step 4: Extract the set of unique geometry values across all scenes.",
+      "Step 5: Verify at least 2 different geometry types are used.",
+      "Step 6: Verify at least one scene has a transition_in or transition_out configured.",
+      "Step 7: Verify the composition includes an audio configuration (audio field with at least a src)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "Complete annotated example passes loadManifest() validation",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md.",
+      "Step 2: Import createRegistry from src/manifest/schema.ts and loadManifest from src/manifest/loader.ts.",
+      "Step 3: Create a registry.",
+      "Step 4: Register ALL geometries used in the example. For each geometry name in the example, create a GeometryRegistration. For 'stage', use stageGeometry data. For other geometries (e.g., tunnel, flyover), create registrations with slot names matching the plane keys used in those scenes in the example.",
+      "Step 5: Register ALL cameras used in the example as CameraRegistrations. Each camera's compatibleGeometries must include the geometries it's paired with in the example.",
+      "Step 6: Call loadManifest(parsedJson, registry).",
+      "Step 7: Verify the result has success: true.",
+      "Step 8: If warnings exist, verify none have severity 'error'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "SKILL.md contains a scene authoring workflow as a numbered checklist",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a section about scene authoring workflow.",
+      "Step 2: Verify it contains numbered steps (1, 2, 3, etc.).",
+      "Step 3: Verify the steps cover: geometry selection.",
+      "Step 4: Verify the steps cover: camera selection with compatibility check.",
+      "Step 5: Verify the steps cover: slot/plane assignment.",
+      "Step 6: Verify the steps cover: timing (duration and start_time).",
+      "Step 7: Verify the steps cover: transitions with adjacency rules.",
+      "Step 8: Verify the steps mention validation via depthkit validate."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "SKILL.md contains a geometry summary table listing all 8 geometries",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a geometry summary table.",
+      "Step 2: Verify the table contains a row for 'stage'.",
+      "Step 3: Verify the table contains a row for 'tunnel'.",
+      "Step 4: Verify the table contains a row for 'canyon'.",
+      "Step 5: Verify the table contains a row for 'flyover'.",
+      "Step 6: Verify the table contains a row for 'diorama'.",
+      "Step 7: Verify the table contains a row for 'portal'.",
+      "Step 8: Verify the table contains a row for 'panorama'.",
+      "Step 9: Verify the table contains a row for 'close_up'.",
+      "Step 10: Verify each row includes at minimum the geometry name, required slots or slot count, default camera, and 'when to use' guidance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "SKILL.md contains a camera summary table listing key camera presets",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a camera summary table.",
+      "Step 2: Verify the table contains 'slow_push_forward' with compatible geometries and when-to-use guidance.",
+      "Step 3: Verify the table contains 'slow_pull_back' with compatible geometries and when-to-use guidance.",
+      "Step 4: Verify the table contains 'static' with compatible geometries and when-to-use guidance.",
+      "Step 5: Verify the table contains 'gentle_float' with compatible geometries and when-to-use guidance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "SKILL.md contains inline transition reference with cut, crossfade, dip_to_black",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a transitions section.",
+      "Step 2: Verify 'cut' is documented as an instant transition.",
+      "Step 3: Verify 'crossfade' is documented as an opacity blend.",
+      "Step 4: Verify 'dip_to_black' is documented as fade out then fade in through black.",
+      "Step 5: Verify the section mentions adjacency rules: crossfade requires an adjacent scene to blend with.",
+      "Step 6: Verify the section mentions that dip_to_black and cut work on any scene (first, last, or middle).",
+      "Step 7: Verify the text warns that crossfade cannot be used as transition_in on the first scene or transition_out on the last scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "SKILL.md contains inline easing reference with all 6 easing names",
+    "steps": [
+      "Step 1: Read SKILL.md and locate an easing section.",
+      "Step 2: Verify 'linear' is listed with a plain-English description.",
+      "Step 3: Verify 'ease_in' is listed with a plain-English description.",
+      "Step 4: Verify 'ease_out' is listed with a plain-English description.",
+      "Step 5: Verify 'ease_in_out' is listed with a plain-English description.",
+      "Step 6: Verify 'ease_out_cubic' is listed with a plain-English description.",
+      "Step 7: Verify 'ease_in_out_cubic' is listed with a plain-English description.",
+      "Step 8: Verify no other easing names are listed (exactly these 6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "SKILL.md contains anti-patterns section with AP-07 (no text in parallax), AP-03 (no manual coords), and position_override warning",
+    "steps": [
+      "Step 1: Read SKILL.md and locate an anti-patterns section.",
+      "Step 2: Verify it warns against placing text content on scene planes (AP-07 from seed).",
+      "Step 3: Verify it warns against using raw XYZ coordinates as the primary authoring method (AP-03).",
+      "Step 4: Verify it mentions position_override as an 'escape hatch' for edge cases, not the primary way to author."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "SKILL.md contains CLI usage section with correct flag names matching OBJ-046",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a CLI usage section.",
+      "Step 2: Verify it shows a 'depthkit render' example invocation.",
+      "Step 3: Verify it shows a 'depthkit validate' example invocation.",
+      "Step 4: Verify it shows a 'depthkit preview' example invocation.",
+      "Step 5: Verify the render example uses '-W' (uppercase W) for width, not '-w'.",
+      "Step 6: Verify the render example uses '-H' (uppercase H) for height, not '-h'.",
+      "Step 7: Verify '-o' is shown for output path.",
+      "Step 8: Verify '-v' is shown for verbose mode."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "SKILL.md contains sub-file loading guide with explicit instructions",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a sub-file loading guide section.",
+      "Step 2: Verify it references docs/skill/geometry-reference.md for geometry selection.",
+      "Step 3: Verify it references docs/skill/camera-reference.md for camera selection.",
+      "Step 4: Verify it references docs/skill/prompt-templates.md for image generation.",
+      "Step 5: Verify it references docs/skill/manifest-schema-reference.md for schema details.",
+      "Step 6: Verify it references docs/skill/patterns.md for multi-scene patterns."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "SKILL.md specifies version 3.0 as the required manifest version",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Verify the document states that manifests must specify 'version': '3.0' (or equivalent phrasing).",
+      "Step 3: Verify the quick-start example has 'version': '3.0'.",
+      "Step 4: Verify the complete example has 'version': '3.0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "SKILL.md primary file is under 500 lines",
+    "steps": [
+      "Step 1: Count the total number of lines in SKILL.md.",
+      "Step 2: Verify the line count is under 500."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "SKILL.md contains audio synchronization guidance",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a section about audio synchronization.",
+      "Step 2: Verify it explains the relationship between start_time, duration, and audio.",
+      "Step 3: Verify it describes how to distribute scenes across audio duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Geometry reference contains a full section for 'stage' with all 6 slots",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the 'stage' geometry section.",
+      "Step 3: Verify it documents 3 required slots: 'backdrop', 'floor', 'subject'.",
+      "Step 4: Verify it documents 3 optional slots: 'sky', 'midground', 'near_fg'.",
+      "Step 5: Verify each slot has a description and image guidance.",
+      "Step 6: Verify the default camera is listed as 'slow_push_forward'.",
+      "Step 7: Verify compatible cameras are listed.",
+      "Step 8: Verify fog settings are documented as color '#000000', near 20, far 60.",
+      "Step 9: Verify transparency requirements are documented per slot (subject and near_fg require transparent backgrounds).",
+      "Step 10: Verify authoring tips are included."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Stage geometry slot names in geometry-reference.md match OBJ-018 exactly",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md and extract all slot names documented for the 'stage' geometry.",
+      "Step 2: Import stageGeometry from src/scenes/geometries/stage.ts.",
+      "Step 3: Extract the slot names from stageGeometry.slots (Object.keys).",
+      "Step 4: Verify the documented slot names are exactly: sky, backdrop, floor, midground, subject, near_fg.",
+      "Step 5: Verify the documented required slots match stageGeometry: backdrop (required: true), floor (required: true), subject (required: true).",
+      "Step 6: Verify the documented optional slots match: sky (required: false), midground (required: false), near_fg (required: false)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Stage compatible cameras in geometry-reference.md match OBJ-018 exactly",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md and extract the compatible cameras listed for the 'stage' geometry.",
+      "Step 2: Import stageGeometry from src/scenes/geometries/stage.ts.",
+      "Step 3: Verify the documented compatible cameras match stageGeometry.compatible_cameras exactly: static, slow_push_forward, slow_pull_back, lateral_track_left, lateral_track_right, gentle_float, dramatic_push, crane_up.",
+      "Step 4: Verify no extra cameras are listed and none are missing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Stage section documents which slots require transparent background images",
+    "steps": [
+      "Step 1: Read the 'stage' section in docs/skill/geometry-reference.md.",
+      "Step 2: Verify that 'subject' is documented as requiring transparent background images.",
+      "Step 3: Verify that 'near_fg' is documented as requiring transparent background images.",
+      "Step 4: Verify that 'backdrop', 'floor', 'sky', and 'midground' do NOT require transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Geometry reference contains stub sections for all non-stage geometries",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Verify there is a section for 'tunnel' with a status note like 'Details pending' and a brief description, required slot names, and default camera.",
+      "Step 3: Verify there is a section for 'canyon' with similar stub content.",
+      "Step 4: Verify there is a section for 'flyover' with similar stub content.",
+      "Step 5: Verify there is a section for 'diorama' with similar stub content.",
+      "Step 6: Verify there is a section for 'portal' with similar stub content.",
+      "Step 7: Verify there is a section for 'panorama' with similar stub content.",
+      "Step 8: Verify there is a section for 'close_up' with similar stub content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Each geometry stub includes heading, status note, description, and slot info",
+    "steps": [
+      "Step 1: Read the 'tunnel' stub section in docs/skill/geometry-reference.md.",
+      "Step 2: Verify it has a heading (### `tunnel` or similar).",
+      "Step 3: Verify it contains a status note indicating details are pending.",
+      "Step 4: Verify it contains a 1-2 sentence description.",
+      "Step 5: Verify it lists required slot names (floor, left_wall, right_wall, end_wall for tunnel).",
+      "Step 6: Verify it lists optional slot names or notes them.",
+      "Step 7: Verify it mentions a default camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Camera reference contains full sections for slow_push_forward and slow_pull_back",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the 'slow_push_forward' section.",
+      "Step 3: Verify it documents: motion description, feel, when to use.",
+      "Step 4: Verify it lists compatible geometries matching OBJ-027: stage, tunnel, canyon, flyover, diorama, portal, close_up.",
+      "Step 5: Verify it documents the 'speed' parameter with default 1.0.",
+      "Step 6: Verify it documents the 'easing' parameter with default 'ease_in_out'.",
+      "Step 7: Locate the 'slow_pull_back' section.",
+      "Step 8: Verify it documents motion description, feel, when to use, compatible geometries, and parameters.",
+      "Step 9: Verify both sections include usage notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Push/pull compatible geometries in camera-reference.md match OBJ-027 exactly",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md and extract compatible geometries for 'slow_push_forward'.",
+      "Step 2: Import slowPushForward from src/camera/presets/push_pull.ts.",
+      "Step 3: Verify documented compatible geometries match slowPushForward.compatibleGeometries exactly: stage, tunnel, canyon, flyover, diorama, portal, close_up (7 entries, excluding panorama).",
+      "Step 4: Repeat the same check for 'slow_pull_back' and slowPullBack.compatibleGeometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Camera reference contains sections for static and gentle_float",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate a section for 'static' camera preset.",
+      "Step 3: Verify it includes at minimum: motion description, when to use, and compatible geometries.",
+      "Step 4: Locate a section for 'gentle_float' camera preset.",
+      "Step 5: Verify it includes at minimum: motion description, when to use, and compatible geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Camera reference contains stub sections for all unimplemented presets",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Verify stub sections exist for: lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide, dramatic_push, crane_up, dolly_zoom.",
+      "Step 3: Verify each stub has a heading, status note ('Details pending'), and a 1-sentence motion description.",
+      "Step 4: Verify stubs are clearly marked as pending/not yet implemented."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Camera reference documents speed and easing parameters with defaults",
+    "steps": [
+      "Step 1: Read the 'slow_push_forward' full section in docs/skill/camera-reference.md.",
+      "Step 2: Verify 'speed' is documented with default value 1.0 and an effect description.",
+      "Step 3: Verify 'easing' is documented with default value 'ease_in_out' and an effect description.",
+      "Step 4: Verify the same parameters are documented for 'slow_pull_back'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Prompt templates contains sections for backgrounds, floor, subject, and near_fg",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md.",
+      "Step 2: Verify there is a section for background slot types (backdrop/sky/back_wall).",
+      "Step 3: Verify there is a section for 'floor' (ground surfaces).",
+      "Step 4: Verify there is a section for 'subject' (focal elements with transparency).",
+      "Step 5: Verify there is a section for 'near_fg' (foreground with transparency)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Each prompt template section includes purpose, template pattern, 3+ examples, and rules",
+    "steps": [
+      "Step 1: Read the 'subject' section in docs/skill/prompt-templates.md.",
+      "Step 2: Verify it includes a purpose statement explaining what subject images are for.",
+      "Step 3: Verify it includes a prompt template pattern.",
+      "Step 4: Verify it includes at least 3 example prompts.",
+      "Step 5: Verify it includes key rules for generating subject images.",
+      "Step 6: Repeat checks for the background section — purpose, pattern, 3+ examples, rules.",
+      "Step 7: Repeat checks for the floor section.",
+      "Step 8: Repeat checks for the near_fg section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Subject and near_fg prompt template sections instruct to prompt for transparent backgrounds",
+    "steps": [
+      "Step 1: Read the 'subject' section in docs/skill/prompt-templates.md.",
+      "Step 2: Verify it explicitly instructs to include 'transparent background' or equivalent in prompts.",
+      "Step 3: Read the 'near_fg' section.",
+      "Step 4: Verify it also instructs to prompt for transparent backgrounds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Schema reference documents all manifest fields from OBJ-004",
+    "steps": [
+      "Step 1: Read docs/skill/manifest-schema-reference.md.",
+      "Step 2: Verify it documents the 'version' field (literal '3.0').",
+      "Step 3: Verify it documents composition fields: width, height, fps, audio.",
+      "Step 4: Verify it documents audio fields: src, volume, duration.",
+      "Step 5: Verify it documents scene fields: id, duration, start_time, geometry, camera, camera_params, transition_in, transition_out, planes.",
+      "Step 6: Verify it documents PlaneRef fields: src, opacity, scale, position_override, rotation_override.",
+      "Step 7: Verify it documents the metadata field.",
+      "Step 8: Verify it documents camera_params fields: speed, easing, fov_start, fov_end."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Schema reference lists type, default, and constraints for each field",
+    "steps": [
+      "Step 1: Read docs/skill/manifest-schema-reference.md.",
+      "Step 2: Verify 'version' is documented as type string, literal '3.0'.",
+      "Step 3: Verify 'composition.fps' is documented as integer with range 1-120.",
+      "Step 4: Verify 'scenes[].duration' is documented as a positive number.",
+      "Step 5: Verify 'camera_params.easing' is documented as an enum of exactly 6 values: linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic.",
+      "Step 6: Verify 'PlaneRef.opacity' is documented with range 0-1 and default 1.0.",
+      "Step 7: Verify 'camera_params.speed' is documented with default 1.0 and must be > 0.",
+      "Step 8: Verify 'camera_params.fov_start' and 'fov_end' are documented as optional with range 10-120."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Schema reference includes error codes for invalid fields",
+    "steps": [
+      "Step 1: Read docs/skill/manifest-schema-reference.md.",
+      "Step 2: Verify it references error codes such as UNKNOWN_GEOMETRY, UNKNOWN_CAMERA, MISSING_REQUIRED_SLOT, UNKNOWN_SLOT, INCOMPATIBLE_CAMERA, or CROSSFADE_NO_ADJACENT.",
+      "Step 3: Verify at least 3 distinct error codes are mentioned with their triggering conditions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Schema reference documents position_override and rotation_override as escape hatches",
+    "steps": [
+      "Step 1: Read docs/skill/manifest-schema-reference.md.",
+      "Step 2: Find the documentation for position_override and rotation_override fields.",
+      "Step 3: Verify they are documented as [number, number, number] tuples.",
+      "Step 4: Verify there is a prominent warning that these are escape hatches for edge cases, not the primary authoring path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Patterns sub-file contains at least 3 multi-scene video patterns",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md.",
+      "Step 2: Count the distinct video patterns documented.",
+      "Step 3: Verify there are at least 3 patterns (e.g., 'Explainer Video', 'Social Media Clip', 'Ambient/Mood Video' or similar)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Each pattern specifies scene count, geometry+camera per scene, transitions, timing, and audio strategy",
+    "steps": [
+      "Step 1: Read the first pattern in docs/skill/patterns.md.",
+      "Step 2: Verify it specifies a recommended scene count.",
+      "Step 3: Verify it recommends a geometry and camera for each scene (or per scene type).",
+      "Step 4: Verify it includes transition recommendations.",
+      "Step 5: Verify it includes timing guidance.",
+      "Step 6: Verify it includes an audio strategy.",
+      "Step 7: Repeat checks for at least one other pattern."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "At least one pattern includes a complete JSON manifest example",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md.",
+      "Step 2: Search for a JSON code block containing a complete manifest (with version, composition, scenes).",
+      "Step 3: Verify the JSON is syntactically valid (can be parsed).",
+      "Step 4: Verify the manifest has version '3.0', a composition block, and a scenes array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "All manifest field names use snake_case matching OBJ-004 schema",
+    "steps": [
+      "Step 1: Read all SKILL.md files (SKILL.md and all docs/skill/*.md).",
+      "Step 2: Search for any usage of 'startTime' (camelCase) and verify it does NOT appear — should be 'start_time'.",
+      "Step 3: Search for 'transitionIn' or 'transitionOut' and verify they do NOT appear — should be 'transition_in' and 'transition_out'.",
+      "Step 4: Search for 'cameraParams' and verify it does NOT appear — should be 'camera_params'.",
+      "Step 5: Search for 'fovStart' or 'fovEnd' and verify they do NOT appear — should be 'fov_start' and 'fov_end'.",
+      "Step 6: Verify 'start_time', 'transition_in', 'transition_out', 'camera_params' are used in the documents."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "All geometry names are lowercase matching registered names",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: Search for geometry names in manifest examples and reference text.",
+      "Step 3: Verify 'stage' is used (not 'Stage').",
+      "Step 4: Verify 'tunnel' is used (not 'Tunnel').",
+      "Step 5: Verify all 8 geometry names appear in lowercase: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "All camera preset names match registered names exactly",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: Verify 'slow_push_forward' appears (not 'slowPushForward').",
+      "Step 3: Verify 'slow_pull_back' appears (not 'slowPullBack').",
+      "Step 4: Verify 'gentle_float' appears (not 'gentleFloat').",
+      "Step 5: Verify all camera names use snake_case format."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "All easing names match OBJ-004 enum exactly",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: Collect all easing names referenced in examples and reference sections.",
+      "Step 3: Verify they are a subset of: linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic.",
+      "Step 4: Verify no misspelled or non-existent easing names appear (e.g., no 'easeIn', no 'ease-in-out')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "All transition type names match OBJ-004 enum exactly",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: Collect all transition type names referenced in examples and reference text.",
+      "Step 3: Verify they are a subset of: cut, crossfade, dip_to_black.",
+      "Step 4: Verify no misspelled or non-existent transition names appear (e.g., no 'fade', no 'dissolve', no 'dipToBlack')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Vocabulary uses 'plane' not 'layer', 'scene geometry' not 'layout template'",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: Search for the word 'layer' used as a synonym for 'plane' (exclude 'HUD layer' which is correct vocabulary). Verify it does not appear in that context.",
+      "Step 3: Search for 'layout template' and verify it does not appear — should be 'scene geometry'.",
+      "Step 4: Search for 'z-level' and verify it does not appear — should be 'depth slot' or slot name.",
+      "Step 5: Verify the documents use 'plane' when referring to flat mesh elements in scenes.",
+      "Step 6: Verify the documents use 'scene geometry' or 'geometry' when referring to spatial arrangements."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Total combined size of all SKILL.md files is under 2000 lines / 60KB",
+    "steps": [
+      "Step 1: Count lines in SKILL.md.",
+      "Step 2: Count lines in each file under docs/skill/.",
+      "Step 3: Sum all line counts.",
+      "Step 4: Verify total is under 2000 lines.",
+      "Step 5: Sum all file sizes in bytes.",
+      "Step 6: Verify total is under 60KB (61440 bytes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "CLI flag names in SKILL.md match OBJ-046 specification exactly",
+    "steps": [
+      "Step 1: Read the CLI usage section of SKILL.md.",
+      "Step 2: Verify '-W' (uppercase) is used for width override, not '-w' (lowercase).",
+      "Step 3: Verify '-H' (uppercase) is used for height override, not '-h' (lowercase).",
+      "Step 4: Verify '-o' is used for output path.",
+      "Step 5: Verify '-v' is used for verbose.",
+      "Step 6: Verify '--gpu' is documented if referenced.",
+      "Step 7: Verify '--preset' is documented if referenced.",
+      "Step 8: Verify '--crf' is documented if referenced.",
+      "Step 9: Verify any mentioned flags match OBJ-046's exact naming: --ffmpeg-path, --chromium-path, --assets-dir, --fps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "SKILL.md addresses crossfade on first scene edge case",
+    "steps": [
+      "Step 1: Read SKILL.md transition section.",
+      "Step 2: Verify it explicitly states that crossfade cannot be used as transition_in on the first scene because there is no preceding scene to blend with.",
+      "Step 3: Verify it suggests using dip_to_black or cut for the first scene's entry instead."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "SKILL.md addresses incompatible camera-geometry pairs",
+    "steps": [
+      "Step 1: Read SKILL.md scene authoring workflow.",
+      "Step 2: Verify it warns to check camera-geometry compatibility before selecting.",
+      "Step 3: Verify either the workflow or the camera/geometry summary tables indicate which cameras work with which geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "SKILL.md addresses portrait (9:16) video alongside landscape (16:9)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Verify the composition section or an example mentions both landscape (1920x1080) and portrait (1080x1920) configurations.",
+      "Step 3: Verify there is guidance about geometry compatibility with portrait mode (e.g., geometries with preferred_aspect 'both')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "SKILL.md addresses audio duration vs scene duration mismatch",
+    "steps": [
+      "Step 1: Read the audio synchronization section of SKILL.md.",
+      "Step 2: Verify it notes that if audio duration differs from the sum of scene durations, the engine renders scene durations as specified and emits a warning.",
+      "Step 3: Verify it advises adjusting scene durations to match audio length."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "SKILL.md addresses missing optional slots",
+    "steps": [
+      "Step 1: Read SKILL.md or geometry-reference.md.",
+      "Step 2: Verify it explains that optional slots can be omitted from the planes object without error.",
+      "Step 3: The quick-start example itself demonstrates this (only 3 required slots, 3 optional omitted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "SKILL.md addresses plane slots that don't match geometry",
+    "steps": [
+      "Step 1: Read the scene authoring workflow in SKILL.md.",
+      "Step 2: Verify it warns that plane keys must match the geometry's defined slot names.",
+      "Step 3: Verify it mentions that unknown slot keys will produce a validation error (UNKNOWN_SLOT)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "SKILL.md warns about images without transparency for subject/near_fg slots",
+    "steps": [
+      "Step 1: Read SKILL.md or geometry-reference.md.",
+      "Step 2: Verify it warns that subject and near_fg slots require transparent background images.",
+      "Step 3: Verify the prompt-templates.md also reinforces this for subject and near_fg."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Complete annotated example uses relative image paths in correct form",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md.",
+      "Step 2: Parse it and iterate over all scenes' planes.",
+      "Step 3: Verify all src values use relative paths (starting with './').",
+      "Step 4: Verify the pattern resembles ./images/<scene_id>_<slot_name>.png.",
+      "Step 5: Verify the audio src (if present) uses a relative path like ./audio/narration.mp3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "SKILL.md contains a version indicator at the top",
+    "steps": [
+      "Step 1: Read the first 20 lines of SKILL.md.",
+      "Step 2: Verify there is a version indicator referencing v3.0 (e.g., 'Depthkit SKILL Reference — v3.0' or similar)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "SKILL.md manifest structure overview covers top-level shape",
+    "steps": [
+      "Step 1: Read SKILL.md and locate a manifest structure overview section.",
+      "Step 2: Verify it describes the top-level shape: version, composition, scenes.",
+      "Step 3: Verify it provides a field summary with types and defaults for the key fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "SKILL.md mentions HUD layers as not yet available in V1",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Verify there is a mention of HUD layers or text overlay as a planned/future feature not available in V1.",
+      "Step 3: This prevents LLMs from trying to use non-existent HUD layer functionality."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "SKILL.md addresses scenes out of time order",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Verify it notes that scenes should be ordered by start_time in the array.",
+      "Step 3: Verify it mentions that out-of-order scenes produce a SCENE_ORDER_MISMATCH warning but are still valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Geometry reference stage section fog settings match OBJ-018",
+    "steps": [
+      "Step 1: Read the stage section in docs/skill/geometry-reference.md.",
+      "Step 2: Verify documented fog color is '#000000'.",
+      "Step 3: Verify documented fog near is 20.",
+      "Step 4: Verify documented fog far is 60.",
+      "Step 5: Verify it mentions sky and near_fg are fog-immune."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Slot name cross-check: stage geometry slot names verified against source code",
+    "steps": [
+      "Step 1: Import stageGeometry from src/scenes/geometries/stage.ts.",
+      "Step 2: Get the slot names: Object.keys(stageGeometry.slots).",
+      "Step 3: Read docs/skill/geometry-reference.md and extract all slot names from the stage section tables.",
+      "Step 4: Verify the sets are identical: {sky, backdrop, floor, midground, subject, near_fg}.",
+      "Step 5: For each slot, verify the 'required' flag matches between the source code and the documentation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "Schema field cross-check: key fields in manifest-schema-reference.md match OBJ-004 Zod schemas",
+    "steps": [
+      "Step 1: Import ManifestSchema from src/manifest/schema.ts.",
+      "Step 2: Verify docs/skill/manifest-schema-reference.md documents 'version' as literal '3.0'.",
+      "Step 3: Verify it documents 'composition.fps' as integer with min 1 and max 120.",
+      "Step 4: Verify it documents 'scenes[].duration' as a positive number (> 0).",
+      "Step 5: Verify it documents 'camera_params.easing' as an enum of exactly 6 values matching the Zod schema.",
+      "Step 6: Verify it documents 'PlaneRef.opacity' as number 0-1 with default 1.0.",
+      "Step 7: Verify it documents 'PlaneRef.scale' as positive number with default 1.0.",
+      "Step 8: Verify it documents 'start_time' as nonnegative number (>= 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Quick-start example has correct scene structure fields",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md and parse it.",
+      "Step 2: Verify the scene has an 'id' field that is a non-empty string.",
+      "Step 3: Verify the scene has a 'duration' field that is a positive number.",
+      "Step 4: Verify the scene has a 'start_time' field that is a nonnegative number.",
+      "Step 5: Verify the scene has a 'geometry' field set to 'stage'.",
+      "Step 6: Verify the scene has a 'camera' field set to 'slow_push_forward'.",
+      "Step 7: Verify the scene has a 'planes' object with keys 'backdrop', 'floor', 'subject'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Quick-start example composition has valid width, height, fps",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md and parse it.",
+      "Step 2: Verify composition.width is a positive integer (e.g., 1920).",
+      "Step 3: Verify composition.height is a positive integer (e.g., 1080).",
+      "Step 4: Verify composition.fps is an integer between 1 and 120 (e.g., 30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Quick-start example remains valid when only image src paths are changed",
+    "steps": [
+      "Step 1: Extract the quick-start JSON example from SKILL.md.",
+      "Step 2: Parse it and change all plane src values to different valid paths (e.g., './images/my_bg.png', './images/my_floor.png', './images/my_subject.png').",
+      "Step 3: Create a registry with stage geometry and slow_push_forward camera registered.",
+      "Step 4: Call loadManifest() with the modified JSON.",
+      "Step 5: Verify the result is success: true with no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Complete example contains transitions between scenes",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md and parse it.",
+      "Step 2: Check that at least one scene has a 'transition_in' field.",
+      "Step 3: Check that at least one scene has a 'transition_out' field.",
+      "Step 4: Verify transition types used are from the valid set: cut, crossfade, dip_to_black.",
+      "Step 5: Verify transition durations are positive numbers where type is crossfade or dip_to_black."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Complete example does not use crossfade as transition_in on first scene",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md and parse it.",
+      "Step 2: Sort scenes by start_time to find the first scene.",
+      "Step 3: If the first scene has a transition_in, verify its type is NOT 'crossfade'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Complete example does not use crossfade as transition_out on last scene",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md and parse it.",
+      "Step 2: Sort scenes by start_time to find the last scene.",
+      "Step 3: If the last scene has a transition_out, verify its type is NOT 'crossfade'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Complete example scene IDs are unique",
+    "steps": [
+      "Step 1: Extract the complete annotated example JSON from SKILL.md and parse it.",
+      "Step 2: Collect all scene id values.",
+      "Step 3: Verify all IDs are unique (no duplicates).",
+      "Step 4: Verify all IDs match the pattern /^[a-zA-Z0-9_]+$/ (alphanumeric + underscore)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "SKILL.md quick-start example includes annotations explaining fields",
+    "steps": [
+      "Step 1: Read the area around the quick-start example in SKILL.md.",
+      "Step 2: Verify there are inline comments or surrounding text annotations explaining key fields (version, composition, geometry, camera, planes, src).",
+      "Step 3: Verify the annotations help an LLM understand what each field does."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "SKILL.md complete example includes annotations explaining fields",
+    "steps": [
+      "Step 1: Read the area around the complete annotated example in SKILL.md.",
+      "Step 2: Verify there are annotations (inline comments, surrounding text, or labeled callouts) explaining at least: geometry choice rationale, camera selection, transition usage, audio config, and timing decisions.",
+      "Step 3: Verify the example is described as 'production-quality' or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "SKILL.md addresses overlapping scene timings",
+    "steps": [
+      "Step 1: Read the transition section or audio/timing section in SKILL.md.",
+      "Step 2: Verify it explains that when two scenes overlap in time, both must have compatible transitions with durations >= the overlap.",
+      "Step 3: Verify it mentions that crossfade or dip_to_black are needed for overlapping scenes (not cut)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Geometry summary table in SKILL.md lists correct required slots for stage",
+    "steps": [
+      "Step 1: Read the geometry summary table in SKILL.md.",
+      "Step 2: Find the row for 'stage'.",
+      "Step 3: Verify it lists the required slots as backdrop, floor, subject (or equivalent summary).",
+      "Step 4: Verify the default camera is listed as slow_push_forward."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Camera summary table lists correct compatible geometries for slow_push_forward",
+    "steps": [
+      "Step 1: Read the camera summary table in SKILL.md.",
+      "Step 2: Find the row for 'slow_push_forward'.",
+      "Step 3: Verify it indicates compatible geometries (should include stage, tunnel, canyon, flyover, diorama, portal, close_up but NOT panorama)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Patterns sub-file manifest example is valid JSON",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md.",
+      "Step 2: Extract the JSON manifest example (at least one pattern should have one).",
+      "Step 3: Verify it parses as valid JSON without syntax errors.",
+      "Step 4: Verify it has version '3.0', a composition object, and a scenes array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "SKILL.md does not use deprecated terminology 'back_wall' for stage slots",
+    "steps": [
+      "Step 1: Read all SKILL.md files.",
+      "Step 2: In the context of stage geometry, verify 'back_wall' is NOT listed as a stage slot name.",
+      "Step 3: The stage geometry uses 'backdrop' not 'back_wall' — verify documentation reflects this.",
+      "Step 4: Note: 'back_wall' may appear in prompt-templates.md as a general slot type name, which is acceptable. It must not appear as a stage-specific slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Geometry reference stage section lists 'when to use' guidance",
+    "steps": [
+      "Step 1: Read the stage section in docs/skill/geometry-reference.md.",
+      "Step 2: Verify there is 'when to use' guidance explaining what kinds of scenes/topics suit the stage geometry.",
+      "Step 3: Verify the guidance is practical and helps an LLM decide when to select this geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Camera reference slow_push_forward section includes 'when to use' guidance",
+    "steps": [
+      "Step 1: Read the slow_push_forward section in docs/skill/camera-reference.md.",
+      "Step 2: Verify there is 'when to use' guidance.",
+      "Step 3: Verify it explains this is the default/defining 2.5D motion and good for most scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Prompt templates includes a midground section",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md.",
+      "Step 2: Check if there is a section for 'midground' slot type.",
+      "Step 3: If present, verify it has purpose, template, examples, and rules. The spec says 'at least' backdrop/sky/back_wall, floor, subject, and near_fg are required. Midground is mentioned in the spec as an environmental element type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "SKILL.md addresses start_time as required field",
+    "steps": [
+      "Step 1: Read SKILL.md or manifest-schema-reference.md.",
+      "Step 2: Verify start_time is documented as required (not optional).",
+      "Step 3: Verify it is documented as a nonnegative number.",
+      "Step 4: Verify the quick-start example includes start_time on its scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Complete example scenes have non-overlapping or properly transitioned timings",
+    "steps": [
+      "Step 1: Extract the complete example JSON from SKILL.md and parse it.",
+      "Step 2: Sort scenes by start_time.",
+      "Step 3: For each consecutive pair, compute overlap = max(0, (A.start_time + A.duration) - B.start_time).",
+      "Step 4: If any overlap > 0, verify A has a transition_out and B has a transition_in, both not 'cut', with duration >= overlap.",
+      "Step 5: This ensures the example would not produce SCENE_OVERLAP validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "SKILL.md geometry summary table includes 'when to use' for each geometry",
+    "steps": [
+      "Step 1: Read the geometry summary table in SKILL.md.",
+      "Step 2: Verify each of the 8 geometry rows includes 'when to use' guidance or a description of suitable content.",
+      "Step 3: Spot-check: stage row should mention general-purpose/subject-background scenarios.",
+      "Step 4: Spot-check: tunnel row should mention corridor/enclosed spaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "No examples use text content on parallax planes",
+    "steps": [
+      "Step 1: Read all JSON examples in SKILL.md, geometry-reference.md, camera-reference.md, and patterns.md.",
+      "Step 2: Verify none of the plane src values reference text-specific assets or describe text content in annotations.",
+      "Step 3: Verify the anti-patterns section warns against this."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "No examples use raw XYZ coordinates as primary method",
+    "steps": [
+      "Step 1: Read all JSON manifest examples across SKILL.md and sub-files.",
+      "Step 2: Verify that position_override and rotation_override are NOT used in the quick-start or complete examples.",
+      "Step 3: If position_override appears in any example, verify it is clearly documented as an escape hatch, not the primary approach."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "All example manifests have planes with src fields that are non-empty strings",
+    "steps": [
+      "Step 1: Extract all JSON manifest examples from SKILL.md and patterns.md.",
+      "Step 2: Parse each example.",
+      "Step 3: For every scene's planes, verify each PlaneRef has a 'src' field that is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Complete example has at least 5 scenes as specified",
+    "steps": [
+      "Step 1: Read the specification: AC-10 says 'at least 3 scenes' for the complete example. But the spec's Test Strategy section mentions a 5-scene complete example. The AC says 'at least 3 scenes, at least 2 different geometries'.",
+      "Step 2: Extract the complete annotated example from SKILL.md and parse it.",
+      "Step 3: Verify it has at least 3 scenes (per AC-10 minimum).",
+      "Step 4: Verify it uses at least 2 different geometry types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Audio section in SKILL.md explains audio configuration",
+    "steps": [
+      "Step 1: Read SKILL.md audio synchronization section.",
+      "Step 2: Verify it explains the composition.audio field with src property.",
+      "Step 3: Verify it mentions volume control.",
+      "Step 4: Verify it explains how scene durations relate to audio duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Comprehensive cross-consistency: complete example geometries use correct slot names",
+    "steps": [
+      "Step 1: Extract the complete annotated example from SKILL.md and parse it.",
+      "Step 2: For each scene using 'stage' geometry, verify plane keys are a subset of {sky, backdrop, floor, midground, subject, near_fg} and include all 3 required: backdrop, floor, subject.",
+      "Step 3: For each scene using another geometry (e.g., tunnel), verify plane keys match what is documented in geometry-reference.md for that geometry.",
+      "Step 4: For each scene, verify the camera is listed as compatible with the chosen geometry in the camera-reference.md or geometry-reference.md."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "SKILL.md mentions scene_id pattern constraint",
+    "steps": [
+      "Step 1: Read SKILL.md or manifest-schema-reference.md.",
+      "Step 2: Verify it documents that scene id must match the pattern /^[a-zA-Z0-9_]+$/ (alphanumeric and underscore only, no spaces).",
+      "Step 3: Verify example scene IDs in all manifests follow this pattern."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "SKILL.md lists all CLI commands: render, validate, preview",
+    "steps": [
+      "Step 1: Read the CLI usage section of SKILL.md.",
+      "Step 2: Verify 'depthkit render' is documented with its purpose (render manifest to MP4).",
+      "Step 3: Verify 'depthkit validate' is documented with its purpose (validate manifest without rendering).",
+      "Step 4: Verify 'depthkit preview' is documented with its purpose (preview in browser)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "SKILL.md handles the case where geometry names in examples don't include typos",
+    "steps": [
+      "Step 1: Extract all geometry names used in all JSON examples across all SKILL.md files.",
+      "Step 2: Verify every geometry name is one of the 8 valid names: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up.",
+      "Step 3: Verify no misspellings (e.g., 'closup', 'tunl', 'Stage')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "SKILL.md handles the case where camera names in examples don't include typos",
+    "steps": [
+      "Step 1: Extract all camera preset names used in all JSON examples across all SKILL.md files.",
+      "Step 2: Verify every camera name matches a documented preset: static, slow_push_forward, slow_pull_back, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide, dramatic_push, crane_up, dolly_zoom.",
+      "Step 3: Verify no misspellings or camelCase variants."
+    ],
+    "passes": true
+  }
+]

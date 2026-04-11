@@ -1,0 +1,1323 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: src/cli.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file src/cli.ts exists.",
+      "Step 2: Verify the file begins with a shebang line: #!/usr/bin/env node"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: src/cli/format.ts exists",
+    "steps": [
+      "Step 1: Verify that the file src/cli/format.ts exists.",
+      "Step 2: Verify it exports functions: formatRenderResult, formatValidationSuccess, formatValidationErrors, formatOrchestratorError, formatProgress, formatFileSize, formatDuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "File placement: src/cli/colors.ts exists with minimal color utilities",
+    "steps": [
+      "Step 1: Verify that the file src/cli/colors.ts exists.",
+      "Step 2: Verify it exports at least these color functions: red, green, yellow, cyan, bold, dim.",
+      "Step 3: Verify each function accepts a string and returns a string.",
+      "Step 4: Verify there is a mechanism to disable color output (e.g., a flag or parameter)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "File placement: src/cli/registry-init.ts exists",
+    "steps": [
+      "Step 1: Verify that the file src/cli/registry-init.ts exists.",
+      "Step 2: Verify it exports a function named initRegistries.",
+      "Step 3: Verify it exports a RegistryBundle interface (or type) with fields: manifestRegistry, geometryRegistry, cameraRegistry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "package.json bin field points to dist/cli.js",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify it has a 'bin' field with key 'depthkit' whose value is './dist/cli.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "createProgram() is exported from src/cli.ts and returns a Commander program",
+    "steps": [
+      "Step 1: Import createProgram from src/cli.ts (or its compiled equivalent).",
+      "Step 2: Call createProgram() and store the result.",
+      "Step 3: Verify the result is an instance of Commander's Command class.",
+      "Step 4: Verify the program name is 'depthkit'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "createProgram() enables exitOverride so it throws instead of calling process.exit (AC-30)",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Call program.parseAsync(['node', 'depthkit', '--help']) wrapped in a try/catch.",
+      "Step 3: Verify that a CommanderError is thrown (not process.exit called).",
+      "Step 4: Verify the CommanderError has an exitCode property equal to 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Program version is read from package.json (AC-07)",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Call program.parseAsync(['node', 'depthkit', '--version']) wrapped in a try/catch.",
+      "Step 3: Capture the output or the CommanderError message.",
+      "Step 4: Verify the version string matches the version field in package.json (currently '0.1.0')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Program has three commands: render, validate, preview (AC-06)",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Access program.commands and extract their names.",
+      "Step 3: Verify the commands include 'render', 'validate', and 'preview'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Render command accepts required positional argument <manifest>",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Find the 'render' command from program.commands.",
+      "Step 3: Verify it defines a required positional argument named 'manifest' (or equivalent).",
+      "Step 4: Attempt to parse ['node', 'depthkit', 'render'] with no manifest path — verify it throws a CommanderError with exitCode 1 or 2 (AC-04)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Render command accepts --output / -o option with default './output.mp4'",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Inspect the command's options and find --output.",
+      "Step 3: Verify its short flag is -o.",
+      "Step 4: Verify the default value is './output.mp4'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Render command accepts --width / -W (uppercase W, not -w) and --height / -H (uppercase H)",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has an option --width with short flag -W.",
+      "Step 3: Verify it has an option --height with short flag -H (uppercase to avoid -h conflict with --help).",
+      "Step 4: Verify -h still triggers help (Commander's built-in), not height."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Render command accepts --fps option",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has an option --fps.",
+      "Step 3: Verify it has no default value (value comes from the manifest)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Render command accepts --assets-dir / -a option",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has an option --assets-dir with short flag -a."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Render command accepts --gpu option with choices software/hardware/auto, default software",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has a --gpu option.",
+      "Step 3: Verify the default is 'software'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Render command accepts --preset option with H.264 presets, default medium",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has a --preset option with default 'medium'.",
+      "Step 3: Verify valid values include: ultrafast, superfast, veryfast, faster, fast, medium, slow, slower, veryslow."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Render command accepts --crf option with default 23",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has a --crf option with default 23."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Render command accepts --ffmpeg-path and --chromium-path options",
+    "steps": [
+      "Step 1: Call createProgram() and find the render command.",
+      "Step 2: Verify it has a --ffmpeg-path option.",
+      "Step 3: Verify it has a --chromium-path option."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Global options: --verbose / -v, --debug, --color / --no-color available on all commands",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Verify the program (or each command) accepts --verbose with short flag -v.",
+      "Step 3: Verify --debug is available.",
+      "Step 4: Verify --color and --no-color are available."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Validate command accepts required positional argument <manifest>",
+    "steps": [
+      "Step 1: Call createProgram() and find the 'validate' command.",
+      "Step 2: Verify it takes a required positional argument for the manifest path.",
+      "Step 3: Verify it has no command-specific options beyond global options."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Preview command accepts <manifest>, --port / -p with default 3000, and --open flag",
+    "steps": [
+      "Step 1: Call createProgram() and find the 'preview' command.",
+      "Step 2: Verify it takes a required positional argument for the manifest path.",
+      "Step 3: Verify it has --port / -p option with default 3000.",
+      "Step 4: Verify it has --open boolean flag with default false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "formatFileSize correctly formats bytes to human-readable strings",
+    "steps": [
+      "Step 1: Import formatFileSize from src/cli/format.ts.",
+      "Step 2: Verify formatFileSize(0) returns '0 B'.",
+      "Step 3: Verify formatFileSize(512) returns '512 B'.",
+      "Step 4: Verify formatFileSize(1024) returns '1.0 KB'.",
+      "Step 5: Verify formatFileSize(1536) returns '1.5 KB'.",
+      "Step 6: Verify formatFileSize(1048576) returns '1.0 MB'.",
+      "Step 7: Verify formatFileSize(13042688) returns '12.4 MB'.",
+      "Step 8: Verify formatFileSize(1073741824) returns '1.0 GB'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "formatDuration correctly formats milliseconds to human-readable strings",
+    "steps": [
+      "Step 1: Import formatDuration from src/cli/format.ts.",
+      "Step 2: Verify formatDuration(45) returns '45ms'.",
+      "Step 3: Verify formatDuration(1500) returns '1.5s'.",
+      "Step 4: Verify formatDuration(512000) returns '8m 32s'.",
+      "Step 5: Verify formatDuration(3600000) returns '1h 0m 0s'.",
+      "Step 6: Verify formatDuration(4365000) returns '1h 12m 45s'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "formatProgress returns a single-line string with spinner, bar, percentage, frame counter, and ETA (AC-24)",
+    "steps": [
+      "Step 1: Import formatProgress from src/cli/format.ts.",
+      "Step 2: Create a RenderProgress object: { frame: 864, totalFrames: 1800, ratio: 0.48, elapsedMs: 192000, estimatedRemainingMs: 211200, throughputFps: 4.5, activeSceneIds: ['scene_001'] }.",
+      "Step 3: Call formatProgress(progress, false) (no color).",
+      "Step 4: Verify the result contains '48%'.",
+      "Step 5: Verify the result contains '864/1800' or 'Frame 864/1800'.",
+      "Step 6: Verify the result contains an ETA (e.g., '3m' or 'remaining').",
+      "Step 7: Verify the result contains a spinner character (one of ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏).",
+      "Step 8: Verify the result contains a progress bar using block characters (e.g., █ and ░).",
+      "Step 9: Verify the result does not contain a newline character."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "formatProgress at 0% shows 'calculating...' for ETA",
+    "steps": [
+      "Step 1: Create a RenderProgress with frame: 0, totalFrames: 1800, ratio: 0.000556, elapsedMs: 100, estimatedRemainingMs: some large value, throughputFps: 0.",
+      "Step 2: Call formatProgress(progress, false).",
+      "Step 3: Verify the output contains 'calculating' (case insensitive) or similar indication that ETA is not yet available."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "formatProgress at 100% shows 0s remaining",
+    "steps": [
+      "Step 1: Create a RenderProgress with frame: 1799, totalFrames: 1800, ratio: 1.0, elapsedMs: 512000, estimatedRemainingMs: 0, throughputFps: 3.5, activeSceneIds: ['scene_005'].",
+      "Step 2: Call formatProgress(progress, false).",
+      "Step 3: Verify the output contains '100%'.",
+      "Step 4: Verify the output contains '0s' or indicates 0 remaining time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "formatRenderResult non-verbose produces compact summary (AC-11)",
+    "steps": [
+      "Step 1: Import formatRenderResult from src/cli/format.ts.",
+      "Step 2: Create an OrchestratorResult with: totalFrames: 1800, renderDurationMs: 512000, totalDurationMs: 530000, averageFrameMs: 284, videoDurationSeconds: 60, captureStats: { totalCaptures: 1800, averageCaptureMs: 100, strategy: 'viewport-png' }, encoderResult: { frameCount: 1800, ... }, audioResult: { ... }, rendererInfo: { initialized: true, webglVersion: 'WebGL 2.0', ... }, warnings: [].",
+      "Step 3: Call formatRenderResult(result, 13042688, false, false) (not verbose, no color).",
+      "Step 4: Verify output contains '1800 frames'.",
+      "Step 5: Verify output contains '8m 32s' (or similar formatted duration).",
+      "Step 6: Verify output contains '60.00s'.",
+      "Step 7: Verify output contains '1920' and '1080' (resolution).",
+      "Step 8: Verify output contains '30' (fps).",
+      "Step 9: Verify output contains '284ms' (avg frame).",
+      "Step 10: Verify output contains '12.4 MB' (file size)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "formatRenderResult verbose includes extended details (AC-12)",
+    "steps": [
+      "Step 1: Use the same OrchestratorResult as test 27, plus add rendererInfo with webglVersion: 'WebGL 2.0', renderer: 'SwiftShader'.",
+      "Step 2: Call formatRenderResult(result, 13042688, true, false) (verbose, no color).",
+      "Step 3: Verify output includes scene count or geometry types.",
+      "Step 4: Verify output includes capture strategy (e.g., 'viewport-png').",
+      "Step 5: Verify output includes encoding preset.",
+      "Step 6: Verify output includes CRF value.",
+      "Step 7: Verify output includes WebGL renderer info (e.g., 'SwiftShader').",
+      "Step 8: Verify output includes audio status.",
+      "Step 9: Verify output includes warnings count (e.g., 'Warnings: 0')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "formatRenderResult with no audio omits audio line in non-verbose, shows 'none' in verbose",
+    "steps": [
+      "Step 1: Create an OrchestratorResult where audioResult is null.",
+      "Step 2: Call formatRenderResult in non-verbose mode — verify output does not contain 'Audio:'.",
+      "Step 3: Call formatRenderResult in verbose mode — verify output contains 'Audio: none' or 'Audio: (none)'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "formatValidationSuccess with no warnings (AC-08)",
+    "steps": [
+      "Step 1: Import formatValidationSuccess from src/cli/format.ts.",
+      "Step 2: Create a Manifest object with 5 scenes, various geometries and cameras.",
+      "Step 3: Call formatValidationSuccess(manifest, [], false) (no warnings, no color).",
+      "Step 4: Verify output contains 'valid' (case insensitive).",
+      "Step 5: Verify output contains '5 scenes'.",
+      "Step 6: Verify output mentions the geometry types used.",
+      "Step 7: Verify output mentions the camera presets used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "formatValidationSuccess with warnings shows warning count and details (AC-10)",
+    "steps": [
+      "Step 1: Create warnings array with 2 ManifestError objects: one with code 'SCENE_ORDER_MISMATCH' and one with code 'UNSUPPORTED_FEATURE'.",
+      "Step 2: Call formatValidationSuccess(manifest, warnings, false).",
+      "Step 3: Verify output contains 'valid' and mentions '2 warning'.",
+      "Step 4: Verify output includes the text of each warning.",
+      "Step 5: Verify each warning line uses a warning indicator (e.g., '⚠')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "formatValidationErrors formats multiple errors with codes and paths (AC-09)",
+    "steps": [
+      "Step 1: Import formatValidationErrors from src/cli/format.ts.",
+      "Step 2: Create 3 ManifestError objects with different paths, messages, and codes: e.g., { path: 'scenes[0].geometry', message: 'Unknown geometry \"tunl\"...', code: 'UNKNOWN_GEOMETRY', severity: 'error' }.",
+      "Step 3: Call formatValidationErrors(errors, false) (no color).",
+      "Step 4: Verify output contains 'validation failed' and '3 error'.",
+      "Step 5: Verify each error's path is listed (e.g., 'scenes[0].geometry').",
+      "Step 6: Verify each error's message is included.",
+      "Step 7: Verify each error's code is included (e.g., 'UNKNOWN_GEOMETRY')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "formatOrchestratorError for MANIFEST_INVALID includes validation errors (AC-14)",
+    "steps": [
+      "Step 1: Import formatOrchestratorError from src/cli/format.ts and OrchestratorError from src/engine/orchestrator.ts.",
+      "Step 2: Create an OrchestratorError with code 'MANIFEST_INVALID', message 'Manifest validation failed', and validationErrors containing 2 ManifestError objects.",
+      "Step 3: Call formatOrchestratorError(error, false, false) (non-verbose, no color).",
+      "Step 4: Verify output lists each validation error with its path and message.",
+      "Step 5: Verify output contains 'MANIFEST_INVALID' or the error code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "formatOrchestratorError for non-validation error in verbose mode includes cause chain (AC-15)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'ENCODE_FAILED', a cause Error('FFmpeg exited with code 1'), and frame: 450.",
+      "Step 2: Call formatOrchestratorError(error, true, false) (verbose, no color).",
+      "Step 3: Verify output contains 'ENCODE_FAILED'.",
+      "Step 4: Verify output mentions frame 450.",
+      "Step 5: Verify output includes the cause message 'FFmpeg exited with code 1'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Color functions produce ANSI escape codes when enabled, plain text when disabled",
+    "steps": [
+      "Step 1: Import red, green, yellow from src/cli/colors.ts.",
+      "Step 2: Call red('error') with color enabled — verify result contains '\\x1b[' (ANSI escape).",
+      "Step 3: Call green('success') with color enabled — verify result contains ANSI escape code for green.",
+      "Step 4: Verify that all format functions (formatRenderResult, etc.) with color: false produce strings that do NOT contain '\\x1b[' (AC-23)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "initRegistries returns a populated RegistryBundle (AC-27)",
+    "steps": [
+      "Step 1: Import initRegistries from src/cli/registry-init.ts.",
+      "Step 2: Call initRegistries() and store the result.",
+      "Step 3: Verify result has a manifestRegistry property with geometries and cameras Maps.",
+      "Step 4: Verify result.manifestRegistry.geometries.size > 0 (at least the stage geometry from OBJ-018).",
+      "Step 5: Verify result.geometryRegistry is a non-empty object (at least one geometry).",
+      "Step 6: Verify result.cameraRegistry is a non-empty object (at least one camera preset)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "initRegistries correctly converts SceneGeometry to GeometryRegistration",
+    "steps": [
+      "Step 1: Call initRegistries() and get the bundle.",
+      "Step 2: Pick a known geometry (e.g., 'stage') from manifestRegistry.geometries.",
+      "Step 3: Verify the GeometryRegistration has the correct 'name' field.",
+      "Step 4: Verify 'slots' contains PlaneSlotDef objects with only 'required' and 'description' fields (no position, rotation, or size).",
+      "Step 5: Verify 'compatibleCameras' is an array of camera name strings.",
+      "Step 6: Verify 'defaultCamera' is a string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "initRegistries correctly converts CameraPathPreset to CameraRegistration",
+    "steps": [
+      "Step 1: Call initRegistries() and get the bundle.",
+      "Step 2: Pick a known camera from manifestRegistry.cameras.",
+      "Step 3: Verify the CameraRegistration has the correct 'name' field.",
+      "Step 4: Verify 'compatibleGeometries' is an array of geometry name strings.",
+      "Step 5: Verify 'supportsFovAnimation' is a boolean (true when the preset's fovRange[0] !== fovRange[1])."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "initRegistries is idempotent — calling twice returns equivalent registries",
+    "steps": [
+      "Step 1: Call initRegistries() twice.",
+      "Step 2: Verify both results have the same geometry names.",
+      "Step 3: Verify both results have the same camera names.",
+      "Step 4: Verify the ManifestRegistry geometries maps have the same size."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "CLI argument validation: --width 0 produces error and exit code 1 (AC-16)",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Create a temp manifest file with valid JSON content.",
+      "Step 3: Parse ['node', 'depthkit', 'render', 'manifest.json', '-W', '0'] wrapped in try/catch.",
+      "Step 4: Verify the error or stderr output contains 'Width must be a positive integer' (or similar).",
+      "Step 5: Verify the exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "CLI argument validation: --width -1 produces error and exit code 1",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '-W', '-1'] via createProgram().",
+      "Step 2: Verify error message mentions width must be positive.",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "CLI argument validation: --fps 0 produces error (AC-16)",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '--fps', '0'].",
+      "Step 2: Verify error message mentions FPS must be between 1 and 120.",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "CLI argument validation: --fps 200 produces error",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '--fps', '200'].",
+      "Step 2: Verify error message mentions FPS must be between 1 and 120.",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "CLI argument validation: --crf -1 and --crf 52 produce errors (AC-16)",
+    "steps": [
+      "Step 1: Parse with '--crf', '-1'. Verify error mentions CRF must be between 0 and 51.",
+      "Step 2: Parse with '--crf', '52'. Verify same error about CRF range.",
+      "Step 3: Verify exit code is 1 in both cases."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "CLI argument validation: --gpu invalid produces error (AC-16)",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '--gpu', 'banana'].",
+      "Step 2: Verify error message mentions valid GPU modes: software, hardware, auto.",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "CLI argument validation: --preset invalid produces error",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '--preset', 'invalid'].",
+      "Step 2: Verify error message lists valid encoding presets.",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Non-existent manifest path produces 'Manifest file not found' error (AC-17)",
+    "steps": [
+      "Step 1: Call the render command action (via createProgram().parseAsync) with a path to a file that does not exist, e.g., '/tmp/nonexistent_abc123.json'.",
+      "Step 2: Verify the error message contains 'not found' and the file path.",
+      "Step 3: Verify the exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "GPU mode mapping: 'software' maps to gpu: false, 'hardware' to gpu: true, 'auto' to gpu: false (D4)",
+    "steps": [
+      "Step 1: Verify the CLI's internal mapping: when --gpu is 'software', the OrchestratorConfig.gpu field is set to false.",
+      "Step 2: Verify when --gpu is 'hardware', gpu is set to true.",
+      "Step 3: Verify when --gpu is 'auto', gpu is set to false (V1 simplification)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Resolution/FPS overrides applied post-validation (D2, AC-03)",
+    "steps": [
+      "Step 1: Create a valid manifest JSON file with composition width: 1920, height: 1080, fps: 30.",
+      "Step 2: Invoke the render command logic with overrides -W 1080 -H 1920 --fps 24.",
+      "Step 3: Verify the manifest object passed to the Orchestrator has composition.width=1080, composition.height=1920, composition.fps=24.",
+      "Step 4: Verify the original manifest file on disk is unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Partial overrides: -W without -H overrides only width",
+    "steps": [
+      "Step 1: Create a manifest with width: 1920, height: 1080.",
+      "Step 2: Invoke render with only -W 1280 (no -H).",
+      "Step 3: Verify manifest passed to Orchestrator has width=1280, height=1080 (from manifest)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Assets dir defaults to manifest's parent directory (D9, AC-25)",
+    "steps": [
+      "Step 1: Create a manifest file at /tmp/claude/project/video1/manifest.json (or equivalent test path).",
+      "Step 2: Invoke the render command without --assets-dir.",
+      "Step 3: Verify the assetsDir passed to the Orchestrator is the manifest's parent directory (/tmp/claude/project/video1/)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Assets dir respects --assets-dir flag (AC-26)",
+    "steps": [
+      "Step 1: Invoke the render command with --assets-dir /custom/path.",
+      "Step 2: Verify the assetsDir in OrchestratorConfig is '/custom/path'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Debug mode implies verbose (AC-29, D5 spec note)",
+    "steps": [
+      "Step 1: Invoke createProgram() and parse ['node', 'depthkit', 'render', 'manifest.json', '--debug'].",
+      "Step 2: Verify that both debug and verbose flags resolve to true in the command's options.",
+      "Step 3: Verify the OrchestratorConfig.debug is set to true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Render command passes correct OrchestratorConfig options (AC-05)",
+    "steps": [
+      "Step 1: Mock or spy on the Orchestrator constructor.",
+      "Step 2: Invoke render with: manifest.json --gpu hardware --preset slow --crf 18 --ffmpeg-path /usr/bin/ffmpeg --chromium-path /usr/bin/chromium.",
+      "Step 3: Verify OrchestratorConfig received: gpu: true, encodingPreset: 'slow', crf: 18, ffmpegPath: '/usr/bin/ffmpeg', chromiumPath: '/usr/bin/chromium'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Validate command with valid manifest prints success and exits 0 (AC-08)",
+    "steps": [
+      "Step 1: Create a valid manifest JSON file with scenes referencing registered geometries and cameras.",
+      "Step 2: Call initRegistries() to populate registries.",
+      "Step 3: Run the validate command with the manifest path.",
+      "Step 4: Verify stdout output contains 'valid' (case insensitive) and scene count.",
+      "Step 5: Verify the exit code is 0.",
+      "Step 6: Verify no browser or FFmpeg process was launched (validate is fast, no rendering)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Validate command with invalid manifest prints errors to stderr and exits 1 (AC-09)",
+    "steps": [
+      "Step 1: Create a manifest JSON with invalid geometry name 'tunl' and missing required slots.",
+      "Step 2: Run the validate command.",
+      "Step 3: Verify stderr output lists all validation errors.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Validate command with warnings prints success + warnings, exits 0 (AC-10)",
+    "steps": [
+      "Step 1: Create a valid manifest that triggers warnings (e.g., scenes not in start_time order).",
+      "Step 2: Run the validate command.",
+      "Step 3: Verify stdout contains both the success summary and the warnings.",
+      "Step 4: Verify exit code is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Preview command stub: prints informational message when preview module unavailable (AC-18)",
+    "steps": [
+      "Step 1: Ensure no preview server module exists at the dynamic import path (../preview/server.js or equivalent).",
+      "Step 2: Create a valid manifest file.",
+      "Step 3: Run the preview command with the manifest.",
+      "Step 4: Verify the output contains 'not yet implemented' or similar informational message.",
+      "Step 5: Verify the exit code is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Preview command with invalid manifest prints validation errors and exits 1 (AC-19)",
+    "steps": [
+      "Step 1: Create an invalid manifest file.",
+      "Step 2: Run the preview command with the invalid manifest.",
+      "Step 3: Verify validation errors are printed to stderr.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Progress output goes to stderr, not stdout (D5)",
+    "steps": [
+      "Step 1: During a render, verify that the progress bar / progress updates are written to stderr.",
+      "Step 2: Verify stdout receives only the final summary (capture stdout and stderr separately).",
+      "Step 3: This can be verified by checking that the onProgress callback writes to process.stderr, or by inspecting the render command handler logic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Progress suppressed when stderr is not a TTY (D5, AC-13)",
+    "steps": [
+      "Step 1: Mock or override process.stderr.isTTY to return false.",
+      "Step 2: Run a render.",
+      "Step 3: Verify no progress bar output is written to stderr (no carriage-return lines, no spinner characters)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Exit codes: success=0, failure=1, usage error=2 (D6)",
+    "steps": [
+      "Step 1: Verify that a successful validate command produces exit code 0.",
+      "Step 2: Verify that a render with an invalid manifest produces exit code 1.",
+      "Step 3: Verify that an unknown command (e.g., 'depthkit foobar') triggers Commander's default behavior with exit code 2 or similar error. Or 'depthkit render' with no manifest triggers exit code 1 or 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Manifest file is not valid JSON produces INVALID_JSON error",
+    "steps": [
+      "Step 1: Create a file containing 'not valid json {{{' at a temp path.",
+      "Step 2: Run validate command with that file.",
+      "Step 3: Verify error output mentions invalid JSON or parse error.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Manifest file is valid JSON but not a valid manifest produces validation errors",
+    "steps": [
+      "Step 1: Create a file containing '{ \"foo\": \"bar\" }' (valid JSON, invalid manifest).",
+      "Step 2: Run validate command.",
+      "Step 3: Verify validation errors are printed.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Manifest path is a directory, not a file",
+    "steps": [
+      "Step 1: Run validate command with a path that is a directory (e.g., '/tmp').",
+      "Step 2: Verify error output indicates the path is not a file (e.g., 'FILE_READ_ERROR' or 'not found').",
+      "Step 3: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "-h flag triggers help, not --height",
+    "steps": [
+      "Step 1: Call createProgram().parseAsync(['node', 'depthkit', 'render', '-h']) wrapped in try/catch.",
+      "Step 2: Verify a CommanderError is thrown with exitCode 0 (help output).",
+      "Step 3: Verify the captured output/message contains help text, not an error about missing height value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Help output lists all three commands (AC-06)",
+    "steps": [
+      "Step 1: Call createProgram().parseAsync(['node', 'depthkit', '--help']) and catch the CommanderError.",
+      "Step 2: Capture the help output from the error message or Commander's output.",
+      "Step 3: Verify it lists 'render' command with description.",
+      "Step 4: Verify it lists 'validate' command with description.",
+      "Step 5: Verify it lists 'preview' command with description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Render help lists -W and -H options (AC-06)",
+    "steps": [
+      "Step 1: Call createProgram().parseAsync(['node', 'depthkit', 'render', '--help']) and catch CommanderError.",
+      "Step 2: Verify the help output contains '-W' and '--width'.",
+      "Step 3: Verify the help output contains '-H' and '--height'.",
+      "Step 4: Verify the help output contains '-o' and '--output'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Very long render duration formats correctly (>1 hour)",
+    "steps": [
+      "Step 1: Call formatDuration(4365000) (1h 12m 45s).",
+      "Step 2: Verify output is '1h 12m 45s'.",
+      "Step 3: Call formatDuration(7200000) (exactly 2 hours).",
+      "Step 4: Verify output includes '2h'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Very short render duration formats correctly (<1 second)",
+    "steps": [
+      "Step 1: Call formatDuration(845).",
+      "Step 2: Verify output is '845ms' or '0.8s'.",
+      "Step 3: Call formatDuration(50).",
+      "Step 4: Verify output is '50ms'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "0-byte output file shows '0 B' in summary",
+    "steps": [
+      "Step 1: Call formatFileSize(0).",
+      "Step 2: Verify it returns '0 B'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "50+ validation errors are all printed without truncation",
+    "steps": [
+      "Step 1: Create an array of 55 ManifestError objects.",
+      "Step 2: Call formatValidationErrors(errors, false).",
+      "Step 3: Verify the output contains all 55 errors (count lines with error indicator or check for last error's content).",
+      "Step 4: Verify the output mentions '55 error' in the header."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Unexpected non-OrchestratorError is caught and formatted",
+    "steps": [
+      "Step 1: In the render command handler, simulate an unexpected error (e.g., TypeError) thrown by a dependency.",
+      "Step 2: Verify the CLI catches it and prints 'Unexpected error: <message>'.",
+      "Step 3: In verbose mode, verify the stack trace is included.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "SIGINT during render triggers graceful cancellation (AC-20)",
+    "steps": [
+      "Step 1: Set up a render with an onProgress callback that tracks a sigintReceived flag.",
+      "Step 2: Verify the CLI installs a SIGINT handler during rendering.",
+      "Step 3: Verify that when SIGINT is received, the onProgress callback returns false (or a flag is set to trigger cancellation).",
+      "Step 4: Verify the process would exit with code 1 and the message 'Render cancelled.' or similar."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Second SIGINT force-kills the process (AC-21)",
+    "steps": [
+      "Step 1: Verify the CLI installs a SIGINT handler that sets a 'cancelling' flag on first SIGINT.",
+      "Step 2: Verify that a second SIGINT handler calls process.exit(1) immediately.",
+      "Step 3: This can be tested by inspecting the handler logic or by simulating two sequential process.emit('SIGINT') calls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Spinner character cycles based on frame number modulo SPINNER_FRAMES length",
+    "steps": [
+      "Step 1: Define the expected spinner characters: ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏ (10 characters).",
+      "Step 2: Call formatProgress with frame=0. Verify spinner is '⠋' (index 0).",
+      "Step 3: Call formatProgress with frame=1. Verify spinner is '⠙' (index 1).",
+      "Step 4: Call formatProgress with frame=10. Verify spinner is '⠋' (wraps to index 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "formatRenderResult with color enabled uses green for success marker",
+    "steps": [
+      "Step 1: Call formatRenderResult(result, fileSize, false, true) (with color).",
+      "Step 2: Verify the output contains ANSI green escape code around the success marker (✓).",
+      "Step 3: Call formatValidationErrors(errors, true) — verify red escape code is used (AC-22)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Validate and render use same registry (AC-27)",
+    "steps": [
+      "Step 1: Call initRegistries() to get the registry bundle.",
+      "Step 2: Run validate with a manifest referencing a known geometry — verify it passes.",
+      "Step 3: Run render with the same manifest and the same registries — verify the geometry is recognized.",
+      "Step 4: This confirms both commands use the same registry population."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Empty registries cause UNKNOWN_GEOMETRY errors, not crashes (AC-28)",
+    "steps": [
+      "Step 1: Create an empty ManifestRegistry via createRegistry() without registering any geometries or cameras.",
+      "Step 2: Create a manifest referencing geometry 'stage'.",
+      "Step 3: Run validation with the empty registry.",
+      "Step 4: Verify the validation returns UNKNOWN_GEOMETRY errors (not a crash/exception)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Render command creates Orchestrator with correct config shape",
+    "steps": [
+      "Step 1: Mock or spy on the Orchestrator constructor.",
+      "Step 2: Run the render command with a valid manifest and various options.",
+      "Step 3: Verify the config passed to Orchestrator includes: manifest (parsed object), registry (ManifestRegistry), geometryRegistry (GeometryRegistry), cameraRegistry (CameraPathRegistry), outputPath (string), assetsDir (string), gpu (boolean), encodingPreset (string), crf (number).",
+      "Step 4: Verify onProgress is a function."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Render command reads OrchestratorResult and formats it for stdout (AC-11)",
+    "steps": [
+      "Step 1: Mock the Orchestrator.render() to return a known OrchestratorResult.",
+      "Step 2: Run the render command.",
+      "Step 3: Verify stdout output matches the expected format from formatRenderResult.",
+      "Step 4: Verify the file size is obtained via fs.stat on the output path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Render command catches OrchestratorError and formats it for stderr",
+    "steps": [
+      "Step 1: Mock the Orchestrator.render() to throw OrchestratorError with code 'ENCODE_FAILED'.",
+      "Step 2: Run the render command.",
+      "Step 3: Verify stderr output is formatted via formatOrchestratorError.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Manifest loader integration: loadManifestFromFile is called correctly",
+    "steps": [
+      "Step 1: Create a valid manifest JSON file.",
+      "Step 2: Run validate command with the manifest path.",
+      "Step 3: Verify loadManifestFromFile (or loadManifest) is invoked with the file content and the populated registry.",
+      "Step 4: Verify the validation result drives the output format."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "formatProgress with color disabled produces no ANSI codes (AC-23)",
+    "steps": [
+      "Step 1: Create a RenderProgress at 50%.",
+      "Step 2: Call formatProgress(progress, false).",
+      "Step 3: Verify the returned string contains no '\\x1b[' ANSI escape sequences."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "--no-color suppresses all ANSI codes in both stdout and stderr (AC-23)",
+    "steps": [
+      "Step 1: Run the validate command with --no-color and a valid manifest.",
+      "Step 2: Capture stdout and stderr.",
+      "Step 3: Verify neither stdout nor stderr contains '\\x1b[' escape sequences."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Multiple -W flags: Commander takes the last value",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '-W', '1080', '-W', '720'].",
+      "Step 2: Verify the width option is 720 (last value wins)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "--fps -5 produces descriptive error before manifest loading (AC-16)",
+    "steps": [
+      "Step 1: Parse ['node', 'depthkit', 'render', 'manifest.json', '--fps', '-5'].",
+      "Step 2: Verify error message contains 'FPS must be' or similar descriptive message.",
+      "Step 3: Verify exit code is 1.",
+      "Step 4: Verify no manifest loading or validation was attempted (the error occurs before that step)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Validate command computes total duration correctly in output",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: durations 5s, 10s, 8s (total 23s, or adjusted by overlap).",
+      "Step 2: Run the validate command.",
+      "Step 3: Verify the success output includes the computed total duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Validate command summarizes geometry and camera usage",
+    "steps": [
+      "Step 1: Create a valid manifest with: 2 scenes using 'stage', 2 using 'tunnel', 1 using 'diorama' (or whatever geometries are registered).",
+      "Step 2: Run the validate command.",
+      "Step 3: Verify output contains geometry usage summary like 'stage (2), tunnel (2), diorama (1)'.",
+      "Step 4: Verify output contains camera usage summary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "No color library dependency — colors.ts uses inline ANSI escape sequences (D11)",
+    "steps": [
+      "Step 1: Read src/cli/colors.ts source.",
+      "Step 2: Verify it uses raw ANSI escape codes (e.g., '\\x1b[31m' for red) rather than importing a color library like chalk, kleur, or picocolors.",
+      "Step 3: Verify the module does not import any npm color package."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "commander is declared as a dependency in package.json (C-01)",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify 'commander' is in 'dependencies' (not just devDependencies).",
+      "Step 3: Verify no restricted dependencies are added (no Remotion, Creatomate, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "integration",
+    "description": "Comprehensive: render command end-to-end with mocked Orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest JSON file at a temp path with one scene using a registered geometry.",
+      "Step 2: Mock the Orchestrator class to record the config it receives and return a valid OrchestratorResult.",
+      "Step 3: Mock fs.stat for the output file to return { size: 5000000 }.",
+      "Step 4: Call createProgram().parseAsync(['node', 'depthkit', 'render', '<manifest_path>', '-o', '/tmp/claude/test.mp4', '-W', '320', '-H', '240', '--fps', '10', '--gpu', 'hardware', '--preset', 'fast', '--crf', '20', '--verbose']).",
+      "Step 5: Verify the Orchestrator was created with: width 320, height 240, fps 10, gpu true, encodingPreset 'fast', crf 20.",
+      "Step 6: Verify the output written to stdout includes verbose format with 'Rendered' and extended details.",
+      "Step 7: Verify the process exits with code 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "Comprehensive: validate command end-to-end with real registry",
+    "steps": [
+      "Step 1: Call initRegistries() to get real registries.",
+      "Step 2: Create a valid manifest JSON file referencing the 'stage' geometry (or whichever is registered).",
+      "Step 3: Run validate command via createProgram().parseAsync().",
+      "Step 4: Verify exit code 0.",
+      "Step 5: Verify stdout contains 'valid', scene count, geometry summary.",
+      "Step 6: Now create an invalid manifest (bad geometry name).",
+      "Step 7: Run validate again.",
+      "Step 8: Verify exit code 1 and stderr contains error details."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Comprehensive: error formatting pipeline for MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create a manifest with 3 errors: unknown geometry, missing required slot, unknown camera.",
+      "Step 2: Run the render command with this manifest.",
+      "Step 3: Verify stderr output contains all 3 errors formatted with paths, messages, and codes.",
+      "Step 4: Verify the format matches the spec: '✗ Manifest validation failed (3 error(s)):' followed by individual errors.",
+      "Step 5: Verify exit code is 1.",
+      "Step 6: Verify no partial output file was created."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "integration",
+    "description": "Comprehensive: preview command validates then stubs",
+    "steps": [
+      "Step 1: Create a valid manifest file.",
+      "Step 2: Run preview command with --port 4000.",
+      "Step 3: Verify the manifest is validated first.",
+      "Step 4: Verify the preview server stub message is printed (since the preview module doesn't exist yet).",
+      "Step 5: Verify exit code is 0.",
+      "Step 6: Now run preview with an invalid manifest.",
+      "Step 7: Verify validation errors are printed and exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "edge_case",
+    "description": "Render with --debug sets OrchestratorConfig.debug to true and implies verbose",
+    "steps": [
+      "Step 1: Mock the Orchestrator constructor.",
+      "Step 2: Run render with --debug flag.",
+      "Step 3: Verify OrchestratorConfig.debug is true.",
+      "Step 4: Verify the output format is verbose (extended details), even though --verbose was not explicitly passed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "CRF boundary values: 0 and 51 are accepted",
+    "steps": [
+      "Step 1: Parse render command with --crf 0. Verify no error (0 is valid).",
+      "Step 2: Parse render command with --crf 51. Verify no error (51 is valid).",
+      "Step 3: Verify the crf values are correctly passed through."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "FPS boundary values: 1 and 120 are accepted",
+    "steps": [
+      "Step 1: Parse render command with --fps 1. Verify no error.",
+      "Step 2: Parse render command with --fps 120. Verify no error.",
+      "Step 3: Verify the fps values are correctly passed through."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "formatRenderResult includes output path in the summary",
+    "steps": [
+      "Step 1: Create an OrchestratorResult with outputPath: '/tmp/claude/my-video.mp4'.",
+      "Step 2: Call formatRenderResult(result, 5000000, false, false).",
+      "Step 3: Verify the output contains the path './output.mp4' or the actual output path string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "formatRenderResult includes the success checkmark symbol ✓",
+    "steps": [
+      "Step 1: Call formatRenderResult with valid data and color: false.",
+      "Step 2: Verify the first line starts with '✓' (or includes it)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "edge_case",
+    "description": "formatValidationErrors uses ✗ symbol for errors, ⚠ for warnings",
+    "steps": [
+      "Step 1: Call formatValidationErrors with error ManifestError objects.",
+      "Step 2: Verify each error line uses '✗' prefix.",
+      "Step 3: Call formatValidationSuccess with warning ManifestError objects.",
+      "Step 4: Verify each warning line uses '⚠' prefix."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "Progress bar visual representation shows filled and empty segments",
+    "steps": [
+      "Step 1: Call formatProgress at 50% with color: false.",
+      "Step 2: Verify the output contains both filled bar characters (e.g., █) and empty bar characters (e.g., ░).",
+      "Step 3: At 0%, verify mostly empty bar.",
+      "Step 4: At 100%, verify fully filled bar."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "integration",
+    "description": "Comprehensive: SIGINT handling lifecycle during render",
+    "steps": [
+      "Step 1: Track SIGINT handlers by spying on process.on('SIGINT', ...).",
+      "Step 2: Start a render command (mock Orchestrator to have a slow render).",
+      "Step 3: Verify a SIGINT handler is installed during rendering.",
+      "Step 4: Emit process.emit('SIGINT') to simulate Ctrl+C.",
+      "Step 5: Verify the cancellation flag is set (onProgress returns false on next invocation).",
+      "Step 6: Verify the render throws CANCELLED or the process exits with code 1.",
+      "Step 7: Verify output contains 'cancelled' (case insensitive).",
+      "Step 8: Verify SIGINT handler is cleaned up after render completes (or process exits)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "edge_case",
+    "description": "formatRenderResult with verbose and 0 warnings shows 'Warnings: 0'",
+    "steps": [
+      "Step 1: Create an OrchestratorResult with warnings: [] (empty array).",
+      "Step 2: Call formatRenderResult(result, fileSize, true, false) (verbose).",
+      "Step 3: Verify output includes 'Warnings: 0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "edge_case",
+    "description": "formatRenderResult non-verbose does not show warnings count when 0",
+    "steps": [
+      "Step 1: Create an OrchestratorResult with warnings: [].",
+      "Step 2: Call formatRenderResult(result, fileSize, false, false) (non-verbose).",
+      "Step 3: Verify output does NOT contain 'Warnings' or 'warnings'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "functional",
+    "description": "Render summary format matches spec exactly for non-verbose output",
+    "steps": [
+      "Step 1: Create OrchestratorResult matching the spec example: 1800 frames, 8m 32s, 60.00s, 1920x1080, 30fps, 284ms avg, 12.4 MB.",
+      "Step 2: Call formatRenderResult with verbose=false, color=false.",
+      "Step 3: Verify the first line contains: '✓ Rendered 1800 frames in 8m 32s → ./output.mp4' (with correct arrow character and output path).",
+      "Step 4: Verify subsequent lines contain: 'Duration: 60.00s', 'Resolution: 1920×1080', 'FPS: 30'.",
+      "Step 5: Verify the summary includes 'Avg frame: 284ms' and 'File size: 12.4 MB'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "integration",
+    "description": "registry-init.ts imports all known geometry modules statically",
+    "steps": [
+      "Step 1: Read the source of src/cli/registry-init.ts.",
+      "Step 2: Verify it imports from the geometry modules (e.g., src/scenes/geometries/stage.ts or similar paths).",
+      "Step 3: Verify it imports from the camera preset modules.",
+      "Step 4: Verify these are static imports (import statements at the top), not dynamic imports."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "functional",
+    "description": "initRegistries returns ManifestRegistry with both geometries and cameras populated consistently",
+    "steps": [
+      "Step 1: Call initRegistries().",
+      "Step 2: For each geometry in manifestRegistry.geometries, verify the geometry's compatibleCameras are all present in manifestRegistry.cameras.",
+      "Step 3: For each camera in manifestRegistry.cameras, verify the camera's compatibleGeometries are all present in manifestRegistry.geometries.",
+      "Step 4: This ensures cross-registry consistency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "edge_case",
+    "description": "Render command with --output pointing to nested non-existent directory defers to Orchestrator error",
+    "steps": [
+      "Step 1: Run render with --output /tmp/claude/nonexistent/dir/video.mp4.",
+      "Step 2: The CLI should NOT validate the output directory — it defers to the Orchestrator/FFmpeg.",
+      "Step 3: If the Orchestrator (or FFmpeg) fails, verify ENCODE_FAILED is caught and formatted.",
+      "Step 4: Verify exit code is 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "functional",
+    "description": "createProgram description is 'depthkit' or '2.5D parallax video engine'",
+    "steps": [
+      "Step 1: Call createProgram().",
+      "Step 2: Verify program.name() returns 'depthkit'.",
+      "Step 3: Verify program.description() contains '2.5D' or 'parallax' or 'video engine'."
+    ],
+    "passes": true
+  }
+]

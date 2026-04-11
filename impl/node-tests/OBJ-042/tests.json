@@ -1,0 +1,824 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "FogConfig interface exists in src/scenes/geometries/types.ts with color, near, far fields",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/types.ts",
+      "Step 2: Verify FogConfig interface is exported with fields: color (string), near (number), far (number)",
+      "Step 3: Verify FogConfig is re-exported from src/scenes/geometries/index.ts barrel export"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "SceneGeometry interface includes optional fog field of type FogConfig",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/types.ts",
+      "Step 2: Verify the SceneGeometry interface has field fog?: FogConfig",
+      "Step 3: Verify fog is optional (TypeScript ?:) — a geometry without fog passes validateGeometryDefinition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "PlaneSlot interface includes optional fogImmune boolean field",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/types.ts",
+      "Step 2: Verify PlaneSlot interface has field fogImmune?: boolean",
+      "Step 3: Verify fogImmune is optional — a slot without fogImmune passes validation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "validateGeometryDefinition accepts valid fog config with proper color/near/far",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a minimal valid SceneGeometry with fog: { color: '#000000', near: 10, far: 40 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors array is empty"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "validateGeometryDefinition accepts geometry without fog (fog is optional)",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a minimal valid SceneGeometry with no fog field",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors array is empty"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects fog with negative near value",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: '#000000', near: -5, far: 40 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors contain an entry with path 'fog.near' and message indicating near must be >= 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects fog where far <= near",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: '#000000', near: 10, far: 5 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors contain an entry with path 'fog.far' and message indicating far must be > near"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects fog where far equals near",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: '#000000', near: 10, far: 10 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors contain an entry about fog.far must be > fog.near"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects fog with invalid color format",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: 'black', near: 10, far: 40 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors contain an entry with path 'fog.color' and message indicating color must be #RRGGBB hex format"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects fog with 3-digit hex color (#000)",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: '#000', near: 10, far: 40 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors contain an entry about fog.color not matching hex pattern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "validateGeometryDefinition accepts fog with near=0 (fog starts at camera)",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate",
+      "Step 2: Create a SceneGeometry with fog: { color: '#1a1a2e', near: 0, far: 50 }",
+      "Step 3: Call validateGeometryDefinition(geometry)",
+      "Step 4: Verify the returned errors array is empty — near=0 is valid per spec"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "All 8 registered geometry definitions have valid fog configurations",
+    "steps": [
+      "Step 1: Import getGeometryRegistry from src/scenes/geometries/registry",
+      "Step 2: Call getGeometryRegistry() to get all registered geometries",
+      "Step 3: For each geometry that has a fog property, verify fog.color matches /^#[0-9a-fA-F]{6}$/, fog.near >= 0, and fog.far > fog.near",
+      "Step 4: Verify at least 4 of the 8 geometries define fog configs (tunnel, diorama, panorama, and others)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Tunnel geometry has fog config with black color and appropriate distance range",
+    "steps": [
+      "Step 1: Import getGeometry from src/scenes/geometries/registry",
+      "Step 2: Call getGeometry('tunnel')",
+      "Step 3: Verify the returned geometry is not undefined",
+      "Step 4: Verify geometry.fog is defined with color '#000000', near >= 0, and far > near",
+      "Step 5: Verify fog distances make sense for tunnel (far value should be roughly the extent of the tunnel geometry)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Diorama geometry has fog config and fogImmune slots for backdrop and near_fg",
+    "steps": [
+      "Step 1: Import getGeometry from src/scenes/geometries/registry",
+      "Step 2: Call getGeometry('diorama')",
+      "Step 3: Verify the geometry has a fog config defined",
+      "Step 4: Check if backdrop or sky-type slots have fogImmune: true",
+      "Step 5: Check if near_fg slot (if present) has fogImmune: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "fogImmune property on PlaneSlot defaults to false when omitted",
+    "steps": [
+      "Step 1: Import getGeometry from src/scenes/geometries/registry",
+      "Step 2: Get the tunnel geometry",
+      "Step 3: Check a slot that does NOT have fogImmune explicitly set (e.g., floor)",
+      "Step 4: Verify slot.fogImmune is either undefined or false — downstream code should treat undefined as false per (slot.fogImmune ?? false) pattern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Protocol types include fog field in SceneSetupConfig",
+    "steps": [
+      "Step 1: Read src/engine/protocol-types.ts",
+      "Step 2: Verify SceneSetupConfig interface has field fog?: FogConfig | null",
+      "Step 3: Verify the FogConfig import comes from src/scenes/geometries/types"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Protocol types include fogImmune field in SlotSetup",
+    "steps": [
+      "Step 1: Read src/engine/protocol-types.ts",
+      "Step 2: Verify SlotSetup interface has field fogImmune?: boolean",
+      "Step 3: Verify the field description mentions material.fog behavior"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Page-side _applyFog creates THREE.Fog when config is provided",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Locate the _applyFog method",
+      "Step 3: Verify it creates new THREE.Fog(fogConfig.color, fogConfig.near, fogConfig.far) when fogConfig is truthy",
+      "Step 4: Verify it assigns the fog to this.scene.fog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Page-side _applyFog removes fog when config is null/falsy",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Locate the _applyFog method",
+      "Step 3: Verify it sets this.scene.fog = null when fogConfig is falsy (null, undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Page-side createSlotMesh sets material.fog based on fogImmune flag",
+    "steps": [
+      "Step 1: Read src/page/geometry-library.js",
+      "Step 2: Locate the createSlotMesh function",
+      "Step 3: Verify MeshBasicMaterial is created with fog: !(slot.fogImmune ?? false)",
+      "Step 4: When fogImmune is true, material.fog should be false (plane ignores scene fog)",
+      "Step 5: When fogImmune is false or undefined, material.fog should be true (plane respects scene fog)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Scene setup stores fog config in page-side scene registry entry",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js, find the setupScene method",
+      "Step 2: Verify fog config is extracted from the setup command: const fogConfig = config.fog || null",
+      "Step 3: Verify the scene registry entry stores fog: fogConfig alongside group, meshes, textures"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Single-pass rendering applies fog from the scene's stored config",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js, find the renderFrame method (or equivalent render logic)",
+      "Step 2: In the single-pass (full opacity) code path, verify _applyFog(entry.fog) is called before rendering",
+      "Step 3: Verify entry.fog comes from the scene registry entry (which was set during setupScene)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Multi-pass rendering applies fog from the primary (highest opacity) scene",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js, find the multi-pass rendering code path",
+      "Step 2: Verify the primary scene is determined by highest opacity",
+      "Step 3: Verify _applyFog(primaryEntry.fog) is called with the primary scene's fog config",
+      "Step 4: Verify this happens before the per-pass render loop"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "Orchestrator resolves fog from geometry definition and passes to page",
+    "steps": [
+      "Step 1: Read src/engine/orchestrator.ts",
+      "Step 2: Find where SceneSetupConfig is constructed (around line 815-818)",
+      "Step 3: Verify fog is set as: fog: geometry.fog ?? null",
+      "Step 4: Verify this means when geometry has fog defined, it flows to the page; when no fog, null is sent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "Orchestrator passes fogImmune from geometry slot definitions to page SlotSetup",
+    "steps": [
+      "Step 1: Read src/engine/orchestrator.ts",
+      "Step 2: Find where SlotSetup objects are constructed (around line 804-812)",
+      "Step 3: Verify fogImmune: geoSlot.fogImmune is included in the slot setup",
+      "Step 4: This ensures per-slot fog immunity from geometry definitions reaches the page"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Per-scene fog override in manifest schema — SceneSchema should support optional fog field",
+    "steps": [
+      "Step 1: Read src/manifest/schema.ts",
+      "Step 2: Check if SceneSchema includes an optional fog field that accepts { color: string, near: number, far: number } or null",
+      "Step 3: If the field exists, verify it validates color as hex (#RRGGBB), near >= 0, far > near",
+      "Step 4: If the field does NOT exist, this test fails — OBJ-042 requires per-scene fog overrides per the spec description"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Manifest fog override schema accepts valid fog config object",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object with fog: { color: '#1a1a2e', near: 5, far: 30 }",
+      "Step 3: Verify parsing succeeds without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Manifest fog override schema accepts null to disable fog",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object with fog: null",
+      "Step 3: Verify parsing succeeds — null explicitly disables fog even if geometry defines one"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Manifest scene without fog field uses geometry default (no validation error)",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object without any fog field",
+      "Step 3: Verify parsing succeeds — omitting fog means use geometry default"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Manifest fog override rejects invalid color format",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object with fog: { color: 'red', near: 5, far: 30 }",
+      "Step 3: Verify parsing fails with a validation error about the color field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Manifest fog override rejects far <= near",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object with fog: { color: '#000000', near: 30, far: 10 }",
+      "Step 3: Verify parsing fails with a validation error about far must be > near"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Manifest fog override rejects negative near",
+    "steps": [
+      "Step 1: Import SceneSchema from src/manifest/schema.ts",
+      "Step 2: Parse a scene object with fog: { color: '#000000', near: -1, far: 30 }",
+      "Step 3: Verify parsing fails with a validation error about near must be >= 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Orchestrator resolves manifest fog override over geometry default",
+    "steps": [
+      "Step 1: Read src/engine/orchestrator.ts (or test the buildSceneSetup logic)",
+      "Step 2: When a manifest scene includes a fog override object, verify the SceneSetupConfig.fog uses the override, not geometry.fog",
+      "Step 3: When a manifest scene includes fog: null, verify SceneSetupConfig.fog is null (fog disabled despite geometry default)",
+      "Step 4: When a manifest scene omits fog entirely, verify SceneSetupConfig.fog uses geometry.fog ?? null (default behavior)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "End-to-end fog flow: geometry with fog -> orchestrator -> page setup -> render with fog",
+    "steps": [
+      "Step 1: Create a manifest with a tunnel scene (tunnel geometry has fog: { color: '#000000', near: 15, far: 50 })",
+      "Step 2: Trace through orchestrator.buildSceneSetup: fog should be { color: '#000000', near: 15, far: 50 }",
+      "Step 3: Trace through page setupScene: fogConfig should be stored in scene registry",
+      "Step 4: Trace through renderFrame: _applyFog should apply THREE.Fog('#000000', 15, 50) to scene",
+      "Step 5: Verify tunnel geometry slots like floor and wall have fogImmune=false, so material.fog=true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "End-to-end fog flow: geometry without fog -> no fog applied",
+    "steps": [
+      "Step 1: Identify a geometry that has no fog config (or create test case with fog: undefined)",
+      "Step 2: Trace through orchestrator: fog should be null (geometry.fog ?? null)",
+      "Step 3: Trace through page _applyFog(null): scene.fog should be set to null",
+      "Step 4: Verify no THREE.Fog object is created"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "End-to-end fogImmune flow: slot with fogImmune=true gets material.fog=false",
+    "steps": [
+      "Step 1: Find a geometry with at least one fogImmune=true slot (e.g., diorama backdrop)",
+      "Step 2: Trace through orchestrator: fogImmune should be passed in SlotSetup",
+      "Step 3: Trace through page createSlotMesh: material should have fog: false",
+      "Step 4: This means the plane renders at full brightness regardless of scene fog distance"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Fog color values across geometries use valid atmospheric-appropriate colors",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up)",
+      "Step 2: For each geometry with fog, verify the fog.color is a valid #RRGGBB hex string",
+      "Step 3: Verify colors are dark/atmospheric tones (not bright/white) — appropriate for depth-fading effect",
+      "Step 4: Common valid values: '#000000' (black), '#0d0d1a' (dark blue), '#1a1a2e' (dark navy)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Fog near distance is always less than fog far distance across all geometries",
+    "steps": [
+      "Step 1: Import all registered geometries via getGeometryRegistry()",
+      "Step 2: For each geometry with fog defined, assert fog.near < fog.far",
+      "Step 3: Verify this invariant holds for all 8 geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Fog distances are spatially coherent with geometry slot positions",
+    "steps": [
+      "Step 1: Import tunnel geometry",
+      "Step 2: Get the fog config (near and far distances)",
+      "Step 3: Get the Z positions of all slots in the geometry",
+      "Step 4: Verify fog.far extends at least to the most distant slot (most negative Z value from camera)",
+      "Step 5: Verify fog.near is positioned so nearby planes (subject, near_fg) are not fully fogged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Scene transition correctly switches fog between scenes with different fog configs",
+    "steps": [
+      "Step 1: Consider a two-scene video: scene A with tunnel fog (#000000) and scene B with diorama fog (#0d0d1a)",
+      "Step 2: During single-pass rendering of scene A, _applyFog(entryA.fog) applies tunnel fog",
+      "Step 3: When transitioning, the primary scene's fog is applied",
+      "Step 4: During single-pass rendering of scene B, _applyFog(entryB.fog) applies diorama fog",
+      "Step 5: Verify fog changes per-scene, not globally set once"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Scene transition from foggy scene to fog-free scene removes fog",
+    "steps": [
+      "Step 1: Consider scene A with fog defined and scene B with fog: null",
+      "Step 2: During rendering of scene A, scene.fog is a THREE.Fog instance",
+      "Step 3: When scene B becomes the single rendered scene, _applyFog(null) is called",
+      "Step 4: Verify scene.fog is set to null — no lingering fog from previous scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Fog with near=0 starts fading immediately at camera position",
+    "steps": [
+      "Step 1: Create a fog config with near: 0, far: 20",
+      "Step 2: Verify this is accepted by validateGeometryDefinition (no validation error)",
+      "Step 3: When applied via _applyFog, THREE.Fog is created with near=0",
+      "Step 4: Objects at distance 0 from camera would begin fading — this is valid per spec"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Fog with very large far value handles deep scenes",
+    "steps": [
+      "Step 1: Create a fog config with near: 10, far: 1000",
+      "Step 2: Verify this is accepted by validateGeometryDefinition",
+      "Step 3: THREE.Fog constructor should accept these values without error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Fog color with uppercase hex digits is accepted",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog: { color: '#FF00AA', near: 10, far: 40 }",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify validation passes — the regex /^#[0-9a-fA-F]{6}$/ allows uppercase"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Fog color with 8-digit hex (with alpha) is rejected",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog: { color: '#000000FF', near: 10, far: 40 }",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify validation returns an error about fog.color not matching hex pattern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "MeshBasicMaterial with fog:true is affected by Three.js scene fog",
+    "steps": [
+      "Step 1: Verify in geometry-library.js that createSlotMesh creates MeshBasicMaterial",
+      "Step 2: Verify the material fog property is set to !(slot.fogImmune ?? false)",
+      "Step 3: Per Three.js docs, MeshBasicMaterial with fog:true will be affected by scene.fog",
+      "Step 4: This is the mechanism by which distant planes fade to fog color — it happens at the GPU level"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "MeshBasicMaterial with fog:false is NOT affected by scene fog",
+    "steps": [
+      "Step 1: When a slot has fogImmune: true, createSlotMesh sets material.fog = false",
+      "Step 2: Per Three.js docs, MeshBasicMaterial with fog:false renders at full brightness regardless of distance",
+      "Step 3: This is correct for sky/backdrop planes that represent infinite distance"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "FogConfig type is shared between geometry types and protocol types",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/types.ts — verify FogConfig is defined here",
+      "Step 2: Read src/engine/protocol-types.ts — verify FogConfig is imported from geometries/types",
+      "Step 3: Verify SceneSetupConfig.fog uses the same FogConfig type",
+      "Step 4: This ensures type consistency across the Node.js/browser boundary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Registered geometries with fog pass through the full registry + freeze lifecycle",
+    "steps": [
+      "Step 1: Import getGeometry from the registry",
+      "Step 2: Get the tunnel geometry (which has fog defined)",
+      "Step 3: Verify geometry.fog is deeply frozen — attempting to modify geometry.fog.near throws TypeError",
+      "Step 4: Verify geometry.fog.color, geometry.fog.near, geometry.fog.far are all accessible as read-only"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Multiple fog validation errors reported together",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog: { color: 'bad', near: -5, far: -10 }",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify the returned errors include at least 3 fog-related errors: invalid color, negative near, far <= near",
+      "Step 4: All errors should be returned, not just the first one"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Stage geometry fog configuration is appropriate for stage layout",
+    "steps": [
+      "Step 1: Import getGeometry('stage')",
+      "Step 2: If stage has fog defined, verify near/far distances make sense relative to stage slot positions",
+      "Step 3: Verify the fog color creates atmospheric depth rather than just black void",
+      "Step 4: If stage geometry has a sky/backdrop slot, check if it is marked fogImmune"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Canyon geometry fog configuration is appropriate for canyon layout",
+    "steps": [
+      "Step 1: Import getGeometry('canyon')",
+      "Step 2: Verify canyon has a fog config defined (canyons benefit from atmospheric perspective)",
+      "Step 3: Verify fog distances are appropriate for the canyon's slot Z positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Flyover geometry fog configuration matches aerial perspective needs",
+    "steps": [
+      "Step 1: Import getGeometry('flyover')",
+      "Step 2: If fog is defined, verify it creates appropriate aerial haze effect",
+      "Step 3: Verify sky-type slots are fogImmune if present (sky should not fade)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Panorama geometry fog configuration works with wide panoramic layout",
+    "steps": [
+      "Step 1: Import getGeometry('panorama')",
+      "Step 2: Verify fog config is defined with appropriate color (e.g., '#1a1a2e')",
+      "Step 3: Verify fog near/far values are appropriate for the panorama's Z range"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Portal geometry fog configuration creates depth-through-layers effect",
+    "steps": [
+      "Step 1: Import getGeometry('portal')",
+      "Step 2: If fog is defined, verify it enhances the concentric layers depth illusion",
+      "Step 3: Verify near/far distances are spatially coherent with portal slot positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Close-up geometry fog configuration is subtle or absent",
+    "steps": [
+      "Step 1: Import getGeometry('close_up')",
+      "Step 2: Close-up scenes have shallow depth — fog may be absent or very subtle",
+      "Step 3: If fog is defined, verify far distance is appropriate for the close-up's shallow Z range"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Page-side fog application uses THREE.Fog (linear fog), not THREE.FogExp2",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js _applyFog method",
+      "Step 2: Verify it uses new THREE.Fog(color, near, far) — linear fog",
+      "Step 3: Verify it does NOT use THREE.FogExp2 — exponential fog is not specified",
+      "Step 4: Linear fog provides predictable, controllable depth fading per seed Section 8.10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "setupScene with fog: null stores null in registry (no fog for this scene)",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js setupScene logic",
+      "Step 2: When config.fog is null, verify fogConfig is stored as null in the registry entry",
+      "Step 3: When _applyFog(null) is called during render, verify scene.fog is set to null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "setupScene with fog undefined (missing) stores null in registry",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js setupScene logic",
+      "Step 2: Verify the line: const fogConfig = config.fog || null",
+      "Step 3: When config.fog is undefined, the || null coercion produces null",
+      "Step 4: This means missing fog behaves identically to explicitly null fog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Fog is re-applied on every renderFrame call, not just once",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js render logic",
+      "Step 2: Verify _applyFog is called during every renderFrame execution",
+      "Step 3: In single-pass: _applyFog(entry.fog) is called each frame",
+      "Step 4: In multi-pass: _applyFog(primaryEntry.fog) is called each frame",
+      "Step 5: This ensures scene transitions correctly switch fog between scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Fog system uses scene.fog property, NOT scene.background for atmosphere",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Verify _applyFog writes to this.scene.fog (THREE.Scene.fog)",
+      "Step 3: Verify scene.background is NOT set by fog system (per OBJ-010 AC-13, background is null)",
+      "Step 4: Background is controlled by renderer.setClearColor, not by fog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Fog config is JSON-serializable across Node/browser boundary",
+    "steps": [
+      "Step 1: FogConfig has fields: color (string), near (number), far (number)",
+      "Step 2: All three fields are JSON-serializable primitive types",
+      "Step 3: Verify no THREE.Color or other non-serializable types are used in FogConfig",
+      "Step 4: Conversion to THREE.Color happens at the boundary — THREE.Fog constructor accepts color strings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Fog validation does not reject fog.color with lowercase hex digits",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog: { color: '#aabbcc', near: 5, far: 30 }",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify validation passes — lowercase hex digits are valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Fog validation rejects color missing # prefix",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog: { color: '000000', near: 5, far: 30 }",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify validation returns error about fog.color not matching #RRGGBB pattern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Geometry barrel export includes FogConfig type",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/index.ts",
+      "Step 2: Verify FogConfig is listed in the type exports",
+      "Step 3: Verify downstream consumers can import { FogConfig } from './scenes/geometries'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Fog enhances depth perception by hiding hard edges on distant planes",
+    "steps": [
+      "Step 1: In the tunnel geometry, the end_wall plane is at the deepest Z position",
+      "Step 2: With fog configured (near=15, far=50 and end_wall at deep Z), the end_wall fades toward fog color",
+      "Step 3: This hides any hard rectangular edges on the end_wall texture",
+      "Step 4: Verify fog.far >= distance to end_wall from camera start position (so fog reaches the end wall)",
+      "Step 5: Verify fog.near < distance to nearby planes (so near planes are not fogged)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Fog creates atmospheric perspective — closer planes clearer, distant planes faded",
+    "steps": [
+      "Step 1: In a geometry with fog, planes at varying Z depths experience different fog amounts",
+      "Step 2: Near planes (within fog.near distance) render at full brightness/color",
+      "Step 3: Mid-distance planes (between near and far) partially fade toward fog color",
+      "Step 4: Distant planes (beyond fog.far) are fully fogged — appear as fog color",
+      "Step 5: This gradient matches natural atmospheric perspective per seed Section 8.10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Attempting to mutate frozen fog config on registered geometry throws TypeError",
+    "steps": [
+      "Step 1: Import getGeometry from registry",
+      "Step 2: Get a geometry with fog defined (e.g., tunnel)",
+      "Step 3: Attempt geometry.fog.near = 999",
+      "Step 4: Verify TypeError is thrown (deep freeze from registry)",
+      "Step 5: Verify original value is unchanged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Fog color is passed directly to THREE.Fog constructor as a CSS color string",
+    "steps": [
+      "Step 1: Read _applyFog in scene-renderer.js",
+      "Step 2: Verify new THREE.Fog(fogConfig.color, fogConfig.near, fogConfig.far)",
+      "Step 3: THREE.Fog accepts CSS hex strings in its constructor (THREE.Color is used internally)",
+      "Step 4: No manual color conversion is needed on the page side"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Fog system has zero additional runtime dependencies beyond Three.js and OBJ-003/OBJ-005 types",
+    "steps": [
+      "Step 1: The fog type (FogConfig) is defined in OBJ-005 types.ts — no extra dependencies",
+      "Step 2: Fog validation is part of OBJ-005 validateGeometryDefinition — no extra dependencies",
+      "Step 3: Page-side fog application uses THREE.Fog — part of Three.js (allowed by C-01)",
+      "Step 4: No additional npm packages are required for the fog system"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1458 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "protocol-types.ts exists at the correct path and exports all required types",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/protocol-types.ts",
+      "Step 2: Verify it exports RequiredCameraState interface",
+      "Step 3: Verify it exports SceneSetupConfig interface",
+      "Step 4: Verify it exports SlotSetup interface",
+      "Step 5: Verify it exports SceneSetupResult interface",
+      "Step 6: Verify it exports SlotLoadResult interface",
+      "Step 7: Verify it exports RenderFrameCommand interface",
+      "Step 8: Verify it exports RenderPass interface",
+      "Step 9: Verify it exports SceneTeardownResult interface",
+      "Step 10: Verify it exports PageErrorInfo interface",
+      "Step 11: Verify it exports PageErrorCode type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "protocol-types.ts re-exports PageInitConfig and RendererInfo from page-types.ts (OBJ-010)",
+    "steps": [
+      "Step 1: Import PageInitConfig from src/engine/protocol-types.ts",
+      "Step 2: Import RendererInfo from src/engine/protocol-types.ts",
+      "Step 3: Verify both types are importable and match the shapes defined in OBJ-010's page-types.ts (width, height fields on PageInitConfig; initialized, canvasSize fields on RendererInfo)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "protocol-types.ts re-exports FogConfig from OBJ-005 geometry types",
+    "steps": [
+      "Step 1: Import FogConfig from src/engine/protocol-types.ts",
+      "Step 2: Verify FogConfig has fields: color (string), near (number), far (number)",
+      "Step 3: Verify this is the same type as exported from src/scenes/geometries/ (OBJ-005) — not a duplicate definition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "RequiredCameraState has all three fields required (position, lookAt, fov)",
+    "steps": [
+      "Step 1: Import RequiredCameraState from src/engine/protocol-types.ts",
+      "Step 2: Create a valid RequiredCameraState object: { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 }",
+      "Step 3: Verify TypeScript compilation fails if position is omitted (compile-time check via tsc or type assertion test)",
+      "Step 4: Verify TypeScript compilation fails if lookAt is omitted",
+      "Step 5: Verify TypeScript compilation fails if fov is omitted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "FrameCameraState (OBJ-010) is NOT exported from protocol-types.ts",
+    "steps": [
+      "Step 1: Read the contents of src/engine/protocol-types.ts",
+      "Step 2: Verify FrameCameraState does not appear in any export statement",
+      "Step 3: Verify importing FrameCameraState from protocol-types.ts would cause a TypeScript compilation error (the type must come from page-types.ts instead)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "All protocol types are JSON-serializable (round-trip through JSON.parse/stringify)",
+    "steps": [
+      "Step 1: Create a SceneSetupConfig object with sceneId, slots (including position, rotation, size, textureSrc), and fog config",
+      "Step 2: Run JSON.parse(JSON.stringify(config)) and verify deep equality with original",
+      "Step 3: Create a RenderFrameCommand with two passes, each containing camera state and opacity",
+      "Step 4: Run JSON.parse(JSON.stringify(command)) and verify deep equality",
+      "Step 5: Create a SceneSetupResult with per-slot load results",
+      "Step 6: Run JSON.parse(JSON.stringify(result)) and verify deep equality",
+      "Step 7: Create a SceneTeardownResult and verify JSON round-trip",
+      "Step 8: Create a PageErrorInfo and verify JSON round-trip"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "page-protocol.ts exists and exports PageProtocol class and PageProtocolError class",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/page-protocol.ts",
+      "Step 2: Import PageProtocol from src/engine/page-protocol.ts",
+      "Step 3: Import PageProtocolError from src/engine/page-protocol.ts",
+      "Step 4: Verify PageProtocol is a class (typeof PageProtocol === 'function')",
+      "Step 5: Verify PageProtocolError is a class that extends Error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "PageProtocolError has correct properties: code, message, details, and correct prototype chain",
+    "steps": [
+      "Step 1: Create a PageProtocolError with { code: 'NOT_INITIALIZED', message: 'test error', details: { sceneId: 'x' } }",
+      "Step 2: Verify error.code === 'NOT_INITIALIZED'",
+      "Step 3: Verify error.message === 'test error'",
+      "Step 4: Verify error.details deep equals { sceneId: 'x' }",
+      "Step 5: Verify error instanceof PageProtocolError === true",
+      "Step 6: Verify error instanceof Error === true",
+      "Step 7: Create a PageProtocolError without details, verify error.details is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "PageProtocol constructor accepts a PuppeteerBridge instance",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge instance with { width: 320, height: 240 }",
+      "Step 2: Create a PageProtocol instance: new PageProtocol(bridge)",
+      "Step 3: Verify the PageProtocol instance is created without error",
+      "Step 4: Close the bridge (cleanup)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "protocol.initialize() calls window.depthkit.init() and returns RendererInfo with initialized: true",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with { width: 320, height: 240 }",
+      "Step 2: Create a PageProtocol(bridge)",
+      "Step 3: Call protocol.initialize({ width: 320, height: 240 })",
+      "Step 4: Verify the returned RendererInfo has initialized === true",
+      "Step 5: Verify RendererInfo.canvasSize is [320, 240]",
+      "Step 6: Verify RendererInfo.webglVersion is a non-empty string",
+      "Step 7: Verify RendererInfo.maxTextureSize > 0",
+      "Step 8: Clean up: protocol.dispose(), bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "protocol.initialize() twice throws PageProtocolError with code ALREADY_INITIALIZED",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with { width: 320, height: 240 }",
+      "Step 2: Create a PageProtocol(bridge)",
+      "Step 3: Call protocol.initialize({ width: 320, height: 240 }) — should succeed",
+      "Step 4: Call protocol.initialize({ width: 320, height: 240 }) again",
+      "Step 5: Verify it throws a PageProtocolError",
+      "Step 6: Verify error.code === 'ALREADY_INITIALIZED'",
+      "Step 7: Clean up: bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "protocol.setupScene() before initialize() throws PageProtocolError with code NOT_INITIALIZED",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with { width: 320, height: 240 }",
+      "Step 2: Create a PageProtocol(bridge)",
+      "Step 3: Call protocol.setupScene({ sceneId: 'test', slots: {} }) without calling initialize() first",
+      "Step 4: Verify it throws a PageProtocolError",
+      "Step 5: Verify error.code === 'NOT_INITIALIZED'",
+      "Step 6: Clean up: bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "protocol.setupScene() with valid slots returns SceneSetupResult with per-slot load statuses",
+    "steps": [
+      "Step 1: Create a small solid-color test PNG file (e.g., 100x100 red) at a temporary path",
+      "Step 2: Create and launch a PuppeteerBridge with { width: 320, height: 240 }",
+      "Step 3: Initialize the protocol with { width: 320, height: 240 }",
+      "Step 4: Call protocol.setupScene({ sceneId: 'scene_001', slots: { backdrop: { position: [0, 0, -10], rotation: [0, 0, 0], size: [20, 15], textureSrc: '<absolute path to red.png>' } } })",
+      "Step 5: Verify the returned SceneSetupResult has sceneId === 'scene_001'",
+      "Step 6: Verify result.success === true",
+      "Step 7: Verify result.slots.backdrop.status === 'loaded'",
+      "Step 8: Verify result.slots.backdrop.naturalWidth === 100",
+      "Step 9: Verify result.slots.backdrop.naturalHeight === 100",
+      "Step 10: Clean up: protocol.dispose(), bridge.close(), remove temp file"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "integration",
+    "description": "protocol.setupScene() with multiple slots loads all textures successfully",
+    "steps": [
+      "Step 1: Create two small test PNG files: red.png (100x80) and blue.png (80x100)",
+      "Step 2: Create and launch bridge, initialize protocol at 320x240",
+      "Step 3: Call protocol.setupScene with sceneId 'multi_scene' and two slots: slot_a using red.png at position [0,0,-5], slot_b using blue.png at position [0,0,-10]",
+      "Step 4: Verify result.success === true",
+      "Step 5: Verify result.slots.slot_a.status === 'loaded' with naturalWidth=100, naturalHeight=80",
+      "Step 6: Verify result.slots.slot_b.status === 'loaded' with naturalWidth=80, naturalHeight=100",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "protocol.setupScene() with duplicate sceneId throws PageProtocolError with code SCENE_EXISTS",
+    "steps": [
+      "Step 1: Create a test PNG file",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene({ sceneId: 'dupe', slots: { s: { position: [0,0,0], rotation: [0,0,0], size: [1,1], textureSrc: '<path>' } } }) — should succeed",
+      "Step 4: Call protocol.setupScene({ sceneId: 'dupe', slots: { s: { position: [0,0,0], rotation: [0,0,0], size: [1,1], textureSrc: '<path>' } } }) again",
+      "Step 5: Verify it throws PageProtocolError with code 'SCENE_EXISTS'",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "protocol.setupScene() with empty sceneId throws PageProtocolError with code INVALID_COMMAND",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.setupScene({ sceneId: '', slots: {} })",
+      "Step 3: Verify it throws PageProtocolError with code 'INVALID_COMMAND'",
+      "Step 4: Verify error message contains 'sceneId must be non-empty'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "protocol.getActiveSceneIds() returns setup scene IDs in insertion order",
+    "steps": [
+      "Step 1: Create a test PNG file",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene with sceneId 'scene_b'",
+      "Step 4: Call protocol.setupScene with sceneId 'scene_a'",
+      "Step 5: Call protocol.setupScene with sceneId 'scene_c'",
+      "Step 6: Call protocol.getActiveSceneIds()",
+      "Step 7: Verify result is ['scene_b', 'scene_a', 'scene_c'] — insertion order, not alphabetical",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "integration",
+    "description": "Single-pass renderFrame at opacity 1.0 renders the scene and produces a non-black captured frame",
+    "steps": [
+      "Step 1: Create a solid red test PNG (100x100)",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol",
+      "Step 3: Setup a scene 'test_scene' with one slot at position [0, 0, -5], size [10, 10], using the red PNG",
+      "Step 4: Call protocol.renderFrame({ passes: [{ sceneId: 'test_scene', opacity: 1.0, camera: { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 } }] })",
+      "Step 5: Call bridge.captureFrame() to get a PNG buffer",
+      "Step 6: Verify the buffer starts with PNG magic bytes (0x89504E47)",
+      "Step 7: Verify the captured image is NOT all black (at least some non-zero pixel values exist beyond the header)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "renderFrame() with unknown sceneId throws PageProtocolError with code SCENE_NOT_FOUND",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.renderFrame({ passes: [{ sceneId: 'nonexistent', opacity: 1.0, camera: { position: [0,0,5], lookAt: [0,0,0], fov: 50 } }] })",
+      "Step 3: Verify it throws PageProtocolError with code 'SCENE_NOT_FOUND'",
+      "Step 4: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "renderFrame() with empty passes array throws PageProtocolError with code INVALID_COMMAND",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.renderFrame({ passes: [] })",
+      "Step 3: Verify it throws PageProtocolError with code 'INVALID_COMMAND'",
+      "Step 4: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Camera state is applied per-pass: different camera positions produce different frames",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a textured plane at position [0, 0, -10]",
+      "Step 4: Render frame with camera at position [0, 0, 5], capture as PNG buffer A",
+      "Step 5: Render frame with camera at position [3, 0, 5], capture as PNG buffer B",
+      "Step 6: Verify buffer A and buffer B are different (different byte content)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "Multi-pass render (crossfade): two scenes composited into single frame",
+    "steps": [
+      "Step 1: Create two test PNGs: red.png (solid red 100x100) and blue.png (solid blue 100x100)",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol",
+      "Step 3: Setup scene 'scene_a' with the red texture at position [0, 0, -5], size [20, 15]",
+      "Step 4: Setup scene 'scene_b' with the blue texture at position [0, 0, -5], size [20, 15]",
+      "Step 5: Render single-pass scene_a at opacity 1.0, capture as buffer_a_only",
+      "Step 6: Render single-pass scene_b at opacity 1.0, capture as buffer_b_only",
+      "Step 7: Render multi-pass: [{ sceneId: 'scene_a', opacity: 1.0, camera: ... }, { sceneId: 'scene_b', opacity: 0.5, camera: ... }], capture as buffer_blend",
+      "Step 8: Verify buffer_blend differs from buffer_a_only",
+      "Step 9: Verify buffer_blend differs from buffer_b_only",
+      "Step 10: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Render pass at opacity 0.0 produces the clear color (black by default)",
+    "steps": [
+      "Step 1: Create a solid bright-colored test PNG",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol with default clearColor '#000000'",
+      "Step 3: Setup a scene with the colored texture filling the viewport",
+      "Step 4: Render one pass with opacity 0.0 for that scene",
+      "Step 5: Capture the frame",
+      "Step 6: Verify the frame is all black (or very close to all black — clear color shows through)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Single-pass at opacity 1.0 matches non-composite single render (fast path equivalence)",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with the texture",
+      "Step 4: Render single-pass with opacity 1.0 and camera at [0,0,5], capture as buffer1",
+      "Step 5: Render the same single-pass again with identical parameters, capture as buffer2",
+      "Step 6: Verify buffer1 and buffer2 are byte-identical (determinism check for single-pass fast path)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Material opacities restored after multi-pass render — no state leakage between frames",
+    "steps": [
+      "Step 1: Create red.png and blue.png test textures",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a (red) and scene_b (blue)",
+      "Step 4: Render single-pass scene_a at opacity 1.0, capture as reference_buffer",
+      "Step 5: Render multi-pass: [scene_a at 1.0, scene_b at 0.5]",
+      "Step 6: Render single-pass scene_a at opacity 1.0 again, capture as post_blend_buffer",
+      "Step 7: Verify reference_buffer and post_blend_buffer are byte-identical (proves no opacity leakage)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Compositing is order-dependent: [A@1.0, B@0.5] differs from [B@1.0, A@0.5]",
+    "steps": [
+      "Step 1: Create red.png and blue.png test textures",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a (red) and scene_b (blue) with same geometry/position",
+      "Step 4: Render [scene_a@1.0, scene_b@0.5], capture as buffer_ab",
+      "Step 5: Render [scene_b@1.0, scene_a@0.5], capture as buffer_ba",
+      "Step 6: Verify buffer_ab and buffer_ba are different byte content",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Depth buffer independence: multi-pass renders both scenes even at identical Z positions",
+    "steps": [
+      "Step 1: Create red.png (solid red) and blue.png (solid blue) test textures",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a with red texture at position [0, 0, -5], size [10, 10]",
+      "Step 4: Setup scene_b with blue texture at IDENTICAL position [0, 0, -5], size [10, 10]",
+      "Step 5: Render multi-pass [scene_a@1.0, scene_b@0.5] with same camera for both",
+      "Step 6: Capture the frame",
+      "Step 7: Verify the frame shows blended colors (not purely red), proving scene_b rendered despite same Z as scene_a (clearDepth between passes works)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Texture loading from absolute POSIX file path succeeds",
+    "steps": [
+      "Step 1: Create a solid green test PNG (50x50) at an absolute temporary path like /tmp/claude/depthkit-test-green.png",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene with a slot whose textureSrc is the absolute POSIX path (e.g., '/tmp/claude/depthkit-test-green.png')",
+      "Step 4: Verify SlotLoadResult.status === 'loaded'",
+      "Step 5: Verify naturalWidth === 50, naturalHeight === 50",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Texture loading from nonexistent path returns error status for that slot, others still load",
+    "steps": [
+      "Step 1: Create one valid test PNG (red.png)",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene with two slots: slot_ok using valid red.png path, slot_bad using '/nonexistent/path/fake.png'",
+      "Step 4: Verify result.success === false (because one slot failed)",
+      "Step 5: Verify result.slots.slot_ok.status === 'loaded'",
+      "Step 6: Verify result.slots.slot_bad.status === 'error'",
+      "Step 7: Verify result.slots.slot_bad.error is a non-empty string",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Texture loading from base64 data URI succeeds",
+    "steps": [
+      "Step 1: Create a small 1x1 red pixel PNG as a base64 data URI string (data:image/png;base64,...)",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene with a slot whose textureSrc is the data URI",
+      "Step 4: Verify SlotLoadResult.status === 'loaded'",
+      "Step 5: Verify naturalWidth === 1, naturalHeight === 1",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "protocol.teardownScene() removes the scene and returns disposal statistics",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene 'to_tear_down' with 2 slots",
+      "Step 4: Verify getActiveSceneIds() includes 'to_tear_down'",
+      "Step 5: Call protocol.teardownScene('to_tear_down')",
+      "Step 6: Verify returned SceneTeardownResult has sceneId === 'to_tear_down'",
+      "Step 7: Verify result.meshesRemoved >= 2",
+      "Step 8: Verify result.texturesDisposed >= 2",
+      "Step 9: Verify getActiveSceneIds() no longer includes 'to_tear_down'",
+      "Step 10: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "protocol.teardownScene() with nonexistent sceneId throws SCENE_NOT_FOUND",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.teardownScene('nonexistent')",
+      "Step 3: Verify it throws PageProtocolError with code 'SCENE_NOT_FOUND'",
+      "Step 4: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "After teardown, setupScene with the same sceneId succeeds (ID reuse)",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene 'reusable_id' with a slot",
+      "Step 4: Teardown 'reusable_id'",
+      "Step 5: Setup 'reusable_id' again with a slot",
+      "Step 6: Verify it succeeds with result.success === true",
+      "Step 7: Verify getActiveSceneIds() includes 'reusable_id'",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "After teardown, renderFrame with torn-down sceneId throws SCENE_NOT_FOUND",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup and then teardown scene 'gone_scene'",
+      "Step 4: Call protocol.renderFrame with a pass referencing 'gone_scene'",
+      "Step 5: Verify it throws PageProtocolError with code 'SCENE_NOT_FOUND'",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Scenes not referenced in renderFrame passes are hidden (visible=false)",
+    "steps": [
+      "Step 1: Create red.png and blue.png test textures",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a (red, large plane filling viewport) and scene_b (blue, large plane)",
+      "Step 4: Render only scene_a in the passes (single pass, opacity 1.0)",
+      "Step 5: Capture the frame",
+      "Step 6: Render only scene_b in the passes (single pass, opacity 1.0)",
+      "Step 7: Capture that frame",
+      "Step 8: Verify the two captures are different (proving unreferenced scenes don't render)",
+      "Step 9: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "protocol.dispose() tears down all scenes and disposes renderer",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup two scenes: 'scene_x' and 'scene_y'",
+      "Step 4: Call protocol.dispose()",
+      "Step 5: Call protocol.getRendererInfo()",
+      "Step 6: Verify getRendererInfo() returns initialized === false",
+      "Step 7: Clean up: bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "protocol.dispose() is idempotent — safe to call when not initialized",
+    "steps": [
+      "Step 1: Create and launch bridge (do NOT initialize protocol)",
+      "Step 2: Create a PageProtocol(bridge)",
+      "Step 3: Call protocol.dispose()",
+      "Step 4: Verify it does not throw",
+      "Step 5: Call protocol.dispose() a second time",
+      "Step 6: Verify it does not throw",
+      "Step 7: Clean up: bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "After dispose(), initialize() can be called again (re-entrant lifecycle)",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Setup a scene, render a frame (to exercise the full lifecycle)",
+      "Step 3: Call protocol.dispose()",
+      "Step 4: Call protocol.initialize({ width: 320, height: 240 }) again",
+      "Step 5: Verify it succeeds and getRendererInfo() returns initialized === true",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "protocol.getRendererInfo() works both before and after initialization",
+    "steps": [
+      "Step 1: Create and launch bridge",
+      "Step 2: Create PageProtocol(bridge)",
+      "Step 3: Call protocol.getRendererInfo() before initialize()",
+      "Step 4: Verify it returns { initialized: false, canvasSize: [0, 0], ... }",
+      "Step 5: Call protocol.initialize({ width: 320, height: 240 })",
+      "Step 6: Call protocol.getRendererInfo() after initialize()",
+      "Step 7: Verify it returns { initialized: true, canvasSize: [320, 240], ... }",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Scene with fog config: distant mesh fades toward fog color",
+    "steps": [
+      "Step 1: Create a bright white test PNG",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol",
+      "Step 3: Setup scene 'foggy' with fog: { color: '#000000', near: 1, far: 10 } and one slot at z=-8 (within fog range)",
+      "Step 4: Setup scene 'no_fog' with NO fog config and one slot at same z=-8 with same texture",
+      "Step 5: Render scene 'foggy' single-pass at opacity 1.0, capture as buffer_fog",
+      "Step 6: Render scene 'no_fog' single-pass at opacity 1.0, capture as buffer_no_fog",
+      "Step 7: Verify buffer_fog and buffer_no_fog are different (fog darkens/fades the mesh)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "fogImmune slot renders at full brightness regardless of scene fog",
+    "steps": [
+      "Step 1: Create a bright white test PNG",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol",
+      "Step 3: Setup scene 'fog_immune_test' with fog: { color: '#000000', near: 1, far: 10 } and two slots at the same distant Z position (-8): slot_normal (fogImmune: false) and slot_immune (fogImmune: true)",
+      "Step 4: Render the scene, capture frame",
+      "Step 5: Verify the fog-immune slot's region is visibly brighter than the normal slot's region (compare pixel brightness in the respective areas)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Scene without fog config does not apply fog",
+    "steps": [
+      "Step 1: Create a bright white test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene with NO fog config, one slot at z=-30 (very far away)",
+      "Step 4: Render and capture frame",
+      "Step 5: Verify the mesh renders at full brightness (no fading toward any fog color)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Multi-pass fog: primary scene (highest opacity) determines fog",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a with fog: { color: '#ff0000', near: 1, far: 10 } — red fog",
+      "Step 4: Setup scene_b with NO fog config",
+      "Step 5: Render multi-pass: [scene_a@1.0 (primary, has fog), scene_b@0.5 (no fog)]",
+      "Step 6: Verify fog from scene_a (the primary/highest-opacity scene) is applied by checking that distant meshes show red fog influence",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "setupScene with empty slots object succeeds (empty scene group)",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.setupScene({ sceneId: 'empty_scene', slots: {} })",
+      "Step 3: Verify result.success === true",
+      "Step 4: Verify result.slots is an empty object {}",
+      "Step 5: Verify getActiveSceneIds() includes 'empty_scene'",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Texture slot pointing to a non-image file results in error status with magenta fallback",
+    "steps": [
+      "Step 1: Create a text file at a temp path: /tmp/claude/depthkit-test-notimage.txt with content 'hello'",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Call protocol.setupScene with a slot whose textureSrc points to the .txt file",
+      "Step 4: Verify SlotLoadResult.status === 'error' for that slot",
+      "Step 5: Verify the error message is a non-empty descriptive string",
+      "Step 6: Render the scene — it should still work (magenta fallback material used)",
+      "Step 7: Capture frame — verify it's not all black (magenta mesh should be visible)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Relative path (no leading /) in textureSrc results in error status",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.setupScene with a slot whose textureSrc is 'relative/path/image.png' (no leading /, no protocol)",
+      "Step 3: Verify SlotLoadResult.status === 'error'",
+      "Step 4: Verify error message contains 'Unsupported texture source format'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Pass opacity > 1.0 is clamped to 1.0 (no error)",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol, setup a scene",
+      "Step 3: Call protocol.renderFrame with a single pass at opacity 1.5",
+      "Step 4: Verify it does NOT throw an error",
+      "Step 5: Capture frame — verify it renders normally (treated as opacity 1.0)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Pass opacity < 0.0 is clamped to 0.0 (no error)",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol, setup a scene",
+      "Step 3: Call protocol.renderFrame with a single pass at opacity -0.5",
+      "Step 4: Verify it does NOT throw an error",
+      "Step 5: Capture frame — should be clear color (black) since clamped to 0",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Pass opacity NaN is treated as 0.0 (no error)",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol, setup a scene",
+      "Step 3: Call protocol.renderFrame with a single pass at opacity NaN",
+      "Step 4: Verify it does NOT throw an error",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Two passes referencing the same sceneId is allowed",
+    "steps": [
+      "Step 1: Create a test PNG texture",
+      "Step 2: Create and launch bridge, initialize protocol, setup scene 'dual_ref'",
+      "Step 3: Call protocol.renderFrame with two passes both referencing 'dual_ref' but with different camera positions",
+      "Step 4: Verify it does NOT throw an error",
+      "Step 5: Capture frame — should render successfully",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "renderFrame with more than 2 passes is allowed",
+    "steps": [
+      "Step 1: Create test PNG textures (red, green, blue)",
+      "Step 2: Create and launch bridge, initialize protocol, setup three scenes",
+      "Step 3: Call protocol.renderFrame with 3 passes: [scene_a@1.0, scene_b@0.5, scene_c@0.3]",
+      "Step 4: Verify it does NOT throw an error",
+      "Step 5: Capture frame — verify non-black output",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "renderFrame with scene that has failed textures renders with magenta fallback (no error)",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Setup a scene with a slot pointing to a nonexistent file (gets magenta fallback)",
+      "Step 3: Call protocol.renderFrame with that scene at opacity 1.0",
+      "Step 4: Verify it does NOT throw — renders with magenta fallback",
+      "Step 5: Capture frame — verify non-black (magenta fallback should be visible)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "All texture loads fail: SceneSetupResult.success is false but scene still exists",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.setupScene with two slots, both pointing to nonexistent files",
+      "Step 3: Verify result.success === false",
+      "Step 4: Verify both slot results have status 'error'",
+      "Step 5: Verify getActiveSceneIds() includes the scene (it was still created)",
+      "Step 6: Render the scene — should work with magenta fallbacks, no throw",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "setupScene creates meshes with correct transparent and alphaTest settings",
+    "steps": [
+      "Step 1: Create a test PNG with alpha channel (transparent background)",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot that has transparent: true",
+      "Step 4: Use bridge.evaluate() to inspect the created mesh material: verify material.transparent === true and material.alphaTest === 0.01",
+      "Step 5: Setup another scene with a slot that has transparent: false (or omitted)",
+      "Step 6: Verify material.transparent === false and material.alphaTest === 0",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "setupScene creates meshes with correct renderOrder from slot config",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with two slots: slot_a with renderOrder: 5, slot_b with renderOrder: 10",
+      "Step 4: Use bridge.evaluate() to inspect mesh renderOrder values on the page",
+      "Step 5: Verify slot_a's mesh has renderOrder === 5",
+      "Step 6: Verify slot_b's mesh has renderOrder === 10",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "setupScene creates meshes with correct position, rotation, and size from slot config",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot at position [1, 2, -5], rotation [0.5, 0.3, 0], size [8, 6]",
+      "Step 4: Use bridge.evaluate() to inspect the mesh on the page",
+      "Step 5: Verify mesh.position approximately equals (1, 2, -5)",
+      "Step 6: Verify mesh.rotation approximately equals (0.5, 0.3, 0)",
+      "Step 7: Verify the PlaneGeometry was created with args [8, 6] (check geometry.parameters.width === 8, geometry.parameters.height === 6)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "setupScene creates meshes with MeshBasicMaterial and FrontSide (V1 unlit rendering)",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot",
+      "Step 4: Use bridge.evaluate() to inspect the material type on the page",
+      "Step 5: Verify the material is a MeshBasicMaterial (material.type === 'MeshBasicMaterial')",
+      "Step 6: Verify material.side equals THREE.FrontSide",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "setupScene creates meshes with fog property matching fogImmune config",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with two slots: slot_normal (fogImmune omitted/false) and slot_immune (fogImmune: true)",
+      "Step 4: Use bridge.evaluate() to inspect materials on the page",
+      "Step 5: Verify slot_normal's material has fog === true (default)",
+      "Step 6: Verify slot_immune's material has fog === false",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Scene groups start hidden (visible: false) until referenced in a render pass",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene 'hidden_test'",
+      "Step 4: Use bridge.evaluate() to check the scene group's visible property on the page",
+      "Step 5: Verify visible === false before any renderFrame call references this scene",
+      "Step 6: Call renderFrame with a pass referencing 'hidden_test'",
+      "Step 7: Verify the group is visible during/after rendering (the page sets it visible for the pass)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Multiple scenes can coexist simultaneously for transition support",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene 'scene_1' with slot at position [0, 0, -5]",
+      "Step 4: Setup scene 'scene_2' with slot at position [0, 0, -10]",
+      "Step 5: Setup scene 'scene_3' with slot at position [0, 0, -15]",
+      "Step 6: Verify getActiveSceneIds() returns ['scene_1', 'scene_2', 'scene_3']",
+      "Step 7: Render a multi-pass frame using scene_1 and scene_2 — should succeed",
+      "Step 8: Verify scene_3 still exists (getActiveSceneIds includes it) even though not rendered",
+      "Step 9: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "setupScene after dispose() throws NOT_INITIALIZED",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Call protocol.dispose()",
+      "Step 3: Call protocol.setupScene({ sceneId: 'after_dispose', slots: {} })",
+      "Step 4: Verify it throws PageProtocolError with code 'NOT_INITIALIZED'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "renderFrame before initialize throws NOT_INITIALIZED (via protocol layer)",
+    "steps": [
+      "Step 1: Create and launch bridge",
+      "Step 2: Create PageProtocol(bridge) but do NOT call initialize()",
+      "Step 3: Call protocol.renderFrame({ passes: [{ sceneId: 'x', opacity: 1.0, camera: { position: [0,0,5], lookAt: [0,0,0], fov: 50 } }] })",
+      "Step 4: Verify it throws PageProtocolError with code 'NOT_INITIALIZED'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "teardownScene before initialize throws NOT_INITIALIZED",
+    "steps": [
+      "Step 1: Create and launch bridge",
+      "Step 2: Create PageProtocol(bridge) but do NOT call initialize()",
+      "Step 3: Call protocol.teardownScene('some_id')",
+      "Step 4: Verify it throws PageProtocolError with code 'NOT_INITIALIZED'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "dispose() is a single evaluate() call that handles all cleanup atomically",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup 3 scenes",
+      "Step 4: Call protocol.dispose()",
+      "Step 5: Verify getRendererInfo() returns initialized: false",
+      "Step 6: Verify that after dispose, the page has no active scene groups (use bridge.evaluate to check window.depthkit internal state if accessible, or verify by re-initializing and confirming clean state)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Determinism: same setup + same renderFrame produces identical PNG buffers across runs",
+    "steps": [
+      "Step 1: Create a test PNG (solid red, 100x100)",
+      "Step 2: Create and launch bridge at 320x240",
+      "Step 3: Initialize protocol, setup scene with the red texture at [0, 0, -5]",
+      "Step 4: Render single pass at opacity 1.0 with camera at [0, 0, 5], lookAt [0, 0, 0], fov 50",
+      "Step 5: Capture frame as buffer_run1",
+      "Step 6: Dispose the protocol",
+      "Step 7: Re-initialize protocol with identical config",
+      "Step 8: Setup the EXACT same scene with same slot config",
+      "Step 9: Render the EXACT same pass",
+      "Step 10: Capture frame as buffer_run2",
+      "Step 11: Verify buffer_run1 and buffer_run2 are byte-identical",
+      "Step 12: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "page-side window.depthkit.setupScene creates THREE.Group with correct structure",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with 2 slots",
+      "Step 4: Use bridge.evaluate() to inspect window.depthkit's internal scene graph",
+      "Step 5: Verify a THREE.Group exists for the scene",
+      "Step 6: Verify the group has 2 children (meshes)",
+      "Step 7: Verify each child is a THREE.Mesh with PlaneGeometry",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "page-side window.depthkit.renderComposite is a distinct method from OBJ-010's renderFrame",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Use bridge.evaluate() to check typeof window.depthkit.renderComposite",
+      "Step 3: Verify it is 'function'",
+      "Step 4: Use bridge.evaluate() to check typeof window.depthkit.renderFrame",
+      "Step 5: Verify renderFrame is also 'function' (OBJ-010's original method still exists)",
+      "Step 6: Verify renderComposite !== renderFrame (they are separate functions)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "page-side window.depthkit.teardownScene function exists",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Use bridge.evaluate(() => typeof window.depthkit.teardownScene)",
+      "Step 3: Verify result is 'function'",
+      "Step 4: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "page-side window.depthkit.disposeAll function exists",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Use bridge.evaluate(() => typeof window.depthkit.disposeAll)",
+      "Step 3: Verify result is 'function'",
+      "Step 4: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "page-side window.depthkit.getActiveSceneIds function exists and returns array",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Use bridge.evaluate(() => window.depthkit.getActiveSceneIds())",
+      "Step 3: Verify result is an array",
+      "Step 4: Verify it is initially empty (no scenes set up yet)",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "teardownScene disposes geometry, material, and texture for each mesh",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with 2 textured slots",
+      "Step 4: Teardown the scene",
+      "Step 5: Verify returned meshesRemoved === 2",
+      "Step 6: Verify returned texturesDisposed === 2 (one per slot that loaded successfully)",
+      "Step 7: Verify the scene group is no longer in the Three.js scene children (use bridge.evaluate to check scene.children count)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Fog tie-break: when two passes have identical highest opacity, first pass is primary",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup scene_a with fog: { color: '#ff0000', near: 1, far: 10 }",
+      "Step 4: Setup scene_b with fog: { color: '#0000ff', near: 1, far: 10 }",
+      "Step 5: Render multi-pass: [scene_a@0.7, scene_b@0.7] — both have same opacity, first wins",
+      "Step 6: Capture the frame as buffer_a_first",
+      "Step 7: Render multi-pass: [scene_b@0.7, scene_a@0.7] — now scene_b is first",
+      "Step 8: Capture the frame as buffer_b_first",
+      "Step 9: Verify buffer_a_first and buffer_b_first are different (different fog colors applied)",
+      "Step 10: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "debug field in RenderFrameCommand is optional and has no effect on rendering",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol, setup a scene",
+      "Step 3: Render with debug: { frame: 0, fps: 30, totalFrames: 100 }, capture as buffer_with_debug",
+      "Step 4: Render same pass without debug field, capture as buffer_without_debug",
+      "Step 5: Verify buffer_with_debug and buffer_without_debug are byte-identical",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Teardown the only active scene then renderFrame referencing it throws SCENE_NOT_FOUND",
+    "steps": [
+      "Step 1: Create test PNG, create and launch bridge, initialize protocol",
+      "Step 2: Setup only one scene 'only_scene'",
+      "Step 3: Teardown 'only_scene'",
+      "Step 4: Call renderFrame referencing 'only_scene'",
+      "Step 5: Verify PageProtocolError with code 'SCENE_NOT_FOUND'",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "dispose() with active scenes tears down all of them in single call",
+    "steps": [
+      "Step 1: Create test PNGs",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup 3 scenes: 'a', 'b', 'c'",
+      "Step 4: Verify getActiveSceneIds() returns 3 entries",
+      "Step 5: Call protocol.dispose()",
+      "Step 6: Verify getRendererInfo() returns initialized: false",
+      "Step 7: Re-initialize and verify getActiveSceneIds() returns empty array (all old scenes gone)",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "File placement: protocol-types.ts and page-protocol.ts are in src/engine/",
+    "steps": [
+      "Step 1: Verify src/engine/protocol-types.ts exists",
+      "Step 2: Verify src/engine/page-protocol.ts exists",
+      "Step 3: Verify src/page/scene-renderer.js has been updated (contains setupScene, renderComposite, teardownScene, disposeAll, getActiveSceneIds methods or references)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "PageProtocol methods all exist with correct names",
+    "steps": [
+      "Step 1: Import PageProtocol from src/engine/page-protocol.ts",
+      "Step 2: Create a PuppeteerBridge and PageProtocol instance",
+      "Step 3: Verify protocol.initialize is a function",
+      "Step 4: Verify protocol.setupScene is a function",
+      "Step 5: Verify protocol.renderFrame is a function",
+      "Step 6: Verify protocol.teardownScene is a function",
+      "Step 7: Verify protocol.getRendererInfo is a function",
+      "Step 8: Verify protocol.dispose is a function",
+      "Step 9: Verify protocol.getActiveSceneIds is a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "End-to-end lifecycle: init -> setup -> render -> capture -> teardown -> dispose",
+    "steps": [
+      "Step 1: Create solid red and blue test PNGs",
+      "Step 2: Create and launch a PuppeteerBridge at 320x240",
+      "Step 3: Create a PageProtocol instance",
+      "Step 4: Call protocol.initialize({ width: 320, height: 240 }), verify success",
+      "Step 5: Call protocol.setupScene with scene 'scene_1' containing a red-textured slot, verify success",
+      "Step 6: Call protocol.setupScene with scene 'scene_2' containing a blue-textured slot, verify success",
+      "Step 7: Render single-pass scene_1 at opacity 1.0 with camera at [0,0,5]",
+      "Step 8: Call bridge.captureFrame(), verify valid PNG buffer",
+      "Step 9: Render multi-pass crossfade: [scene_1@1.0, scene_2@0.5]",
+      "Step 10: Call bridge.captureFrame(), verify different PNG from step 8",
+      "Step 11: Teardown scene_1, verify meshesRemoved > 0",
+      "Step 12: Render single-pass scene_2 at opacity 1.0",
+      "Step 13: Call bridge.captureFrame(), verify valid PNG",
+      "Step 14: Teardown scene_2",
+      "Step 15: Call protocol.dispose(), verify getRendererInfo returns initialized: false",
+      "Step 16: Call bridge.close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Protocol uses bridge.evaluate() as transport (does not call captureFrame itself)",
+    "steps": [
+      "Step 1: Read the source of src/engine/page-protocol.ts",
+      "Step 2: Verify that PageProtocol methods use bridge.evaluate() (or an equivalent wrapper) to communicate with the page",
+      "Step 3: Verify that PageProtocol does NOT call bridge.captureFrame() — frame capture is the orchestrator's concern, not the protocol's",
+      "Step 4: Verify PageProtocol does NOT call bridge.launch() or bridge.close() — bridge lifecycle is the caller's concern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "SlotSetup.transparent defaults to false when omitted",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot that omits the transparent field entirely",
+      "Step 4: Use bridge.evaluate() to inspect the mesh material on the page",
+      "Step 5: Verify material.transparent === false",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "SlotSetup.renderOrder defaults to 0 when omitted",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot that omits the renderOrder field",
+      "Step 4: Use bridge.evaluate() to inspect the mesh on the page",
+      "Step 5: Verify mesh.renderOrder === 0",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "SlotSetup.fogImmune defaults to false when omitted",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot that omits the fogImmune field",
+      "Step 4: Use bridge.evaluate() to inspect the mesh material on the page",
+      "Step 5: Verify material.fog === true (default, meaning NOT fog immune)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "setupScene with a slot using file:// URL directly (not bare path) loads successfully",
+    "steps": [
+      "Step 1: Create a test PNG at a known absolute path",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with a slot whose textureSrc is 'file:///absolute/path/to/test.png'",
+      "Step 4: Verify SlotLoadResult.status === 'loaded'",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Dip-to-black transition: single pass with decreasing opacity shows clear color through",
+    "steps": [
+      "Step 1: Create a bright white test PNG",
+      "Step 2: Create and launch bridge at 320x240, initialize protocol with default black clear color",
+      "Step 3: Setup a scene with the white texture filling the viewport",
+      "Step 4: Render at opacity 1.0, capture as buffer_full",
+      "Step 5: Render at opacity 0.5, capture as buffer_half",
+      "Step 6: Render at opacity 0.0, capture as buffer_zero",
+      "Step 7: Verify buffer_full is brightest (most non-black pixels)",
+      "Step 8: Verify buffer_half is intermediate",
+      "Step 9: Verify buffer_zero is black (clear color)",
+      "Step 10: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "PageErrorCode type includes all specified error codes",
+    "steps": [
+      "Step 1: Read src/engine/protocol-types.ts",
+      "Step 2: Verify PageErrorCode includes 'NOT_INITIALIZED'",
+      "Step 3: Verify it includes 'ALREADY_INITIALIZED'",
+      "Step 4: Verify it includes 'SCENE_EXISTS'",
+      "Step 5: Verify it includes 'SCENE_NOT_FOUND'",
+      "Step 6: Verify it includes 'TEXTURE_LOAD_FAILED'",
+      "Step 7: Verify it includes 'WEBGL_ERROR'",
+      "Step 8: Verify it includes 'INVALID_COMMAND'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "SceneSetupConfig interface has correct shape with sceneId, slots, and optional fog",
+    "steps": [
+      "Step 1: Import SceneSetupConfig from protocol-types.ts",
+      "Step 2: Verify a minimal valid config: { sceneId: 'test', slots: {} } compiles",
+      "Step 3: Verify config with fog: { color: '#000000', near: 5, far: 30 } compiles",
+      "Step 4: Verify config with fog: null compiles (fog is optional/nullable)",
+      "Step 5: Verify slots record accepts string keys with SlotSetup values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "SlotSetup interface has all required and optional fields per spec",
+    "steps": [
+      "Step 1: Import SlotSetup from protocol-types.ts",
+      "Step 2: Create a minimal SlotSetup: { position: [0,0,0], rotation: [0,0,0], size: [1,1], textureSrc: '/path/img.png' }",
+      "Step 3: Verify it compiles (position, rotation, size, textureSrc are required)",
+      "Step 4: Create a full SlotSetup with all optional fields: transparent: true, renderOrder: 5, fogImmune: true",
+      "Step 5: Verify it compiles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "RenderFrameCommand interface has passes array and optional debug",
+    "steps": [
+      "Step 1: Import RenderFrameCommand from protocol-types.ts",
+      "Step 2: Create a minimal command: { passes: [{ sceneId: 'x', opacity: 1.0, camera: { position: [0,0,5], lookAt: [0,0,0], fov: 50 } }] }",
+      "Step 3: Verify it compiles",
+      "Step 4: Create a command with debug: { frame: 0, fps: 30, totalFrames: 900 }",
+      "Step 5: Verify it compiles",
+      "Step 6: Create a command without debug field — verify it compiles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "RenderPass interface requires sceneId, opacity, and camera (RequiredCameraState)",
+    "steps": [
+      "Step 1: Import RenderPass from protocol-types.ts",
+      "Step 2: Create a valid pass: { sceneId: 'test', opacity: 1.0, camera: { position: [0,0,5], lookAt: [0,0,0], fov: 50 } }",
+      "Step 3: Verify it compiles",
+      "Step 4: Verify TypeScript rejects a pass missing camera.fov",
+      "Step 5: Verify TypeScript rejects a pass missing opacity"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "SceneTeardownResult has sceneId, meshesRemoved, and texturesDisposed fields",
+    "steps": [
+      "Step 1: Import SceneTeardownResult from protocol-types.ts",
+      "Step 2: Create a valid result: { sceneId: 'x', meshesRemoved: 3, texturesDisposed: 2 }",
+      "Step 3: Verify all three fields are required (TypeScript compilation check)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "SlotLoadResult has status field with 'loaded' | 'error' and conditional fields",
+    "steps": [
+      "Step 1: Import SlotLoadResult from protocol-types.ts",
+      "Step 2: Create a loaded result: { status: 'loaded', naturalWidth: 100, naturalHeight: 80 }",
+      "Step 3: Create an error result: { status: 'error', error: 'file not found' }",
+      "Step 4: Verify both compile correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "integration",
+    "description": "Build succeeds: npm run build produces dist/page/scene-renderer.js with OBJ-011 additions",
+    "steps": [
+      "Step 1: Run npm run build",
+      "Step 2: Verify dist/page/scene-renderer.js exists and is >500KB (Three.js included)",
+      "Step 3: Verify dist/page/index.html exists",
+      "Step 4: Verify dist/engine/protocol-types.js exists (compiled from TypeScript)",
+      "Step 5: Verify dist/engine/page-protocol.js exists (compiled from TypeScript)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "Magenta fallback: failed texture slot creates mesh with magenta color (0xff00ff)",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Setup a scene with a slot pointing to nonexistent file '/fake/no.png'",
+      "Step 3: Use bridge.evaluate() to inspect the fallback mesh material on the page",
+      "Step 4: Verify the material color is magenta (0xff00ff or equivalent hex/rgb values)",
+      "Step 5: Verify the mesh still has the correct position, rotation, and size from the slot config (spatial position preserved for debugging)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Protocol correctly wraps page-side errors into PageProtocolError instances",
+    "steps": [
+      "Step 1: Create and launch bridge, initialize protocol",
+      "Step 2: Trigger a known error: call setupScene with duplicate sceneId",
+      "Step 3: Catch the thrown error",
+      "Step 4: Verify error instanceof PageProtocolError === true",
+      "Step 5: Verify error instanceof Error === true",
+      "Step 6: Verify error.code is a valid PageErrorCode string ('SCENE_EXISTS')",
+      "Step 7: Verify error.message is a non-empty string",
+      "Step 8: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "FOV is correctly applied per render pass and affects the rendered output",
+    "steps": [
+      "Step 1: Create a test PNG",
+      "Step 2: Create and launch bridge, initialize protocol, setup a scene with a mesh at [0, 0, -10]",
+      "Step 3: Render with camera fov: 30 (telephoto), capture as buffer_narrow",
+      "Step 4: Render with camera fov: 90 (wide angle), capture as buffer_wide",
+      "Step 5: Verify buffer_narrow and buffer_wide are different (different FOV produces different perspective)",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "integration",
+    "description": "PageProtocol does NOT own bridge lifecycle (does not call launch/close)",
+    "steps": [
+      "Step 1: Read src/engine/page-protocol.ts source code",
+      "Step 2: Search for any calls to bridge.launch() or this.bridge.launch()",
+      "Step 3: Verify no such calls exist",
+      "Step 4: Search for any calls to bridge.close() or this.bridge.close()",
+      "Step 5: Verify no such calls exist",
+      "Step 6: This confirms D1: PageProtocol wraps bridge but does not own it"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "Texture URL resolution: paths starting with / are converted to file:// protocol on page",
+    "steps": [
+      "Step 1: Create a test PNG at /tmp/claude/depthkit-url-test.png",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene with textureSrc: '/tmp/claude/depthkit-url-test.png' (bare path, no file://)",
+      "Step 4: Verify the texture loads successfully (status: 'loaded')",
+      "Step 5: This proves the page-side handler converts '/' paths to 'file://' URLs",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "SceneSetupResult.success reflects overall status correctly",
+    "steps": [
+      "Step 1: Create one valid PNG",
+      "Step 2: Create and launch bridge, initialize protocol",
+      "Step 3: Setup a scene where all slots succeed — verify result.success === true",
+      "Step 4: Setup another scene where one slot fails (bad path) — verify result.success === false",
+      "Step 5: Setup another scene with empty slots {} — verify result.success === true",
+      "Step 6: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "integration",
+    "description": "Protocol types module has zero runtime dependencies beyond OBJ-010 page-types and OBJ-005 geometry types",
+    "steps": [
+      "Step 1: Read src/engine/protocol-types.ts",
+      "Step 2: Check all import statements",
+      "Step 3: Verify imports are only from: './page-types.js' (OBJ-010) and '../scenes/geometries/types.js' or '../scenes/geometries/index.js' (OBJ-005)",
+      "Step 4: Verify NO imports from 'three', 'puppeteer', 'zod', or any other runtime library",
+      "Step 5: Verify the module contains only type definitions, interfaces, and type aliases (no runtime code)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "Bridge not launched when protocol method is called propagates bridge error",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge but do NOT call launch()",
+      "Step 2: Create a PageProtocol with the unlaunched bridge",
+      "Step 3: Call protocol.initialize({ width: 320, height: 240 })",
+      "Step 4: Verify it throws an error with message containing 'not launched' (from PuppeteerBridge, not PageProtocolError)",
+      "Step 5: Verify the error propagates through PageProtocol unmodified (it's a bridge-level error, not a page-level error)"
+    ],
+    "passes": true
+  }
+]

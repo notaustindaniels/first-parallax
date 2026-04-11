@@ -1,0 +1,1151 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at correct location: src/validation/edge-reveal-harness.ts",
+    "steps": [
+      "Step 1: Verify file exists at src/validation/edge-reveal-harness.ts",
+      "Step 2: Verify the file is a TypeScript module (contains export statements)",
+      "Step 3: Verify it imports from ../spatial/edge-reveal.js and ../validation/spatial-compatibility.js"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports all required types from the specification",
+    "steps": [
+      "Step 1: Import from src/validation/edge-reveal-harness.ts",
+      "Step 2: Verify the following types are exported: EdgeRevealHarnessConfig, PairValidationResult, SlotFailure, SkippedSlot, EdgeRevealHarnessReport, PairSummary, VisualReviewItem, SizeAdjustment",
+      "Step 3: Verify the following functions are exported: runEdgeRevealHarness, formatEdgeRevealReport, generateTestManifest"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Barrel export: src/validation/index.ts re-exports edge-reveal-harness exports",
+    "steps": [
+      "Step 1: Import runEdgeRevealHarness, formatEdgeRevealReport, and generateTestManifest from src/validation/index.ts",
+      "Step 2: Verify all three are defined and are functions",
+      "Step 3: Import EdgeRevealHarnessConfig and EdgeRevealHarnessReport types from src/validation/index.ts (TypeScript compilation check)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module has zero restricted dependencies \u2014 pure math, no Three.js/Puppeteer/Node-specific APIs",
+    "steps": [
+      "Step 1: Read the contents of src/validation/edge-reveal-harness.ts",
+      "Step 2: Verify it does NOT import from 'three', 'puppeteer', 'playwright', or 'child_process'",
+      "Step 3: Verify it only imports from src/spatial/, src/scenes/geometries/, src/camera/, src/validation/, and src/manifest/",
+      "Step 4: Verify no usage of process, fs, path, or other Node.js-specific APIs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "edge_case",
+    "description": "Config validation: speeds containing 0 throws RangeError",
+    "steps": [
+      "Step 1: Create a minimal EdgeRevealHarnessConfig with geometryRegistry containing one geometry and cameraRegistry containing one compatible camera, and speeds: [0]",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify it throws a RangeError",
+      "Step 4: Verify the error message includes text about speed values being > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "edge_case",
+    "description": "Config validation: speeds containing negative value throws RangeError",
+    "steps": [
+      "Step 1: Create a config with speeds: [-1, 1.0]",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify it throws a RangeError before any pairs are tested"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "edge_case",
+    "description": "Config validation: aspectRatios containing negative value throws RangeError",
+    "steps": [
+      "Step 1: Create a config with aspectRatios: [-1]",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify it throws a RangeError with message about aspectRatio values being > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "edge_case",
+    "description": "Config validation: aspectRatios containing 0 throws RangeError",
+    "steps": [
+      "Step 1: Create a config with aspectRatios: [0]",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify it throws a RangeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "Config validation: sampleCount of 0 throws RangeError",
+    "steps": [
+      "Step 1: Create a config with sampleCount: 0",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify it throws a RangeError with message about sampleCount >= 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "Empty geometry registry produces report with 0 pairs tested",
+    "steps": [
+      "Step 1: Create a config with an empty geometryRegistry ({}) and a cameraRegistry with one preset",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.totalPairsTested === 0",
+      "Step 4: Verify report.totalCombinationsTested === 0",
+      "Step 5: Verify report.registryConsistencyErrors is an empty array",
+      "Step 6: Verify no errors thrown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "Empty camera registry produces report with 0 pairs tested",
+    "steps": [
+      "Step 1: Create a config with a geometryRegistry containing one geometry and an empty cameraRegistry ({})",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.totalPairsTested === 0",
+      "Step 4: Verify report.totalCombinationsTested === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "Both registries empty produces valid empty report",
+    "steps": [
+      "Step 1: Create a config with empty geometryRegistry and empty cameraRegistry",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.totalPairsTested === 0, totalPairsPassed === 0, totalPairsFailed === 0",
+      "Step 4: Verify report.registryConsistencyErrors is empty",
+      "Step 5: Verify report.visualReviewRequired is empty",
+      "Step 6: Verify report.recommendedAdjustments is an empty object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "Empty speeds array produces 0 combinations tested but no error",
+    "steps": [
+      "Step 1: Create a config with speeds: [] and a valid geometry+camera pair",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.totalCombinationsTested === 0",
+      "Step 4: Verify no error thrown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "Empty aspectRatios array produces 0 combinations tested",
+    "steps": [
+      "Step 1: Create a config with aspectRatios: [] and a valid geometry+camera pair",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.totalCombinationsTested === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Report includes timestamp string",
+    "steps": [
+      "Step 1: Create a config with a mock geometry and camera pair",
+      "Step 2: Call runEdgeRevealHarness(config)",
+      "Step 3: Verify report.timestamp is a non-empty string",
+      "Step 4: Verify report.timestamp is parseable as a date (new Date(report.timestamp) is valid)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Basic pair enumeration: 2 geometries x 3 cameras with known compatibility",
+    "steps": [
+      "Step 1: Create geometry 'geo_a' with compatible_cameras: ['cam_1', 'cam_2'] and 'geo_b' with compatible_cameras: ['cam_2', 'cam_3']",
+      "Step 2: Create camera 'cam_1' with compatibleGeometries: ['geo_a'], 'cam_2' with compatibleGeometries: ['geo_a', 'geo_b'], 'cam_3' with compatibleGeometries: ['geo_b']",
+      "Step 3: Run harness with default config (compatibleOnly: true)",
+      "Step 4: Verify report.totalPairsTested === 3 (geo_a+cam_1, geo_a+cam_2, geo_b+cam_2, geo_b+cam_3 \u2014 but only bidirectionally compatible pairs)",
+      "Step 5: Verify each pair key in report.pairs matches the format 'geometryName::cameraName'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Default parameter matrix: 2 aspects x 3 speeds = 6 combinations per pair",
+    "steps": [
+      "Step 1: Create a single bidirectionally compatible geometry+camera pair with all facing-camera planes oversized",
+      "Step 2: Run harness with default config (no custom aspectRatios, speeds, or offsets)",
+      "Step 3: Verify report.totalCombinationsTested === 6 (2 aspects x 3 speeds)",
+      "Step 4: Verify each PairSummary in report.pairs has results.length === 6",
+      "Step 5: Verify aspect ratios tested include 16/9 and 9/16 (check aspectRatio values in results)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Pass case: oversized facing-camera planes with static camera returns pass: true",
+    "steps": [
+      "Step 1: Create a mock geometry with one facing-camera slot 'backdrop' at [0, 0, -30] with size [200, 200] (massively oversized)",
+      "Step 2: Create a static mock camera preset with zero displacement (maxDisplacementX/Y/Z all 0), fovRange [50, 50], position [0, 0, 5]",
+      "Step 3: Make them bidirectionally compatible",
+      "Step 4: Run harness with default config",
+      "Step 5: Verify every PairValidationResult has pass === true",
+      "Step 6: Verify failures array is empty for each result",
+      "Step 7: Verify report.totalPairsPassed === 1, totalPairsFailed === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Facing-camera failure: deliberately undersized backdrop produces pass: false with SlotFailure",
+    "steps": [
+      "Step 1: Create a mock geometry with one facing-camera slot 'backdrop' at [0, 0, -30] with size [10, 10] (too small for the frustum at distance 35)",
+      "Step 2: Create a mock push-forward camera (maxDisplacementZ: 8, start at [0, 0, 5])",
+      "Step 3: Run harness",
+      "Step 4: Verify at least one PairValidationResult has pass === false",
+      "Step 5: Verify failures array contains an entry with slotName === 'backdrop'",
+      "Step 6: Verify the SlotFailure has failedCheck === 'sampling' (or 'both')",
+      "Step 7: Verify the SlotFailure has minimumSafeSize !== null (a Size2D tuple)",
+      "Step 8: Verify the SlotFailure has recommendedSize !== null and each component is minimumSafeSize * 1.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Camera-passes-through case: facing-camera plane within camera envelope",
+    "steps": [
+      "Step 1: Create a mock geometry with slot 'subject' at [0, 0, -5] with size [12, 12]",
+      "Step 2: Create a mock camera with maxDisplacementZ: 20, start at [0, 0, 5] (envelope reaches z=-15, past subject at z=-5)",
+      "Step 3: Run harness",
+      "Step 4: Verify the PairValidationResult has pass === false",
+      "Step 5: Verify the SlotFailure has cameraPassesThrough === true",
+      "Step 6: Verify minimumSafeSize === null",
+      "Step 7: Verify recommendedSize === null",
+      "Step 8: Verify the message mentions structural incompatibility or camera passing through"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Rotated plane skipping: floor slot appears in skippedSlots and visualReviewRequired",
+    "steps": [
+      "Step 1: Create a mock geometry with one facing-camera slot 'backdrop' (oversized) and one floor slot with rotation [-Math.PI/2, 0, 0]",
+      "Step 2: Create a mock static camera preset",
+      "Step 3: Run harness",
+      "Step 4: Verify each PairValidationResult has skippedSlots containing an entry for the floor slot",
+      "Step 5: Verify the SkippedSlot has a non-empty reason string",
+      "Step 6: Verify report.visualReviewRequired contains an entry with slotName matching the floor slot",
+      "Step 7: Verify the VisualReviewItem has relevantCameras array containing the camera name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "OBJ-040/OBJ-041 precedence (D4): facing-camera plane passes OBJ-040 but fails OBJ-041 \u2014 result is pass: true",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera slot 'backdrop' at [0, 0, -30] sized to pass OBJ-040 sampling (e.g., [75, 45]) but positioned/sized such that OBJ-041's conservative symmetric envelope check would flag it as insufficient",
+      "Step 2: This scenario arises when OBJ-041 treats displacement as symmetric but the actual camera path is unidirectional (e.g., slow_push_forward only moves in -Z, but OBJ-041 assumes symmetric +/-Z envelope)",
+      "Step 3: Run harness with the push-forward camera that approaches the backdrop (making it smaller in apparent size at the farthest approach \u2014 OBJ-040 sees safe, but OBJ-041's worst-case uses farthest distance which may differ)",
+      "Step 4: Verify the PairValidationResult for the combination where OBJ-040 says safe but OBJ-041 says insufficient has pass === true",
+      "Step 5: Verify the plane does NOT appear in the failures array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "OBJ-041 rotated plane failure: floor plane fails oversizing \u2014 pass: false even though OBJ-040 skipped it",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera 'backdrop' slot (oversized, passes everything) and a floor slot with rotation [-Math.PI/2, 0, 0] and deliberately small size [2, 2]",
+      "Step 2: Create a camera with significant Z displacement (maxDisplacementZ: 8)",
+      "Step 3: Run harness",
+      "Step 4: Verify the PairValidationResult has pass === false",
+      "Step 5: Verify failures array contains an entry with slotName matching the floor slot",
+      "Step 6: Verify the SlotFailure has failedCheck === 'oversizing'",
+      "Step 7: Verify SlotFailure.minimumSafeSize === null (OBJ-040 doesn't apply to rotated planes)",
+      "Step 8: Verify SlotFailure.recommendedSize is non-null and equals OBJ-041's requiredSize * 1.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Multiple speeds: plane passes at speed=0.5 but fails at speed=1.5",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera slot sized to be safe at moderate camera displacement but insufficient at large displacement",
+      "Step 2: Create a camera with enough displacement that speed=1.5 causes failure but speed=0.5 is safe",
+      "Step 3: Run harness with default speeds [0.5, 1.0, 1.5]",
+      "Step 4: Verify the PairSummary.allPassed === false (because at least one speed fails)",
+      "Step 5: Verify that results at speed=0.5 have pass === true",
+      "Step 6: Verify that results at speed=1.5 have pass === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Aggregated adjustments: two cameras cause same slot to fail with different minimum sizes, max is used",
+    "steps": [
+      "Step 1: Create a geometry with one facing-camera slot 'backdrop' at [0, 0, -30] with size [30, 20] (undersized)",
+      "Step 2: Create two cameras: 'cam_a' with small displacement (needs min size [40, 25]) and 'cam_b' with larger displacement (needs min size [50, 30])",
+      "Step 3: Run harness",
+      "Step 4: Verify report.recommendedAdjustments contains an entry for the geometry name and 'backdrop' slot",
+      "Step 5: Verify the SizeAdjustment.recommendedSize matches the maximum across all failing combinations (the larger minimum)",
+      "Step 6: Verify SizeAdjustment.triggeringCombinations lists both camera names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Aspect ratio sensitivity: plane passes at 16:9 but fails at 9:16 or vice versa",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera slot that has a wide but short size (e.g., [60, 20])",
+      "Step 2: Create a static camera at [0, 0, 5]",
+      "Step 3: At 16:9 the visible width is larger than visible height \u2014 the 60-wide plane may be sufficient; at 9:16 the visible height becomes much larger, requiring a taller plane",
+      "Step 4: Run harness with both aspect ratios",
+      "Step 5: Verify the PairValidationResult for 9:16 with the small height correctly shows pass === false while the 16:9 result may pass"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Determinism: running twice with same config produces identical reports",
+    "steps": [
+      "Step 1: Create a config with a geometry and camera pair",
+      "Step 2: Call runEdgeRevealHarness(config) \u2014 save as report1",
+      "Step 3: Call runEdgeRevealHarness(config) again \u2014 save as report2",
+      "Step 4: Verify report1.totalPairsTested === report2.totalPairsTested",
+      "Step 5: Verify report1.totalPairsPassed === report2.totalPairsPassed",
+      "Step 6: Verify report1.totalPairsFailed === report2.totalPairsFailed",
+      "Step 7: For each pair key, verify the results array has the same pass values and same failure details (deep equality, excluding timestamp)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Registry consistency errors stored in report but do not block validation",
+    "steps": [
+      "Step 1: Create geometryRegistry with 'geo_a' listing compatible_cameras: ['cam_x'] (which doesn't exist in camera registry) and also 'cam_1' (which does exist)",
+      "Step 2: Create cameraRegistry with 'cam_1' listing compatibleGeometries: ['geo_a']",
+      "Step 3: Run harness",
+      "Step 4: Verify report.registryConsistencyErrors is non-empty and contains an error about 'cam_x' not existing",
+      "Step 5: Verify the harness still tested the valid pair geo_a+cam_1 (report.totalPairsTested >= 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Fully consistent registries produce empty registryConsistencyErrors",
+    "steps": [
+      "Step 1: Create a geometry and camera pair that are fully bidirectionally consistent",
+      "Step 2: Run harness",
+      "Step 3: Verify report.registryConsistencyErrors is an empty array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "totalPairsTested counts unique geometry+camera pairs, not combinations",
+    "steps": [
+      "Step 1: Create one bidirectionally compatible pair",
+      "Step 2: Run harness with aspectRatios: [16/9, 9/16], speeds: [0.5, 1.0, 1.5] (6 combinations)",
+      "Step 3: Verify report.totalPairsTested === 1 (one unique pair)",
+      "Step 4: Verify report.totalCombinationsTested === 6 (2 aspects x 3 speeds)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Pair counted in totalPairsPassed only if ALL its param combinations passed",
+    "steps": [
+      "Step 1: Create a geometry+camera pair where the plane passes at speed=0.5 and 1.0 but fails at speed=1.5",
+      "Step 2: Run harness with speeds: [0.5, 1.0, 1.5]",
+      "Step 3: Verify report.totalPairsPassed === 0 (not all combinations passed)",
+      "Step 4: Verify report.totalPairsFailed === 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "recommendedAdjustments contains entries only for slots that failed",
+    "steps": [
+      "Step 1: Create a geometry with two facing-camera slots: 'backdrop' (oversized, passes) and 'midground' (undersized, fails)",
+      "Step 2: Run harness",
+      "Step 3: Verify report.recommendedAdjustments has entries for the geometry name",
+      "Step 4: Verify the entry contains 'midground' but NOT 'backdrop'",
+      "Step 5: Verify the SizeAdjustment has currentSize matching the original slot size and recommendedSize > currentSize in at least one dimension"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "When slot fails at multiple speed/aspect combos, recommendedAdjustments uses max size",
+    "steps": [
+      "Step 1: Create a geometry with an undersized facing-camera slot",
+      "Step 2: Run harness with multiple speeds and aspect ratios",
+      "Step 3: Verify the SizeAdjustment.recommendedSize is the componentwise maximum across all failing combinations",
+      "Step 4: Verify applying this single size fix would resolve all failures"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Both samplingReport and oversizingResults are populated for each combination",
+    "steps": [
+      "Step 1: Create a config with a geometry containing both facing-camera and rotated slots",
+      "Step 2: Run harness",
+      "Step 3: For each PairValidationResult, verify samplingReport is not null (it is a GeometryEdgeRevealReport)",
+      "Step 4: For each PairValidationResult, verify oversizingResults is an array with one entry per slot in the geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Non-axis-aligned rotation planes produce SkippedSlot entries but do NOT affect pass",
+    "steps": [
+      "Step 1: Create a geometry with one oversized facing-camera 'backdrop' slot and one non-axis-aligned slot (e.g., rotation [0.5, 0.3, 0])",
+      "Step 2: Run harness",
+      "Step 3: Verify the PairValidationResult has pass === true (the non-axis-aligned slot doesn't block)",
+      "Step 4: Verify skippedSlots contains an entry for the non-axis-aligned slot",
+      "Step 5: Verify the SkippedSlot has analyticalCheckPassed === null (no analytical check possible)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Aspect ratio labels: 16/9 maps to '16:9', 9/16 maps to '9:16'",
+    "steps": [
+      "Step 1: Run harness with default config (aspectRatios defaults to [16/9, 9/16])",
+      "Step 2: Inspect PairValidationResult entries",
+      "Step 3: Verify results with aspectRatio close to 16/9 have aspectRatioLabel === '16:9'",
+      "Step 4: Verify results with aspectRatio close to 9/16 have aspectRatioLabel === '9:16'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "VisualReviewItem entries are deduplicated by geometry+slot name",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot and two compatible cameras",
+      "Step 2: Run harness \u2014 the floor slot will be skipped for both cameras",
+      "Step 3: Verify report.visualReviewRequired contains exactly ONE entry for the floor slot (not duplicated per camera)",
+      "Step 4: Verify the VisualReviewItem.relevantCameras lists BOTH camera names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "SlotFailure.worstT is populated for sampling failures",
+    "steps": [
+      "Step 1: Create a geometry with an undersized facing-camera slot",
+      "Step 2: Create a push-forward camera",
+      "Step 3: Run harness",
+      "Step 4: Find the SlotFailure for the undersized slot",
+      "Step 5: Verify worstT is a number in [0, 1] (the normalized time of the worst edge reveal)",
+      "Step 6: Verify worstMargin is a negative number (indicating how many world units undersized)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "SlotFailure for rotated plane: minimumSafeSize is null, recommendedSize from OBJ-041",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot (rotated) that fails OBJ-041 oversizing",
+      "Step 2: Run harness",
+      "Step 3: Find the SlotFailure for the floor slot",
+      "Step 4: Verify failedCheck === 'oversizing'",
+      "Step 5: Verify minimumSafeSize === null",
+      "Step 6: Verify recommendedSize is not null",
+      "Step 7: Verify worstT === null (sampling was not performed for this slot)",
+      "Step 8: Verify worstMargin === null (sampling was not performed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "formatEdgeRevealReport produces valid Markdown with required sections",
+    "steps": [
+      "Step 1: Run harness with a mix of passing and failing pairs",
+      "Step 2: Call formatEdgeRevealReport(report)",
+      "Step 3: Verify the result is a non-empty string",
+      "Step 4: Verify it contains an executive summary section (e.g., '# Edge Reveal' or 'Summary')",
+      "Step 5: Verify it contains the harness run timestamp",
+      "Step 6: Verify it contains per-pair results (geometry and camera names appear in the output)",
+      "Step 7: Verify it contains a failure details section (when failures exist)",
+      "Step 8: Verify it contains a visual review checklist section (when rotated planes exist)",
+      "Step 9: Verify it contains a recommended adjustments section (when failures exist)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "formatEdgeRevealReport includes registry consistency errors when present",
+    "steps": [
+      "Step 1: Run harness with registries that have consistency errors",
+      "Step 2: Call formatEdgeRevealReport(report)",
+      "Step 3: Verify the Markdown output contains text about registry consistency errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "formatEdgeRevealReport for a fully passing report still produces valid Markdown",
+    "steps": [
+      "Step 1: Run harness where all pairs pass",
+      "Step 2: Call formatEdgeRevealReport(report)",
+      "Step 3: Verify the result is a non-empty string",
+      "Step 4: Verify it contains geometry and camera names",
+      "Step 5: Verify no failure details are present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "generateTestManifest produces a valid Manifest object with correct structure",
+    "steps": [
+      "Step 1: Import the stageGeometry from src/scenes/geometries/stage.ts and slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 2: Call generateTestManifest('stage', 'slow_push_forward', stageGeometry, slowPushForward)",
+      "Step 3: Verify the returned object has version: '3.0'",
+      "Step 4: Verify composition has width: 1920, height: 1080, fps: 30 (defaults)",
+      "Step 5: Verify scenes is an array with exactly 1 scene",
+      "Step 6: Verify the scene has geometry: 'stage', camera: 'slow_push_forward'",
+      "Step 7: Verify the scene has duration: 5 (default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "generateTestManifest includes ALL geometry slots (both required and optional)",
+    "steps": [
+      "Step 1: Use the stageGeometry which has 6 slots (3 required, 3 optional)",
+      "Step 2: Call generateTestManifest('stage', 'slow_push_forward', stageGeometry, slowPushForward)",
+      "Step 3: Verify the scene's planes record has exactly 6 entries",
+      "Step 4: Verify keys include 'sky', 'backdrop', 'floor', 'midground', 'subject', 'near_fg'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "generateTestManifest uses data URI images for all planes",
+    "steps": [
+      "Step 1: Call generateTestManifest with any geometry",
+      "Step 2: Verify every plane's src value starts with 'data:image/png;base64,'",
+      "Step 3: Verify no plane has an external file path or URL"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "generateTestManifest uses distinct colors per slot",
+    "steps": [
+      "Step 1: Call generateTestManifest with the stageGeometry (6 slots)",
+      "Step 2: Collect all plane src values (the data URIs)",
+      "Step 3: Verify all 6 src values are distinct (no two slots share the same data URI)",
+      "Step 4: Verify each data URI is a valid base64-encoded PNG (starts with correct PNG header after decoding or at minimum is a valid data URI format)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "generateTestManifest with custom options overrides defaults",
+    "steps": [
+      "Step 1: Call generateTestManifest with options: { duration: 10, fps: 24, width: 1080, height: 1920, speed: 1.5 }",
+      "Step 2: Verify composition.width === 1080, composition.height === 1920, composition.fps === 24",
+      "Step 3: Verify the scene duration === 10",
+      "Step 4: Verify the scene camera_params includes speed: 1.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "generateTestManifest with offset option passes offset to camera_params",
+    "steps": [
+      "Step 1: Call generateTestManifest with options: { offset: [2, 0, 0] }",
+      "Step 2: Verify the scene's camera_params includes offset matching [2, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "generateTestManifest for geometry with 0 slots produces manifest with empty planes",
+    "steps": [
+      "Step 1: Create a mock geometry with slots: {} (no slots at all)",
+      "Step 2: Call generateTestManifest",
+      "Step 3: Verify the scene's planes record is empty or the manifest is still structurally valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "generateTestManifest output passes OBJ-004 Zod schema validation",
+    "steps": [
+      "Step 1: Import ManifestSchema from src/manifest/schema.ts",
+      "Step 2: Call generateTestManifest with the stageGeometry and slowPushForward",
+      "Step 3: Parse the result through ManifestSchema.safeParse()",
+      "Step 4: Verify the parse result has success === true",
+      "Step 5: If success is false, log the Zod errors for debugging"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Harness with real stageGeometry + slowPushForward at speed=1.0, 16:9: correctly classifies plane safety",
+    "steps": [
+      "Step 1: Import stageGeometry from src/scenes/geometries/stage.ts",
+      "Step 2: Import slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 3: Create registries: { stage: stageGeometry } and { slow_push_forward: slowPushForward }",
+      "Step 4: Run harness with aspectRatios: [16/9], speeds: [1.0], sampleCount: 100",
+      "Step 5: Find the pair 'stage::slow_push_forward'",
+      "Step 6: Find the result for aspectRatio 16/9, speed 1.0",
+      "Step 7: Verify sky, backdrop, and midground have safe === true in the samplingReport",
+      "Step 8: Verify subject has safe === false with a negative worstMargin (OBJ-018 subject is 12x12 at z=-5; at camera z=5, frustum width ~16.6u exceeds plane width 12u)",
+      "Step 9: Verify near_fg has safe === false with cameraPassesThrough === true (camera path z=5 to z=-3 passes through near_fg at z=-1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Harness with real stageGeometry + slowPullBack at speed=1.0, 16:9: correctly classifies plane safety",
+    "steps": [
+      "Step 1: Import stageGeometry and slowPullBack",
+      "Step 2: Create registries with stage geometry listing 'slow_pull_back' as compatible and slowPullBack listing 'stage' as compatible",
+      "Step 3: Run harness with aspectRatios: [16/9], speeds: [1.0]",
+      "Step 4: Find the result for the stage::slow_pull_back pair at aspectRatio 16/9, speed 1.0",
+      "Step 5: Verify sky, backdrop, and midground have safe === true in the samplingReport",
+      "Step 6: Verify subject has safe === false with a negative worstMargin (same constraint as slowPushForward — subject 12u wide, frustum ~16.6u at distance 10u)",
+      "Step 7: Verify near_fg has safe === false with cameraPassesThrough === true (camera path z=-3 to z=5 passes through near_fg at z=-1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Harness with real stageGeometry + slowPushForward at speed=1.0, 9:16 (portrait): correctly classifies plane safety",
+    "steps": [
+      "Step 1: Import stageGeometry and slowPushForward",
+      "Step 2: Create registries and run harness with aspectRatios: [9/16], speeds: [1.0]",
+      "Step 3: Find the result for the stage::slow_push_forward pair at aspectRatio 9/16, speed 1.0",
+      "Step 4: Verify sky, backdrop, midground, and subject have safe === true (portrait narrows horizontal frustum to ~5.25u — subject's 12u width is sufficient)",
+      "Step 5: Verify near_fg has safe === false with cameraPassesThrough === true (camera path z=5 to z=-3 still passes through near_fg at z=-1 regardless of aspect ratio)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Stage floor slot appears in skippedSlots for OBJ-040 and in visualReviewRequired",
+    "steps": [
+      "Step 1: Run harness with stageGeometry and slowPushForward",
+      "Step 2: Find the result for the pair",
+      "Step 3: Verify samplingReport.planes contains an entry for 'floor' with skipped === true",
+      "Step 4: Verify 'floor' appears in the PairValidationResult.skippedSlots",
+      "Step 5: Verify report.visualReviewRequired contains an entry with slotName 'floor' and geometryName 'stage'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Stage floor's OBJ-041 analytical check result is available in visualReviewRequired",
+    "steps": [
+      "Step 1: Run harness with stageGeometry and slowPushForward",
+      "Step 2: Find the VisualReviewItem for stage/floor",
+      "Step 3: Verify analyticalCheckPassed is a boolean (true or false), not null \u2014 OBJ-041 CAN check axis-aligned floor planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Geometry with no bidirectionally compatible cameras produces 0 pairs when compatibleOnly=true",
+    "steps": [
+      "Step 1: Create geometry 'orphan' with compatible_cameras: ['cam_x']",
+      "Step 2: Create camera 'cam_x' with compatibleGeometries: ['some_other_geo'] (NOT 'orphan')",
+      "Step 3: Run harness with compatibleOnly: true",
+      "Step 4: Verify report.totalPairsTested === 0 for this geometry (no bidirectionally compatible pairs)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "compatibleOnly=false tests non-bidirectional pairs",
+    "steps": [
+      "Step 1: Create geometry 'geo_a' with compatible_cameras: ['cam_1']",
+      "Step 2: Create camera 'cam_1' with compatibleGeometries: [] (does NOT list geo_a)",
+      "Step 3: Run harness with compatibleOnly: false",
+      "Step 4: Verify report.totalPairsTested >= 1 \u2014 the pair geo_a+cam_1 is tested despite being non-bidirectional"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "PairValidationResult fields are correctly populated",
+    "steps": [
+      "Step 1: Run harness with a known geometry+camera pair",
+      "Step 2: Get the first PairValidationResult",
+      "Step 3: Verify geometryName is a non-empty string",
+      "Step 4: Verify cameraName is a non-empty string",
+      "Step 5: Verify speed is a positive number",
+      "Step 6: Verify offset is a Vec3 array of length 3",
+      "Step 7: Verify aspectRatio is a positive number",
+      "Step 8: Verify aspectRatioLabel is a non-empty string",
+      "Step 9: Verify pass is a boolean",
+      "Step 10: Verify failures is an array",
+      "Step 11: Verify skippedSlots is an array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "PairSummary.allPassed is true only when ALL param combinations passed",
+    "steps": [
+      "Step 1: Create a pair that passes at all speeds and aspect ratios",
+      "Step 2: Run harness",
+      "Step 3: Verify the PairSummary for this pair has allPassed === true",
+      "Step 4: Verify each individual result in PairSummary.results has pass === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "PairSummary.allPassed is false when ANY param combination fails",
+    "steps": [
+      "Step 1: Create a pair where at least one speed+aspect combo fails",
+      "Step 2: Run harness",
+      "Step 3: Verify the PairSummary has allPassed === false",
+      "Step 4: Verify at least one result in PairSummary.results has pass === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Pair keys in report.pairs follow the format 'geometryName::cameraName'",
+    "steps": [
+      "Step 1: Create geometry 'my_geo' and camera 'my_cam'",
+      "Step 2: Run harness",
+      "Step 3: Verify report.pairs contains a key 'my_geo::my_cam'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Custom sampleCount is passed through to OBJ-040",
+    "steps": [
+      "Step 1: Run harness with sampleCount: 10",
+      "Step 2: Verify each samplingReport in the results has sampleCount === 10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Custom offsets are tested for each pair",
+    "steps": [
+      "Step 1: Create a config with offsets: [[0, 0, 0], [2, 0, 0]]",
+      "Step 2: Run harness with 1 aspect ratio and 1 speed",
+      "Step 3: Verify totalCombinationsTested === 2 (1 aspect x 1 speed x 2 offsets)",
+      "Step 4: Verify results include one with offset [0, 0, 0] and one with offset [2, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Very large speed (10.0) is valid but causes many failures",
+    "steps": [
+      "Step 1: Create a geometry with standard-sized planes and a push camera",
+      "Step 2: Run harness with speeds: [10.0]",
+      "Step 3: Verify it does NOT throw (speed > 0 is valid)",
+      "Step 4: Verify many or all planes fail with appropriate SlotFailure entries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Camera path where near_fg ends up behind camera at end position",
+    "steps": [
+      "Step 1: Create a geometry with near_fg at [0, 0, -1]",
+      "Step 2: Create a push-forward camera that ends at z=-3 (near_fg is behind camera at z=-1 when camera is at z=-3)",
+      "Step 3: Run harness",
+      "Step 4: The OBJ-040 sampling should catch a sample point where distance <= 0 for near_fg",
+      "Step 5: Verify the failure for near_fg has worstMargin === -Infinity or cameraPassesThrough === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Camera passes through a facing-camera plane: OBJ-041 cameraPassesThrough AND OBJ-040 sampling failure",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera slot at z=-5",
+      "Step 2: Create a camera where the camera's position envelope covers z=-5 (e.g., start at z=5, maxDisplacementZ=20)",
+      "Step 3: Run harness",
+      "Step 4: Verify the SlotFailure for this slot has cameraPassesThrough === true (OR of both OBJ-040 and OBJ-041 sources)",
+      "Step 5: Verify minimumSafeSize === null and recommendedSize === null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "SkippedSlot.analyticalCheckPassed reflects OBJ-041 result for axis-aligned rotated planes",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot that is sufficiently oversized for OBJ-041",
+      "Step 2: Run harness",
+      "Step 3: Find the SkippedSlot for the floor",
+      "Step 4: Verify analyticalCheckPassed === true (OBJ-041 passed for this floor plane)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "SkippedSlot.analyticalCheckPassed is false when OBJ-041 fails for axis-aligned rotated plane",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot that is undersized for OBJ-041",
+      "Step 2: Run harness",
+      "Step 3: Find the SkippedSlot for the floor",
+      "Step 4: Verify analyticalCheckPassed === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "SkippedSlot.analyticalCheckPassed is null for non-axis-aligned planes",
+    "steps": [
+      "Step 1: Create a geometry with a slot having non-axis-aligned rotation (e.g., [0.5, 0.3, 0])",
+      "Step 2: Run harness",
+      "Step 3: Find the SkippedSlot for this slot",
+      "Step 4: Verify analyticalCheckPassed === null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "SlotFailure.message is a non-empty human-readable string describing the failure",
+    "steps": [
+      "Step 1: Create a scenario with a facing-camera plane failure",
+      "Step 2: Run harness",
+      "Step 3: Verify every SlotFailure has a non-empty message string",
+      "Step 4: Verify the message describes the failure in human-readable terms (mentions the slot name or the type of failure)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "SlotFailure.currentSize matches the geometry's slot definition size",
+    "steps": [
+      "Step 1: Create a geometry with a slot sized [30, 20]",
+      "Step 2: Run harness such that this slot fails",
+      "Step 3: Verify the SlotFailure.currentSize is [30, 20]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "recommendedSize for facing-camera failures is minimumSafeSize * 1.05",
+    "steps": [
+      "Step 1: Create a facing-camera plane that fails sampling",
+      "Step 2: Run harness",
+      "Step 3: Get the SlotFailure",
+      "Step 4: Verify minimumSafeSize is not null",
+      "Step 5: Verify recommendedSize[0] is approximately minimumSafeSize[0] * 1.05 (within 0.01 tolerance)",
+      "Step 6: Verify recommendedSize[1] is approximately minimumSafeSize[1] * 1.05 (within 0.01 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "recommendedSize for rotated plane failures is OBJ-041 requiredSize * 1.05",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot that fails OBJ-041",
+      "Step 2: Run harness",
+      "Step 3: Get the SlotFailure for the floor",
+      "Step 4: Verify minimumSafeSize === null",
+      "Step 5: Get the OversizingCheckResult for the floor from oversizingResults",
+      "Step 6: Verify recommendedSize[0] is approximately requiredSize[0] * 1.05",
+      "Step 7: Verify recommendedSize[1] is approximately requiredSize[1] * 1.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Harness uses OBJ-041's analyzeCoverage for pair enumeration",
+    "steps": [
+      "Step 1: Create registries with known compatibility structure (2 geometries, 3 cameras, specific bidirectional pairs)",
+      "Step 2: Call analyzeCoverage separately to determine expected bidirectionally compatible pairs",
+      "Step 3: Run harness with compatibleOnly: true",
+      "Step 4: Verify the number of pairs tested matches the bidirectionally compatible pair count from analyzeCoverage"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Harness calls OBJ-041's validateRegistryConsistency and stores errors",
+    "steps": [
+      "Step 1: Create registries with a known bidirectional mismatch (geometry lists camera X, camera X doesn't list geometry)",
+      "Step 2: Run harness",
+      "Step 3: Verify report.registryConsistencyErrors contains errors matching what validateRegistryConsistency would return",
+      "Step 4: Verify the errors have category 'registry_consistency' and sceneId null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: 2 geometries, 2 cameras, mixed results",
+    "steps": [
+      "Step 1: Create geometry 'geo_pass' with all oversized facing-camera slots, compatible with 'cam_static' and 'cam_push'",
+      "Step 2: Create geometry 'geo_fail' with one undersized facing-camera slot and one floor slot, compatible with 'cam_push'",
+      "Step 3: Create camera 'cam_static' (zero displacement) compatible with 'geo_pass'",
+      "Step 4: Create camera 'cam_push' (Z displacement) compatible with 'geo_pass' and 'geo_fail'",
+      "Step 5: Run harness with default config",
+      "Step 6: Verify report.totalPairsTested === 3 (geo_pass+cam_static, geo_pass+cam_push, geo_fail+cam_push)",
+      "Step 7: Verify geo_pass pairs all pass",
+      "Step 8: Verify geo_fail+cam_push fails at some speed/aspect combo",
+      "Step 9: Verify report.recommendedAdjustments has entries for geo_fail",
+      "Step 10: Verify report.visualReviewRequired has an entry for geo_fail's floor slot",
+      "Step 11: Verify formatEdgeRevealReport(report) produces non-empty Markdown",
+      "Step 12: Verify the Markdown mentions both passing and failing pairs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Generate and validate test manifests for all bidirectionally compatible pairs",
+    "steps": [
+      "Step 1: Import stageGeometry and slowPushForward/slowPullBack",
+      "Step 2: Run harness to get all bidirectionally compatible pairs",
+      "Step 3: For each pair, call generateTestManifest with the real geometry and camera preset",
+      "Step 4: Parse each manifest through ManifestSchema.safeParse()",
+      "Step 5: Verify ALL generated manifests pass schema validation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "generateTestManifest deterministic color assignment: same slot always gets same color",
+    "steps": [
+      "Step 1: Call generateTestManifest with stageGeometry twice",
+      "Step 2: Compare the data URIs for each slot between the two calls",
+      "Step 3: Verify each slot gets the same data URI in both calls (deterministic)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Facing-camera plane that passes OBJ-040 but fails OBJ-041 does NOT appear in failures",
+    "steps": [
+      "Step 1: Carefully craft a scenario where OBJ-040 sampling says safe: true for a facing-camera plane",
+      "Step 2: But OBJ-041's conservative symmetric envelope says the plane is insufficient",
+      "Step 3: Run harness",
+      "Step 4: Verify the plane does NOT appear in the failures array",
+      "Step 5: Verify pass is true (OBJ-040 is authoritative for facing-camera planes)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "Both OBJ-040 and OBJ-041 fail for same facing-camera plane: failedCheck is 'both'",
+    "steps": [
+      "Step 1: Create a facing-camera plane that is clearly undersized (both checks fail)",
+      "Step 2: Run harness",
+      "Step 3: Find the SlotFailure for this plane",
+      "Step 4: Verify failedCheck === 'both'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "No cameraPassesThrough from either check means pass considers only sizing",
+    "steps": [
+      "Step 1: Create a geometry+camera pair where no plane has cameraPassesThrough",
+      "Step 2: All facing-camera planes are oversized, all rotated planes pass OBJ-041",
+      "Step 3: Run harness",
+      "Step 4: Verify pass === true",
+      "Step 5: Verify no SlotFailure has cameraPassesThrough === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "cameraPassesThrough from OBJ-041 alone (OBJ-040 skipped plane): pass is false",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot at Y=-2, all facing-camera slots oversized",
+      "Step 2: Create a camera with maxDisplacementY: 5, start at Y=0 (envelope Y range [-5, 5], floor at Y=-2 is within range)",
+      "Step 3: Run harness",
+      "Step 4: OBJ-040 skips the floor (rotated), OBJ-041 reports cameraPassesThrough for floor",
+      "Step 5: Verify pass === false",
+      "Step 6: Verify failures contains the floor slot with cameraPassesThrough === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "SizeAdjustment.triggeringCombinations lists all failing camera+params descriptions",
+    "steps": [
+      "Step 1: Create a scenario where a slot fails for two different camera+speed combinations",
+      "Step 2: Run harness",
+      "Step 3: Find the SizeAdjustment for the failing slot",
+      "Step 4: Verify triggeringCombinations is an array with at least 2 entries",
+      "Step 5: Verify each entry is a descriptive string identifying the camera, speed, and aspect ratio"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "SizeAdjustment.currentSize matches the geometry's slot definition",
+    "steps": [
+      "Step 1: Create a geometry with a slot of known size [30, 20] that fails",
+      "Step 2: Run harness",
+      "Step 3: Verify the SizeAdjustment.currentSize is [30, 20]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "VisualReviewItem.relevantCameras lists all compatible cameras for that geometry",
+    "steps": [
+      "Step 1: Create a geometry with a floor slot and 3 compatible cameras",
+      "Step 2: Run harness",
+      "Step 3: Find the VisualReviewItem for the floor slot",
+      "Step 4: Verify relevantCameras contains all 3 camera names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Geometry with only optional slots and 0 required: manifest with all slots populated",
+    "steps": [
+      "Step 1: Create a mock geometry with 2 optional slots (required: false), no required slots",
+      "Step 2: Call generateTestManifest with this geometry",
+      "Step 3: Verify the manifest's planes record has 2 entries (all optional slots included)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Geometry with only required slots and 0 optional: all included in manifest",
+    "steps": [
+      "Step 1: Create a mock geometry with 3 required slots, no optional",
+      "Step 2: Call generateTestManifest",
+      "Step 3: Verify 3 plane entries in the manifest"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "generateTestManifest scene has correct start_time and id",
+    "steps": [
+      "Step 1: Call generateTestManifest('stage', 'slow_push_forward', stageGeometry, slowPushForward)",
+      "Step 2: Verify the scene's start_time is 0",
+      "Step 3: Verify the scene has a non-empty id string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "integration",
+    "description": "Full integration: run harness with all real registered geometries and cameras, document results",
+    "steps": [
+      "Step 1: Import all implemented geometries (at minimum stageGeometry) and all implemented camera presets (slowPushForward, slowPullBack)",
+      "Step 2: Build registries from these real implementations",
+      "Step 3: Run harness with default config",
+      "Step 4: Verify the report contains at least 1 pair tested",
+      "Step 5: Verify the report has a valid timestamp",
+      "Step 6: Log the results for documentation purposes (pass/fail counts)",
+      "Step 7: Verify formatEdgeRevealReport produces parseable Markdown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Report structure: pairs record is keyed by 'geometryName::cameraName' with correct PairSummary",
+    "steps": [
+      "Step 1: Create two pairs: 'geo_a::cam_1' and 'geo_b::cam_2'",
+      "Step 2: Run harness",
+      "Step 3: Verify report.pairs has keys 'geo_a::cam_1' and 'geo_b::cam_2'",
+      "Step 4: Verify each PairSummary has geometryName and cameraName matching the pair key components"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1244 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File src/camera/presets/push_pull.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/camera/presets/push_pull.ts` exists in the project.",
+      "Step 2: Verify that the file is not empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "push_pull.ts exports slowPushForward and slowPullBack",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Verify that `slowPushForward` is a named export and is an object (not undefined, not null).",
+      "Step 3: Verify that `slowPullBack` is a named export and is an object (not undefined, not null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Presets barrel file src/camera/presets/index.ts re-exports both presets",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/index.ts`.",
+      "Step 2: Verify that `slowPushForward` is exported from the barrel file.",
+      "Step 3: Verify that `slowPullBack` is exported from the barrel file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "slowPushForward conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Verify `slowPushForward.name` is a string.",
+      "Step 3: Verify `slowPushForward.description` is a string.",
+      "Step 4: Verify `slowPushForward.evaluate` is a function.",
+      "Step 5: Verify `slowPushForward.defaultStartState` is an object with `position`, `lookAt`, and `fov` properties.",
+      "Step 6: Verify `slowPushForward.defaultEndState` is an object with `position`, `lookAt`, and `fov` properties.",
+      "Step 7: Verify `slowPushForward.defaultEasing` is a string.",
+      "Step 8: Verify `slowPushForward.compatibleGeometries` is an array.",
+      "Step 9: Verify `slowPushForward.oversizeRequirements` is an object with `maxDisplacementX`, `maxDisplacementY`, `maxDisplacementZ`, `fovRange`, and `recommendedOversizeFactor` properties.",
+      "Step 10: Verify `slowPushForward.tags` is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "slowPullBack conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Verify `slowPullBack.name` is a string.",
+      "Step 3: Verify `slowPullBack.description` is a string.",
+      "Step 4: Verify `slowPullBack.evaluate` is a function.",
+      "Step 5: Verify `slowPullBack.defaultStartState` is an object with `position`, `lookAt`, and `fov` properties.",
+      "Step 6: Verify `slowPullBack.defaultEndState` is an object with `position`, `lookAt`, and `fov` properties.",
+      "Step 7: Verify `slowPullBack.defaultEasing` is a string.",
+      "Step 8: Verify `slowPullBack.compatibleGeometries` is an array.",
+      "Step 9: Verify `slowPullBack.oversizeRequirements` is an object with `maxDisplacementX`, `maxDisplacementY`, `maxDisplacementZ`, `fovRange`, and `recommendedOversizeFactor` properties.",
+      "Step 10: Verify `slowPullBack.tags` is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-29: slowPushForward.name is 'slow_push_forward' and matches snake_case regex",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.name === 'slow_push_forward'`.",
+      "Step 3: Assert `slowPushForward.name` matches regex `/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-30: slowPullBack.name is 'slow_pull_back' and matches snake_case regex",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.name === 'slow_pull_back'`.",
+      "Step 3: Assert `slowPullBack.name` matches regex `/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-31: Both presets have defaultEasing of 'ease_in_out'",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.defaultEasing === 'ease_in_out'`.",
+      "Step 3: Assert `slowPullBack.defaultEasing === 'ease_in_out'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-32: Both presets have compatibleGeometries containing exactly 7 entries excluding panorama",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.compatibleGeometries` has length 7.",
+      "Step 3: Assert `slowPushForward.compatibleGeometries` contains exactly: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'close_up'.",
+      "Step 4: Assert `slowPushForward.compatibleGeometries` does NOT contain 'panorama'.",
+      "Step 5: Assert `slowPullBack.compatibleGeometries` has length 7.",
+      "Step 6: Assert `slowPullBack.compatibleGeometries` contains the same 7 geometry names.",
+      "Step 7: Assert `slowPullBack.compatibleGeometries` does NOT contain 'panorama'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-33: slowPushForward.tags includes 'push' and 'forward'",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.tags` includes `'push'`.",
+      "Step 3: Assert `slowPushForward.tags` includes `'forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-34: slowPullBack.tags includes 'pull' and 'back'",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.tags` includes `'pull'`.",
+      "Step 3: Assert `slowPullBack.tags` includes `'back'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "slowPushForward.description is a non-empty string describing the forward push motion",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.description` is a string with length > 0.",
+      "Step 3: Assert the description mentions 'forward' or 'push' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "slowPullBack.description is a non-empty string describing the pull back motion",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.description` is a string with length > 0.",
+      "Step 3: Assert the description mentions 'pull' or 'back' or 'reverse' or 'reveal' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-01: slowPushForward.evaluate(0) returns position [0, 0, 5], lookAt [0, 0, -30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0)`.",
+      "Step 3: Assert the result's position is `[0, 0, 5]` within 1e-6 tolerance per component.",
+      "Step 4: Assert the result's lookAt is `[0, 0, -30]` within 1e-6 tolerance per component.",
+      "Step 5: Assert the result's fov is `50` within 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-02: slowPushForward.evaluate(1) returns position [0, 0, -3], lookAt [0, 0, -30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1)`.",
+      "Step 3: Assert the result's position is `[0, 0, -3]` within 1e-6 tolerance per component.",
+      "Step 4: Assert the result's lookAt is `[0, 0, -30]` within 1e-6 tolerance per component.",
+      "Step 5: Assert the result's fov is `50` within 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-03: slowPushForward.evaluate(0) matches defaultStartState within 1e-6",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0)` and store as `result`.",
+      "Step 3: For each component i in [0,1,2], assert `Math.abs(result.position[i] - slowPushForward.defaultStartState.position[i]) <= 1e-6`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(result.lookAt[i] - slowPushForward.defaultStartState.lookAt[i]) <= 1e-6`.",
+      "Step 5: Assert `Math.abs(result.fov - slowPushForward.defaultStartState.fov) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-04: slowPushForward.evaluate(1) matches defaultEndState within 1e-6",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1)` and store as `result`.",
+      "Step 3: For each component i in [0,1,2], assert `Math.abs(result.position[i] - slowPushForward.defaultEndState.position[i]) <= 1e-6`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(result.lookAt[i] - slowPushForward.defaultEndState.lookAt[i]) <= 1e-6`.",
+      "Step 5: Assert `Math.abs(result.fov - slowPushForward.defaultEndState.fov) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-05: slowPullBack.evaluate(0) returns position [0, 0, -3], lookAt [0, 0, -30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(0)`.",
+      "Step 3: Assert the result's position is `[0, 0, -3]` within 1e-6 tolerance per component.",
+      "Step 4: Assert the result's lookAt is `[0, 0, -30]` within 1e-6 tolerance per component.",
+      "Step 5: Assert the result's fov is `50` within 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-06: slowPullBack.evaluate(1) returns position [0, 0, 5], lookAt [0, 0, -30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(1)`.",
+      "Step 3: Assert the result's position is `[0, 0, 5]` within 1e-6 tolerance per component.",
+      "Step 4: Assert the result's lookAt is `[0, 0, -30]` within 1e-6 tolerance per component.",
+      "Step 5: Assert the result's fov is `50` within 1e-6 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-07: slowPullBack.evaluate(0) matches its defaultStartState within 1e-6",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(0)` and store as `result`.",
+      "Step 3: For each component i in [0,1,2], assert `Math.abs(result.position[i] - slowPullBack.defaultStartState.position[i]) <= 1e-6`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(result.lookAt[i] - slowPullBack.defaultStartState.lookAt[i]) <= 1e-6`.",
+      "Step 5: Assert `Math.abs(result.fov - slowPullBack.defaultStartState.fov) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-08: slowPullBack.evaluate(1) matches its defaultEndState within 1e-6",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(1)` and store as `result`.",
+      "Step 3: For each component i in [0,1,2], assert `Math.abs(result.position[i] - slowPullBack.defaultEndState.position[i]) <= 1e-6`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(result.lookAt[i] - slowPullBack.defaultEndState.lookAt[i]) <= 1e-6`.",
+      "Step 5: Assert `Math.abs(result.fov - slowPullBack.defaultEndState.fov) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-09: evaluate(t) at 100 evenly-spaced t in [0,1] returns no NaN, no Infinity, FOV in (0,180) for both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each preset (`slowPushForward` and `slowPullBack`), iterate `t` from 0 to 1 in increments of 0.01 (101 samples including endpoints).",
+      "Step 3: At each t, call `preset.evaluate(t)` and verify `position[0]`, `position[1]`, `position[2]`, `lookAt[0]`, `lookAt[1]`, `lookAt[2]`, and `fov` are all finite (not NaN, not +/-Infinity).",
+      "Step 4: At each t, verify that `fov > 0` and `fov < 180`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-10: 1000 calls to evaluate(0.5) with same params produce identical results (determinism)",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5)` and store the result as `reference`.",
+      "Step 3: Call `slowPushForward.evaluate(0.5)` 999 more times.",
+      "Step 4: Verify every call produces `position`, `lookAt`, and `fov` that are bit-identical to `reference`.",
+      "Step 5: Repeat steps 2-4 for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-11: slowPushForward.defaultStartState deep-equals slowPullBack.defaultEndState",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.defaultStartState.position[0] === slowPullBack.defaultEndState.position[0]`.",
+      "Step 3: Assert `slowPushForward.defaultStartState.position[1] === slowPullBack.defaultEndState.position[1]`.",
+      "Step 4: Assert `slowPushForward.defaultStartState.position[2] === slowPullBack.defaultEndState.position[2]`.",
+      "Step 5: Assert `slowPushForward.defaultStartState.lookAt[0] === slowPullBack.defaultEndState.lookAt[0]`.",
+      "Step 6: Assert `slowPushForward.defaultStartState.lookAt[1] === slowPullBack.defaultEndState.lookAt[1]`.",
+      "Step 7: Assert `slowPushForward.defaultStartState.lookAt[2] === slowPullBack.defaultEndState.lookAt[2]`.",
+      "Step 8: Assert `slowPushForward.defaultStartState.fov === slowPullBack.defaultEndState.fov`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-12: slowPushForward.defaultEndState deep-equals slowPullBack.defaultStartState",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.defaultEndState.position[0] === slowPullBack.defaultStartState.position[0]`.",
+      "Step 3: Assert `slowPushForward.defaultEndState.position[1] === slowPullBack.defaultStartState.position[1]`.",
+      "Step 4: Assert `slowPushForward.defaultEndState.position[2] === slowPullBack.defaultStartState.position[2]`.",
+      "Step 5: Assert `slowPushForward.defaultEndState.lookAt[0] === slowPullBack.defaultStartState.lookAt[0]`.",
+      "Step 6: Assert `slowPushForward.defaultEndState.lookAt[1] === slowPullBack.defaultStartState.lookAt[1]`.",
+      "Step 7: Assert `slowPushForward.defaultEndState.lookAt[2] === slowPullBack.defaultStartState.lookAt[2]`.",
+      "Step 8: Assert `slowPushForward.defaultEndState.fov === slowPullBack.defaultStartState.fov`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-13: Mirror relationship holds for default symmetric easing at key t values",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each `t` in {0, 0.25, 0.5, 0.75, 1.0}:",
+      "Step 3: Compute `pushResult = slowPushForward.evaluate(t)` and `pullResult = slowPullBack.evaluate(1 - t)`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(pushResult.position[i] - pullResult.position[i]) <= 1e-6`.",
+      "Step 5: Verify all 5 t-values pass the mirror check."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Mirror relationship holds at fine-grained t values (0.1, 0.2, ..., 0.9) with default params",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each `t` in {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9}:",
+      "Step 3: Compute `pushResult = slowPushForward.evaluate(t)` and `pullResult = slowPullBack.evaluate(1 - t)`.",
+      "Step 4: Assert `Math.abs(pushResult.position[2] - pullResult.position[2]) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Mirror relationship also holds with linear easing (also symmetric)",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each `t` in {0, 0.25, 0.5, 0.75, 1.0}:",
+      "Step 3: Compute `pushResult = slowPushForward.evaluate(t, { easing: 'linear' })` and `pullResult = slowPullBack.evaluate(1 - t, { easing: 'linear' })`.",
+      "Step 4: For each component i in [0,1,2], assert `Math.abs(pushResult.position[i] - pullResult.position[i]) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Mirror relationship does NOT hold with asymmetric easing (ease_in)",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Compute `pushResult = slowPushForward.evaluate(0.5, { easing: 'ease_in' })`.",
+      "Step 3: Compute `pullResult = slowPullBack.evaluate(0.5, { easing: 'ease_in' })`.",
+      "Step 4: Assert that `pushResult.position[2]` does NOT equal `pullResult.position[2]` (they should differ because ease_in is asymmetric, so e(0.5) + e(0.5) != 1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-14: slowPushForward.evaluate(0.5) with default params returns Z approximately 1.0 (spatial midpoint for symmetric ease_in_out)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5)` and store as `result`.",
+      "Step 3: Assert `result.position[2] > -3` (between start Z=5 and end Z=-3, exclusive).",
+      "Step 4: Assert `result.position[2] < 5` (between start Z=5 and end Z=-3, exclusive).",
+      "Step 5: Assert `Math.abs(result.position[2] - 1.0) <= 0.1` (approximately 1.0, the spatial midpoint, since ease_in_out is symmetric and has eased value 0.5 at t=0.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-15: Z position is monotonically non-increasing for slow_push_forward with default easing",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 101 values: for i = 0 to 100, compute `z[i] = slowPushForward.evaluate(i / 100).position[2]`.",
+      "Step 3: For each consecutive pair (i, i+1), assert `z[i+1] <= z[i] + 1e-9` (non-increasing, with tiny epsilon for floating-point)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-16: Z position is monotonically non-decreasing for slow_pull_back with default easing",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 101 values: for i = 0 to 100, compute `z[i] = slowPullBack.evaluate(i / 100).position[2]`.",
+      "Step 3: For each consecutive pair (i, i+1), assert `z[i+1] >= z[i] - 1e-9` (non-decreasing, with tiny epsilon for floating-point)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Z monotonicity holds for push_forward with linear easing",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 101 values: for i = 0 to 100, compute `z[i] = slowPushForward.evaluate(i / 100, { easing: 'linear' }).position[2]`.",
+      "Step 3: For each consecutive pair, assert `z[i+1] <= z[i] + 1e-9`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-17: X and Y components of position are exactly 0 for all t values (pure Z-axis motion) for both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For `slowPushForward`, sample 101 values (t from 0 to 1 in 0.01 increments).",
+      "Step 3: For each sample, assert `result.position[0] === 0` and `result.position[1] === 0`.",
+      "Step 4: Repeat steps 2-3 for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-18: lookAt is [0, 0, -30] for all t in [0,1] for both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For `slowPushForward`, sample 101 values (t from 0 to 1 in 0.01 increments).",
+      "Step 3: For each sample, assert `lookAt` is exactly `[0, 0, -30]`.",
+      "Step 4: Repeat steps 2-3 for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-19: FOV is exactly 50 for all t in [0,1] for both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For `slowPushForward`, sample 101 values (t from 0 to 1 in 0.01 increments).",
+      "Step 3: For each sample, assert `fov === 50`.",
+      "Step 4: Repeat steps 2-3 for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-20: slowPushForward.evaluate(1, { speed: 0.5 }) returns Z position of 1.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 0.5 })` and store as `result`.",
+      "Step 3: Assert `Math.abs(result.position[2] - 1.0) <= 1e-6`.",
+      "Step 4: Rationale: startZ=5, displacement=8*0.5=4, endZ=5-4=1.0. At t=1, eased=1, Z=5-4*1=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-21: slowPushForward.evaluate(1, { speed: 2.0 }) returns Z position of -11.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 2.0 })` and store as `result`.",
+      "Step 3: Assert `Math.abs(result.position[2] - (-11.0)) <= 1e-6`.",
+      "Step 4: Rationale: startZ=5, displacement=8*2.0=16, endZ=5-16=-11. At t=1, eased=1, Z=5-16=-11."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "AC-22: Max distance from start with speed=0.5 is less than with speed=1.0 for push_forward",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 100 evenly-spaced t values in [0,1].",
+      "Step 3: For each t, compute the Euclidean distance from `defaultStartState.position` to `evaluate(t, { speed: 0.5 }).position`. Track the maximum.",
+      "Step 4: For each t, compute the Euclidean distance from `defaultStartState.position` to `evaluate(t).position` (default speed=1.0). Track the maximum.",
+      "Step 5: Assert `maxDistance_speed05 < maxDistance_speed10`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Speed scaling for pull_back: evaluate(1, { speed: 0.5 }) returns Z = 5.0",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(1, { speed: 0.5 })`.",
+      "Step 3: Assert Z position is `5.0` within 1e-6. Rationale: startZ = 5 - 8*0.5 = 1.0, endZ = 5, at t=1, Z = 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Speed scaling for pull_back: evaluate(0, { speed: 0.5 }) returns Z = 1.0",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(0, { speed: 0.5 })`.",
+      "Step 3: Assert Z position is `1.0` within 1e-6. Rationale: startZ = 5 - 8*0.5 = 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "AC-23: slowPushForward.evaluate(0.5, { easing: 'linear' }) returns Z = 1.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { easing: 'linear' })` and store as `result`.",
+      "Step 3: Assert `Math.abs(result.position[2] - 1.0) <= 1e-6`.",
+      "Step 4: Rationale: linear easing at t=0.5 gives easedT=0.5, Z = 5 - (8 * 0.5) = 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "AC-24: slowPushForward.evaluate(0.5, { easing: 'ease_in' }) returns Z > 1.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { easing: 'ease_in' })` and store as `result`.",
+      "Step 3: Assert `result.position[2] > 1.0`.",
+      "Step 4: Rationale: ease_in is slow at start, so at t=0.5, easedT < 0.5, therefore Z = 5 - 8*easedT > 5 - 4 = 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "AC-25: evaluate(0.5, { easing: 'linear' }) differs from evaluate(0.5, { easing: 'ease_in' }) in Z",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { easing: 'linear' })` and store Z as `zLinear`.",
+      "Step 3: Call `slowPushForward.evaluate(0.5, { easing: 'ease_in' })` and store Z as `zEaseIn`.",
+      "Step 4: Assert `zLinear !== zEaseIn`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Easing override with ease_out_cubic produces different midpoint Z than default ease_in_out",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.25)` (default ease_in_out) and store Z.",
+      "Step 3: Call `slowPushForward.evaluate(0.25, { easing: 'ease_out_cubic' })` and store Z.",
+      "Step 4: Assert the two Z values differ (ease_out_cubic progresses faster at t=0.25 than ease_in_out)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "AC-26: evaluate(0.5, { speed: -1 }) throws an Error",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { speed: -1 })` inside a try/catch.",
+      "Step 3: Assert that the call throws an Error.",
+      "Step 4: Repeat for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "AC-27: evaluate(0.5, { speed: 0 }) throws an Error",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { speed: 0 })` inside a try/catch.",
+      "Step 3: Assert that the call throws an Error.",
+      "Step 4: Repeat for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "AC-28: evaluate(0.5, { easing: 'invalid_name' }) throws an Error whose message includes 'invalid_name'",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { easing: 'invalid_name' as any })` inside a try/catch.",
+      "Step 3: Assert that the call throws an Error.",
+      "Step 4: Assert the error message includes the string `'invalid_name'`.",
+      "Step 5: Repeat for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "evaluate() with undefined params uses defaults (speed=1.0, ease_in_out)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, undefined)` and store as `result`.",
+      "Step 3: Assert `result.position` deep-equals `slowPushForward.defaultEndState.position` within 1e-6.",
+      "Step 4: Call `slowPushForward.evaluate(0, undefined)` and verify it matches defaultStartState."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "evaluate() with empty object params {} uses all defaults",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, {})` and store as `result`.",
+      "Step 3: Assert `Math.abs(result.position[2] - (-3)) <= 1e-6` (matches default end state).",
+      "Step 4: Call `slowPullBack.evaluate(1, {})` and assert Z is 5 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "evaluate() with very small speed (0.001) returns nearly no displacement",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 0.001 })`.",
+      "Step 3: Assert Z position is approximately `5 - (8 * 0.001) = 4.992` within 1e-6.",
+      "Step 4: Assert this is a valid CameraFrameState (no NaN, finite values)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "evaluate() with very large speed (5.0) produces large displacement without error",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 5.0 })` and store as `result`.",
+      "Step 3: Assert Z position is approximately `5 - (8 * 5.0) = -35.0` within 1e-6.",
+      "Step 4: Assert the result has finite values and fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "AC-35: slowPushForward.oversizeRequirements.maxDisplacementX === 0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.oversizeRequirements.maxDisplacementX === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "AC-36: slowPushForward.oversizeRequirements.maxDisplacementY === 0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.oversizeRequirements.maxDisplacementY === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "AC-37: slowPushForward.oversizeRequirements.maxDisplacementZ === 8",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.oversizeRequirements.maxDisplacementZ === 8`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "AC-38: slowPushForward.oversizeRequirements.fovRange deep-equals [50, 50]",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.oversizeRequirements.fovRange[0] === 50`.",
+      "Step 3: Assert `slowPushForward.oversizeRequirements.fovRange[1] === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "AC-39: slowPushForward.oversizeRequirements.recommendedOversizeFactor === 1.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.oversizeRequirements.recommendedOversizeFactor === 1.0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "AC-40: slowPullBack.oversizeRequirements.maxDisplacementX === 0",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.oversizeRequirements.maxDisplacementX === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "AC-41: slowPullBack.oversizeRequirements.maxDisplacementY === 0",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.oversizeRequirements.maxDisplacementY === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "AC-42: slowPullBack.oversizeRequirements.maxDisplacementZ === 8",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.oversizeRequirements.maxDisplacementZ === 8`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "AC-43: slowPullBack.oversizeRequirements.fovRange deep-equals [50, 50]",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.oversizeRequirements.fovRange[0] === 50`.",
+      "Step 3: Assert `slowPullBack.oversizeRequirements.fovRange[1] === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "AC-44: slowPullBack.oversizeRequirements.recommendedOversizeFactor === 1.7",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.oversizeRequirements.recommendedOversizeFactor === 1.7`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "OversizeRequirements differ between push and pull only in recommendedOversizeFactor",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert both have identical maxDisplacementX (both 0).",
+      "Step 3: Assert both have identical maxDisplacementY (both 0).",
+      "Step 4: Assert both have identical maxDisplacementZ (both 8).",
+      "Step 5: Assert both have identical fovRange (both [50, 50]).",
+      "Step 6: Assert `slowPushForward.oversizeRequirements.recommendedOversizeFactor !== slowPullBack.oversizeRequirements.recommendedOversizeFactor`.",
+      "Step 7: Assert push is 1.0 and pull is 1.7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "AC-45: All sampled FOV values for both presets fall within declared fovRange",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each preset, sample 100 evenly-spaced t values in [0, 1].",
+      "Step 3: For each sample, get fov from `evaluate(t).fov`.",
+      "Step 4: Assert fov >= fovRange[0] - 1e-6 and fov <= fovRange[1] + 1e-6.",
+      "Step 5: Since fovRange is [50, 50], this verifies all sampled FOV values equal 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "AC-46: validateCameraPathPreset(slowPushForward) returns an empty array",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Call `validateCameraPathPreset(slowPushForward)`.",
+      "Step 4: Assert the result is an empty array (length 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "AC-47: validateCameraPathPreset(slowPullBack) returns an empty array",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Call `validateCameraPathPreset(slowPullBack)`.",
+      "Step 4: Assert the result is an empty array (length 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "evaluate() returns fresh objects per call (no mutation hazards)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5)` and store as `result1`.",
+      "Step 3: Call `slowPushForward.evaluate(0.5)` and store as `result2`.",
+      "Step 4: Assert `result1 !== result2` (different object references).",
+      "Step 5: Assert `result1.position !== result2.position` (different array references).",
+      "Step 6: Assert `result1.lookAt !== result2.lookAt` (different array references).",
+      "Step 7: Mutate `result1.position[0] = 999`. Assert `result2.position[0]` is still 0 (no shared mutation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "evaluate() returns fresh objects for pull_back too",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(0.3)` and store as `result1`.",
+      "Step 3: Call `slowPullBack.evaluate(0.3)` and store as `result2`.",
+      "Step 4: Assert `result1 !== result2`.",
+      "Step 5: Assert `result1.position !== result2.position`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Push forward Z interpolation with linear easing follows exact formula: Z = 5 - 8 * t",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each t in {0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}:",
+      "Step 3: Call `slowPushForward.evaluate(t, { easing: 'linear' })` and get Z.",
+      "Step 4: Compute expected Z = 5 - 8 * t.",
+      "Step 5: Assert `Math.abs(actualZ - expectedZ) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Pull back Z interpolation with linear easing follows exact formula: Z = -3 + 8 * t",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each t in {0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}:",
+      "Step 3: Call `slowPullBack.evaluate(t, { easing: 'linear' })` and get Z.",
+      "Step 4: Compute expected Z = -3 + 8 * t.",
+      "Step 5: Assert `Math.abs(actualZ - expectedZ) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Speed and easing combined: push_forward with speed=0.5, linear easing follows Z = 5 - 4 * t",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each t in {0, 0.25, 0.5, 0.75, 1.0}:",
+      "Step 3: Call `slowPushForward.evaluate(t, { speed: 0.5, easing: 'linear' })` and get Z.",
+      "Step 4: Compute expected Z = 5 - (8 * 0.5 * t) = 5 - 4*t.",
+      "Step 5: Assert `Math.abs(actualZ - expectedZ) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Both presets import and use resolveCameraParams from src/camera/types.ts",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { speed: -1 })` and verify it throws an error.",
+      "Step 3: Verify the error message contains `speed` and the value `-1` or equivalent, confirming that `resolveCameraParams` is being called internally.",
+      "Step 4: Call `slowPullBack.evaluate(0.5, { easing: 'bogus' as any })` and verify it throws.",
+      "Step 5: Verify the error message mentions `'bogus'`, confirming resolveCameraParams is active."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "defaultStartState values use correct Vec3 tuple format from OBJ-003",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For `slowPushForward.defaultStartState.position`, verify it is an array of 3 numbers.",
+      "Step 3: For `slowPushForward.defaultStartState.lookAt`, verify it is an array of 3 numbers.",
+      "Step 4: Verify `slowPushForward.defaultEndState.position` and `lookAt` are also [number, number, number].",
+      "Step 5: Repeat for `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Preset evaluate results are compatible with toCameraState()",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `toCameraState` from `src/camera/types.ts`.",
+      "Step 3: Call `const frame = slowPushForward.evaluate(0.5)`.",
+      "Step 4: Call `const cameraState = toCameraState(frame, 16/9)`.",
+      "Step 5: Assert `cameraState.position` equals `frame.position`.",
+      "Step 6: Assert `cameraState.lookAt` equals `frame.lookAt`.",
+      "Step 7: Assert `cameraState.fov === frame.fov`.",
+      "Step 8: Assert `cameraState.aspectRatio === 16/9`.",
+      "Step 9: Assert `cameraState.near === 0.1` and `cameraState.far === 100`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Presets can be registered in a CameraPathRegistry and retrieved by name",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `getCameraPath`, `isCameraPathName`, `listCameraPathNames` from `src/camera/registry.ts`.",
+      "Step 3: Create a mock registry: `const registry = { slow_push_forward: slowPushForward, slow_pull_back: slowPullBack }`.",
+      "Step 4: Assert `isCameraPathName(registry, 'slow_push_forward')` returns true.",
+      "Step 5: Assert `isCameraPathName(registry, 'slow_pull_back')` returns true.",
+      "Step 6: Assert `getCameraPath(registry, 'slow_push_forward')` returns `slowPushForward`.",
+      "Step 7: Assert `getCameraPath(registry, 'slow_pull_back')` returns `slowPullBack`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry returns both presets for compatible geometries, empty for panorama",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 3: Create a mock registry with both presets keyed by name.",
+      "Step 4: Assert `getCameraPathsForGeometry(registry, 'tunnel')` includes both presets.",
+      "Step 5: Assert `getCameraPathsForGeometry(registry, 'stage')` includes both presets.",
+      "Step 6: Assert `getCameraPathsForGeometry(registry, 'panorama')` returns an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Push forward at high speed (2.0) has camera pass through subject plane Z=-5 territory",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 2.0 })` — final Z should be -11.",
+      "Step 3: Assert Z = -11 within 1e-6. This means the camera has passed beyond the subject slot at z=-5.",
+      "Step 4: The call must still succeed (no error) — OBJ-040 is responsible for flagging this, not the preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Pull back at speed=2.0: camera starts at z=-11, behind many planes",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPullBack.evaluate(0, { speed: 2.0 })` — start Z should be -11.",
+      "Step 3: Assert Z = -11 within 1e-6.",
+      "Step 4: Call `slowPullBack.evaluate(1, { speed: 2.0 })` — end Z should be 5.",
+      "Step 5: Assert Z = 5 within 1e-6.",
+      "Step 6: Both calls succeed without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Offset in params is not processed by evaluate() — position has no offset applied",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { offset: [2, 1, 0] })` and store as `withOffset`.",
+      "Step 3: Call `slowPushForward.evaluate(0.5)` and store as `withoutOffset`.",
+      "Step 4: Assert `withOffset.position[0] === withoutOffset.position[0]` (offset not applied by evaluate).",
+      "Step 5: Assert `withOffset.position[1] === withoutOffset.position[1]`.",
+      "Step 6: Assert `withOffset.position[2] === withoutOffset.position[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "All six valid easing names work with both presets without error",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call `slowPushForward.evaluate(0.5, { easing: name })` — assert no error, result has finite values.",
+      "Step 4: Call `slowPullBack.evaluate(0.5, { easing: name })` — assert no error, result has finite values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: push_forward samples trace a smooth Z curve from 5 to -3",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 21 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each sample, record the Z position.",
+      "Step 4: Assert Z at t=0 is 5 (within 1e-6).",
+      "Step 5: Assert Z at t=1 is -3 (within 1e-6).",
+      "Step 6: Assert all Z values are in the range [-3, 5].",
+      "Step 7: Assert Z is monotonically non-increasing.",
+      "Step 8: Assert X is always 0 and Y is always 0.",
+      "Step 9: Assert lookAt is always [0, 0, -30].",
+      "Step 10: Assert FOV is always 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: pull_back samples trace a smooth Z curve from -3 to 5",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 21 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each sample, record the Z position.",
+      "Step 4: Assert Z at t=0 is -3 (within 1e-6).",
+      "Step 5: Assert Z at t=1 is 5 (within 1e-6).",
+      "Step 6: Assert all Z values are in the range [-3, 5].",
+      "Step 7: Assert Z is monotonically non-decreasing.",
+      "Step 8: Assert X is always 0 and Y is always 0.",
+      "Step 9: Assert lookAt is always [0, 0, -30].",
+      "Step 10: Assert FOV is always 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive validation + registry integration for both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Import `getCameraPath`, `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 4: Validate both presets pass with empty error arrays.",
+      "Step 5: Create a registry with both presets.",
+      "Step 6: Retrieve each by name and verify they are the same objects.",
+      "Step 7: Query for 'stage' geometry compatibility — both should appear.",
+      "Step 8: Query for 'panorama' — neither should appear.",
+      "Step 9: Verify both presets have non-empty descriptions and tags.",
+      "Step 10: Verify the mirror relationship: push's defaultStartState equals pull's defaultEndState."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive speed parameter test across both presets",
+    "steps": [
+      "Step 1: Import both presets from `src/camera/presets/push_pull.ts`.",
+      "Step 2: For push_forward, test speed values [0.001, 0.25, 0.5, 1.0, 1.5, 2.0, 5.0].",
+      "Step 3: For each speed, call evaluate(0) and evaluate(1) with that speed.",
+      "Step 4: For push_forward at each speed: verify evaluate(0).position[2] = 5, and evaluate(1).position[2] = 5 - 8*speed.",
+      "Step 5: For pull_back at each speed: verify evaluate(0).position[2] = 5 - 8*speed, and evaluate(1).position[2] = 5.",
+      "Step 6: Verify all calls return finite values, no errors for positive speeds.",
+      "Step 7: Verify lookAt is always [0,0,-30] and FOV is always 50 regardless of speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Push forward defaultStartState position matches the Three.js default camera position [0, 0, 5]",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 3: Assert `slowPushForward.defaultStartState.position[0] === DEFAULT_CAMERA.position[0]`.",
+      "Step 4: Assert `slowPushForward.defaultStartState.position[1] === DEFAULT_CAMERA.position[1]`.",
+      "Step 5: Assert `slowPushForward.defaultStartState.position[2] === DEFAULT_CAMERA.position[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Module is isomorphic — no Node.js-specific or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/push_pull.ts`.",
+      "Step 2: Verify the file does not import from `fs`, `path`, `process`, `child_process`, or any other Node.js built-in modules.",
+      "Step 3: Verify the file does not reference `window`, `document`, `navigator`, `requestAnimationFrame`, or other browser-specific globals.",
+      "Step 4: Verify all imports are from relative paths within `src/camera/` or `src/interpolation/` or `src/spatial/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "TypeScript compiles without errors",
+    "steps": [
+      "Step 1: Run `npx tsc --noEmit` (or the project's build command).",
+      "Step 2: Verify that `src/camera/presets/push_pull.ts` introduces no new TypeScript compilation errors.",
+      "Step 3: Verify that the exported types satisfy the `CameraPathPreset` interface from `src/camera/types.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Push forward at t=0.5 with ease_in_out is at the spatial midpoint Z=1 (since ease_in_out(0.5)=0.5)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `easings` from `src/interpolation/easings.ts`.",
+      "Step 3: Verify `easings.ease_in_out(0.5) === 0.5` (ease_in_out is symmetric, midpoint maps to midpoint).",
+      "Step 4: Call `slowPushForward.evaluate(0.5)` (uses default ease_in_out).",
+      "Step 5: Expected Z = 5 - 8 * 0.5 = 1.0.",
+      "Step 6: Assert `Math.abs(result.position[2] - 1.0) <= 1e-6`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Push forward at t=0.25 with ease_in_out: slow start means Z > 3.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `easings` from `src/interpolation/easings.ts`.",
+      "Step 3: Compute `easedT = easings.ease_in_out(0.25)`. For quadratic ease_in_out at 0.25: `2 * 0.25^2 = 0.125`.",
+      "Step 4: Expected Z = 5 - 8 * 0.125 = 4.0.",
+      "Step 5: Call `slowPushForward.evaluate(0.25)` and assert Z is approximately 4.0 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Push forward at t=0.75 with ease_in_out: accelerating past midpoint, Z < -1.0",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `easings` from `src/interpolation/easings.ts`.",
+      "Step 3: Compute `easedT = easings.ease_in_out(0.75)`. For quadratic ease_in_out at 0.75: `1 - (-2*0.75+2)^2/2 = 1 - 0.25/2 = 0.875`.",
+      "Step 4: Expected Z = 5 - 8 * 0.875 = -2.0.",
+      "Step 5: Call `slowPushForward.evaluate(0.75)` and assert Z is approximately -2.0 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "Both presets share the same file (D5: single file for mirror pair)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 3: Verify both imports succeed from the same module path.",
+      "Step 4: Verify both are distinct objects (`slowPushForward !== slowPullBack`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Speed=1.5 combined with linear easing: push forward ends at Z = 5 - 12 = -7",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(1, { speed: 1.5, easing: 'linear' })`.",
+      "Step 3: Assert Z is -7.0 within 1e-6.",
+      "Step 4: Call `slowPushForward.evaluate(0.5, { speed: 1.5, easing: 'linear' })`.",
+      "Step 5: Assert Z is 5 - 12*0.5 = -1.0 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "OBJ-006 conformance: speed scaling produces smaller max distance at speed=0.5 than default for pull_back",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Sample 100 t values. For each, compute Euclidean distance from defaultStartState.position to evaluate(t, { speed: 0.5 }).position. Track max.",
+      "Step 3: Sample 100 t values with default params. Track max distance from defaultStartState to evaluate(t).position.",
+      "Step 4: Assert max distance at speed=0.5 < max distance at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "OBJ-006 conformance: easing override produces different position at t=0.5 for both presets",
+    "steps": [
+      "Step 1: Import both presets.",
+      "Step 2: For each preset, call `evaluate(0.5, { easing: 'linear' })` and `evaluate(0.5, { easing: 'ease_in' })`.",
+      "Step 3: Assert the Z positions differ for each preset (linear vs ease_in produce different eased values at t=0.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "Unrecognized params fields are silently ignored (not rejected)",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Call `slowPushForward.evaluate(0.5, { speed: 1.0, easing: 'linear', extraField: 'should be ignored' } as any)`.",
+      "Step 3: Assert the call does not throw.",
+      "Step 4: Assert the result is a valid CameraFrameState with finite values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "slowPushForward.defaultStartState has exact values: position [0,0,5], lookAt [0,0,-30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.defaultStartState.position` deep-equals `[0, 0, 5]`.",
+      "Step 3: Assert `slowPushForward.defaultStartState.lookAt` deep-equals `[0, 0, -30]`.",
+      "Step 4: Assert `slowPushForward.defaultStartState.fov === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "slowPushForward.defaultEndState has exact values: position [0,0,-3], lookAt [0,0,-30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPushForward.defaultEndState.position` deep-equals `[0, 0, -3]`.",
+      "Step 3: Assert `slowPushForward.defaultEndState.lookAt` deep-equals `[0, 0, -30]`.",
+      "Step 4: Assert `slowPushForward.defaultEndState.fov === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "slowPullBack.defaultStartState has exact values: position [0,0,-3], lookAt [0,0,-30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.defaultStartState.position` deep-equals `[0, 0, -3]`.",
+      "Step 3: Assert `slowPullBack.defaultStartState.lookAt` deep-equals `[0, 0, -30]`.",
+      "Step 4: Assert `slowPullBack.defaultStartState.fov === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "slowPullBack.defaultEndState has exact values: position [0,0,5], lookAt [0,0,-30], fov 50",
+    "steps": [
+      "Step 1: Import `slowPullBack` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Assert `slowPullBack.defaultEndState.position` deep-equals `[0, 0, 5]`.",
+      "Step 3: Assert `slowPullBack.defaultEndState.lookAt` deep-equals `[0, 0, -30]`.",
+      "Step 4: Assert `slowPullBack.defaultEndState.fov === 50`."
+    ],
+    "passes": true
+  }
+]

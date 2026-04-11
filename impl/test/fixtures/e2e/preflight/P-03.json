@@ -1,0 +1,32 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10,
+    "audio": {
+      "src": "./audio/nonexistent.wav",
+      "volume": 1
+    }
+  },
+  "scenes": [
+    {
+      "id": "p03_001",
+      "duration": 1,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/p03_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/p03_floor.png"
+        },
+        "subject": {
+          "src": "./images/p03_subject.png"
+        }
+      }
+    }
+  ]
+}

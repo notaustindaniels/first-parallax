@@ -1,0 +1,973 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "AC-01: README.md exists with required content",
+    "steps": [
+      "Step 1: Verify file exists at test/plans/blind-authoring/README.md",
+      "Step 2: Verify it describes the purpose of the blind authoring test plan",
+      "Step 3: Verify it lists prerequisites (depthkit validate, depthkit render, SKILL.md, geometries, cameras, placeholder images, LLM)",
+      "Step 4: Verify it specifies execution order for all four test procedures (tc08, tc04, tc01, sc02)",
+      "Step 5: Verify it documents the results file naming convention: {procedure}-{date}.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "AC-02: topics-25.md contains exactly 25 distinct topics spanning 8+ domains",
+    "steps": [
+      "Step 1: Verify file exists at test/plans/blind-authoring/topics-25.md",
+      "Step 2: Count the number of distinct video topics listed — must be exactly 25",
+      "Step 3: Categorize each topic by domain and verify at least 8 different domains are represented (e.g., Nature, History, Technology, Arts, Science, Food, Medicine, Health, Mythology, Finance)",
+      "Step 4: Verify each topic includes a 1-sentence context description to reduce ambiguity",
+      "Step 5: Verify the 5 SC-02 topics from the seed are included: deep sea creatures, space exploration, ancient Rome, cooking basics, jazz history"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "AC-03: scene-types-15.md contains exactly 15 common scene types with descriptions",
+    "steps": [
+      "Step 1: Verify file exists at test/plans/blind-authoring/scene-types-15.md",
+      "Step 2: Count the number of scene types listed — must be exactly 15",
+      "Step 3: Verify each scene type has a description explaining what it represents",
+      "Step 4: Verify scene types represent distinct visual compositions (no synonyms — e.g., 'person talking to camera' and 'interview' should not both appear)",
+      "Step 5: Verify scene types include a 'Typical Geometry' suggestion for each"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "AC-04: scoring-rubric.md exists with dimension definitions and pass/fail thresholds",
+    "steps": [
+      "Step 1: Verify file exists at test/plans/blind-authoring/scoring-rubric.md",
+      "Step 2: Verify it defines a 5-point visual quality scoring rubric",
+      "Step 3: Verify it includes dimension definitions (at least 4 dimensions per AC-29)",
+      "Step 4: Verify each score level (1-5) has a description for each dimension",
+      "Step 5: Verify it defines pass/fail thresholds: every dimension >= 3, overall impression >= 4"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AC-05: All four procedure documents exist with required sections",
+    "steps": [
+      "Step 1: Verify file exists at test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify file exists at test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 3: Verify file exists at test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 4: Verify file exists at test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 5: For each of the 4 files, verify it contains: purpose, prerequisites, step-by-step procedure, evaluation criteria, pass/fail threshold, and results recording template"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-06: results directory exists with .gitkeep",
+    "steps": [
+      "Step 1: Verify directory exists at test/plans/blind-authoring/results/",
+      "Step 2: Verify file exists at test/plans/blind-authoring/results/.gitkeep"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-07: TC-08 procedure defines a mapping exercise for 25 topics to 8 geometries",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the procedure instructs the evaluator to identify the best-fit geometry for each of 25 topics",
+      "Step 3: Verify it references the 8 proposed geometries by name: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up",
+      "Step 4: Verify it asks whether each topic can be accommodated by one of the 8 geometries without requiring raw 3D coordinates or a new geometry type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-08: TC-08 pass criterion is at least 20 of 25 topics (80%)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the pass/fail criterion states: at least 20 of 25 topics (80%) must be mapped to a geometry",
+      "Step 3: Verify the criterion matches the seed's TC-08 claim ('at least 20 out of 25')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-09: TC-08 results template includes required columns",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the results template includes a column for: topic",
+      "Step 3: Verify the results template includes a column for: best-fit geometry",
+      "Step 4: Verify the results template includes a column for: alternative geometry (if any)",
+      "Step 5: Verify the results template includes a column for: accommodated (yes/no)",
+      "Step 6: Verify the results template includes a column for: notes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-10: TC-08 documents rationale for unaccommodated topics",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the procedure instructs that topics marked 'not accommodated' must include a rationale explaining what spatial structure is missing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-11: TC-08 notes re-execution when geometry set changes",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the procedure notes that it should be re-executed when the geometry set changes (e.g., when OBJ-022-025 are verified)",
+      "Step 3: Verify the procedure states each run's results should include geometry availability at time of execution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-12: TC-04 procedure requires 10 manifests from an isolated LLM context",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure requires exactly 10 manifests",
+      "Step 3: Verify the procedure specifies the LLM must operate in an isolated context (fresh conversation, SKILL.md only, no corrections)",
+      "Step 4: Verify the procedure references the LLM isolation protocol: new conversation, provide SKILL.md, issue prompt, collect manifest, no corrections"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-13: TC-04 hard rule on no position_override or rotation_override",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure specifies that each manifest must contain zero instances of position_override or rotation_override",
+      "Step 3: Verify it states that presence of either field counts as a TC-04 failure for that manifest",
+      "Step 4: Verify it specifies this is checked by text search on the JSON output, regardless of whether depthkit validate accepts it"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-14: TC-04 pass criterion requires all 10 manifests to pass",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the pass criterion states: all 10 manifests must pass depthkit validate with zero errors",
+      "Step 3: Verify the pass criterion also states: all 10 manifests must contain no position_override or rotation_override fields",
+      "Step 4: Verify warnings are explicitly stated as acceptable (not counted as failures)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-15: TC-04 results template records required fields",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the results template records: topic",
+      "Step 3: Verify the results template records: geometry used",
+      "Step 4: Verify the results template records: camera used",
+      "Step 5: Verify the results template records: validation result (pass/fail)",
+      "Step 6: Verify the results template records: error codes (if any)",
+      "Step 7: Verify the results template records: whether the LLM included any override fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-16: TC-04 includes 8 landscape and 2 portrait manifests",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure specifies 8 of 10 manifests in landscape (1920x1080)",
+      "Step 3: Verify the procedure specifies 2 of 10 manifests in portrait (1080x1920)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-17: TC-04 prompt template includes updatable available resources",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the prompt template includes an 'Available geometries' line",
+      "Step 3: Verify the prompt template includes an 'Available cameras' line",
+      "Step 4: Verify there is a note instructing the executor to update these lists to match currently registered resources at execution time",
+      "Step 5: Verify baseline lists are provided (geometries: stage, tunnel, canyon, flyover; cameras: static, slow_push_forward, slow_pull_back, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-18: TC-01 defines 15 scene types and evaluates 3-5 plane sufficiency",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 2: Verify the procedure references or includes 15 common scene types",
+      "Step 3: Verify the procedure asks whether each scene type can be adequately represented by a geometry with 3-5 planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-19: TC-01 pass criterion is at least 14 of 15 (>=90%)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 2: Verify the pass/fail criterion states: at least 14 of 15 scene types (>=90%) can be handled with <=5 planes",
+      "Step 3: Verify this matches the seed's TC-01 claim ('at least 90%')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-20: TC-01 evaluation records required fields per scene type",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 2: Verify the evaluation records: scene type",
+      "Step 3: Verify the evaluation records: best-fit geometry",
+      "Step 4: Verify the evaluation records: number of planes used",
+      "Step 5: Verify the evaluation records: sufficiency rating (sufficient / borderline / insufficient)",
+      "Step 6: Verify the evaluation records: notes on what additional planes would improve"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-21: SC-02 uses exactly the 5 topics from the seed",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure lists exactly these 5 topics: deep sea creatures, space exploration, ancient Rome, cooking basics, jazz history",
+      "Step 3: Verify no additional topics are used and no topics are substituted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-22: SC-02 requires at least 3 scenes, approximately 60 seconds per manifest",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure requires each manifest to have at least 3 scenes",
+      "Step 3: Verify the procedure specifies approximately 60 seconds total duration",
+      "Step 4: Verify the LLM uses only SKILL.md as reference (no engine source code)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-23: SC-02 requires all 5 manifests to validate and render successfully",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure states all 5 manifests must pass depthkit validate with zero errors",
+      "Step 3: Verify the procedure states all 5 must render to a playable MP4 via depthkit render without producing an OrchestratorError",
+      "Step 4: Verify the procedure states render failures are documented as depthkit bugs (per SC-06) but still count as SC-02 failures"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-24: SC-02 requires rendering and human visual review using the scoring rubric",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure requires rendering each manifest to MP4 via depthkit render",
+      "Step 3: Verify the procedure requires human visual review using the scoring rubric defined in scoring-rubric.md"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-25: SC-02 pass criterion is 4 of 5 videos scoring >= 4 overall with no dimension below 3",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the pass criterion states: at least 4 of 5 rendered videos score >= 4 on overall impression",
+      "Step 3: Verify the pass criterion also states: no dimension may score below 3",
+      "Step 4: Verify this matches the seed's SC-02 ('at least 4 out of 5 look correct and professional')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-26: SC-02 specifies thematically appropriate images (not placeholders)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure specifies that thematically appropriate images must be provided",
+      "Step 3: Verify it offers two options: (1) AI-generated via Flux.1 Schnell using docs/skill/prompt-templates.md, or (2) stock photos cropped to appropriate dimensions",
+      "Step 4: Verify it explicitly states solid-color placeholders are not acceptable for visual review"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-27: SC-02 handles unregistered geometry selection gracefully",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure includes handling for when the LLM selects a geometry stubbed as 'Details pending' in SKILL.md",
+      "Step 3: Verify it documents this as a SKILL.md clarity finding",
+      "Step 4: Verify the evaluator re-runs that topic with a clarifying note specifying available geometries",
+      "Step 5: Verify both the original and re-run results are recorded",
+      "Step 6: Verify the re-run result is used for pass/fail determination"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-28: SC-02 prompt template directs LLM to use only fully documented geometries",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the LLM prompt template includes a line directing the LLM to use only geometries with full documentation (not those marked 'Details pending')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-29: Scoring rubric defines at least 4 dimensions",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scoring-rubric.md",
+      "Step 2: Verify it defines a 'Spatial Correctness' dimension (planes in reasonable positions, no z-fighting or clipping)",
+      "Step 3: Verify it defines a 'Camera Motion Quality' dimension (smooth, appropriate speed, no edge reveals)",
+      "Step 4: Verify it defines a 'Scene Composition' dimension (reasonable geometry choice, appropriate slot usage)",
+      "Step 5: Verify it defines an 'Overall Impression' dimension (professional, watchable, not broken)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-30: Each rubric dimension uses 1-5 scale with descriptions for each level",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scoring-rubric.md",
+      "Step 2: For the Spatial Correctness dimension, verify scores 1 through 5 each have a description",
+      "Step 3: For the Camera Motion Quality dimension, verify scores 1 through 5 each have a description",
+      "Step 4: For the Scene Composition dimension, verify scores 1 through 5 each have a description",
+      "Step 5: For the Overall Impression dimension, verify scores 1 through 5 each have a description"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-31: Rubric defines 'looks correct and professional' as >= 3 on all dimensions and >= 4 on overall",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scoring-rubric.md",
+      "Step 2: Verify the rubric defines the pass threshold as: scoring >= 3 on every dimension",
+      "Step 3: Verify the rubric defines the pass threshold as: scoring >= 4 on overall impression",
+      "Step 4: Verify this combination is described as meaning 'looks correct and professional'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "AC-32: All geometry names match registered names exactly",
+    "steps": [
+      "Step 1: Search all files in test/plans/blind-authoring/ for geometry name references",
+      "Step 2: Verify every geometry name used matches one of: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up",
+      "Step 3: Verify no variant spellings are used (e.g., 'Stage', 'TUNNEL', 'close-up', 'closeup')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "AC-33: All camera preset names match registered names exactly",
+    "steps": [
+      "Step 1: Search all files in test/plans/blind-authoring/ for camera preset name references",
+      "Step 2: Verify every camera name matches one of: static, slow_push_forward, slow_pull_back, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide, dramatic_push, crane_up, dolly_zoom",
+      "Step 3: Verify no variant spellings are used (e.g., 'push_forward', 'slowPushForward')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "AC-34: Seed vocabulary used consistently throughout",
+    "steps": [
+      "Step 1: Search all files in test/plans/blind-authoring/ for the word 'layer' used where 'plane' should be (excluding 'HUD layer' which is correct seed vocabulary)",
+      "Step 2: Search all files for 'layout template' — should be 'scene geometry'",
+      "Step 3: Search all files for 'z-level' — should be 'depth slot' or specific slot name",
+      "Step 4: Verify the term 'plane' is used consistently to refer to flat mesh elements in scenes",
+      "Step 5: Verify the term 'scene geometry' is used consistently (not 'layout', 'template', 'layout template')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "AC-35: The 5 SC-02 topics match the seed exactly",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify topic 1 is 'deep sea creatures' (matching seed SC-02)",
+      "Step 3: Verify topic 2 is 'space exploration'",
+      "Step 4: Verify topic 3 is 'ancient Rome'",
+      "Step 5: Verify topic 4 is 'cooking basics'",
+      "Step 6: Verify topic 5 is 'jazz history'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-36: Each procedure is executable with currently verified geometries and cameras",
+    "steps": [
+      "Step 1: Verify each procedure document notes which geometries are currently verified: stage, tunnel, canyon, flyover",
+      "Step 2: Verify each procedure document notes which cameras are currently verified: static, slow_push_forward, slow_pull_back, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide",
+      "Step 3: Verify TC-04 and SC-02 procedures use only verified geometries and cameras in their examples and constraints",
+      "Step 4: Verify procedures note which results may change when additional geometries are verified"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-37: TC-04 and SC-02 include exact LLM prompt templates",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify it contains a complete LLM prompt template for manifest generation (not just a description of what to prompt)",
+      "Step 3: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 4: Verify it contains a complete LLM prompt template for blind authoring manifest generation",
+      "Step 5: Verify both templates are concrete enough to be copy-pasted with only topic/orientation substitution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "TC-04 prompt template matches spec Appendix D format",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the prompt template includes: role statement ('You are a video producer using depthkit')",
+      "Step 3: Verify the prompt template includes: topic placeholder {TOPIC}",
+      "Step 4: Verify the prompt template includes: duration specification (45 seconds)",
+      "Step 5: Verify the prompt template includes: orientation placeholder with landscape/portrait options",
+      "Step 6: Verify the prompt template includes: requirements list (at least 3 scenes, geometry names only, no overrides, transitions, audio config, image path format)",
+      "Step 7: Verify the prompt template includes: available geometries line with update instruction",
+      "Step 8: Verify the prompt template includes: available cameras line with update instruction",
+      "Step 9: Verify the prompt template specifies image paths format: ./images/{scene_id}_{slot_name}.png"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "SC-02 prompt template matches spec Appendix D format",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the prompt template includes: role statement ('You are a video producer using depthkit')",
+      "Step 3: Verify the prompt template includes: topic placeholder {TOPIC}",
+      "Step 4: Verify the prompt template includes: duration specification (60 seconds)",
+      "Step 5: Verify the prompt template includes: style specification (cinematic documentary)",
+      "Step 6: Verify the prompt template includes: orientation specification (landscape 1920x1080)",
+      "Step 7: Verify the prompt template includes: a line directing the LLM to use only geometries with full documentation (not 'Details pending')",
+      "Step 8: Verify the prompt template specifies image paths format: ./images/{scene_id}_{slot_name}.png"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Results file format includes required metadata fields",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/README.md",
+      "Step 2: Verify the results file format specifies recording: test executor identity (human name or agent ID)",
+      "Step 3: Verify it specifies recording: date of execution",
+      "Step 4: Verify it specifies recording: LLM model used (for TC-04 and SC-02, with exact model version)",
+      "Step 5: Verify it specifies recording: geometry availability at time of execution",
+      "Step 6: Verify it specifies recording: camera availability at time of execution",
+      "Step 7: Verify it specifies recording: per-item results using the procedure's results template",
+      "Step 8: Verify it specifies recording: overall pass/fail determination with summary rationale"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Topics-25 matches Appendix A from the spec exactly",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/topics-25.md",
+      "Step 2: Verify topic 1 is 'Deep sea creatures' with domain Nature",
+      "Step 3: Verify topic 8 is 'Artificial intelligence' with domain Technology",
+      "Step 4: Verify topic 13 is 'Greek mythology' with domain Mythology",
+      "Step 5: Verify topic 17 is 'Samurai warriors' with domain History",
+      "Step 6: Verify topic 25 is 'Pandemic preparedness' with domain Health",
+      "Step 7: Verify all 25 topics are present with matching domains and context descriptions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Scene-types-15 matches Appendix B from the spec",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scene-types-15.md",
+      "Step 2: Verify scene type 1 is 'Subject presentation' with typical geometry 'stage'",
+      "Step 3: Verify scene type 3 is 'Corridor/path walkthrough' with typical geometry 'tunnel'",
+      "Step 4: Verify scene type 4 is 'Aerial overview' with typical geometry 'flyover'",
+      "Step 5: Verify scene type 9 is 'Vertical scale' with typical geometry 'canyon'",
+      "Step 6: Verify scene type 13 is 'Transition/portal' with typical geometry 'portal'",
+      "Step 7: Verify all 15 scene types are present with descriptions and typical geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Scoring rubric content matches Appendix C from the spec",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scoring-rubric.md",
+      "Step 2: Verify Spatial Correctness score 1 description includes 'Broken' and mentions z-fighting, planes facing wrong direction",
+      "Step 3: Verify Camera Motion Quality score 4 description includes 'Good' and mentions intentional and cinematic motion",
+      "Step 4: Verify Overall Impression score 4 description includes 'Professional' and mentions 'correct and professional' bar",
+      "Step 5: Verify Overall Impression score 1 description includes 'Unwatchable'",
+      "Step 6: Verify the pass threshold section matches: every dimension >= 3 AND overall impression >= 4"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "TC-04 handles LLM producing invalid JSON",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure documents how to handle the case where the LLM produces non-parseable JSON",
+      "Step 3: Verify this scenario counts as a validation failure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "TC-04 handles LLM using an unregistered geometry",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure documents what happens when the LLM uses a geometry that isn't registered (e.g., portal if not yet verified)",
+      "Step 3: Verify depthkit validate would report UNKNOWN_GEOMETRY and this counts as a failure",
+      "Step 4: Verify the procedure instructs documenting which geometry the LLM attempted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "SC-02 handles unregistered geometry via re-run protocol (D12)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify it describes the scenario where the LLM selects a geometry stubbed as 'Details pending'",
+      "Step 3: Verify this is documented as a SKILL.md clarity finding, not an LLM authoring failure",
+      "Step 4: Verify the evaluator re-runs that single topic with a clarifying note specifying which geometries have full documentation",
+      "Step 5: Verify both original and re-run results are recorded",
+      "Step 6: Verify the pass/fail uses the re-run result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "TC-04 handles topic requiring features not in V1",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md or tc08-geometry-mapping.md",
+      "Step 2: Verify the procedure documents handling for topics that fundamentally require video clips or animation (not static images)",
+      "Step 3: Verify TC-08 documents such topics as 'accommodated with caveats' or 'not accommodated' based on whether a reasonable static-image representation exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "SC-02 handles manifest that validates but render crashes",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure documents what happens when a manifest passes validation but render produces an error",
+      "Step 3: Verify this is flagged as a depthkit engine bug for SC-06 investigation",
+      "Step 4: Verify render failures still count as SC-02 failures (the manifest didn't produce a watchable video)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "SC-02 handles LLM requesting sub-files during authoring",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the procedure documents that the LLM is allowed to request sub-files",
+      "Step 3: Verify this is described as part of the SKILL.md system being tested"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "SC-02 image preparation options documented",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify it includes guidance on image preparation",
+      "Step 3: Verify it offers option 1: generate images via Flux.1 Schnell using prompts from docs/skill/prompt-templates.md",
+      "Step 4: Verify it offers option 2: use stock photos cropped to appropriate dimensions",
+      "Step 5: Verify it states that without appropriate images, SC-02 cannot be executed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "TC-04 handles LLM wrapping JSON in markdown code blocks",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md or sc02-blind-authoring.md",
+      "Step 2: Verify the procedure documents how to handle LLM output wrapped in markdown code blocks (```json ... ```)",
+      "Step 3: Verify the evaluator is instructed to extract the JSON block from the LLM response"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "TC-04 procedure includes test execution dependencies table",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the prerequisites section lists: depthkit validate CLI command (OBJ-046)",
+      "Step 3: Verify the prerequisites section lists: SKILL.md + sub-files (OBJ-070)",
+      "Step 4: Verify the prerequisites section lists: at least stage geometry registered",
+      "Step 5: Verify the prerequisites section lists: an LLM with no prior depthkit context"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "SC-02 procedure includes test execution dependencies",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the prerequisites section lists: depthkit validate CLI command",
+      "Step 3: Verify the prerequisites section lists: depthkit render CLI command",
+      "Step 4: Verify the prerequisites section lists: SKILL.md + sub-files",
+      "Step 5: Verify the prerequisites section lists: thematically appropriate images",
+      "Step 6: Verify the prerequisites section lists: an LLM with no prior depthkit context"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "LLM isolation protocol documented in procedures",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the isolation protocol is documented: start new LLM conversation (no prior messages)",
+      "Step 3: Verify it says: provide SKILL.md as system context or first message",
+      "Step 4: Verify it says: optionally provide sub-files if LLM requests or procedure specifies",
+      "Step 5: Verify it says: issue the authoring prompt (topic + duration + constraints)",
+      "Step 6: Verify it says: collect the manifest output",
+      "Step 7: Verify it says: do not provide corrections or guidance — manifest must be accepted as-is",
+      "Step 8: Open sc02-blind-authoring.md and verify the same isolation protocol is documented or referenced"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "TC-08 is documented as a paper exercise (no rendering required)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the procedure is described as a table-completion / analysis exercise",
+      "Step 3: Verify it does NOT require rendering or running depthkit render",
+      "Step 4: Verify it states the exercise can be performed by an LLM or human evaluator"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "TC-01 is documented as an analysis exercise (no rendering required)",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 2: Verify the procedure is an analytical exercise evaluating slot count per scene type",
+      "Step 3: Verify the unit of analysis is the scene type, not the geometry (per D7)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "README cross-references all four procedure files correctly",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/README.md",
+      "Step 2: Verify it references tc08-geometry-mapping.md by filename",
+      "Step 3: Verify it references tc04-manifest-validation.md by filename",
+      "Step 4: Verify it references tc01-plane-sufficiency.md by filename",
+      "Step 5: Verify it references sc02-blind-authoring.md by filename",
+      "Step 6: Verify it references topics-25.md, scene-types-15.md, and scoring-rubric.md as shared artifacts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Procedures cross-reference shared artifacts correctly",
+    "steps": [
+      "Step 1: Verify tc08-geometry-mapping.md references topics-25.md for its topic list",
+      "Step 2: Verify tc01-plane-sufficiency.md references scene-types-15.md for its scene type list",
+      "Step 3: Verify sc02-blind-authoring.md references scoring-rubric.md for its evaluation rubric",
+      "Step 4: Verify sc02-blind-authoring.md references topics-25.md (SC-02 topics are a subset of TC-08 topics per D8)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "CLI invocations use correct OBJ-046 flag conventions",
+    "steps": [
+      "Step 1: Search all files in test/plans/blind-authoring/ for 'depthkit validate' invocations",
+      "Step 2: Verify validate invocations use the format: depthkit validate <manifest>",
+      "Step 3: Search for 'depthkit render' invocations",
+      "Step 4: Verify render invocations use correct flags: -o for output, -W for width, -H (uppercase) for height, -v for verbose",
+      "Step 5: Verify no invocations use incorrect flags like -w (lowercase) for width or -h (lowercase) for height"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive: TC-08 procedure is complete and self-contained",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify it has a Purpose section explaining TC-08's claim",
+      "Step 3: Verify it has a Prerequisites section",
+      "Step 4: Verify it has a Step-by-Step Procedure section with numbered steps",
+      "Step 5: Verify it has an Evaluation Criteria section",
+      "Step 6: Verify it has a Pass/Fail Threshold section (20/25 = 80%)",
+      "Step 7: Verify it has a Results Recording Template with all 5 columns (topic, best-fit geometry, alternative, accommodated, notes)",
+      "Step 8: Verify the procedure references all 8 geometry names",
+      "Step 9: Verify topics that can't be accommodated must include rationale",
+      "Step 10: Verify the re-execution note for geometry set changes is present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: TC-04 procedure is complete and self-contained",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify it has a Purpose section explaining TC-04's claim",
+      "Step 3: Verify it has a Prerequisites section listing depthkit validate, SKILL.md, geometries, cameras, LLM",
+      "Step 4: Verify it has a Step-by-Step Procedure with LLM isolation protocol",
+      "Step 5: Verify it specifies 10 manifests: 8 landscape + 2 portrait",
+      "Step 6: Verify the exact LLM prompt template is included",
+      "Step 7: Verify the no-override hard rule (position_override, rotation_override) is documented",
+      "Step 8: Verify pass/fail threshold: all 10 pass validate + no overrides",
+      "Step 9: Verify the Results Recording Template includes all 6 fields (topic, geometry, camera, validation result, error codes, override presence)",
+      "Step 10: Verify edge case handling is documented (invalid JSON, unregistered geometry, LLM including overrides)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive: SC-02 procedure is complete and self-contained",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify it has a Purpose section explaining SC-02's criteria",
+      "Step 3: Verify it has a Prerequisites section listing all required tools and resources",
+      "Step 4: Verify it lists the exact 5 topics from the seed",
+      "Step 5: Verify the LLM isolation protocol is documented",
+      "Step 6: Verify the exact LLM prompt template is included with {TOPIC} placeholder",
+      "Step 7: Verify the image preparation guidance with two options is documented",
+      "Step 8: Verify the unregistered geometry handling protocol (D12) is documented",
+      "Step 9: Verify validation step: all 5 manifests must pass depthkit validate",
+      "Step 10: Verify rendering step: all 5 manifests must render to playable MP4",
+      "Step 11: Verify human visual review step: scoring rubric with 4 dimensions",
+      "Step 12: Verify pass/fail threshold: 4/5 score >= 4 overall, no dimension below 3",
+      "Step 13: Verify results template captures all scoring dimensions per manifest"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Comprehensive: TC-01 procedure is complete and self-contained",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc01-plane-sufficiency.md",
+      "Step 2: Verify it has a Purpose section explaining TC-01's claim",
+      "Step 3: Verify it has a Prerequisites section",
+      "Step 4: Verify it references scene-types-15.md for the 15 scene types",
+      "Step 5: Verify the evaluation asks for: best-fit geometry, number of planes used, sufficiency rating, notes",
+      "Step 6: Verify sufficiency rating uses three levels: sufficient / borderline / insufficient",
+      "Step 7: Verify pass/fail threshold: at least 14 of 15 (>= 90%) handled with <= 5 planes",
+      "Step 8: Verify notes field captures what additional planes would improve each scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Test plan references correct dependency objectives",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/README.md",
+      "Step 2: Verify it references OBJ-046 for depthkit validate and depthkit render",
+      "Step 3: Verify it references OBJ-070 for SKILL.md",
+      "Step 4: Verify it references verified geometry objectives (OBJ-018 through OBJ-021)",
+      "Step 5: Verify it references verified camera objectives (OBJ-026 through OBJ-031)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Topics span education, entertainment, nature, technology, history, abstract concepts",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/topics-25.md",
+      "Step 2: Verify at least 2 topics from Nature domain (e.g., deep sea creatures, coral reefs, African savanna, rainforest)",
+      "Step 3: Verify at least 2 topics from History domain (e.g., ancient Rome, medieval castles, samurai warriors, pyramids)",
+      "Step 4: Verify at least 2 topics from Technology domain (e.g., AI, EVs, quantum computing)",
+      "Step 5: Verify at least 2 topics from Arts domain (e.g., Renaissance art, jazz history, ballet, street photography)",
+      "Step 6: Verify at least 2 topics from Science domain (e.g., space exploration, northern lights, Mars colonization)",
+      "Step 7: Verify at least 1 topic from Food domain (e.g., cooking basics, coffee bean journey)",
+      "Step 8: Verify at least 1 topic from Health/Medicine domain"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "TC-08 handles ambiguous topics with 1-sentence context descriptions",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/topics-25.md",
+      "Step 2: Select 3 topics that could be ambiguous (e.g., 'jazz history' could be performance vs. lecture)",
+      "Step 3: Verify each has a 1-sentence context that disambiguates the intended video style",
+      "Step 4: Verify the context descriptions are sufficient to determine a geometry mapping"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Scene types in TC-01 are distinct, not synonyms",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/scene-types-15.md",
+      "Step 2: Read all 15 scene type descriptions",
+      "Step 3: Verify no two scene types describe the same visual composition (e.g., no overlap between 'subject presentation' and 'product showcase' unless they specify different compositions)",
+      "Step 4: Verify each scene type represents a unique visual structure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "TC-08 results template is a table or structured form",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc08-geometry-mapping.md",
+      "Step 2: Verify the results recording template is structured as a table or form (not just prose)",
+      "Step 3: Verify a test executor could fill it in row-by-row for each of 25 topics",
+      "Step 4: Verify it includes a summary section for overall pass/fail count"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "SC-02 results template captures per-dimension scores",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md",
+      "Step 2: Verify the results recording template captures individual scores for: Spatial Correctness, Camera Motion Quality, Scene Composition, Overall Impression",
+      "Step 3: Verify the template captures per-manifest pass/fail based on threshold (all dimensions >= 3, overall >= 4)",
+      "Step 4: Verify the template includes a summary showing how many of 5 manifests passed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Comprehensive: Complete directory structure matches spec",
+    "steps": [
+      "Step 1: Verify test/plans/blind-authoring/README.md exists",
+      "Step 2: Verify test/plans/blind-authoring/topics-25.md exists",
+      "Step 3: Verify test/plans/blind-authoring/scene-types-15.md exists",
+      "Step 4: Verify test/plans/blind-authoring/scoring-rubric.md exists",
+      "Step 5: Verify test/plans/blind-authoring/tc08-geometry-mapping.md exists",
+      "Step 6: Verify test/plans/blind-authoring/tc04-manifest-validation.md exists",
+      "Step 7: Verify test/plans/blind-authoring/tc01-plane-sufficiency.md exists",
+      "Step 8: Verify test/plans/blind-authoring/sc02-blind-authoring.md exists",
+      "Step 9: Verify test/plans/blind-authoring/results/ directory exists",
+      "Step 10: Verify test/plans/blind-authoring/results/.gitkeep exists",
+      "Step 11: Verify no unexpected files exist in test/plans/blind-authoring/ (only the listed files)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "TC-04 handles -W and -H flags for portrait manifests",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify the procedure for portrait manifests specifies 1080x1920 (width 1080, height 1920)",
+      "Step 3: Verify any depthkit validate invocations for portrait manifests don't require resolution flags (resolution is in the manifest)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "TC-04 specifies 10 distinct topics for the 10 manifests",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/tc04-manifest-validation.md",
+      "Step 2: Verify 10 topics are specified or the procedure instructs how to select 10 topics (e.g., from the 25-topic list)",
+      "Step 3: Verify the topics provide enough diversity to test multiple geometries and cameras"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "SC-02 handles multiple reviewers",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/sc02-blind-authoring.md or scoring-rubric.md",
+      "Step 2: Verify the plan recommends a single reviewer for consistency",
+      "Step 3: Verify that if multiple reviewers are used, scores are averaged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Plan validation checks documented for meta-testing",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/README.md",
+      "Step 2: Verify it includes or references plan validation checks to run before first execution",
+      "Step 3: Verify it mentions topic diversity check, scene type coverage check, rubric calibration, and LLM prompt template validation",
+      "Step 4: Verify rubric calibration instruction: score 2 sample videos (one good, one bad) to verify scale"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Testable claims coverage table is present",
+    "steps": [
+      "Step 1: Open test/plans/blind-authoring/README.md",
+      "Step 2: Verify it includes a table mapping testable claims to test procedures",
+      "Step 3: Verify TC-01 maps to tc01-plane-sufficiency.md",
+      "Step 4: Verify TC-04 maps to tc04-manifest-validation.md",
+      "Step 5: Verify TC-08 maps to tc08-geometry-mapping.md",
+      "Step 6: Verify SC-02 maps to sc02-blind-authoring.md"
+    ],
+    "passes": true
+  }
+]

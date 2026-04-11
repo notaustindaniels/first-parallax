@@ -1,0 +1,911 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Source file exists at src/scenes/object-pool.ts",
+    "steps": [
+      "Step 1: Verify the file src/scenes/object-pool.ts exists on disk",
+      "Step 2: Verify it is a TypeScript file that compiles without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "ObjectPool class is exported from src/scenes/object-pool.ts",
+    "steps": [
+      "Step 1: Import from src/scenes/object-pool.ts",
+      "Step 2: Verify ObjectPool is a named export",
+      "Step 3: Verify ObjectPool is a class (can be instantiated with new)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "PooledObject interface is exported with all required fields",
+    "steps": [
+      "Step 1: Import PooledObject type from src/scenes/object-pool.ts",
+      "Step 2: Create a value conforming to PooledObject with fields: id (string), meshRef (THREE.Mesh), slotType (string), textureUrl (string), basePosition ([number,number,number]), baseRotation ([number,number,number]), baseScale ([number,number,number]), isActive (boolean), lastSeenFrame (number)",
+      "Step 3: Verify TypeScript compilation succeeds with all fields present",
+      "Step 4: Verify TypeScript compilation fails if any required field is omitted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "ObjectPoolConfig interface is exported with all required fields",
+    "steps": [
+      "Step 1: Import ObjectPoolConfig type from src/scenes/object-pool.ts",
+      "Step 2: Create a value conforming to ObjectPoolConfig with fields: objects (PooledObjectDef[]), recycleDistanceBehind (number), spawnDistanceAhead (number), recycleCheckInterval (number), placementStrategy ('random_offset' | 'mirrored' | 'sequential'), placementJitter (number)",
+      "Step 3: Verify TypeScript compilation succeeds",
+      "Step 4: Verify placementStrategy only accepts the three valid string literals"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "PooledObjectDef interface is exported for manifest-level object definitions",
+    "steps": [
+      "Step 1: Import PooledObjectDef from src/scenes/object-pool.ts",
+      "Step 2: Verify it has at minimum: src (string), slotType (string), count (number)",
+      "Step 3: Verify TypeScript compilation succeeds with a valid PooledObjectDef value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "ObjectPool constructor accepts THREE.Scene and ObjectPoolConfig",
+    "steps": [
+      "Step 1: Create a new THREE.Scene()",
+      "Step 2: Create an ObjectPoolConfig with: objects containing one PooledObjectDef {src:'test.png', slotType:'midground', count:3}, recycleDistanceBehind:10, spawnDistanceAhead:30, recycleCheckInterval:5, placementStrategy:'random_offset', placementJitter:2.0",
+      "Step 3: Construct new ObjectPool(scene, config)",
+      "Step 4: Verify no error is thrown and the instance is created"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "ObjectPoolConfig has sensible defaults for optional numeric fields",
+    "steps": [
+      "Step 1: Verify that ObjectPoolConfig documents or applies defaults: recycleDistanceBehind=10, spawnDistanceAhead=30, recycleCheckInterval=5, placementJitter=2.0",
+      "Step 2: Create an ObjectPool with only objects and placementStrategy specified",
+      "Step 3: Verify the pool uses default values for recycleDistanceBehind, spawnDistanceAhead, recycleCheckInterval, and placementJitter"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "initialize() creates mesh objects in the THREE.Scene",
+    "steps": [
+      "Step 1: Create a THREE.Scene and ObjectPool with config: objects=[{src:'tree.png', slotType:'midground', count:4}], placementStrategy:'random_offset'",
+      "Step 2: Verify scene.children.length is 0 before initialize()",
+      "Step 3: Call pool.initialize()",
+      "Step 4: Verify scene.children.length is 4 (one mesh per count)",
+      "Step 5: Verify each child is a THREE.Mesh with a PlaneGeometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "initialize() creates correct total objects from multiple pool definitions",
+    "steps": [
+      "Step 1: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:3}, {src:'rock.png', slotType:'near_fg', count:2}]",
+      "Step 2: Call pool.initialize()",
+      "Step 3: Verify scene.children.length is 5 (3+2)",
+      "Step 4: Verify 3 meshes correspond to the tree texture source and 2 to the rock texture source"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "initialize() distributes objects at initial positions along the camera's forward path",
+    "steps": [
+      "Step 1: Create ObjectPool with 6 objects, spawnDistanceAhead:30",
+      "Step 2: Call pool.initialize()",
+      "Step 3: Verify that the created meshes have positions spread out along the Z-axis (negative Z direction, which is into the scene)",
+      "Step 4: Verify no two objects occupy the exact same position",
+      "Step 5: Verify all initial positions are in front of the default camera start position (z=0 or z=5)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "initialize() marks all created objects as isActive=true",
+    "steps": [
+      "Step 1: Create ObjectPool with 4 objects",
+      "Step 2: Call pool.initialize()",
+      "Step 3: Verify getActiveCount() returns 4",
+      "Step 4: Verify getAvailableCount() returns 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "getActiveCount() returns number of objects currently in use",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects and initialize()",
+      "Step 2: Verify getActiveCount() returns 5 initially",
+      "Step 3: Move camera far forward so some objects are behind it",
+      "Step 4: Call update() to trigger recycling",
+      "Step 5: Verify getActiveCount() still returns 5 (recycled objects are repositioned and still active)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getAvailableCount() returns number of recycled/available objects",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects and initialize()",
+      "Step 2: Verify getAvailableCount() returns 0 initially (all are active/placed)",
+      "Step 3: Confirm that after recycling, objects are immediately repositioned, so getAvailableCount() reflects objects in transition or queued for respawn"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "update() accepts cameraPosition, cameraDirection, and frame number",
+    "steps": [
+      "Step 1: Create and initialize an ObjectPool with 3 objects",
+      "Step 2: Create cameraPosition = new THREE.Vector3(0, 0, 5)",
+      "Step 3: Create cameraDirection = new THREE.Vector3(0, 0, -1) (forward into scene)",
+      "Step 4: Call pool.update(cameraPosition, cameraDirection, 0)",
+      "Step 5: Verify no error is thrown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "update() recycles objects that are behind the camera beyond recycleDistanceBehind",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects, recycleDistanceBehind:10, spawnDistanceAhead:30",
+      "Step 2: Initialize and note initial positions of all objects (all should be at negative Z values, in front of camera at z=5)",
+      "Step 3: Set camera position to (0, 0, -40) looking in -Z direction, simulating the camera having moved far forward",
+      "Step 4: Call update(new THREE.Vector3(0,0,-40), new THREE.Vector3(0,0,-1), 100)",
+      "Step 5: Verify objects that were originally at z > -30 (more than 10 units behind camera at z=-40) have been repositioned",
+      "Step 6: Verify repositioned objects are now at approximately z = -40 + (-30) = z ~ -70 (spawnDistanceAhead units in front of camera)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "update() does NOT recycle objects that are currently in the camera frustum",
+    "steps": [
+      "Step 1: Create ObjectPool with 3 objects, recycleDistanceBehind:10",
+      "Step 2: Initialize and place objects at z=-10, z=-15, z=-20",
+      "Step 3: Position camera at (0, 0, 0) looking toward -Z with FOV=50",
+      "Step 4: Call update()",
+      "Step 5: Verify none of the objects have changed position (all are in front of camera and within frustum)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "update() uses frustum check — objects inside frustum are never moved",
+    "steps": [
+      "Step 1: Create ObjectPool with 4 objects",
+      "Step 2: Initialize with objects at z=-5, z=-10, z=-15, z=-20",
+      "Step 3: Set camera at (0, 0, 2) looking at (0, 0, -1)",
+      "Step 4: Build a THREE.Frustum from a PerspectiveCamera at that position with FOV=50, aspect=16/9, near=0.1, far=100",
+      "Step 5: Call update()",
+      "Step 6: Record positions of all objects",
+      "Step 7: Verify objects at z=-5 through z=-20 (which are all in frustum) have NOT been moved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "recycleCheckInterval limits frustum check frequency",
+    "steps": [
+      "Step 1: Create ObjectPool with recycleCheckInterval:5",
+      "Step 2: Initialize with 3 objects",
+      "Step 3: Move camera far forward so objects should be recycled",
+      "Step 4: Call update() with frame=0 — recycling should occur",
+      "Step 5: Move objects back behind camera again manually",
+      "Step 6: Call update() with frame=1 — recycling should NOT occur (interval not reached)",
+      "Step 7: Call update() with frame=2, frame=3, frame=4 — still no recycling",
+      "Step 8: Call update() with frame=5 — recycling SHOULD occur again"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "placementStrategy 'random_offset' applies jitter to respawned positions",
+    "steps": [
+      "Step 1: Create ObjectPool with placementStrategy:'random_offset', placementJitter:3.0, 1 object",
+      "Step 2: Initialize and record the object's initial position",
+      "Step 3: Recycle the object 10 times by moving the camera forward and calling update()",
+      "Step 4: Record the X and Y position each time the object is respawned",
+      "Step 5: Verify that the 10 respawn positions are NOT all identical (jitter applied)",
+      "Step 6: Verify that X and Y offsets are within [-3.0, 3.0] range (bounded by placementJitter)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "placementStrategy 'mirrored' places objects on alternating sides",
+    "steps": [
+      "Step 1: Create ObjectPool with placementStrategy:'mirrored', 1 object",
+      "Step 2: Initialize the pool",
+      "Step 3: Trigger recycling multiple times by advancing the camera",
+      "Step 4: Record the X position of the object after each respawn",
+      "Step 5: Verify that the sign of the X position alternates between positive and negative (left↔right mirroring)",
+      "Step 6: Verify the magnitude of X is consistent (mirrored, not random)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "placementStrategy 'sequential' cycles through predetermined positions",
+    "steps": [
+      "Step 1: Create ObjectPool with placementStrategy:'sequential', 1 object",
+      "Step 2: Initialize the pool",
+      "Step 3: Recycle the object 6 times by advancing the camera",
+      "Step 4: Record positions at each respawn",
+      "Step 5: Verify positions follow a repeating sequential pattern (cycling through a list)",
+      "Step 6: Verify the pattern repeats after cycling through all predetermined positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Recycled objects are placed spawnDistanceAhead units in front of camera",
+    "steps": [
+      "Step 1: Create ObjectPool with spawnDistanceAhead:35",
+      "Step 2: Initialize with 3 objects",
+      "Step 3: Move camera to (0, 0, -50) facing -Z direction",
+      "Step 4: Call update() to trigger recycling",
+      "Step 5: Verify recycled objects have Z positions approximately equal to -50 + (-35) = -85 (35 units ahead of camera along -Z)",
+      "Step 6: Allow for jitter on X/Y but Z should be approximately spawnDistanceAhead in the camera's forward direction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "reset() returns all objects to their initial positions",
+    "steps": [
+      "Step 1: Create and initialize ObjectPool with 4 objects",
+      "Step 2: Record initial positions of all 4 objects",
+      "Step 3: Move camera forward and call update() multiple times to recycle objects",
+      "Step 4: Verify objects have moved from initial positions",
+      "Step 5: Call pool.reset()",
+      "Step 6: Verify all 4 objects are back at their original initial positions",
+      "Step 7: Verify getActiveCount() equals 4 after reset"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Object pool maintains consistent density during straight-line camera push",
+    "steps": [
+      "Step 1: Create ObjectPool with 8 objects, recycleDistanceBehind:10, spawnDistanceAhead:30",
+      "Step 2: Initialize the pool",
+      "Step 3: Simulate a straight-line camera push of 100 world units along -Z, calling update() every frame (at frame intervals matching recycleCheckInterval)",
+      "Step 4: At 10 evenly-spaced sample points during the push, count how many objects are within the camera's forward viewing zone (between camera and spawnDistanceAhead)",
+      "Step 5: Verify the count is roughly consistent across all sample points (±2 objects, no point has 0 objects ahead)",
+      "Step 6: This validates acceptance criterion 8: pool maintains consistent object density despite having only N objects total"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Objects respect their slotType for vertical positioning",
+    "steps": [
+      "Step 1: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:2}, {src:'rock.png', slotType:'near_fg', count:2}]",
+      "Step 2: Initialize the pool",
+      "Step 3: Verify that 'midground' objects have Y positions and Z ranges appropriate for midground depth",
+      "Step 4: Verify that 'near_fg' objects have Y positions and Z ranges appropriate for near foreground",
+      "Step 5: Verify slotType influences respawn positioning (near_fg closer to camera path, midground further)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Manifest schema validation for object_pool configuration",
+    "steps": [
+      "Step 1: Import the Zod schema for object pool configuration from src/scenes/object-pool.ts (or src/manifest/schema.ts)",
+      "Step 2: Parse a valid object_pool config: {enabled:true, objects:[{src:'tree.png', slotType:'midground', count:5}], recycleDistanceBehind:12, spawnDistanceAhead:35, placementStrategy:'random_offset', placementJitter:3.0}",
+      "Step 3: Verify parsing succeeds without errors",
+      "Step 4: Verify the parsed output matches the input values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Manifest schema rejects invalid placementStrategy values",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with placementStrategy:'invalid_strategy'",
+      "Step 3: Verify parsing fails with a validation error",
+      "Step 4: Verify the error message references the invalid placement strategy value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Manifest schema rejects negative count values",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with objects:[{src:'tree.png', slotType:'midground', count:-1}]",
+      "Step 3: Verify parsing fails with a validation error",
+      "Step 4: Verify the error indicates count must be positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Manifest schema rejects zero count values",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with objects:[{src:'tree.png', slotType:'midground', count:0}]",
+      "Step 3: Verify parsing fails — count must be at least 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Manifest schema rejects negative recycleDistanceBehind",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with recycleDistanceBehind:-5",
+      "Step 3: Verify parsing fails with a validation error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Manifest schema rejects negative spawnDistanceAhead",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with spawnDistanceAhead:-10",
+      "Step 3: Verify parsing fails with a validation error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Manifest schema accepts enabled:false to disable pooling",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Parse a config with enabled:false and minimal other fields",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify the enabled field is false in the parsed result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Manifest schema requires at least one object in the objects array",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with objects:[] (empty array)",
+      "Step 3: Verify parsing fails — pool must have at least one object definition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Manifest schema requires src field on each object definition",
+    "steps": [
+      "Step 1: Import the object pool Zod schema",
+      "Step 2: Attempt to parse a config with objects:[{slotType:'midground', count:3}] (missing src)",
+      "Step 3: Verify parsing fails with an error referencing the missing src field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Each mesh created by initialize() uses meshBasicMaterial (unlit, per seed vocabulary)",
+    "steps": [
+      "Step 1: Create and initialize an ObjectPool with 2 objects",
+      "Step 2: Inspect the created meshes in the scene",
+      "Step 3: Verify each mesh uses THREE.MeshBasicMaterial (consistent with depthkit's default unlit rendering)",
+      "Step 4: Verify the material has transparent:true set (to support PNG alpha)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Each mesh created by initialize() uses PlaneGeometry",
+    "steps": [
+      "Step 1: Create and initialize an ObjectPool with 3 objects",
+      "Step 2: Inspect scene.children",
+      "Step 3: Verify each mesh's geometry is an instance of THREE.PlaneGeometry",
+      "Step 4: Verify the plane geometry has non-zero width and height"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Camera reverses direction — objects behind become 'ahead'",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects, recycleDistanceBehind:10, spawnDistanceAhead:30",
+      "Step 2: Initialize and move camera forward to z=-50, trigger recycling so objects are at z~-80",
+      "Step 3: Now reverse camera direction: set cameraDirection to (0,0,1) (looking toward positive Z)",
+      "Step 4: Call update() with the reversed direction",
+      "Step 5: Verify that objects now at z~-80 (which are behind the reversed camera) get recycled",
+      "Step 6: Verify they are repositioned ahead of the camera in the NEW direction (toward positive Z, around z=-50+30=-20)",
+      "Step 7: Verify no objects pop in or out of view suddenly during the direction change"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Camera stationary — no recycling occurs",
+    "steps": [
+      "Step 1: Create ObjectPool with 4 objects",
+      "Step 2: Initialize the pool",
+      "Step 3: Record all object positions",
+      "Step 4: Call update() 20 times with the same camera position (0,0,5) and direction (0,0,-1)",
+      "Step 5: Verify all object positions are unchanged — no recycling should occur when camera is stationary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Pool with single object recycles correctly",
+    "steps": [
+      "Step 1: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:1}]",
+      "Step 2: Initialize — one mesh in the scene",
+      "Step 3: Move camera forward past the object by more than recycleDistanceBehind",
+      "Step 4: Call update()",
+      "Step 5: Verify the single object has been repositioned ahead of the camera",
+      "Step 6: Continue moving camera forward and calling update()",
+      "Step 7: Verify the single object continues to recycle and reappear ahead of the camera indefinitely"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Very fast camera — objects don't get skipped",
+    "steps": [
+      "Step 1: Create ObjectPool with 4 objects, recycleDistanceBehind:10, spawnDistanceAhead:30, recycleCheckInterval:1",
+      "Step 2: Initialize with objects spread across z=-5 to z=-25",
+      "Step 3: Jump camera from z=0 to z=-200 in one step (simulating very fast movement)",
+      "Step 4: Call update()",
+      "Step 5: Verify ALL 4 objects have been recycled (none left stranded far behind)",
+      "Step 6: Verify all 4 are now positioned ahead of the camera at z~-230"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Object at exact frustum boundary is NOT recycled (conservative check)",
+    "steps": [
+      "Step 1: Create ObjectPool with 1 object",
+      "Step 2: Position the object exactly at the frustum boundary (on the edge of the near or side plane)",
+      "Step 3: Call update()",
+      "Step 4: Verify the object is NOT recycled — conservative approach waits until fully behind/outside",
+      "Step 5: This validates the spec's edge case: 'Object at exact frustum boundary: don't recycle'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "recycleDistanceBehind of 0 still works — recycles immediately when behind camera",
+    "steps": [
+      "Step 1: Create ObjectPool with recycleDistanceBehind:0",
+      "Step 2: Initialize with objects at z=-5",
+      "Step 3: Move camera to z=-6 (just past the object)",
+      "Step 4: Call update()",
+      "Step 5: Verify the object is recycled to ahead of the camera (since it's behind with distance > 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Very large placementJitter does not place objects outside reasonable bounds",
+    "steps": [
+      "Step 1: Create ObjectPool with placementJitter:100.0 (extremely large)",
+      "Step 2: Initialize and recycle objects multiple times",
+      "Step 3: Verify jitter is applied but bounded to placementJitter range",
+      "Step 4: Verify objects are not placed at positions that would be invisible (e.g., way off to the side)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "placementJitter of 0 places objects at exact spawn position with no offset",
+    "steps": [
+      "Step 1: Create ObjectPool with placementJitter:0, placementStrategy:'random_offset', 1 object",
+      "Step 2: Recycle the object 5 times",
+      "Step 3: Verify all 5 respawn positions have identical X and Y (no jitter applied)",
+      "Step 4: Verify Z positions are consistent at spawnDistanceAhead from camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Multiple objects with same src share texture reference efficiently",
+    "steps": [
+      "Step 1: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:5}]",
+      "Step 2: Initialize the pool",
+      "Step 3: Verify all 5 meshes reference the same texture material (or texture object) — texture should be loaded once, not 5 times",
+      "Step 4: This validates efficient resource usage"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Pool handles camera moving laterally (X-axis) not just forward (Z-axis)",
+    "steps": [
+      "Step 1: Create ObjectPool with 4 objects",
+      "Step 2: Initialize with objects distributed along X-axis and Z-axis",
+      "Step 3: Move camera laterally: position (50, 0, 0), direction (1, 0, 0) (moving along +X)",
+      "Step 4: Call update()",
+      "Step 5: Verify objects that are far behind in the -X direction get recycled",
+      "Step 6: Verify they respawn ahead in the +X direction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Pool handles camera moving vertically (Y-axis)",
+    "steps": [
+      "Step 1: Create ObjectPool with 3 objects",
+      "Step 2: Move camera upward: position (0, 100, 0), direction (0, 1, 0)",
+      "Step 3: Call update()",
+      "Step 4: Verify objects below the camera get recycled and respawned above",
+      "Step 5: Verify pool works for any arbitrary camera direction, not just -Z"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "ObjectPool integrates with the existing scene sequencer",
+    "steps": [
+      "Step 1: Import ObjectPool from src/scenes/object-pool.ts",
+      "Step 2: Import SceneSequencer from src/scenes/scene-sequencer.ts",
+      "Step 3: Verify ObjectPool can be used alongside SceneSequencer — both operate on THREE.Scene",
+      "Step 4: Create a scene with both a geometry (e.g., stage) and an ObjectPool",
+      "Step 5: Verify the pool's meshes coexist with the geometry's planes in the same scene graph"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Object pool configuration can be embedded in the manifest schema",
+    "steps": [
+      "Step 1: Import the manifest schema from src/manifest/schema.ts",
+      "Step 2: Create a complete manifest JSON with a scene that includes an object_pool field",
+      "Step 3: Verify the manifest schema accepts the object_pool field (it should be an optional field on scenes)",
+      "Step 4: Parse the manifest and verify the object_pool config is accessible in the parsed result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Pool works with virtualized clock — update() called per-frame by orchestrator",
+    "steps": [
+      "Step 1: Create ObjectPool with recycleCheckInterval:5",
+      "Step 2: Initialize the pool",
+      "Step 3: Simulate the orchestrator's frame loop: for frame 0 to 150, call update() with incrementing frame numbers and a linearly-moving camera position",
+      "Step 4: Verify that recycling only occurs on frames 0, 5, 10, 15... (multiples of recycleCheckInterval)",
+      "Step 5: Verify the pool state is deterministic — same camera path + same frames = same final object positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Pool works correctly with cylindrical backdrop geometry",
+    "steps": [
+      "Step 1: Import the cylindrical backdrop geometry from src/scenes/geometries/cylindrical_backdrop.ts",
+      "Step 2: Create a THREE.Scene with the cylindrical backdrop and an ObjectPool containing objects with slotType:'midground'",
+      "Step 3: Initialize both the geometry and the pool",
+      "Step 4: Verify pooled objects are positioned inside the cylinder (their positions are within the cylinder radius)",
+      "Step 5: Move camera forward through the cylinder and call update()",
+      "Step 6: Verify recycled objects are repositioned inside the cylinder ahead of the camera, not outside it",
+      "Step 7: This validates acceptance criterion 12"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Pool determinism — same inputs produce same outputs across runs",
+    "steps": [
+      "Step 1: Create ObjectPool with a fixed random seed (if seeded) or deterministic config",
+      "Step 2: Initialize and run 100 frames of camera movement with update()",
+      "Step 3: Record final positions of all objects",
+      "Step 4: Call reset(), reinitialize, and run the exact same 100 frames again",
+      "Step 5: Verify final positions match the first run exactly",
+      "Step 6: This validates constraint C-05 (deterministic output) — same manifest must produce identical results"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Pool exports are re-exported from src/scenes/index.ts",
+    "steps": [
+      "Step 1: Check that src/scenes/index.ts exports ObjectPool and related types",
+      "Step 2: Import ObjectPool from src/scenes/index.ts (or the scenes module)",
+      "Step 3: Verify the import resolves to the same class as importing directly from src/scenes/object-pool.ts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "lastSeenFrame is updated when object is in frustum",
+    "steps": [
+      "Step 1: Create ObjectPool with 2 objects",
+      "Step 2: Initialize the pool",
+      "Step 3: Position camera so both objects are in frustum",
+      "Step 4: Call update() with frame=42",
+      "Step 5: Access the pool's internal tracking and verify lastSeenFrame for both objects is 42",
+      "Step 6: Move camera so one object exits frustum",
+      "Step 7: Call update() with frame=43",
+      "Step 8: Verify the in-frustum object has lastSeenFrame=43 and the out-of-frustum object still has lastSeenFrame=42"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Recycling uses dot product to determine 'behind camera' correctly",
+    "steps": [
+      "Step 1: Create ObjectPool with recycleDistanceBehind:5",
+      "Step 2: Position camera at (0, 0, 0) with direction (0, 0, -1)",
+      "Step 3: Place object at (0, 0, 3) — this is 3 units BEHIND the camera (positive Z when camera faces -Z)",
+      "Step 4: Call update()",
+      "Step 5: Verify the object is NOT recycled (3 < recycleDistanceBehind of 5 — not far enough behind)",
+      "Step 6: Move object to (0, 0, 6) — 6 units behind camera",
+      "Step 7: Call update()",
+      "Step 8: Verify the object IS recycled (6 > recycleDistanceBehind of 5)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Respawned objects maintain correct rotation from baseRotation",
+    "steps": [
+      "Step 1: Create ObjectPool where the PooledObjectDef results in objects with baseRotation of [0, Math.PI/4, 0]",
+      "Step 2: Initialize and verify objects have rotation (0, π/4, 0)",
+      "Step 3: Trigger recycling by moving camera forward",
+      "Step 4: Verify recycled objects maintain their baseRotation [0, Math.PI/4, 0] after respawning",
+      "Step 5: Verify jitter only affects position, not rotation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Respawned objects maintain correct scale from baseScale",
+    "steps": [
+      "Step 1: Create ObjectPool where objects have baseScale of [2, 3, 1]",
+      "Step 2: Initialize and verify meshes have scale (2, 3, 1)",
+      "Step 3: Trigger recycling",
+      "Step 4: Verify recycled objects maintain their baseScale after respawning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Multiple pool definitions with different slotTypes coexist correctly",
+    "steps": [
+      "Step 1: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:3}, {src:'rock.png', slotType:'near_fg', count:3}]",
+      "Step 2: Initialize the pool",
+      "Step 3: Move camera forward and trigger recycling",
+      "Step 4: Verify midground objects respawn at midground-appropriate distances",
+      "Step 5: Verify near_fg objects respawn at near_fg-appropriate distances (closer to camera path)",
+      "Step 6: Verify the two groups don't interfere with each other"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Pool with recycleCheckInterval:1 checks every frame",
+    "steps": [
+      "Step 1: Create ObjectPool with recycleCheckInterval:1",
+      "Step 2: Initialize with 2 objects",
+      "Step 3: Move camera forward and call update() on frames 0, 1, 2, 3",
+      "Step 4: Verify recycling check runs on every single frame",
+      "Step 5: Verify objects are recycled as soon as they pass behind the camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Pool gracefully handles when all objects are behind camera simultaneously",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects",
+      "Step 2: Initialize with all objects at z=-5 to z=-25",
+      "Step 3: Jump camera to z=-500 (far past all objects)",
+      "Step 4: Call update()",
+      "Step 5: Verify ALL 5 objects are recycled and placed ahead of the camera",
+      "Step 6: Verify no errors or crashes occur when recycling the entire pool at once"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Calling update() before initialize() does not crash",
+    "steps": [
+      "Step 1: Create ObjectPool but do NOT call initialize()",
+      "Step 2: Call update() with valid camera parameters",
+      "Step 3: Verify it either throws a clear error or silently does nothing (no crash/undefined behavior)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Calling initialize() twice does not duplicate objects",
+    "steps": [
+      "Step 1: Create ObjectPool with 3 objects",
+      "Step 2: Call initialize()",
+      "Step 3: Verify scene has 3 children",
+      "Step 4: Call initialize() again",
+      "Step 5: Verify scene still has 3 children (not 6 — second init should be idempotent or clear first)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "reset() after reset() is idempotent",
+    "steps": [
+      "Step 1: Create and initialize ObjectPool with 3 objects",
+      "Step 2: Move camera and trigger some recycling",
+      "Step 3: Call reset()",
+      "Step 4: Record all positions",
+      "Step 5: Call reset() again",
+      "Step 6: Verify all positions are identical to step 4 — double reset is safe"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Vocabulary compliance — uses 'plane' not 'layer' in all code and comments",
+    "steps": [
+      "Step 1: Read the source file src/scenes/object-pool.ts",
+      "Step 2: Search for the word 'layer' (case-insensitive) in code, comments, and JSDoc",
+      "Step 3: Verify 'layer' does not appear (should use 'plane' per seed vocabulary section)",
+      "Step 4: Verify the term 'plane' is used consistently when referring to the flat meshes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "File placement matches seed project structure",
+    "steps": [
+      "Step 1: Verify the main source file is at src/scenes/object-pool.ts (within the scenes directory)",
+      "Step 2: Verify any Zod schema additions are in src/manifest/schema.ts or clearly imported from object-pool.ts",
+      "Step 3: Verify no files are created outside the src/ directory tree"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Comprehensive end-to-end: 10-second straight push with 6 trees maintains visibility",
+    "steps": [
+      "Step 1: Create a THREE.Scene with a tunnel or stage geometry",
+      "Step 2: Create ObjectPool with objects=[{src:'tree.png', slotType:'midground', count:6}], recycleDistanceBehind:12, spawnDistanceAhead:35, placementStrategy:'random_offset', placementJitter:3.0, recycleCheckInterval:5",
+      "Step 3: Initialize the pool",
+      "Step 4: Simulate a PerspectiveCamera at 30fps for 10 seconds (300 frames), pushing forward from z=5 to z=-95 linearly",
+      "Step 5: On each frame, call update() with the current camera position and forward direction",
+      "Step 6: At each frame, count how many of the 6 tree objects have Z positions between the camera and spawnDistanceAhead units ahead",
+      "Step 7: Verify that at every sampled frame, at least 3 out of 6 trees are positioned ahead of the camera",
+      "Step 8: Verify that no tree ever suddenly appears within 5 units of the camera (would cause visible pop-in)",
+      "Step 9: Verify the total number of recycle operations is at least 10 (objects are being reused, not just sitting in place)",
+      "Step 10: This validates the test strategy's integration test: 'render 10 seconds of straight camera push with pool of 6 trees, verify trees are always visible ahead of camera'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Jitter variation test — 10 recycles produce non-identical positions",
+    "steps": [
+      "Step 1: Create ObjectPool with placementStrategy:'random_offset', placementJitter:2.0, 1 object",
+      "Step 2: Initialize the pool",
+      "Step 3: Move camera forward in steps, triggering 10 recycle operations",
+      "Step 4: Collect the X,Y position of the object after each recycle",
+      "Step 5: Verify that at least 8 out of 10 positions differ in either X or Y (some may coincidentally match)",
+      "Step 6: This validates the test strategy's jitter test"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Frustum unit test — classifies known positions correctly",
+    "steps": [
+      "Step 1: Create a THREE.PerspectiveCamera at (0, 0, 5) looking at (0, 0, 0) with FOV=50, aspect=16/9, near=0.1, far=100",
+      "Step 2: Build a THREE.Frustum from the camera's projection and world matrices",
+      "Step 3: Create a mesh at (0, 0, -10) — should be INSIDE frustum",
+      "Step 4: Create a mesh at (0, 0, 50) — should be OUTSIDE frustum (behind camera)",
+      "Step 5: Create a mesh at (100, 0, -10) — should be OUTSIDE frustum (far to the right)",
+      "Step 6: Verify the pool's frustum checking logic correctly classifies each as inside/outside",
+      "Step 7: This validates the test strategy's frustum unit test"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Unit test — advance camera 50 units, at least 3 of 5 objects recycled",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects, recycleDistanceBehind:10, spawnDistanceAhead:20",
+      "Step 2: Initialize with objects spread between z=-5 and z=-25",
+      "Step 3: Move camera from z=5 to z=-45 (50 units of travel)",
+      "Step 4: Call update() at regular intervals during the traversal",
+      "Step 5: Count total recycle operations that occurred",
+      "Step 6: Verify at least 3 objects were recycled at least once",
+      "Step 7: This validates the test strategy's unit test: 'create pool with 5 objects, advance camera 50 units, verify at least 3 objects were recycled'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "getActiveCount changes correctly as camera moves",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects",
+      "Step 2: Initialize — getActiveCount() should be 5",
+      "Step 3: Move camera forward incrementally, calling update() each time",
+      "Step 4: At each step, call getActiveCount()",
+      "Step 5: Verify getActiveCount() remains 5 throughout (objects are recycled immediately, not removed)",
+      "Step 6: Alternatively, if the pool has a brief 'available' state between recycle and respawn, verify getActiveCount() temporarily drops and recovers",
+      "Step 7: This validates the test strategy's unit test: 'verify getActiveCount() changes as camera moves'"
+    ],
+    "passes": true
+  }
+]

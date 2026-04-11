@@ -1,0 +1,1099 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Vertical descent preset file exists at correct path",
+    "steps": [
+      "Step 1: Verify that a file exists at src/camera/presets/vertical_descent.ts (or a combined file like vertical_motion.ts that exports vertical descent presets)",
+      "Step 2: Verify the file contains an isomorphic module header comment (no Node.js or browser-specific APIs)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Vertical descent preset exports verticalDescent as a CameraPathPreset",
+    "steps": [
+      "Step 1: Import verticalDescent from the preset module",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify verticalDescent.name === 'vertical_descent'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Spiral descent preset exports spiralDescent as a CameraPathPreset",
+    "steps": [
+      "Step 1: Import spiralDescent from the preset module",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify spiralDescent.name === 'spiral_descent'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Vertical ascent preset exports verticalAscent as a CameraPathPreset",
+    "steps": [
+      "Step 1: Import verticalAscent from the preset module",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify verticalAscent.name === 'vertical_ascent'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "All three presets are re-exported from the camera presets barrel index",
+    "steps": [
+      "Step 1: Read src/camera/presets/index.ts",
+      "Step 2: Verify it contains export statements for verticalDescent, spiralDescent, and verticalAscent",
+      "Step 3: Import all three from src/camera/presets/index.ts and verify they are defined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "integration",
+    "description": "All three presets are included in the camera registry via src/registry.ts",
+    "steps": [
+      "Step 1: Read src/registry.ts",
+      "Step 2: Verify it imports verticalDescent, spiralDescent, and verticalAscent from the camera presets barrel",
+      "Step 3: Verify all three are included in the presets array inside buildCameraRegistry()",
+      "Step 4: Call initRegistries() and verify cameraRegistry contains keys 'vertical_descent', 'spiral_descent', 'vertical_ascent'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Preset names are lowercase snake_case",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Verify verticalDescent.name matches /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/",
+      "Step 3: Verify spiralDescent.name matches the same regex",
+      "Step 4: Verify verticalAscent.name matches the same regex"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "vertical_descent: camera Y position at t=0 equals startY (default 5)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call verticalDescent.evaluate(0) with no params",
+      "Step 3: Verify the returned position[1] (Y) equals the default startY of 5 (or the preset's documented start Y)",
+      "Step 4: Verify this matches verticalDescent.defaultStartState.position[1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "vertical_descent: camera Y position at t=1 equals endY (default -12)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call verticalDescent.evaluate(1) with no params",
+      "Step 3: Verify the returned position[1] (Y) equals the default endY of -12 (or the preset's documented end Y)",
+      "Step 4: Verify this matches verticalDescent.defaultEndState.position[1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "vertical_descent: Y position monotonically decreases from t=0 to t=1 with linear easing",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.0, 0.1, 0.2, ..., 1.0 with { easing: 'linear' }",
+      "Step 3: Collect all Y positions into an array",
+      "Step 4: Verify each successive Y value is less than or equal to the previous one (monotonically non-increasing)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "vertical_descent: Y position at t=0.5 with linear easing is midpoint between startY and endY",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { easing: 'linear' })",
+      "Step 3: Compute expected midpoint: (startY + endY) / 2",
+      "Step 4: Verify position[1] is approximately equal to the midpoint (within 0.01 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "vertical_descent: X and Z positions remain constant (no lateral drift)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75, 1.0 with default params",
+      "Step 3: Verify all returned position[0] (X) values are identical",
+      "Step 4: Verify all returned position[2] (Z) values are identical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "vertical_descent: lookMode 'down' — lookAt is below camera throughout",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.0, 0.5, 1.0 with default params (default lookMode should be 'down')",
+      "Step 3: For each frame state, verify that lookAt[1] < position[1] (camera is looking downward)",
+      "Step 4: The lookAt direction vector should have a dominant negative Y component"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "vertical_descent: FOV remains constant throughout the path",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75, 1.0",
+      "Step 3: Verify all returned fov values are identical",
+      "Step 4: Verify fov is within (0, 180) range"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "vertical_descent: defaultStartState matches evaluate(0) output",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0) with no params",
+      "Step 3: Compare returned position, lookAt, and fov with defaultStartState",
+      "Step 4: All values must match within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "vertical_descent: defaultEndState matches evaluate(1) output",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(1) with no params",
+      "Step 3: Compare returned position, lookAt, and fov with defaultEndState",
+      "Step 4: All values must match within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "vertical_descent: compatible with vertical_shaft geometry",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Verify verticalDescent.compatibleGeometries includes 'vertical_shaft'",
+      "Step 3: Verify it also includes 'debug_observer' is NOT in compatibleGeometries (debug_observer is a camera, not a geometry — this just ensures no confusion)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "vertical_descent: tags include relevant keywords",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Verify tags array includes 'vertical' and 'descent'",
+      "Step 3: Verify all tags are lowercase strings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "vertical_descent: defaultEasing is a valid easing name",
+    "steps": [
+      "Step 1: Import verticalDescent and isEasingName from interpolation/easings",
+      "Step 2: Verify isEasingName(verticalDescent.defaultEasing) returns true",
+      "Step 3: The default easing should be ease_in or ease_in_out (spec says ease_in makes camera accelerate into drop)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "vertical_descent: speed param scales Y displacement",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=1.0 with { speed: 0.5, easing: 'linear' }",
+      "Step 3: Evaluate at t=1.0 with { speed: 1.0, easing: 'linear' }",
+      "Step 4: The total Y displacement at speed=0.5 should be approximately half of the displacement at speed=1.0",
+      "Step 5: Verify: Math.abs(pos_half.y - startY) ≈ 0.5 * Math.abs(pos_full.y - startY) within tolerance 0.1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "vertical_descent: easing param overrides default easing",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.5 with { easing: 'linear' }",
+      "Step 3: Evaluate at t=0.5 with { easing: 'ease_in' }",
+      "Step 4: The Y positions should differ (ease_in at t=0.5 produces less displacement than linear)",
+      "Step 5: Verify pos_linear.position[1] !== pos_ease_in.position[1] (within a reasonable tolerance like 0.01)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "vertical_descent: oversizeRequirements has appropriate Y displacement",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Verify oversizeRequirements.maxDisplacementY >= Math.abs(defaultEndState.position[1] - defaultStartState.position[1])",
+      "Step 3: Verify oversizeRequirements.maxDisplacementX is 0 (no lateral motion in straight descent)",
+      "Step 4: Verify oversizeRequirements.maxDisplacementZ is 0 (no Z motion in straight descent)",
+      "Step 5: Verify oversizeRequirements.recommendedOversizeFactor >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "spiral_descent: camera traces a helical path (XZ circle + Y descent)",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0.0, 0.25, 0.5, 0.75, 1.0 with { easing: 'linear' }",
+      "Step 3: Verify Y position decreases monotonically from startY toward endY",
+      "Step 4: Verify X and Z positions vary (they are NOT constant like straight descent)",
+      "Step 5: Compute radii: r(t) = sqrt(x(t)^2 + z(t)^2) for each sample relative to the spiral center",
+      "Step 6: Verify all radii are approximately equal (the XZ path is a circle, not a random walk)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "spiral_descent: XZ coordinates at t=0 and t=1 differ by approximately one full turn",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0 and t=1 with { easing: 'linear' }",
+      "Step 3: The default spiralTurns is 1, so after one full revolution the XZ angle should differ by approximately 2*PI",
+      "Step 4: Compute angle at t=0: atan2(z0, x0) and angle at t approaching 1: atan2(z_late, x_late)",
+      "Step 5: Verify the angular traversal covers approximately 2*PI radians (one full turn) by sampling at many points and accumulating angular change"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "spiral_descent: Y position at t=0 matches startY and t=1 matches endY",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Call evaluate(0) with no params",
+      "Step 3: Verify position[1] equals the default startY",
+      "Step 4: Call evaluate(1) with no params",
+      "Step 5: Verify position[1] equals the default endY",
+      "Step 6: Verify these match defaultStartState and defaultEndState Y values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "spiral_descent: defaultStartState matches evaluate(0) output",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Call evaluate(0) with no params",
+      "Step 3: Compare position, lookAt, fov with spiralDescent.defaultStartState",
+      "Step 4: All values must match within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "spiral_descent: defaultEndState matches evaluate(1) output",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Call evaluate(1) with no params",
+      "Step 3: Compare position, lookAt, fov with spiralDescent.defaultEndState",
+      "Step 4: All values must match within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "spiral_descent: lookMode is 'tracking' (smooth transition from down to forward)",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0.1 — the lookAt direction should be predominantly downward (lookAt.y < position.y)",
+      "Step 3: Evaluate at t=0.9 — the lookAt direction should be predominantly forward (lookAt.y approximately equal to or close to position.y)",
+      "Step 4: The transition should be smooth: sample at 20 equally-spaced t values, compute the angle between the look direction and the vertical axis, verify it changes gradually (no sudden jumps > 30 degrees between adjacent samples)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "spiral_descent: spiral radius is within shaft-compatible bounds",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at 50 evenly-spaced t values from 0 to 1",
+      "Step 3: For each position, compute distance from the Y-axis in XZ plane: sqrt(x^2 + z^2)",
+      "Step 4: Verify the maximum radius is reasonable (e.g., <= 3 units, which would be within a typical shaft of width 8)",
+      "Step 5: Verify the spiral radius doesn't exceed half the expected shaft width"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "spiral_descent: oversizeRequirements has non-zero X and Z displacement",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Verify oversizeRequirements.maxDisplacementX > 0 (spiral has lateral motion)",
+      "Step 3: Verify oversizeRequirements.maxDisplacementZ > 0 (spiral has Z motion)",
+      "Step 4: Verify oversizeRequirements.maxDisplacementY >= Math.abs(defaultEndState.position[1] - defaultStartState.position[1])"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "spiral_descent: compatible with vertical_shaft geometry",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Verify spiralDescent.compatibleGeometries includes 'vertical_shaft'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "vertical_ascent: Y position increases from t=0 to t=1 (going upward)",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Call evaluate(0) — record startY = position[1]",
+      "Step 3: Call evaluate(1) — record endY = position[1]",
+      "Step 4: Verify endY > startY (camera ascends)",
+      "Step 5: Evaluate at 10 evenly-spaced t values with { easing: 'linear' } and verify Y monotonically increases"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "vertical_ascent: is the reverse of vertical_descent in Y displacement",
+    "steps": [
+      "Step 1: Import verticalDescent and verticalAscent",
+      "Step 2: The descent goes from high Y to low Y; the ascent should go from low Y to high Y",
+      "Step 3: Verify verticalAscent.defaultStartState.position[1] < verticalAscent.defaultEndState.position[1]",
+      "Step 4: Verify the total Y displacement magnitude is similar for both: Math.abs(descent endY - descent startY) ≈ Math.abs(ascent endY - ascent startY) within 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "vertical_ascent: lookAt transitions from forward to upward",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Evaluate at t=0.1 — at the start of ascent, the camera should be looking forward or slightly up",
+      "Step 3: Evaluate at t=0.9 — near the end, the camera should be looking upward (lookAt.y > position.y or look direction has dominant positive Y)",
+      "Step 4: This is the reverse of descent's tracking: forward → up instead of down → forward"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "vertical_ascent: defaultStartState matches evaluate(0)",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Call evaluate(0) with no params",
+      "Step 3: Compare position, lookAt, fov with verticalAscent.defaultStartState within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "vertical_ascent: defaultEndState matches evaluate(1)",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Call evaluate(1) with no params",
+      "Step 3: Compare position, lookAt, fov with verticalAscent.defaultEndState within tolerance 1e-6"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "vertical_ascent: compatible with vertical_shaft geometry",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Verify verticalAscent.compatibleGeometries includes 'vertical_shaft'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "vertical_ascent: X and Z positions remain constant (straight ascent)",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75, 1.0",
+      "Step 3: Verify all position[0] (X) values are identical",
+      "Step 4: Verify all position[2] (Z) values are identical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "All three presets return finite values at all sampled t values",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: For each preset, evaluate at 100 evenly-spaced t values from 0 to 1",
+      "Step 3: For each returned CameraFrameState, verify all position components are finite (Number.isFinite)",
+      "Step 4: Verify all lookAt components are finite",
+      "Step 5: Verify fov is finite and in (0, 180)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "All three presets pass validateCameraPathPreset()",
+    "steps": [
+      "Step 1: Import all three presets and validateCameraPathPreset from src/camera/validate.ts",
+      "Step 2: Call validateCameraPathPreset(verticalDescent) and verify it returns an empty error array",
+      "Step 3: Call validateCameraPathPreset(spiralDescent) and verify it returns an empty error array",
+      "Step 4: Call validateCameraPathPreset(verticalAscent) and verify it returns an empty error array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "vertical_descent: works with ease_in easing (accelerating drop)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.25 with { easing: 'ease_in' }",
+      "Step 3: Evaluate at t=0.25 with { easing: 'linear' }",
+      "Step 4: With ease_in, at t=0.25 the camera should have moved LESS than linear (ease_in starts slow)",
+      "Step 5: Verify ease_in Y is closer to startY than linear Y at t=0.25"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "vertical_descent: works with ease_in_out easing",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.5 with { easing: 'ease_in_out' }",
+      "Step 3: Evaluate at t=0.5 with { easing: 'linear' }",
+      "Step 4: With ease_in_out, at t=0.5 the Y position should be approximately equal to linear (both pass through midpoint)",
+      "Step 5: Verify the difference is small (< 0.5 world units)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "spiral_descent: speed param scales both Y displacement and spiral radius",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0.5 with { speed: 1.0, easing: 'linear' }",
+      "Step 3: Evaluate at t=0.5 with { speed: 0.5, easing: 'linear' }",
+      "Step 4: Verify that the Y displacement at speed=0.5 is approximately half of speed=1.0",
+      "Step 5: Verify that the XZ radius at speed=0.5 is less than or equal to XZ radius at speed=1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Tracking lookAt: smooth transition around transitionPoint (default ~0.7)",
+    "steps": [
+      "Step 1: Import spiralDescent (which uses tracking lookMode)",
+      "Step 2: Evaluate at t=0.3 (well before transition) — compute look direction angle from vertical",
+      "Step 3: Evaluate at t=0.7 (at transition) — compute look direction angle",
+      "Step 4: Evaluate at t=0.95 (well after transition) — compute look direction angle",
+      "Step 5: Verify the angle from vertical increases progressively (camera tilts from looking down to looking forward)",
+      "Step 6: Verify there are no discontinuities: sample at 50 points, compute angle differences between adjacent samples, verify max jump is < 10 degrees"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "All presets handle t=0 boundary correctly",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Evaluate each at t=0 with no params",
+      "Step 3: Verify all returned values are finite and match defaultStartState"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "All presets handle t=1 boundary correctly",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Evaluate each at t=1 with no params",
+      "Step 3: Verify all returned values are finite and match defaultEndState"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Presets handle speed=0 by throwing an error via resolveCameraParams",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { speed: 0 })",
+      "Step 3: Verify it throws an Error with a message mentioning speed must be greater than 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Presets handle negative speed by throwing an error",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { speed: -1 })",
+      "Step 3: Verify it throws an Error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Presets handle invalid easing name by throwing an error",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { easing: 'nonexistent_easing' as any })",
+      "Step 3: Verify it throws an Error mentioning the invalid easing name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Presets handle very large speed values gracefully",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { speed: 10.0, easing: 'linear' })",
+      "Step 3: Verify all returned values are finite numbers (no NaN or Infinity)",
+      "Step 4: The Y displacement should be 10x the normal displacement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Presets handle very small speed values",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { speed: 0.01, easing: 'linear' })",
+      "Step 3: Verify all returned values are finite",
+      "Step 4: Y displacement should be approximately 1% of normal"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "spiral_descent: handles very small t values near 0 without NaN",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0.001 and t=0.0001",
+      "Step 3: Verify all position and lookAt components are finite (no division-by-zero artifacts in spiral math)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "spiral_descent: handles t values near 1 without NaN",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0.999 and t=0.9999",
+      "Step 3: Verify all position and lookAt components are finite"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "vertical_descent: description mentions descent/down/vertical",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Verify verticalDescent.description is a non-empty string",
+      "Step 3: Verify it contains keywords related to vertical descent (case insensitive: 'descend' or 'descent' or 'down' or 'vertical')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "spiral_descent: description mentions spiral",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Verify spiralDescent.description is a non-empty string",
+      "Step 3: Verify it contains the word 'spiral' (case insensitive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "vertical_ascent: description mentions ascent/up/rise",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Verify verticalAscent.description is a non-empty string",
+      "Step 3: Verify it contains keywords related to ascent (case insensitive: 'ascend' or 'ascent' or 'up' or 'rise')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "All three presets work with resolveCameraParams utility",
+    "steps": [
+      "Step 1: Import resolveCameraParams from src/camera/types.ts",
+      "Step 2: For each preset, call resolveCameraParams(undefined, preset.defaultEasing)",
+      "Step 3: Verify it returns { speed: 1.0, easing: <function> } without throwing",
+      "Step 4: Call resolveCameraParams({ speed: 2.0, easing: 'ease_in' }, preset.defaultEasing)",
+      "Step 5: Verify it returns { speed: 2.0, easing: <function> } without throwing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Presets work with the compose utility for chained paths",
+    "steps": [
+      "Step 1: Import verticalDescent, verticalAscent, and composeCameraPath from src/camera/compose.ts",
+      "Step 2: Create a composed path: descent (weight 1) followed by ascent (weight 1)",
+      "Step 3: Evaluate the composed path at t=0 — should match descent's start",
+      "Step 4: Evaluate at t=0.5 — should be near the bottom (descent end / ascent start)",
+      "Step 5: Evaluate at t=1.0 — should match ascent's end",
+      "Step 6: Verify the composed path returns finite values at all 3 sample points"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "spiral_descent XZ radius is compatible with typical shaft dimensions",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at 20 evenly-spaced t values",
+      "Step 3: Compute XZ radius at each point: sqrt(x^2 + z^2) — or relative to center if the spiral is offset",
+      "Step 4: Find the maximum radius across all samples",
+      "Step 5: Verify max radius < 4 units (half of a typical shaft width of 8 units, per spec: 'Spiral radius doesn't exceed shaft width / 2')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "vertical_descent: oversizeRequirements.fovRange is valid",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Verify fovRange[0] > 0 and fovRange[0] < 180",
+      "Step 3: Verify fovRange[1] > 0 and fovRange[1] < 180",
+      "Step 4: Verify fovRange[0] <= fovRange[1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "spiral_descent: oversizeRequirements.fovRange is valid",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Verify fovRange[0] > 0 and < 180, fovRange[1] > 0 and < 180",
+      "Step 3: Verify fovRange[0] <= fovRange[1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "vertical_ascent: oversizeRequirements has appropriate Y displacement",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Verify oversizeRequirements.maxDisplacementY >= Math.abs(defaultEndState.position[1] - defaultStartState.position[1])",
+      "Step 3: Verify recommendedOversizeFactor >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "All three presets have non-empty compatibleGeometries",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Verify verticalDescent.compatibleGeometries.length > 0",
+      "Step 3: Verify spiralDescent.compatibleGeometries.length > 0",
+      "Step 4: Verify verticalAscent.compatibleGeometries.length > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "vertical_descent: camera doesn't move laterally (pure vertical motion for straight drop)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at 20 t values from 0 to 1 with default params",
+      "Step 3: Verify position[0] (X) is identical across all samples (within 1e-6)",
+      "Step 4: Verify position[2] (Z) is identical across all samples (within 1e-6)",
+      "Step 5: This confirms the straight drop has zero lateral drift"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "spiral_descent: camera path forms a visually smooth helix",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at 100 evenly-spaced t values with { easing: 'linear' }",
+      "Step 3: Compute the angular velocity on the XZ plane between successive samples: delta_angle = atan2 difference",
+      "Step 4: Verify angular velocity is approximately constant (max deviation from mean < 20%)",
+      "Step 5: This ensures the spiral is smooth, not jerky"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "vertical_descent: total Y displacement is significant (not trivial)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Compute total displacement: Math.abs(defaultEndState.position[1] - defaultStartState.position[1])",
+      "Step 3: Verify displacement >= 10 world units (spec says startY=5, endY=-12, so ~17 units)",
+      "Step 4: This ensures the descent is visually significant, not a subtle drift"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "spiral_descent: Y descent is same magnitude as straight descent",
+    "steps": [
+      "Step 1: Import spiralDescent and verticalDescent",
+      "Step 2: Compute both Y displacement magnitudes",
+      "Step 3: Verify they are approximately equal (within 2 units)",
+      "Step 4: The spiral adds XZ motion but should descend the same vertical distance"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Tracking lookAt produces a smooth view angle change (no snapping)",
+    "steps": [
+      "Step 1: Import spiralDescent (uses tracking lookMode)",
+      "Step 2: Evaluate at 100 evenly-spaced t values",
+      "Step 3: For each frame, compute the angle between the look direction vector and the world down vector [0, -1, 0]",
+      "Step 4: Compute the difference in angle between each adjacent pair of samples",
+      "Step 5: Verify that no single angle jump exceeds 5 degrees (ensures smooth transition, no snapping)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "style",
+    "description": "vertical_descent: default easing produces 'accelerating into drop' feel",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at t=0.25 and t=0.75 with default params (no easing override)",
+      "Step 3: Compute displacement from start at each point: dy_25 = |pos(0.25).y - startY|, dy_75 = |pos(0.75).y - startY|",
+      "Step 4: With an ease_in style easing, the first quarter should cover less distance than the last quarter",
+      "Step 5: Verify dy_25 < (dy_75 - dy_25), i.e. the second half covers more ground than the first half, OR",
+      "Step 6: Alternatively, if easing is ease_in_out, verify the motion is slow at both ends and fast in the middle"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "spiral_descent: evaluate returns fresh objects (no reference sharing)",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Call evaluate(0.5) twice, storing results in state1 and state2",
+      "Step 3: Verify state1.position !== state2.position (different array references)",
+      "Step 4: Verify state1.lookAt !== state2.lookAt (different array references)",
+      "Step 5: Modify state1.position[0] = 999",
+      "Step 6: Verify state2.position[0] is unchanged (no shared mutable state)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "vertical_descent: evaluate returns fresh objects (no reference sharing)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5) twice, storing results in state1 and state2",
+      "Step 3: Verify state1.position !== state2.position (different array references)",
+      "Step 4: Modify state1.position[0] = 999",
+      "Step 5: Verify state2.position[0] is unchanged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "All three presets have description as a non-empty string",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Verify typeof preset.description === 'string' for each",
+      "Step 3: Verify preset.description.length > 0 for each"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "All three presets have tags as a non-empty readonly array of lowercase strings",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Verify Array.isArray(preset.tags) for each",
+      "Step 3: Verify preset.tags.length > 0 for each",
+      "Step 4: Verify every tag is a string matching /^[a-z][a-z0-9_]*$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "vertical_descent and vertical_ascent share compatible geometries",
+    "steps": [
+      "Step 1: Import both verticalDescent and verticalAscent",
+      "Step 2: Verify both include 'vertical_shaft' in their compatibleGeometries",
+      "Step 3: They should share the same set of compatible geometries (a shaft that can be descended can also be ascended)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "spiral_descent also compatible with vertical_shaft",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Verify compatibleGeometries includes 'vertical_shaft'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "vertical_descent: position and lookAt are Vec3 tuples (3-element arrays)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5)",
+      "Step 3: Verify position is an array of length 3",
+      "Step 4: Verify lookAt is an array of length 3",
+      "Step 5: Verify all elements are numbers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "spiral_descent: position and lookAt are Vec3 tuples",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Call evaluate(0.5)",
+      "Step 3: Verify position is an array of length 3",
+      "Step 4: Verify lookAt is an array of length 3",
+      "Step 5: Verify all elements are numbers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "All presets handle undefined params gracefully (use defaults)",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Call evaluate(0.5, undefined) for each",
+      "Step 3: Verify each returns a valid CameraFrameState with finite values",
+      "Step 4: Call evaluate(0.5) (no second argument) for each",
+      "Step 5: Verify the result matches the undefined-params result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "All presets handle empty params object gracefully",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Call evaluate(0.5, {}) for each",
+      "Step 3: Verify each returns a valid CameraFrameState with finite values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Module is isomorphic — no Node.js or browser-specific imports",
+    "steps": [
+      "Step 1: Read the vertical descent preset source file",
+      "Step 2: Verify it does not import from 'fs', 'path', 'child_process', 'http', or any Node.js built-in module",
+      "Step 3: Verify it does not reference 'window', 'document', 'navigator', or other browser globals",
+      "Step 4: Verify the file header comment mentions 'Isomorphic module'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "style",
+    "description": "Comprehensive end-to-end: vertical_descent produces smooth downward trajectory over 150 frames",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Simulate 150 frames (5 seconds at 30fps): for each frame N from 0 to 149, compute t = N/149, evaluate(t, { easing: 'linear' })",
+      "Step 3: Collect all 150 positions into an array",
+      "Step 4: Verify Y decreases monotonically",
+      "Step 5: Verify X is constant",
+      "Step 6: Verify Z is constant",
+      "Step 7: Verify first position Y approximately equals defaultStartState.position[1]",
+      "Step 8: Verify last position Y approximately equals defaultEndState.position[1]",
+      "Step 9: Verify no two adjacent frames have a Y jump larger than 2x the average Y step (smoothness check)",
+      "Step 10: Verify all fov values are identical across all 150 frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "style",
+    "description": "Comprehensive end-to-end: spiral_descent produces smooth helical path over 150 frames",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Simulate 150 frames: for each frame N from 0 to 149, compute t = N/149, evaluate(t, { easing: 'linear' })",
+      "Step 3: Collect all 150 positions",
+      "Step 4: Verify Y decreases monotonically",
+      "Step 5: Verify XZ positions are NOT constant (spiral has lateral motion)",
+      "Step 6: Compute XZ radius at each frame, verify all radii are approximately equal (within 20% of mean)",
+      "Step 7: Compute cumulative angular displacement on XZ plane across all frames",
+      "Step 8: Verify total angular displacement is approximately 2*PI radians (1 turn) within 0.5 radians tolerance",
+      "Step 9: Verify no two adjacent frames have position jumps larger than 2x the average step length",
+      "Step 10: Verify lookAt direction smoothly transitions from downward early to more horizontal later"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "style",
+    "description": "Comprehensive end-to-end: vertical_ascent produces smooth upward trajectory",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Simulate 150 frames with linear easing",
+      "Step 3: Verify Y increases monotonically",
+      "Step 4: Verify X is constant, Z is constant",
+      "Step 5: Verify first Y approximately equals defaultStartState.position[1]",
+      "Step 6: Verify last Y approximately equals defaultEndState.position[1]",
+      "Step 7: Verify fov is constant",
+      "Step 8: Verify smoothness: no adjacent frame Y jump > 2x average step"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Comprehensive: all presets work with all six easing functions",
+    "steps": [
+      "Step 1: Import all three presets",
+      "Step 2: Define the six easing names: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'",
+      "Step 3: For each preset × easing combination (18 total), evaluate at t=0, 0.5, 1.0",
+      "Step 4: Verify all 54 evaluations return valid CameraFrameState objects with finite position, lookAt, and fov",
+      "Step 5: Verify t=0 always returns defaultStartState (easing(0) = 0 for all easings)",
+      "Step 6: Verify t=1 always returns defaultEndState (easing(1) = 1 for all easings)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Presets handle params with offset field (offset applied externally, not in evaluate)",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Call evaluate(0.5, { offset: [1, 2, 3] })",
+      "Step 3: Call evaluate(0.5) with no params",
+      "Step 4: Verify both return the same position values (offset is applied externally by the renderer, not inside evaluate)",
+      "Step 5: This confirms the preset correctly ignores the offset field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "spiral_descent: FOV remains constant throughout",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75, 1.0",
+      "Step 3: Verify all fov values are identical",
+      "Step 4: Verify fov equals spiralDescent.defaultStartState.fov"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "vertical_ascent: FOV remains constant throughout",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Evaluate at t=0, 0.25, 0.5, 0.75, 1.0",
+      "Step 3: Verify all fov values are identical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "spiral_descent: lookAt target never coincides with camera position (no degenerate lookAt)",
+    "steps": [
+      "Step 1: Import spiralDescent",
+      "Step 2: Evaluate at 100 evenly-spaced t values",
+      "Step 3: For each frame, compute the distance between position and lookAt: sqrt((px-lx)^2 + (py-ly)^2 + (pz-lz)^2)",
+      "Step 4: Verify the distance is always > 0.01 (lookAt is never at the camera position, which would cause undefined orientation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "vertical_descent: lookAt target never coincides with camera position",
+    "steps": [
+      "Step 1: Import verticalDescent",
+      "Step 2: Evaluate at 100 evenly-spaced t values",
+      "Step 3: For each frame, compute distance between position and lookAt",
+      "Step 4: Verify distance is always > 0.01"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "vertical_ascent: lookAt target never coincides with camera position",
+    "steps": [
+      "Step 1: Import verticalAscent",
+      "Step 2: Evaluate at 100 evenly-spaced t values",
+      "Step 3: For each frame, compute distance between position and lookAt",
+      "Step 4: Verify distance is always > 0.01"
+    ],
+    "passes": true
+  }
+]

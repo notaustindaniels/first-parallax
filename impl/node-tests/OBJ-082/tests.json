@@ -1,0 +1,864 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Preview server module exists at src/preview/server.ts",
+    "steps": [
+      "Step 1: Verify that the file src/preview/server.ts exists in the project",
+      "Step 2: Verify it compiles without TypeScript errors via npm run build",
+      "Step 3: Verify the compiled output exists at dist/preview/server.js"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Preview server module exports startPreview function",
+    "steps": [
+      "Step 1: Import the preview server module: import { startPreview } from '../preview/server.js'",
+      "Step 2: Verify startPreview is a function: typeof startPreview === 'function'",
+      "Step 3: Verify the function signature accepts (manifest: unknown, port: number, openBrowser: boolean) and returns Promise<void>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Preview server module exports PreviewServer interface or class",
+    "steps": [
+      "Step 1: Import from src/preview/server.ts",
+      "Step 2: Verify there is an exported type or class for the preview server instance (e.g., PreviewServer)",
+      "Step 3: Verify the instance has at least: listen(), close(), and port properties"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Preview server module exports createPreviewServer factory function",
+    "steps": [
+      "Step 1: Import { createPreviewServer } from src/preview/server.ts",
+      "Step 2: Verify createPreviewServer is a function",
+      "Step 3: Verify it accepts a configuration object with at least manifest, port, and assetsDir fields",
+      "Step 4: Verify it returns a PreviewServer instance (or Promise thereof)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Preview server configuration types are exported",
+    "steps": [
+      "Step 1: Verify src/preview/server.ts or src/preview/types.ts exports a PreviewConfig interface",
+      "Step 2: Verify PreviewConfig has field 'manifest' of type Manifest (from manifest/schema.ts)",
+      "Step 3: Verify PreviewConfig has field 'port' of type number with a default of 3000",
+      "Step 4: Verify PreviewConfig has field 'assetsDir' of type string (optional, defaults to process.cwd())",
+      "Step 5: Verify PreviewConfig has field 'open' of type boolean (optional, defaults to false)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Preview server serves index.html at the root path",
+    "steps": [
+      "Step 1: Create a minimal valid manifest with one scene using a test geometry",
+      "Step 2: Create a PreviewServer with the manifest on a random available port",
+      "Step 3: Call listen() and get the port",
+      "Step 4: Make an HTTP GET request to http://localhost:{port}/",
+      "Step 5: Verify the response status is 200",
+      "Step 6: Verify the response Content-Type includes 'text/html'",
+      "Step 7: Verify the response body contains '<canvas' (indicating the Three.js page shell)",
+      "Step 8: Call close() to shut down the server"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Preview server serves the bundled scene-renderer.js",
+    "steps": [
+      "Step 1: Create and start a PreviewServer on a random port with a valid manifest",
+      "Step 2: Make an HTTP GET request to http://localhost:{port}/scene-renderer.js",
+      "Step 3: Verify the response status is 200",
+      "Step 4: Verify the response Content-Type includes 'javascript'",
+      "Step 5: Verify the response body is non-empty and contains 'THREE' or 'depthkit' (the bundled page code)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Preview server serves image assets from assetsDir",
+    "steps": [
+      "Step 1: Create a temporary directory with a test image file at images/test.png (a valid 100x100 PNG)",
+      "Step 2: Create a valid manifest referencing './images/test.png' in a plane slot",
+      "Step 3: Create a PreviewServer with assetsDir set to the temporary directory",
+      "Step 4: Start the server and make an HTTP GET request to http://localhost:{port}/assets/images/test.png",
+      "Step 5: Verify the response status is 200",
+      "Step 6: Verify the response Content-Type includes 'image/png'",
+      "Step 7: Verify the response body matches the file contents",
+      "Step 8: Call close() and clean up temporary directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Preview server provides manifest data via an API endpoint",
+    "steps": [
+      "Step 1: Create a valid manifest with 2 scenes",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Make an HTTP GET request to http://localhost:{port}/api/manifest",
+      "Step 4: Verify the response status is 200",
+      "Step 5: Verify the response Content-Type is 'application/json'",
+      "Step 6: Parse the response JSON and verify it matches the manifest structure (scenes array, composition settings)",
+      "Step 7: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Preview server provides scene geometry data via API",
+    "steps": [
+      "Step 1: Create a valid manifest with a 'stage' geometry scene",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Make an HTTP GET request to http://localhost:{port}/api/geometries",
+      "Step 4: Verify the response is JSON containing geometry definitions with slot positions, rotations, and sizes",
+      "Step 5: Verify the 'stage' geometry is present with its expected slot names (backdrop, floor, subject)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Preview server provides camera preset data via API",
+    "steps": [
+      "Step 1: Create a valid manifest with a scene using 'slow_push_forward' camera",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Make an HTTP GET request to http://localhost:{port}/api/cameras",
+      "Step 4: Verify the response is JSON containing camera preset definitions",
+      "Step 5: Verify the 'slow_push_forward' camera data includes start_position, end_position, start_lookAt, end_lookAt",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Preview page uses requestAnimationFrame for real-time playback, not virtualized clock",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the HTML page served at /",
+      "Step 3: Verify the page HTML or injected JavaScript references 'requestAnimationFrame' for the playback loop",
+      "Step 4: Verify the page does NOT use the orchestrator's virtualized frame-stepping mechanism",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Preview page injects manifest data and scene setup configuration",
+    "steps": [
+      "Step 1: Create a valid manifest with a tunnel geometry and 3 planes",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the HTML page at /",
+      "Step 4: Verify the page includes an inline script or data attribute that provides the manifest data to the client-side JavaScript",
+      "Step 5: Verify the page includes scene setup data (slot positions, rotations, sizes, texture URLs) derived from the manifest + geometry registry",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Preview server resolves relative image paths to served asset URLs",
+    "steps": [
+      "Step 1: Create a manifest with planes referencing relative paths like './images/bg.png'",
+      "Step 2: Create a PreviewServer with assetsDir='/tmp/test-assets'",
+      "Step 3: Fetch the manifest or scene data from the API endpoint",
+      "Step 4: Verify that relative image paths are rewritten to server-accessible URLs (e.g., '/assets/images/bg.png')",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Preview server uses correct MIME types for served static files",
+    "steps": [
+      "Step 1: Create a PreviewServer and start it",
+      "Step 2: Request / and verify Content-Type contains 'text/html'",
+      "Step 3: Request /scene-renderer.js and verify Content-Type contains 'javascript'",
+      "Step 4: Create a test .css file in the served directory if applicable, request it, verify Content-Type contains 'text/css'",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "startPreview function validates manifest before starting server",
+    "steps": [
+      "Step 1: Call startPreview with an invalid manifest (e.g., missing 'scenes' array)",
+      "Step 2: Verify it throws or rejects with an error indicating manifest validation failure",
+      "Step 3: Verify no HTTP server is left listening on the specified port"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Preview server listens on the specified port",
+    "steps": [
+      "Step 1: Create a PreviewServer with port 0 (auto-assign)",
+      "Step 2: Call listen()",
+      "Step 3: Verify the resolved port is a positive integer",
+      "Step 4: Make an HTTP request to http://localhost:{port}/ and verify it responds",
+      "Step 5: Call close()",
+      "Step 6: Verify the port is no longer accepting connections"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Preview server close() shuts down cleanly",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Verify it's accepting connections",
+      "Step 3: Call close()",
+      "Step 4: Verify close() resolves without error",
+      "Step 5: Verify subsequent HTTP requests to the port are refused (ECONNREFUSED)",
+      "Step 6: Verify calling close() again is a no-op (idempotent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Preview page includes playback controls (play/pause, scrub, scene navigation)",
+    "steps": [
+      "Step 1: Create a PreviewServer with a multi-scene manifest",
+      "Step 2: Fetch the HTML page at /",
+      "Step 3: Verify the page includes UI controls for playback (play/pause button or keyboard shortcut support)",
+      "Step 4: Verify the page includes a timeline/scrubber or time display",
+      "Step 5: Verify the page includes scene navigation (ability to jump to specific scenes)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Preview page renders Three.js scene with correct canvas dimensions from manifest",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1280, height=720",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the page data (manifest API or embedded config)",
+      "Step 4: Verify the composition dimensions (1280x720) are passed to the page for canvas sizing",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Preview server provides camera path evaluation data for client-side interpolation",
+    "steps": [
+      "Step 1: Create a manifest with a scene using 'slow_push_forward' camera with easing 'ease_in_out'",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch camera data from the API (e.g., /api/cameras or embedded in scene config)",
+      "Step 4: Verify the response includes start/end positions, start/end lookAt, FOV values, and easing function name",
+      "Step 5: Verify the data is sufficient for the client to perform real-time camera interpolation",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Preview page client-side script includes interpolation and easing logic",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the JavaScript bundle served for the preview page (either scene-renderer.js or a separate preview script)",
+      "Step 3: Verify the client-side code includes interpolation logic (linear interpolation between camera keyframes)",
+      "Step 4: Verify the client-side code includes easing functions (at minimum: linear, ease_in, ease_out, ease_in_out)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Preview server handles multi-scene manifests with scene timing",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes at start_time 0, 5, 10 with durations 5, 5, 5",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the scene data from the API",
+      "Step 4: Verify all 3 scenes are represented with their timing information (start_time, duration)",
+      "Step 5: Verify the total composition duration is correctly computed as 15 seconds",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Preview page includes fog configuration from scene geometry",
+    "steps": [
+      "Step 1: Create a manifest using a geometry that has fog config (e.g., tunnel with fog: { color: '#000000', near: 10, far: 40 })",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the scene setup data",
+      "Step 4: Verify the fog configuration is included in the scene data passed to the page",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "CLI 'preview' command dynamically imports and calls startPreview from src/preview/server.ts",
+    "steps": [
+      "Step 1: Build the project with npm run build",
+      "Step 2: Verify dist/preview/server.js exists",
+      "Step 3: Create a valid manifest file at a temp path",
+      "Step 4: Run 'node dist/cli.js preview <manifest> --port 0' (port 0 for auto-assign)",
+      "Step 5: Verify the command does NOT print 'Preview server not yet implemented' (the stub fallback message)",
+      "Step 6: Verify the command starts a server (it should print a URL or port message)",
+      "Step 7: Send SIGINT to terminate the process"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "CLI 'preview' command validates manifest before starting preview",
+    "steps": [
+      "Step 1: Create an invalid manifest file (missing scenes array) at a temp path",
+      "Step 2: Run 'node dist/cli.js preview <invalid-manifest>'",
+      "Step 3: Verify the process exits with a non-zero exit code",
+      "Step 4: Verify stderr includes validation error messages",
+      "Step 5: Verify no server is left running"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "CLI 'preview' command respects --port option",
+    "steps": [
+      "Step 1: Create a valid manifest file",
+      "Step 2: Start 'node dist/cli.js preview <manifest> --port 4567'",
+      "Step 3: Make an HTTP request to http://localhost:4567/",
+      "Step 4: Verify the response is 200 with HTML content",
+      "Step 5: Terminate the preview process"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "CLI 'preview' command respects --open flag (no crash)",
+    "steps": [
+      "Step 1: Create a valid manifest file",
+      "Step 2: Run 'node dist/cli.js preview <manifest> --port 0 --open' in a controlled environment",
+      "Step 3: Verify the command does not crash (--open may fail to open a browser in headless CI, but should not throw an unhandled error)",
+      "Step 4: Terminate the preview process"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Preview server uses the same geometry registry as the render pipeline",
+    "steps": [
+      "Step 1: Import { initRegistries } from src/registry.ts (or the equivalent init function)",
+      "Step 2: Get the geometry registry that the orchestrator uses",
+      "Step 3: Create a PreviewServer with a manifest using 'stage' geometry",
+      "Step 4: Fetch geometry data from the preview server's API",
+      "Step 5: Verify the stage geometry slot definitions match the orchestrator's geometry registry (same positions, rotations, sizes)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Preview server uses the same camera path registry as the render pipeline",
+    "steps": [
+      "Step 1: Import camera registry initialization (from src/camera/registry.ts or equivalent)",
+      "Step 2: Get the camera path registry that the orchestrator uses",
+      "Step 3: Create a PreviewServer with a manifest using 'slow_push_forward' camera",
+      "Step 4: Fetch camera data from the preview server's API",
+      "Step 5: Verify the camera preset data (start position, end position, etc.) matches the orchestrator's camera registry",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Preview server serves the same page bundle (dist/page/) used by the rendering pipeline",
+    "steps": [
+      "Step 1: Read the contents of dist/page/scene-renderer.js (the esbuild bundle)",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch /scene-renderer.js from the preview server",
+      "Step 4: Verify the served content is identical to (or wraps/includes) the dist/page/scene-renderer.js bundle",
+      "Step 5: This ensures the preview renders the same Three.js scene as the production pipeline",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Preview page initializes window.depthkit with correct composition dimensions",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1920, height=1080, fps=30",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the preview page's JavaScript calls window.depthkit.init() with width: 1920, height: 1080",
+      "Step 4: Verify the init config includes fov from the camera preset (default 50)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Preview server resolves absolute image paths correctly",
+    "steps": [
+      "Step 1: Create a manifest with a plane referencing an absolute path '/tmp/test-image.png'",
+      "Step 2: Create the test image at /tmp/test-image.png",
+      "Step 3: Create and start a PreviewServer",
+      "Step 4: Verify the preview server can serve the absolute-path image via an appropriate URL mapping",
+      "Step 5: Call close() and clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Preview server handles port already in use",
+    "steps": [
+      "Step 1: Start a dummy HTTP server listening on port 9876",
+      "Step 2: Attempt to create and start a PreviewServer on port 9876",
+      "Step 3: Verify it throws or rejects with an error mentioning EADDRINUSE or 'port already in use'",
+      "Step 4: Verify the error is descriptive (mentions the port number)",
+      "Step 5: Close the dummy server"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Preview server handles manifest with no scenes gracefully",
+    "steps": [
+      "Step 1: Create a manifest with an empty scenes array (if the schema allows it, otherwise with the minimum valid structure)",
+      "Step 2: Attempt to create a PreviewServer with this manifest",
+      "Step 3: If the manifest is invalid, verify a validation error is thrown before server starts",
+      "Step 4: If the manifest is valid but empty, verify the server starts and the page shows an appropriate empty state"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Preview server handles missing image files gracefully",
+    "steps": [
+      "Step 1: Create a manifest referencing image files that do not exist (e.g., './images/nonexistent.png')",
+      "Step 2: Create and start a PreviewServer (should still start — preview is for visual inspection, not strict pre-flight)",
+      "Step 3: Request the missing image URL from the server",
+      "Step 4: Verify the response is a 404 status",
+      "Step 5: Verify the 404 response has an appropriate error message",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Preview server rejects request for files outside assetsDir (path traversal prevention)",
+    "steps": [
+      "Step 1: Create a PreviewServer with assetsDir='/tmp/test-assets'",
+      "Step 2: Start the server",
+      "Step 3: Request http://localhost:{port}/assets/../../etc/passwd",
+      "Step 4: Verify the response is 403 or 404 (not 200 with file contents)",
+      "Step 5: Verify no file contents from outside assetsDir are leaked",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Preview server handles concurrent requests without crashing",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Send 10 concurrent HTTP GET requests to / simultaneously using Promise.all",
+      "Step 3: Verify all 10 requests return 200 with HTML content",
+      "Step 4: Verify the server is still responsive after the burst",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Preview server handles unknown routes with 404",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Request http://localhost:{port}/nonexistent-path",
+      "Step 3: Verify the response status is 404",
+      "Step 4: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Preview server handles port 0 (auto-assign) correctly",
+    "steps": [
+      "Step 1: Create a PreviewServer with port: 0",
+      "Step 2: Call listen()",
+      "Step 3: Verify the returned/resolved port is a positive integer > 0",
+      "Step 4: Make an HTTP request to the auto-assigned port",
+      "Step 5: Verify it responds with 200",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Preview server handles manifest with vertical (9:16) aspect ratio",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1080, height=1920 (portrait mode)",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the page data includes the correct portrait dimensions",
+      "Step 4: Verify the canvas dimensions communicated to the page are 1080x1920",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Preview server handles manifest with data: URI image sources",
+    "steps": [
+      "Step 1: Create a manifest with a plane using src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the scene setup data from the API",
+      "Step 4: Verify the data: URI is passed through as-is (not rewritten to a server URL)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "startPreview prints the server URL to stdout",
+    "steps": [
+      "Step 1: Capture stdout during a startPreview call with a valid manifest on port 0",
+      "Step 2: Verify stdout contains a message indicating the server URL (e.g., 'Preview available at http://localhost:{port}')",
+      "Step 3: Shut down the server"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Preview server gracefully handles SIGINT for shutdown",
+    "steps": [
+      "Step 1: Start a PreviewServer in a child process",
+      "Step 2: Verify the server is responding to HTTP requests",
+      "Step 3: Send SIGINT to the child process",
+      "Step 4: Verify the child process exits cleanly (exit code 0 or 130)",
+      "Step 5: Verify the port is released and no longer accepting connections"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Preview page includes a preview-specific client script separate from scene-renderer.js",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the HTML page at /",
+      "Step 3: Verify the page includes a reference to a preview-specific script (e.g., preview-client.js or inline script) that handles playback controls, timeline, and requestAnimationFrame loop",
+      "Step 4: Verify this script is distinct from the base scene-renderer.js (which is the dumb renderer used by Puppeteer)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Preview client-side code initializes scene setup from served data",
+    "steps": [
+      "Step 1: Create a manifest with a 'stage' geometry scene and 3 planes (backdrop, floor, subject)",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the page or API provides SceneSetupConfig-compatible data including slot positions, rotations, sizes, and texture URLs",
+      "Step 4: Verify the texture URLs in the setup data are accessible from the preview server",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Preview page supports real-time camera animation based on camera preset",
+    "steps": [
+      "Step 1: Create a manifest with a scene using 'slow_push_forward' camera (moves camera from z=5 to z=-5)",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch the camera path data from the API",
+      "Step 4: Verify the data includes the camera's start and end positions (e.g., startPosition: [0, 0, 5], endPosition: [0, 0, -5])",
+      "Step 5: Verify the data includes the easing function name (default: 'ease_in_out')",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Preview API endpoint returns scene timing data for timeline UI",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene_001 (0-5s), scene_002 (5-10s), scene_003 (10-15s)",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch timeline data from the API (e.g., GET /api/timeline or part of /api/manifest)",
+      "Step 4: Verify the response includes: totalDuration: 15, fps: 30 (or as set), and scene timing entries",
+      "Step 5: Verify each scene entry includes id, start_time, duration, geometry name, and camera name",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Preview server provides transition data between scenes",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes where scene_001 has transition_out: { type: 'crossfade', duration: 1.0 }",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch scene/timeline data from the API",
+      "Step 4: Verify the transition information is included (type: 'crossfade', duration: 1.0)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Preview page serves with CORS headers for local development",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Make an HTTP GET request to / with an Origin header",
+      "Step 3: Verify the response includes Access-Control-Allow-Origin header (either '*' or the requesting origin)",
+      "Step 4: This enables the page to load textures and make API calls without CORS issues",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "End-to-end: preview server starts, serves page, serves manifest API, serves assets",
+    "steps": [
+      "Step 1: Create a temp directory with a valid test image (100x100 solid color PNG)",
+      "Step 2: Create a valid manifest with 1 scene referencing the test image",
+      "Step 3: Create and start a PreviewServer with the manifest and assetsDir pointing to the temp dir",
+      "Step 4: Fetch / and verify 200 with HTML",
+      "Step 5: Fetch /scene-renderer.js and verify 200 with JavaScript",
+      "Step 6: Fetch /api/manifest and verify 200 with JSON containing the manifest data",
+      "Step 7: Fetch the test image via the assets URL and verify 200 with image data",
+      "Step 8: Fetch a non-existent path and verify 404",
+      "Step 9: Call close() and verify clean shutdown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Preview server page references the same window.depthkit API as the render pipeline",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch /scene-renderer.js",
+      "Step 3: Verify the served JS defines/exposes window.depthkit with init, setupScene, renderFrame, teardownScene, disposeAll",
+      "Step 4: This proves the preview uses the same rendering API as the Puppeteer-driven pipeline",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Preview server coexists with the render server (OBJ-055) without conflicts",
+    "steps": [
+      "Step 1: Import both createServer from src/server/server.ts and createPreviewServer from src/preview/server.ts",
+      "Step 2: Verify they are separate modules with separate Express apps",
+      "Step 3: Start both on different ports",
+      "Step 4: Verify both respond to requests independently",
+      "Step 5: Close both servers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Preview server handles manifest with audio field gracefully",
+    "steps": [
+      "Step 1: Create a manifest with composition.audio.src pointing to a valid audio file",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the server starts without error (audio is informational for preview)",
+      "Step 4: Verify the manifest API response includes the audio field",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Preview server handles manifest with position_override and scale on planes",
+    "steps": [
+      "Step 1: Create a manifest where a plane has position_override: [1, 2, 3] and scale: 1.5",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch scene setup data from the API",
+      "Step 4: Verify the slot data reflects the position override (position [1, 2, 3] instead of geometry default)",
+      "Step 5: Verify the slot data reflects the scaled size (geometry default size * 1.5)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Preview server handles very long manifests (20+ scenes) without performance issues",
+    "steps": [
+      "Step 1: Create a manifest with 20 scenes, each 3 seconds, using various geometries",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the server starts within 5 seconds",
+      "Step 4: Fetch /api/manifest and verify all 20 scenes are present in the response",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Preview page HTML is a modified version of src/page/index.html with preview controls added",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the HTML page at /",
+      "Step 3: Verify the HTML contains the <canvas id='depthkit-canvas'> element (same as production page)",
+      "Step 4: Verify the HTML also contains additional preview UI elements not present in the production index.html",
+      "Step 5: Verify the HTML references scene-renderer.js (the production bundle)",
+      "Step 6: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Preview server health check endpoint returns status",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Make an HTTP GET request to /api/health (or /health)",
+      "Step 3: Verify the response is 200 with JSON body containing { status: 'ok' } or similar",
+      "Step 4: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Preview server does not use Puppeteer or FFmpeg (no headless browser or encoding)",
+    "steps": [
+      "Step 1: Examine src/preview/server.ts imports",
+      "Step 2: Verify it does NOT import from puppeteer, src/engine/puppeteer-bridge.ts, or src/engine/ffmpeg-encoder.ts",
+      "Step 3: Verify it does NOT import from src/engine/frame-capture.ts",
+      "Step 4: The preview is browser-native rendering — it serves files for the human's browser, not headless Chromium"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Preview server serves static page assets from dist/page directory",
+    "steps": [
+      "Step 1: Build the project (npm run build) to ensure dist/page/ exists",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Verify the server serves dist/page/scene-renderer.js at /scene-renderer.js",
+      "Step 4: Verify the server serves the preview HTML (which may be dist/page/index.html modified or a separate preview template)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Preview API provides complete scene setup configs for all scenes",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene_001 using 'tunnel' geometry, scene_002 using 'stage' geometry",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch scene configs from the API (e.g., GET /api/scenes)",
+      "Step 4: Verify scene_001 config includes tunnel geometry slots (floor, ceiling, left_wall, right_wall, end_wall) with positions, rotations, sizes",
+      "Step 5: Verify scene_002 config includes stage geometry slots (backdrop, floor, subject) with positions, rotations, sizes",
+      "Step 6: Verify each slot's textureSrc is a URL accessible from the preview server",
+      "Step 7: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Preview server handles HTTP image sources in manifest without proxying",
+    "steps": [
+      "Step 1: Create a manifest with a plane using src: 'https://example.com/image.png'",
+      "Step 2: Create and start a PreviewServer",
+      "Step 3: Fetch scene data from the API",
+      "Step 4: Verify the HTTPS URL is passed through as-is (not rewritten to a local /assets/ path)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "close() resolves even if listen() was never called",
+    "steps": [
+      "Step 1: Create a PreviewServer but do NOT call listen()",
+      "Step 2: Call close()",
+      "Step 3: Verify close() resolves without error (no-op or graceful handling)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Preview page includes FPS display or performance overlay",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the HTML page at /",
+      "Step 3: Verify the page includes an FPS counter or performance display element (showing real-time rendering framerate)",
+      "Step 4: This helps the human operator evaluate whether the scene is too complex for smooth playback",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Preview page supports keyboard shortcuts for playback control",
+    "steps": [
+      "Step 1: Create and start a PreviewServer",
+      "Step 2: Fetch the preview client script",
+      "Step 3: Verify the script includes keyboard event listeners for at minimum: Space (play/pause)",
+      "Step 4: Optionally verify support for left/right arrow keys (frame stepping or time scrubbing)",
+      "Step 5: Call close()"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,944 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Whip pan preset file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that a file exists at src/camera/presets/whip_pan.ts",
+      "Step 2: Verify the file contains an isomorphic module header comment (no Node.js-specific or browser-specific APIs)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "whip_pan_right preset exports as a CameraPathPreset with all required fields",
+    "steps": [
+      "Step 1: Import whipPanRight from src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify whipPanRight.name === 'whip_pan_right'",
+      "Step 4: Verify typeof whipPanRight.evaluate === 'function'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "whip_pan_left preset exports as a CameraPathPreset with all required fields",
+    "steps": [
+      "Step 1: Import whipPanLeft from src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify whipPanLeft.name === 'whip_pan_left'",
+      "Step 4: Verify typeof whipPanLeft.evaluate === 'function'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "whip_pan_reveal preset exports as a CameraPathPreset with all required fields",
+    "steps": [
+      "Step 1: Import whipPanReveal from src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it has all required CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags",
+      "Step 3: Verify whipPanReveal.name === 'whip_pan_reveal'",
+      "Step 4: Verify typeof whipPanReveal.evaluate === 'function'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "All three whip pan presets are re-exported from the camera presets barrel index",
+    "steps": [
+      "Step 1: Read src/camera/presets/index.ts",
+      "Step 2: Verify it contains export statements for whipPanRight, whipPanLeft, and whipPanReveal from './whip_pan.js'",
+      "Step 3: Import all three from src/camera/presets/index.ts and verify they are defined and are objects with 'name' fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "All preset names are lowercase snake_case",
+    "steps": [
+      "Step 1: Import whipPanRight, whipPanLeft, whipPanReveal from the preset module",
+      "Step 2: Verify whipPanRight.name matches /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/",
+      "Step 3: Verify whipPanLeft.name matches the same regex",
+      "Step 4: Verify whipPanReveal.name matches the same regex"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "WhipPanConfig interface is exported from the whip pan module",
+    "steps": [
+      "Step 1: Import WhipPanConfig type from src/camera/presets/whip_pan.ts",
+      "Step 2: Verify the type includes the fields: whipAngle (number), whipDirection ('left' | 'right' | 'up' | 'down'), whipStartT (number), whipDuration (number), settleTime (number), baseMovement ('push_forward' | 'static' | 'lateral_track')",
+      "Step 3: Verify a TypeScript assignment of a valid WhipPanConfig literal compiles without error: { whipAngle: Math.PI/2, whipDirection: 'right', whipStartT: 0.4, whipDuration: 0.15, settleTime: 0.2, baseMovement: 'push_forward' }"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "integration",
+    "description": "All three presets are registered in the camera registry",
+    "steps": [
+      "Step 1: Read src/registry.ts (the central registry file that builds camera and geometry registries)",
+      "Step 2: Verify it imports whipPanRight, whipPanLeft, and whipPanReveal from the camera presets barrel",
+      "Step 3: Verify all three are included in the presets array inside the camera registry builder",
+      "Step 4: Build or call the registry initialization and verify the registry contains keys 'whip_pan_right', 'whip_pan_left', 'whip_pan_reveal'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Each preset has a non-empty description string",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: Verify whipPanRight.description is a non-empty string containing 'whip' or 'right' (case-insensitive)",
+      "Step 3: Verify whipPanLeft.description is a non-empty string containing 'whip' or 'left'",
+      "Step 4: Verify whipPanReveal.description is a non-empty string containing 'reveal' or '180'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Each preset has non-empty tags array including 'whip' and 'pan'",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: Verify whipPanRight.tags is a non-empty readonly array",
+      "Step 3: Verify whipPanRight.tags includes 'whip' and 'pan'",
+      "Step 4: Verify whipPanLeft.tags includes 'whip' and 'pan'",
+      "Step 5: Verify whipPanReveal.tags includes 'whip' and 'pan' and 'reveal'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "whip_pan_right: defaultStartState and defaultEndState are valid CameraFrameState objects",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Verify defaultStartState has position (3-element array), lookAt (3-element array), and fov (positive number)",
+      "Step 3: Verify defaultEndState has position (3-element array), lookAt (3-element array), and fov (positive number)",
+      "Step 4: Verify defaultStartState.fov is in range (0, 180)",
+      "Step 5: Verify defaultEndState.fov is in range (0, 180)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "whip_pan_right: defaultStartState lookAt differs from defaultEndState lookAt by approximately 90 degrees rotation",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Get startLookAt = whipPanRight.defaultStartState.lookAt and startPos = whipPanRight.defaultStartState.position",
+      "Step 3: Get endLookAt = whipPanRight.defaultEndState.lookAt and endPos = whipPanRight.defaultEndState.position",
+      "Step 4: Compute the horizontal lookAt angle at start: atan2(startLookAt[0] - startPos[0], startLookAt[2] - startPos[2])",
+      "Step 5: Compute the horizontal lookAt angle at end: atan2(endLookAt[0] - endPos[0], endLookAt[2] - endPos[2])",
+      "Step 6: Verify the angular difference is approximately Math.PI/2 (90 degrees) within tolerance 0.2 radians"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "whip_pan_reveal: lookAt changes by approximately 180 degrees between start and end",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Get startLookAt = whipPanReveal.defaultStartState.lookAt and startPos = whipPanReveal.defaultStartState.position",
+      "Step 3: Get endLookAt = whipPanReveal.defaultEndState.lookAt and endPos = whipPanReveal.defaultEndState.position",
+      "Step 4: Compute the horizontal lookAt angle at start: atan2(startLookAt[0] - startPos[0], startLookAt[2] - startPos[2])",
+      "Step 5: Compute the horizontal lookAt angle at end: atan2(endLookAt[0] - endPos[0], endLookAt[2] - endPos[2])",
+      "Step 6: Verify the absolute angular difference is approximately Math.PI (180 degrees) within tolerance 0.2 radians"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "whip_pan_right: evaluate(0) returns state matching defaultStartState",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call const state = whipPanRight.evaluate(0)",
+      "Step 3: Verify state.position[0] equals whipPanRight.defaultStartState.position[0] within 0.01",
+      "Step 4: Verify state.position[1] equals whipPanRight.defaultStartState.position[1] within 0.01",
+      "Step 5: Verify state.position[2] equals whipPanRight.defaultStartState.position[2] within 0.01",
+      "Step 6: Verify state.lookAt matches whipPanRight.defaultStartState.lookAt within 0.01 per component",
+      "Step 7: Verify state.fov equals whipPanRight.defaultStartState.fov within 0.1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "whip_pan_right: evaluate(1) returns state matching defaultEndState",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call const state = whipPanRight.evaluate(1)",
+      "Step 3: Verify state.position matches whipPanRight.defaultEndState.position within 0.01 per component",
+      "Step 4: Verify state.lookAt matches whipPanRight.defaultEndState.lookAt within 0.1 per component (settle may not be exact)",
+      "Step 5: Verify state.fov equals whipPanRight.defaultEndState.fov within 0.1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "whip_pan_left: evaluate(0) lookAt angle matches defaultStartState",
+    "steps": [
+      "Step 1: Import whipPanLeft",
+      "Step 2: Call const state = whipPanLeft.evaluate(0)",
+      "Step 3: Verify state.lookAt matches whipPanLeft.defaultStartState.lookAt within 0.01 per component"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "whip_pan_left: whip rotates lookAt to the LEFT (negative X direction or positive angle)",
+    "steps": [
+      "Step 1: Import whipPanLeft",
+      "Step 2: Call evaluate(0) and compute the initial horizontal lookAt angle using atan2(lookAt[0] - pos[0], lookAt[2] - pos[2])",
+      "Step 3: Call evaluate(1) and compute the final horizontal lookAt angle the same way",
+      "Step 4: Verify the final angle is rotated LEFT relative to the initial angle (the angular difference indicates a leftward pan, approximately -Math.PI/2 or equivalent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "whip_pan_right: before whipStartT (t < 0.4), lookAt follows base movement with no whip rotation",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.0, t=0.1, t=0.2, t=0.3",
+      "Step 3: For each evaluation, compute the horizontal lookAt angle: atan2(lookAt[0] - position[0], lookAt[2] - position[2])",
+      "Step 4: Verify all four angles are approximately equal (within 0.05 radians), confirming no lateral rotation has begun",
+      "Step 5: Verify these angles match the initial lookAt direction (forward into the scene)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "whip_pan_right: base movement is slow_push_forward (camera pushes forward on Z axis before whip)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.0 and t=0.3 (both before whipStartT=0.4)",
+      "Step 3: Verify position[2] at t=0.3 is less than (or more negative than) position[2] at t=0.0, indicating forward Z movement",
+      "Step 4: Verify position[0] (X) is approximately 0 for both evaluations (no lateral displacement in base push_forward)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "whip_pan_reveal: base movement is static (camera position stays constant before whip)",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Evaluate at t=0.0, t=0.1, t=0.2, t=0.3 (all before whipStartT)",
+      "Step 3: Verify position is approximately constant across all four evaluations (within 0.01 per component)",
+      "Step 4: Verify lookAt direction is approximately constant across all four evaluations (within 0.05 radians horizontal angle)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "whip_pan_right: during whip window, lookAt rotates rapidly rightward",
+    "steps": [
+      "Step 1: Import whipPanRight (default whipStartT=0.4, whipDuration=0.15)",
+      "Step 2: Evaluate at t=0.39 (just before whip), t=0.42, t=0.47, t=0.55 (end of whip window)",
+      "Step 3: For each, compute horizontal lookAt angle: atan2(lookAt[0] - position[0], lookAt[2] - position[2])",
+      "Step 4: Verify the angle at t=0.42 has rotated rightward compared to t=0.39",
+      "Step 5: Verify the angle at t=0.47 has rotated further rightward than t=0.42",
+      "Step 6: Verify the total rotation from t=0.39 to t=0.55 is approximately Math.PI/2 (90 degrees) within 0.3 radians"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "whip_pan_reveal: during whip window, lookAt rotates by approximately 180 degrees",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Evaluate at t=0.39 (just before whip) and t just after whipStartT + whipDuration + settleTime",
+      "Step 3: Compute horizontal lookAt angle at both times",
+      "Step 4: Verify the rotation magnitude is approximately Math.PI (180 degrees) within 0.3 radians"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "whip_pan_right: after whip + settle, lookAt stabilizes at new orientation",
+    "steps": [
+      "Step 1: Import whipPanRight (whipStartT=0.4, whipDuration=0.15, settleTime=0.2)",
+      "Step 2: Evaluate at t=0.80, t=0.85, t=0.90, t=0.95 (all well after whip + settle = 0.4+0.15+0.2=0.75)",
+      "Step 3: For each, compute horizontal lookAt angle",
+      "Step 4: Verify all four post-settle angles are approximately equal (within 0.05 radians), confirming the camera has settled at its new orientation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "whip_pan_right: the evaluate function returns a fresh CameraFrameState object each call",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call const state1 = whipPanRight.evaluate(0.5)",
+      "Step 3: Call const state2 = whipPanRight.evaluate(0.5)",
+      "Step 4: Verify state1 !== state2 (different object references)",
+      "Step 5: Verify state1.position !== state2.position (different array references)",
+      "Step 6: Verify the values are equal: state1.position[0] === state2.position[0], etc."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Whip timing: whipDuration of 0.15 at 30fps means the whip spans approximately 4-5 frames",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Define totalFrames = 150 (5 seconds at 30fps, typical test duration)",
+      "Step 3: Compute whip start frame: floor(0.4 * 150) = 60",
+      "Step 4: Compute whip end frame: floor((0.4 + 0.15) * 150) = floor(82.5) = 82",
+      "Step 5: Verify whip spans approximately 22 frames in a 150-frame clip, but the actual whip motion (whipDuration=0.15 of normalized time) covers 22-23 frames",
+      "Step 6: For a 30-frame clip (1 second), whipDuration=0.15 covers floor(0.15 * 30) \u2248 4-5 frames \u2014 verify by evaluating at frame-aligned t values (each frame = 1/30 of normalized time) that the rotation completes within 4-5 frame evaluations when totalFrames=30"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "whip_pan_right: evaluate returns continuous motion (no teleporting between adjacent t values)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at 100 evenly-spaced t values from 0 to 1 (step = 0.01)",
+      "Step 3: For each pair of adjacent evaluations, compute the Euclidean distance between positions",
+      "Step 4: Verify no position jump exceeds 2.0 world units per step (prevent teleportation artifacts)",
+      "Step 5: For each pair of adjacent evaluations, compute the angular difference in lookAt direction",
+      "Step 6: Verify the maximum angular jump occurs during the whip window (between t=0.40 and t=0.55), not outside it"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "whip_pan_left: whip direction is the mirror of whip_pan_right",
+    "steps": [
+      "Step 1: Import whipPanRight and whipPanLeft",
+      "Step 2: Evaluate both at t=0.55 (end of whip window)",
+      "Step 3: Compute horizontal lookAt angle for both at this point",
+      "Step 4: Compute horizontal lookAt angle for both at t=0.0 (initial direction)",
+      "Step 5: Compute the angular delta (angle change from t=0 to t=0.55) for each",
+      "Step 6: Verify the angular deltas are approximately equal in magnitude but opposite in sign (one rotates right, the other left)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "whip_pan_right: speed parameter scales base movement displacement but not whip angle",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.2 with default params (speed=1.0) and record position",
+      "Step 3: Evaluate at t=0.2 with { speed: 2.0 } and record position",
+      "Step 4: Verify the Z displacement from start is approximately doubled with speed=2.0",
+      "Step 5: Evaluate at t=0.55 (post-whip) with speed=1.0 and speed=2.0",
+      "Step 6: Compute horizontal lookAt angle for both speed values at t=0.55",
+      "Step 7: Verify the lookAt angles are approximately equal (whip angle is not scaled by speed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "whip_pan_right: easing parameter affects timing of base movement",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.2 with default params (ease_in_out easing) and record Z position",
+      "Step 3: Evaluate at t=0.2 with { easing: 'linear' } and record Z position",
+      "Step 4: Verify the Z positions differ (different easing produces different interpolation at the same t)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "All three presets have valid oversizeRequirements",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: For each preset, verify oversizeRequirements.maxDisplacementX >= 0",
+      "Step 3: Verify oversizeRequirements.maxDisplacementY >= 0",
+      "Step 4: Verify oversizeRequirements.maxDisplacementZ >= 0",
+      "Step 5: Verify oversizeRequirements.fovRange is a 2-element array where [0] <= [1] and both are in (0, 180)",
+      "Step 6: Verify oversizeRequirements.recommendedOversizeFactor >= 1.0",
+      "Step 7: Verify whip_pan_right and whip_pan_left have maxDisplacementX > 0 (the whip causes lateral lookAt sweep requiring wider planes)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "whip_pan_right: oversizeRequirements reflect the whip's lateral sweep",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Verify maxDisplacementX is significantly larger than maxDisplacementY (the whip is horizontal)",
+      "Step 3: Verify recommendedOversizeFactor is >= 2.0 (whip pan reveals much more of the scene laterally than a standard push)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "whip_pan_reveal: oversizeRequirements are the largest of all three (180-degree sweep)",
+    "steps": [
+      "Step 1: Import whipPanRight and whipPanReveal",
+      "Step 2: Verify whipPanReveal.oversizeRequirements.recommendedOversizeFactor >= whipPanRight.oversizeRequirements.recommendedOversizeFactor",
+      "Step 3: Verify whipPanReveal.oversizeRequirements.maxDisplacementX >= whipPanRight.oversizeRequirements.maxDisplacementX"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "whip_pan_right is compatible with tunnel, stage, and cylindrical_backdrop geometries",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Verify whipPanRight.compatibleGeometries includes 'tunnel'",
+      "Step 3: Verify whipPanRight.compatibleGeometries includes 'stage'",
+      "Step 4: Verify whipPanRight.compatibleGeometries includes 'cylindrical_backdrop'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "whip_pan_left is compatible with tunnel, stage, and cylindrical_backdrop geometries",
+    "steps": [
+      "Step 1: Import whipPanLeft",
+      "Step 2: Verify whipPanLeft.compatibleGeometries includes 'tunnel'",
+      "Step 3: Verify whipPanLeft.compatibleGeometries includes 'stage'",
+      "Step 4: Verify whipPanLeft.compatibleGeometries includes 'cylindrical_backdrop'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "whip_pan_reveal is compatible with tunnel, stage, and cylindrical_backdrop geometries",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Verify whipPanReveal.compatibleGeometries includes 'tunnel'",
+      "Step 3: Verify whipPanReveal.compatibleGeometries includes 'stage'",
+      "Step 4: Verify whipPanReveal.compatibleGeometries includes 'cylindrical_backdrop'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Each preset has a valid defaultEasing that is a known easing name",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: Define validEasings = ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']",
+      "Step 3: Verify whipPanRight.defaultEasing is one of validEasings",
+      "Step 4: Verify whipPanLeft.defaultEasing is one of validEasings",
+      "Step 5: Verify whipPanReveal.defaultEasing is one of validEasings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "FOV remains constant throughout the whip pan (no FOV animation)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at 20 evenly-spaced t values from 0 to 1",
+      "Step 3: Verify all returned fov values are equal (constant FOV throughout, default 50)",
+      "Step 4: Repeat for whipPanLeft and whipPanReveal"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Physics camera integration: drone_whip profile causes overshoot past whipAngle during whip",
+    "steps": [
+      "Step 1: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 2: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Import whipPanRight from the whip pan preset module",
+      "Step 4: Create physCam = new PhysicsCamera(getPhysicsProfile('drone_whip'))",
+      "Step 5: const startState = whipPanRight.evaluate(0); physCam.reset(startState.position, startState.lookAt)",
+      "Step 6: Simulate 150 frames (5 seconds at 30fps): for each frame i, compute t=i/150, evaluate the preset, feed attractorTarget=state.position and lookAtTarget=state.lookAt to physCam.step()",
+      "Step 7: Track the maximum horizontal lookAt angle reached during the simulation",
+      "Step 8: Compute the target final angle from whipPanRight.evaluate(1).lookAt",
+      "Step 9: Verify the maximum angle EXCEEDS the target angle (overshoot), then settles back toward the target by the final frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Without physics camera, evaluate produces the exact whip path (no overshoot)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.39 (pre-whip) and compute horizontal lookAt angle",
+      "Step 3: Evaluate at t=0.56 (post-whip, during settle) and compute horizontal lookAt angle",
+      "Step 4: Evaluate at t=0.80 (post-settle) and compute horizontal lookAt angle",
+      "Step 5: Verify the angle at t=0.56 does NOT exceed the angle at t=0.80 (no overshoot \u2014 the evaluate function itself produces a monotonic rotation, not an oscillating one)",
+      "Step 6: This confirms that without physics wrapping, the whip is a clean rotation without overshoot \u2014 overshoot only comes from the PhysicsCamera wrapper"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Physics camera integration: fpv_cinematic profile (critically-damped) follows whip without overshoot",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, and whipPanRight",
+      "Step 2: Create physCam = new PhysicsCamera(getPhysicsProfile('fpv_cinematic'))",
+      "Step 3: const startState = whipPanRight.evaluate(0); physCam.reset(startState.position, startState.lookAt)",
+      "Step 4: Simulate 150 frames, feeding preset evaluations as attractor targets",
+      "Step 5: Track the maximum horizontal lookAt angle reached",
+      "Step 6: Verify the maximum angle is close to (but does not significantly exceed) the target final angle \u2014 critically-damped springs approach target without overshoot"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Manifest schema accepts whip_pan_right as a valid camera name in a scene",
+    "steps": [
+      "Step 1: Import the manifest validation function and create a registry with whip_pan_right registered",
+      "Step 2: Construct a minimal valid manifest with one scene using geometry 'stage', camera 'whip_pan_right'",
+      "Step 3: Include planes matching the stage geometry's required slots",
+      "Step 4: Validate the manifest against the schema",
+      "Step 5: Verify validation succeeds (no errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Manifest schema accepts whip_pan_right with physics block enabled and drone_whip profile",
+    "steps": [
+      "Step 1: Construct a manifest scene with camera 'whip_pan_right' and camera_params: { physics: { enabled: true, profile: 'drone_whip' } }",
+      "Step 2: Validate the manifest",
+      "Step 3: Verify validation succeeds",
+      "Step 4: Verify the parsed physics.enabled === true and physics.profile === 'drone_whip'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Determinism: same t value always produces identical output",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call evaluate(0.45) three times and store results as s1, s2, s3",
+      "Step 3: Verify s1.position[0] === s2.position[0] === s3.position[0]",
+      "Step 4: Verify s1.position[1] === s2.position[1] === s3.position[1]",
+      "Step 5: Verify s1.position[2] === s2.position[2] === s3.position[2]",
+      "Step 6: Verify s1.lookAt matches s2.lookAt and s3.lookAt exactly",
+      "Step 7: Verify s1.fov === s2.fov === s3.fov"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "evaluate at t=0 and t=1 boundary values does not throw",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: Verify whipPanRight.evaluate(0) does not throw and returns a valid CameraFrameState",
+      "Step 3: Verify whipPanRight.evaluate(1) does not throw and returns a valid CameraFrameState",
+      "Step 4: Verify whipPanLeft.evaluate(0) and whipPanLeft.evaluate(1) do not throw",
+      "Step 5: Verify whipPanReveal.evaluate(0) and whipPanReveal.evaluate(1) do not throw"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate at t values slightly outside [0,1] clamps gracefully",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call evaluate(-0.01) \u2014 verify it does not throw and returns a state close to evaluate(0)",
+      "Step 3: Call evaluate(1.01) \u2014 verify it does not throw and returns a state close to evaluate(1)",
+      "Step 4: Verify the returned positions are finite numbers (no NaN or Infinity)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "evaluate at t exactly equal to whipStartT returns valid state (boundary of whip window)",
+    "steps": [
+      "Step 1: Import whipPanRight (default whipStartT=0.4)",
+      "Step 2: Call evaluate(0.4) \u2014 the exact moment the whip begins",
+      "Step 3: Verify the returned CameraFrameState has finite position, lookAt, and fov values",
+      "Step 4: Verify the lookAt angle is still approximately the pre-whip direction (whip just starting, minimal rotation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "evaluate at t exactly equal to whipStartT + whipDuration returns valid state (end of whip window)",
+    "steps": [
+      "Step 1: Import whipPanRight (default whipStartT=0.4, whipDuration=0.15)",
+      "Step 2: Call evaluate(0.55) \u2014 the exact moment the whip rotation completes",
+      "Step 3: Verify the returned CameraFrameState has finite position, lookAt, and fov values",
+      "Step 4: Compute horizontal lookAt angle and verify it has rotated approximately whipAngle (Math.PI/2) from the initial direction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "evaluate with speed=0 throws or is rejected (speed must be > 0)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call whipPanRight.evaluate(0.5, { speed: 0 })",
+      "Step 3: Verify it throws an Error with a message indicating speed must be greater than 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "evaluate with negative speed throws",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call whipPanRight.evaluate(0.5, { speed: -1 })",
+      "Step 3: Verify it throws an Error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "evaluate with invalid easing name throws",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call whipPanRight.evaluate(0.5, { easing: 'nonexistent_easing' as any })",
+      "Step 3: Verify it throws an Error with a message mentioning the invalid easing name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "evaluate with very large speed value does not produce NaN or Infinity",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call evaluate(0.5, { speed: 100 })",
+      "Step 3: Verify all position components are finite numbers",
+      "Step 4: Verify all lookAt components are finite numbers",
+      "Step 5: Verify fov is a finite positive number"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "The whip rotation is the fastest part of the motion \u2014 angular velocity peaks during whip window",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at 200 evenly-spaced t values from 0 to 1",
+      "Step 3: For each adjacent pair, compute the absolute change in horizontal lookAt angle",
+      "Step 4: Find the maximum angular change per step (the peak angular velocity)",
+      "Step 5: Verify the peak occurs between t=0.40 and t=0.55 (within the whip window)",
+      "Step 6: Verify the angular velocity outside the whip window is at least 5x smaller than the peak"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "whip_pan_right: position trajectory continues forward motion through the whip (base movement doesn't stop)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.3 (pre-whip), t=0.5 (mid-whip), t=0.7 (post-whip)",
+      "Step 3: Compare Z positions: verify Z at t=0.5 is more negative than Z at t=0.3 (still moving forward)",
+      "Step 4: Verify Z at t=0.7 is more negative than Z at t=0.5 (still moving forward)",
+      "Step 5: This confirms the base push_forward movement continues during and after the whip"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Physics camera with drone_whip profile: lookAt orientation eventually converges to target after whip",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, whipPanRight",
+      "Step 2: Create physCam = new PhysicsCamera(getPhysicsProfile('drone_whip'))",
+      "Step 3: Reset at startState position and lookAt",
+      "Step 4: Simulate 300 frames (10 seconds at 30fps) to allow full settling",
+      "Step 5: Get the final physics camera lookAt from the last step",
+      "Step 6: Get the target lookAt from whipPanRight.evaluate(1)",
+      "Step 7: Compute the angular difference between the physics camera's final lookAt and the target lookAt",
+      "Step 8: Verify the angular difference is less than 0.1 radians (camera has converged to target)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Module uses only isomorphic APIs \u2014 no Node.js require(), fs, path, or browser-only APIs",
+    "steps": [
+      "Step 1: Read the full content of src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it does not contain 'require(' (CommonJS import)",
+      "Step 3: Verify it does not contain 'import.*from.*fs' or 'import.*from.*path' (Node.js-specific modules)",
+      "Step 4: Verify it does not contain 'window.' or 'document.' (browser-specific APIs)",
+      "Step 5: Verify it only imports from relative paths or from depthkit's own modules (../types.js, ../interpolation/, etc.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Module uses correct vocabulary \u2014 uses 'plane' not 'layer', and correct seed terminology",
+    "steps": [
+      "Step 1: Read the full content of src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it does not contain the word 'layer' in code or comments (should use 'plane' per seed vocabulary)",
+      "Step 3: Verify it does not contain 'z-level' (should use 'depth slot')",
+      "Step 4: If there are JSDoc comments, verify they reference the correct seed concepts (camera path, lookAt, etc.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "whip_pan_right: evaluate uses resolveCameraParams for parameter validation",
+    "steps": [
+      "Step 1: Read the source code of src/camera/presets/whip_pan.ts",
+      "Step 2: Verify it imports resolveCameraParams from '../types.js'",
+      "Step 3: Verify the evaluate function calls resolveCameraParams(params, defaultEasing) to resolve speed and easing",
+      "Step 4: Verify the resolved speed and easing are used in the interpolation logic"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "A createWhipPanPreset factory function is exported (or individual preset construction is well-structured)",
+    "steps": [
+      "Step 1: Read src/camera/presets/whip_pan.ts",
+      "Step 2: Verify that either (a) a createWhipPanPreset factory function is exported that accepts WhipPanConfig and returns a CameraPathPreset, OR (b) there is a shared internal helper function that the three presets use to avoid code duplication",
+      "Step 3: If a factory exists, verify it can create a custom whip pan with different parameters: createWhipPanPreset({ whipAngle: Math.PI/3, whipDirection: 'right', whipStartT: 0.5, whipDuration: 0.1, settleTime: 0.15, baseMovement: 'static' })",
+      "Step 4: If a factory exists, verify the returned object satisfies the CameraPathPreset interface"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Offset parameter shifts position but does not affect lookAt or whip angle",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.5 with no params, record position and lookAt",
+      "Step 3: Evaluate at t=0.5 with { offset: [1, 2, 0] }",
+      "Step 4: If offset is applied inside evaluate: verify position is shifted by [1, 2, 0]. If offset is applied outside evaluate (by the renderer, per CameraParams spec): verify the returned position is unchanged (offset is external). Either behavior is acceptable, but the lookAt angle must not change.",
+      "Step 5: Verify lookAt values are identical with and without offset (offset does not affect lookAt per spec)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Geometry compatibility: tunnel, stage, and cylindrical_backdrop all list whip_pan_right in their compatible_cameras after OBJ-211",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/stage.ts and check if 'whip_pan_right' is in its compatible_cameras array",
+      "Step 2: Read src/scenes/geometries/tunnel.ts and check if 'whip_pan_right' is in its compatible_cameras array",
+      "Step 3: Read src/scenes/geometries/cylindrical_backdrop.ts and check if 'whip_pan_right' is in its compatible_cameras array",
+      "Step 4: Repeat checks for 'whip_pan_left' and 'whip_pan_reveal'",
+      "Step 5: If not listed, note that these geometry files need updating as part of OBJ-211 integration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "whip_pan_left: base movement matches whip_pan_right (both use push_forward before the whip)",
+    "steps": [
+      "Step 1: Import whipPanRight and whipPanLeft",
+      "Step 2: Evaluate both at t=0.2 (before whip window)",
+      "Step 3: Verify their positions are approximately equal (both following the same base push_forward movement)",
+      "Step 4: Verify their lookAt directions are approximately equal (both looking forward before the whip begins)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "whip_pan_right: Y position remains approximately constant (horizontal whip, no vertical drift)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at 20 evenly-spaced t values from 0 to 1",
+      "Step 3: Record position[1] (Y component) for each",
+      "Step 4: Verify all Y values are within 0.5 world units of each other (no significant vertical movement \u2014 the whip is horizontal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "All whip pan evaluations return finite, non-NaN values across full t range",
+    "steps": [
+      "Step 1: Import all three whip pan presets",
+      "Step 2: For each preset, evaluate at 100 evenly-spaced t values from 0 to 1",
+      "Step 3: For every returned state, verify position[0], position[1], position[2] are finite and not NaN",
+      "Step 4: Verify lookAt[0], lookAt[1], lookAt[2] are finite and not NaN",
+      "Step 5: Verify fov is finite, not NaN, and in range (0, 180)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "The whip_pan preset evaluate output is compatible with the scene renderer's _applyCameraState method",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Call evaluate(0.45) and store the result",
+      "Step 3: Verify the result has the shape { position: [number, number, number], lookAt: [number, number, number], fov: number }",
+      "Step 4: Verify position is a 3-element array of numbers",
+      "Step 5: Verify lookAt is a 3-element array of numbers",
+      "Step 6: Verify fov is a positive number \u2014 this matches what the scene renderer expects from any CameraFrameState"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Whip pan right: the angular sweep creates a visually dramatic rotation in the lookAt X component",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at t=0.0 and t=0.80 (post-settle)",
+      "Step 3: Compute the difference in lookAt[0] (X component of lookAt target) between the two states",
+      "Step 4: Verify the lookAt X difference is substantial (at least 5 world units) \u2014 the camera is now looking in a significantly different horizontal direction",
+      "Step 5: This indicates the whip creates a visually dramatic swing that would be perceivable in rendered output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Whip pan reveal: lookAt reversal is dramatic enough for a scene composition change",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Evaluate at t=0.0 and t=0.80 (post-settle)",
+      "Step 3: Compute the lookAt direction vector (lookAt - position) at both times",
+      "Step 4: Compute the dot product of the two direction vectors normalized to unit length",
+      "Step 5: Verify the dot product is approximately -1.0 (within 0.3), meaning the camera has reversed its gaze direction by ~180 degrees",
+      "Step 6: This confirms the reveal effect: the camera ends up looking in the opposite direction, suitable for revealing what was behind"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Whip pan presets produce smooth motion during the whip (no discontinuous jumps in lookAt)",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Evaluate at 500 evenly-spaced t values from 0.38 to 0.58 (zoomed into the whip window)",
+      "Step 3: For each adjacent pair, compute the Euclidean distance between lookAt targets",
+      "Step 4: Verify the lookAt distances form a smooth curve (no sudden jumps > 1.0 world unit per step at this resolution)",
+      "Step 5: Verify the distances increase toward the middle of the whip (acceleration) and decrease toward the end (deceleration), or follow a smooth easing curve"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry returns whip pan presets for compatible geometries",
+    "steps": [
+      "Step 1: Import getCameraPathsForGeometry from src/camera/registry.ts",
+      "Step 2: Build a registry that includes all three whip pan presets (and other standard presets)",
+      "Step 3: Call getCameraPathsForGeometry(registry, 'stage')",
+      "Step 4: Verify the returned array includes presets with names 'whip_pan_right', 'whip_pan_left', 'whip_pan_reveal'",
+      "Step 5: Call getCameraPathsForGeometry(registry, 'tunnel')",
+      "Step 6: Verify the returned array includes all three whip pan presets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "getCameraPath lookup works for all three whip pan preset names",
+    "steps": [
+      "Step 1: Import getCameraPath from src/camera/registry.ts",
+      "Step 2: Build a registry that includes all three whip pan presets",
+      "Step 3: Verify getCameraPath(registry, 'whip_pan_right') returns whipPanRight without throwing",
+      "Step 4: Verify getCameraPath(registry, 'whip_pan_left') returns whipPanLeft without throwing",
+      "Step 5: Verify getCameraPath(registry, 'whip_pan_reveal') returns whipPanReveal without throwing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "toCameraState converts whip pan evaluate output to a full CameraState",
+    "steps": [
+      "Step 1: Import toCameraState from src/camera/types.ts",
+      "Step 2: Import whipPanRight from the whip pan module",
+      "Step 3: const frameState = whipPanRight.evaluate(0.5)",
+      "Step 4: const fullState = toCameraState(frameState, 1920/1080)",
+      "Step 5: Verify fullState has all CameraState fields: position, lookAt, fov, aspectRatio, near, far",
+      "Step 6: Verify fullState.aspectRatio === 1920/1080",
+      "Step 7: Verify fullState.position matches frameState.position"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: whip_pan_right produces correct three-phase motion across 150 frames",
+    "steps": [
+      "Step 1: Import whipPanRight",
+      "Step 2: Simulate 150 frames: for i in 0..149, evaluate at t = i/149",
+      "Step 3: Phase 1 (frames 0-59, t<0.4): Verify all lookAt angles are approximately equal to the initial direction (no whip yet). Verify Z position is decreasing (base push_forward active).",
+      "Step 4: Phase 2 (frames 60-82, 0.4<=t<=0.55): Verify lookAt angle changes rapidly. Compute total angular change in this window \u2014 verify it is approximately Math.PI/2 (90 degrees) within 0.3 radians.",
+      "Step 5: Phase 3 (frames 83-149, t>0.55): Verify lookAt angle stabilizes. Compute variance of lookAt angles in this range \u2014 verify it is less than 0.02 radians (settled).",
+      "Step 6: Verify no frame has NaN or Infinity in any component.",
+      "Step 7: Verify Z position at frame 149 is significantly more negative than Z at frame 0 (forward progress from base movement)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: whip_pan_reveal produces correct 180-degree turn across 150 frames",
+    "steps": [
+      "Step 1: Import whipPanReveal",
+      "Step 2: Simulate 150 frames: for i in 0..149, evaluate at t = i/149",
+      "Step 3: Compute horizontal lookAt angle at frame 0 and frame 149",
+      "Step 4: Verify the angular difference is approximately Math.PI (180 degrees) within 0.3 radians",
+      "Step 5: Verify the position is approximately constant throughout (static base movement)",
+      "Step 6: Verify the maximum angular velocity occurs during the whip window (t around 0.4-0.55)",
+      "Step 7: Verify the motion is smooth \u2014 no lookAt angle jumps larger than Math.PI/10 between adjacent frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Comprehensive: physics camera + whip_pan_right shows three distinct phases: track, whip+overshoot, settle",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, whipPanRight",
+      "Step 2: Create physCam = new PhysicsCamera(getPhysicsProfile('drone_whip'))",
+      "Step 3: Reset with startState from whipPanRight.evaluate(0)",
+      "Step 4: Simulate 300 frames (10s at 30fps), recording physics camera state at each frame",
+      "Step 5: Phase 1 (frames 0-59): Verify physics camera Z position is decreasing (tracking forward)",
+      "Step 6: Phase 2 (frames 60-120): Verify physics lookAt angle changes dramatically. Find the frame where max angular deviation from the preset's evaluate occurs (overshoot frame). Verify it is past the whip end (frame ~82).",
+      "Step 7: Phase 3 (frames 200-299): Verify physics lookAt angle has converged to within 0.15 radians of the target from whipPanRight.evaluate(1).lookAt",
+      "Step 8: Verify the overshoot magnitude (max angle - target angle) is at least 0.1 radians for drone_whip profile"
+    ],
+    "passes": true
+  }
+]

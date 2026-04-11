@@ -1,0 +1,73 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "canyon_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "canyon",
+      "camera": "static",
+      "planes": {
+        "sky": { "src": "./sky.png" },
+        "left_wall": { "src": "./left_wall.png" },
+        "right_wall": { "src": "./right_wall.png" },
+        "floor": { "src": "./floor.png" },
+        "end_wall": { "src": "./end_wall.png" },
+        "subject": { "src": "./subject.png" }
+      }
+    },
+    {
+      "id": "canyon_push_forward",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "canyon",
+      "camera": "slow_push_forward",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "sky": { "src": "./sky.png" },
+        "left_wall": { "src": "./left_wall.png" },
+        "right_wall": { "src": "./right_wall.png" },
+        "floor": { "src": "./floor.png" },
+        "end_wall": { "src": "./end_wall.png" },
+        "subject": { "src": "./subject.png" }
+      }
+    },
+    {
+      "id": "canyon_pull_back",
+      "duration": 8.0,
+      "start_time": 13.0,
+      "geometry": "canyon",
+      "camera": "slow_pull_back",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "sky": { "src": "./sky.png" },
+        "left_wall": { "src": "./left_wall.png" },
+        "right_wall": { "src": "./right_wall.png" },
+        "floor": { "src": "./floor.png" },
+        "end_wall": { "src": "./end_wall.png" },
+        "subject": { "src": "./subject.png" }
+      }
+    },
+    {
+      "id": "canyon_gentle_float",
+      "duration": 8.0,
+      "start_time": 21.0,
+      "geometry": "canyon",
+      "camera": "gentle_float",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "sky": { "src": "./sky.png" },
+        "left_wall": { "src": "./left_wall.png" },
+        "right_wall": { "src": "./right_wall.png" },
+        "floor": { "src": "./floor.png" },
+        "end_wall": { "src": "./end_wall.png" },
+        "subject": { "src": "./subject.png" }
+      }
+    }
+  ]
+}

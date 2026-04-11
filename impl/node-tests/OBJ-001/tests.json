@@ -1,0 +1,762 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "package.json exists at project root with correct name and version",
+    "steps": [
+      "Step 1: Verify `package.json` exists at the project root (cwd).",
+      "Step 2: Parse the JSON and verify `name` is `\"depthkit\"`.",
+      "Step 3: Verify `version` is `\"0.1.0\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "package.json uses ESM module type",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Verify `\"type\"` is `\"module\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "package.json main field points to dist/index.js",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Verify `\"main\"` is `\"dist/index.js\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "package.json bin field maps depthkit to dist/cli.js",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Verify `\"bin\"` contains `{ \"depthkit\": \"dist/cli.js\" }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "package.json engines field requires Node >= 18",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Verify `\"engines\"` contains `{ \"node\": \">=18.0.0\" }`.",
+      "Step 3: This satisfies AC-11."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Runtime dependencies are exactly the C-01 allowlist",
+    "steps": [
+      "Step 1: Read `package.json` and extract the `dependencies` object keys.",
+      "Step 2: Verify the keys are exactly: `three`, `puppeteer`, `ffmpeg-static`, `zod`, `commander` (no more, no less).",
+      "Step 3: This satisfies AC-01 (dependency constraint) and C-01 (zero-license)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Dev dependencies include required build/test tooling",
+    "steps": [
+      "Step 1: Read `package.json` and extract `devDependencies` keys.",
+      "Step 2: Verify the following are present: `typescript`, `@types/node`, `esbuild`, `vitest`, `eslint`, `@typescript-eslint/parser`, `@typescript-eslint/eslint-plugin`.",
+      "Step 3: If Three.js version < 0.160, verify `@types/three` is also present. If >= 0.160, verify it is absent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "package.json scripts include all required commands",
+    "steps": [
+      "Step 1: Read `package.json` and extract the `scripts` object.",
+      "Step 2: Verify the following script keys exist: `build`, `build:node`, `build:page`, `dev`, `test`, `test:unit`, `test:integration`, `lint`, `typecheck`, `clean`.",
+      "Step 3: Verify `build` script value includes both `build:node` and `build:page` (e.g., `npm run build:node && npm run build:page`).",
+      "Step 4: Verify `build:node` references `tsc` with `-p tsconfig.build.json`.",
+      "Step 5: Verify `build:page` references `esbuild` with `src/page/scene-renderer.js`.",
+      "Step 6: Verify `test` references `vitest`.",
+      "Step 7: Verify `typecheck` references `tsc --noEmit`.",
+      "Step 8: Verify `clean` removes the `dist` directory (e.g., `rm -rf dist`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "tsconfig.json exists with correct compiler options",
+    "steps": [
+      "Step 1: Verify `tsconfig.json` exists at the project root.",
+      "Step 2: Parse the JSON and verify `compilerOptions.target` is `\"ES2022\"`.",
+      "Step 3: Verify `compilerOptions.module` is `\"Node16\"`.",
+      "Step 4: Verify `compilerOptions.moduleResolution` is `\"Node16\"`.",
+      "Step 5: Verify `compilerOptions.outDir` is `\"dist\"`.",
+      "Step 6: Verify `compilerOptions.rootDir` is `\"src\"`.",
+      "Step 7: Verify `compilerOptions.strict` is `true`.",
+      "Step 8: Verify `compilerOptions.esModuleInterop` is `true`.",
+      "Step 9: Verify `compilerOptions.declaration` is `true`.",
+      "Step 10: Verify `compilerOptions.declarationMap` is `true`.",
+      "Step 11: Verify `compilerOptions.sourceMap` is `true`.",
+      "Step 12: Verify `compilerOptions.skipLibCheck` is `true`.",
+      "Step 13: Verify `compilerOptions.forceConsistentCasingInFileNames` is `true`.",
+      "Step 14: Verify `compilerOptions.resolveJsonModule` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "tsconfig.json include and exclude arrays are correct",
+    "steps": [
+      "Step 1: Read `tsconfig.json`.",
+      "Step 2: Verify `include` contains `\"src/**/*.ts\"`.",
+      "Step 3: Verify `exclude` contains `\"src/page/**\"`, `\"node_modules\"`, `\"dist\"`, and `\"test\"`.",
+      "Step 4: Confirm `src/page/` is excluded from TypeScript compilation (it's bundled by esbuild instead)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "tsconfig.build.json exists and extends tsconfig.json",
+    "steps": [
+      "Step 1: Verify `tsconfig.build.json` exists at the project root.",
+      "Step 2: Parse the JSON and verify it contains `\"extends\": \"./tsconfig.json\"` (or equivalent).",
+      "Step 3: Verify it inherits the same exclude of `src/page/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Directory structure matches seed Section 4.5 — src/ subdirectories",
+    "steps": [
+      "Step 1: Verify `src/` directory exists.",
+      "Step 2: Verify `src/engine/` directory exists.",
+      "Step 3: Verify `src/scenes/` directory exists.",
+      "Step 4: Verify `src/scenes/geometries/` directory exists.",
+      "Step 5: Verify `src/scenes/cameras/` directory exists.",
+      "Step 6: Verify `src/manifest/` directory exists.",
+      "Step 7: Verify `src/page/` directory exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Directory structure matches spec — test/ subdirectories",
+    "steps": [
+      "Step 1: Verify `test/` directory exists.",
+      "Step 2: Verify `test/unit/` directory exists.",
+      "Step 3: Verify `test/integration/` directory exists.",
+      "Step 4: Verify `test/fixtures/` directory exists.",
+      "Step 5: Verify `test/fixtures/.gitkeep` file exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Directory structure matches spec — assets/ subdirectories",
+    "steps": [
+      "Step 1: Verify `assets/` directory exists.",
+      "Step 2: Verify `assets/images/` directory exists.",
+      "Step 3: Verify `assets/audio/` directory exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Stub file exists: src/cli.ts with commander setup",
+    "steps": [
+      "Step 1: Verify `src/cli.ts` exists.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it contains `import { Command } from 'commander'` (or equivalent commander import).",
+      "Step 4: Verify it configures the command name as `'depthkit'` and version as `'0.1.0'`.",
+      "Step 5: Verify it contains a TODO comment referencing OBJ-013."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Stub file exists: src/index.ts as library entry point",
+    "steps": [
+      "Step 1: Verify `src/index.ts` exists.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it is syntactically valid TypeScript (at minimum `export {}`).",
+      "Step 4: Verify it contains a comment indicating it is the library entry point for re-exports."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Stub file exists: src/engine/orchestrator.ts",
+    "steps": [
+      "Step 1: Verify `src/engine/orchestrator.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-035."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Stub file exists: src/engine/puppeteer-bridge.ts",
+    "steps": [
+      "Step 1: Verify `src/engine/puppeteer-bridge.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-009."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Stub file exists: src/engine/ffmpeg-encoder.ts",
+    "steps": [
+      "Step 1: Verify `src/engine/ffmpeg-encoder.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-012."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Stub file exists: src/engine/frame-clock.ts",
+    "steps": [
+      "Step 1: Verify `src/engine/frame-clock.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-010."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Stub file exists: src/scenes/scene-sequencer.ts",
+    "steps": [
+      "Step 1: Verify `src/scenes/scene-sequencer.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-015."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Stub file exists: src/scenes/geometries/index.ts",
+    "steps": [
+      "Step 1: Verify `src/scenes/geometries/index.ts` exists.",
+      "Step 2: Read the file and verify it is syntactically valid TypeScript.",
+      "Step 3: Verify it contains a comment about being the geometry registry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Stub file exists: src/scenes/cameras/path-presets.ts",
+    "steps": [
+      "Step 1: Verify `src/scenes/cameras/path-presets.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-006."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Stub file exists: src/scenes/cameras/interpolate.ts",
+    "steps": [
+      "Step 1: Verify `src/scenes/cameras/interpolate.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-007."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Stub file exists: src/manifest/schema.ts",
+    "steps": [
+      "Step 1: Verify `src/manifest/schema.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-004."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Stub file exists: src/manifest/loader.ts",
+    "steps": [
+      "Step 1: Verify `src/manifest/loader.ts` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-004."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Stub file exists: src/page/scene-renderer.js with Three.js import",
+    "steps": [
+      "Step 1: Verify `src/page/scene-renderer.js` exists.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it contains `import * as THREE from 'three'` (or equivalent Three.js import).",
+      "Step 4: Verify it imports `./geometry-library.js` and `./message-handler.js`.",
+      "Step 5: Verify it contains a TODO comment referencing OBJ-005.",
+      "Step 6: Verify it logs `THREE.REVISION` to confirm Three.js loaded."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Stub file exists: src/page/geometry-library.js",
+    "steps": [
+      "Step 1: Verify `src/page/geometry-library.js` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-005."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Stub file exists: src/page/message-handler.js",
+    "steps": [
+      "Step 1: Verify `src/page/message-handler.js` exists.",
+      "Step 2: Read the file and verify it contains `export {}`.",
+      "Step 3: Verify it contains a TODO comment referencing OBJ-009."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Stub file exists: src/page/index.html with correct structure",
+    "steps": [
+      "Step 1: Verify `src/page/index.html` exists.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it starts with `<!DOCTYPE html>`.",
+      "Step 4: Verify it contains `<canvas id=\"depthkit-canvas\"></canvas>`.",
+      "Step 5: Verify it contains `<script src=\"scene-renderer.js\"></script>`.",
+      "Step 6: Verify it contains CSS that sets `margin: 0` and `padding: 0` on all elements.",
+      "Step 7: Verify it contains a TODO comment referencing OBJ-009."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": ".gitignore excludes correct directories",
+    "steps": [
+      "Step 1: Verify `.gitignore` exists at the project root.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it contains an entry for `node_modules/` (or `node_modules`).",
+      "Step 4: Verify it contains an entry for `dist/` (or `dist`).",
+      "Step 5: Verify it contains an entry for `assets/` (or `assets`).",
+      "Step 6: Verify it does NOT contain `test/fixtures` — test fixtures must be tracked by git.",
+      "Step 7: This satisfies AC-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "README.md exists with required sections",
+    "steps": [
+      "Step 1: Verify `README.md` exists at the project root.",
+      "Step 2: Read the file contents.",
+      "Step 3: Verify it contains an Overview section (or heading) describing depthkit.",
+      "Step 4: Verify it contains a Prerequisites section mentioning Node.js >= 18.",
+      "Step 5: Verify it mentions `PUPPETEER_SKIP_CHROMIUM_DOWNLOAD` for CI/Docker environments.",
+      "Step 6: Verify it mentions `FFMPEG_PATH` for system-installed FFmpeg override.",
+      "Step 7: Verify it contains a Quick Start section with `npm install`, `npm run build`, and `npx depthkit --help`.",
+      "Step 8: This satisfies AC-13."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "npm install succeeds with zero errors",
+    "steps": [
+      "Step 1: Run `npm install` in the project root.",
+      "Step 2: Verify the command exits with code 0 (success).",
+      "Step 3: Verify `node_modules/` directory exists after install.",
+      "Step 4: Verify `node_modules/three/` exists (Three.js installed).",
+      "Step 5: Verify `node_modules/puppeteer/` exists.",
+      "Step 6: Verify `node_modules/zod/` exists.",
+      "Step 7: Verify `node_modules/commander/` exists.",
+      "Step 8: This satisfies AC-01."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "npm run typecheck succeeds with zero TypeScript errors",
+    "steps": [
+      "Step 1: Run `npm run typecheck` in the project root.",
+      "Step 2: Verify the command exits with code 0 (no TypeScript errors).",
+      "Step 3: This validates all stub files are syntactically valid TypeScript.",
+      "Step 4: This satisfies AC-03."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "npm run build:node compiles TypeScript to dist/",
+    "steps": [
+      "Step 1: Run `npm run build:node` in the project root.",
+      "Step 2: Verify the command exits with code 0.",
+      "Step 3: Verify `dist/cli.js` exists.",
+      "Step 4: Verify `dist/index.js` exists.",
+      "Step 5: Verify `dist/engine/orchestrator.js` exists.",
+      "Step 6: Verify `dist/engine/puppeteer-bridge.js` exists.",
+      "Step 7: Verify `dist/engine/ffmpeg-encoder.js` exists.",
+      "Step 8: Verify `dist/engine/frame-clock.js` exists.",
+      "Step 9: Verify `dist/scenes/scene-sequencer.js` exists.",
+      "Step 10: Verify `dist/scenes/geometries/index.js` exists.",
+      "Step 11: Verify `dist/scenes/cameras/path-presets.js` exists.",
+      "Step 12: Verify `dist/scenes/cameras/interpolate.js` exists.",
+      "Step 13: Verify `dist/manifest/schema.js` exists.",
+      "Step 14: Verify `dist/manifest/loader.js` exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "npm run build:node produces declaration files (.d.ts)",
+    "steps": [
+      "Step 1: Run `npm run build:node` (or verify from previous build).",
+      "Step 2: Verify `dist/index.d.ts` exists.",
+      "Step 3: Verify `dist/cli.d.ts` exists.",
+      "Step 4: Verify at least one `.d.ts.map` file exists in `dist/` (declarationMap: true).",
+      "Step 5: This satisfies the D-08 design decision (declaration files for library API)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "npm run build:page bundles scene-renderer.js with Three.js via esbuild",
+    "steps": [
+      "Step 1: Run `npm run build:page` in the project root.",
+      "Step 2: Verify the command exits with code 0.",
+      "Step 3: Verify `dist/page/scene-renderer.js` exists.",
+      "Step 4: Verify the file size of `dist/page/scene-renderer.js` is greater than 500KB (Three.js alone is ~1MB bundled).",
+      "Step 5: This satisfies AC-12."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "npm run build:page copies index.html to dist/page/",
+    "steps": [
+      "Step 1: Run `npm run build:page` (or verify from previous build).",
+      "Step 2: Verify `dist/page/index.html` exists.",
+      "Step 3: Read `dist/page/index.html` and verify it contains `<canvas id=\"depthkit-canvas\">`.",
+      "Step 4: Verify it contains `<script src=\"scene-renderer.js\"></script>`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "npm run build succeeds end-to-end (both node and page)",
+    "steps": [
+      "Step 1: Run `npm run clean` to remove any existing dist/ directory.",
+      "Step 2: Run `npm run build` in the project root.",
+      "Step 3: Verify the command exits with code 0.",
+      "Step 4: Verify `dist/index.js` exists (Node.js build output).",
+      "Step 5: Verify `dist/page/scene-renderer.js` exists (browser bundle output).",
+      "Step 6: Verify `dist/page/index.html` exists (copied HTML).",
+      "Step 7: This satisfies AC-02."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "node dist/cli.js --help prints depthkit info",
+    "steps": [
+      "Step 1: Ensure the project is built (`npm run build`).",
+      "Step 2: Run `node dist/cli.js --help`.",
+      "Step 3: Verify the output contains the string `depthkit`.",
+      "Step 4: Verify the output contains the string `0.1.0`.",
+      "Step 5: Verify the output contains the string `2.5D parallax video engine` (or the description set in the CLI stub).",
+      "Step 6: This satisfies AC-07."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "dist/index.js is importable as an ES module",
+    "steps": [
+      "Step 1: Ensure the project is built.",
+      "Step 2: Create a temporary test script that does `import {} from './dist/index.js'` and logs success.",
+      "Step 3: Run the script with `node --input-type=module` or as an .mjs file.",
+      "Step 4: Verify the import resolves without error.",
+      "Step 5: This satisfies AC-08."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Vitest runs and a smoke test passes",
+    "steps": [
+      "Step 1: Verify a test file exists at `test/unit/scaffold.test.ts` (or similar).",
+      "Step 2: Run `npm test`.",
+      "Step 3: Verify the command exits with code 0.",
+      "Step 4: Verify vitest reports at least one passing test.",
+      "Step 5: This satisfies AC-04."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Smoke test verifies src/index.ts is importable",
+    "steps": [
+      "Step 1: Read the smoke test file (`test/unit/scaffold.test.ts` or equivalent).",
+      "Step 2: Verify it contains a test that imports from `../src/index.js` (or `../../src/index.js` depending on path).",
+      "Step 3: Run `npm test` and verify this specific test passes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "esbuild bundles in IIFE format for browser script tag loading",
+    "steps": [
+      "Step 1: Ensure the project is built.",
+      "Step 2: Read the first 100 characters of `dist/page/scene-renderer.js`.",
+      "Step 3: Verify the output is wrapped in an IIFE pattern — look for `(()` or `(function()` at the start, indicating `--format=iife` was used.",
+      "Step 4: Verify the file does NOT contain `export` or `import` statements at the top level (IIFE bundles everything inline)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "esbuild bundle contains Three.js code (not externalized)",
+    "steps": [
+      "Step 1: Ensure the project is built.",
+      "Step 2: Read `dist/page/scene-renderer.js`.",
+      "Step 3: Search the file for a Three.js-specific string such as `REVISION` or `WebGLRenderer` or `PerspectiveCamera`.",
+      "Step 4: Verify the string is found, confirming Three.js was bundled in (not externalized).",
+      "Step 5: This further validates AC-12."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Every stub file in src/ contains a TODO with objective ID",
+    "steps": [
+      "Step 1: List all `.ts` files in `src/` recursively (excluding `src/page/`).",
+      "Step 2: List all `.js` and `.html` files in `src/page/`.",
+      "Step 3: For each file, read its contents and verify it contains a `TODO` comment that includes `OBJ-` followed by a number.",
+      "Step 4: Verify the specific TODO references match the spec: orchestrator.ts → OBJ-035, puppeteer-bridge.ts → OBJ-009, ffmpeg-encoder.ts → OBJ-012, frame-clock.ts → OBJ-010, scene-sequencer.ts → OBJ-015, path-presets.ts → OBJ-006, interpolate.ts → OBJ-007, schema.ts → OBJ-004, loader.ts → OBJ-004, cli.ts → OBJ-013, scene-renderer.js → OBJ-005, geometry-library.js → OBJ-005, message-handler.js → OBJ-009, index.html → OBJ-009.",
+      "Step 5: This satisfies AC-06."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "src/page/ files are excluded from TypeScript compilation",
+    "steps": [
+      "Step 1: Read `tsconfig.json` and verify `exclude` includes `\"src/page/**\"`.",
+      "Step 2: Run `npm run typecheck` and verify it succeeds.",
+      "Step 3: Verify no `.d.ts` files are generated in `dist/page/` from TypeScript compilation (the page files are JS handled by esbuild, not tsc)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Build succeeds from a clean state (no dist/ directory)",
+    "steps": [
+      "Step 1: Run `npm run clean` to delete `dist/`.",
+      "Step 2: Verify `dist/` does not exist.",
+      "Step 3: Run `npm run build`.",
+      "Step 4: Verify it succeeds with exit code 0.",
+      "Step 5: Verify `dist/index.js` and `dist/page/scene-renderer.js` both exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Clean script removes dist/ directory",
+    "steps": [
+      "Step 1: Run `npm run build` to ensure `dist/` exists.",
+      "Step 2: Verify `dist/` directory exists.",
+      "Step 3: Run `npm run clean`.",
+      "Step 4: Verify `dist/` directory no longer exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Stub files use only export {} — no named exports that would mislead consumers",
+    "steps": [
+      "Step 1: Read `src/engine/orchestrator.ts`.",
+      "Step 2: Verify it does NOT export any named classes, functions, or variables (only `export {}` or no exports beyond the empty one).",
+      "Step 3: Repeat for `src/engine/puppeteer-bridge.ts`, `src/engine/ffmpeg-encoder.ts`, `src/engine/frame-clock.ts`, `src/scenes/scene-sequencer.ts`, `src/scenes/cameras/path-presets.ts`, `src/scenes/cameras/interpolate.ts`, `src/manifest/schema.ts`, `src/manifest/loader.ts`.",
+      "Step 4: This ensures downstream objectives will get a compile error if they try to import named exports before the stub is populated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Three.js version is pinned (not using caret range)",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Check the `three` version string in `dependencies`.",
+      "Step 3: Verify it does NOT start with `^` or `~` — it should be an exact pinned version (e.g., `\"0.170.0\"` not `\"^0.170.0\"`).",
+      "Step 4: This follows the Open Questions recommendation about Three.js version pinning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "build:page esbuild uses correct flags per D-02",
+    "steps": [
+      "Step 1: Read `package.json` and extract the `build:page` script value.",
+      "Step 2: Verify it contains `--bundle` flag.",
+      "Step 3: Verify it contains `--format=iife` flag.",
+      "Step 4: Verify it contains `--platform=browser` flag.",
+      "Step 5: Verify it contains `--outdir=dist/page` (or equivalent output directory flag).",
+      "Step 6: Verify it references `src/page/scene-renderer.js` as the entry point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Source map files are generated for Node.js build",
+    "steps": [
+      "Step 1: Run `npm run build:node`.",
+      "Step 2: Verify at least one `.js.map` file exists in `dist/` (sourceMap: true in tsconfig).",
+      "Step 3: Verify `dist/index.js.map` exists specifically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "No src/page/ TypeScript files exist (page files are plain JS per D-07)",
+    "steps": [
+      "Step 1: List all files in `src/page/`.",
+      "Step 2: Verify no `.ts` or `.tsx` files exist in that directory.",
+      "Step 3: Verify the files are `.js` and `.html` only.",
+      "Step 4: This follows design decision D-07."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "npm run test:unit runs only unit tests",
+    "steps": [
+      "Step 1: Verify the `test:unit` script in `package.json` targets `test/unit` specifically.",
+      "Step 2: Run `npm run test:unit`.",
+      "Step 3: Verify it exits with code 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "npm run test:integration runs integration tests without error",
+    "steps": [
+      "Step 1: Verify the `test:integration` script in `package.json` targets `test/integration` specifically.",
+      "Step 2: Run `npm run test:integration`.",
+      "Step 3: Verify it exits with code 0 (even if no integration tests exist yet, vitest should not error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "index.html has minimal valid HTML5 structure",
+    "steps": [
+      "Step 1: Read `src/page/index.html`.",
+      "Step 2: Verify it contains `<!DOCTYPE html>`.",
+      "Step 3: Verify it contains `<html lang=\"en\">`.",
+      "Step 4: Verify it contains `<meta charset=\"UTF-8\">`.",
+      "Step 5: Verify it contains `<title>depthkit</title>` (or similar title).",
+      "Step 6: Verify it contains `<body>` and `</body>` tags."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "No restricted-license runtime dependencies (C-01 license audit)",
+    "steps": [
+      "Step 1: Run `npx license-checker --production --json` (or `--summary`) in the project root.",
+      "Step 2: Parse the output and collect all license types for production dependencies.",
+      "Step 3: Verify all licenses are within the C-01 allowlist: MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause. The exception is `ffmpeg-static` which may show LGPL or GPL (allowed per C-01 since linking is via stdio).",
+      "Step 4: Verify no dependencies carry Remotion, Creatomate, Shotstack, or any commercial/proprietary license.",
+      "Step 5: This satisfies AC-09."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "All specified directories exist per AC-05 complete check",
+    "steps": [
+      "Step 1: Verify every directory from the spec exists: `src/`, `src/engine/`, `src/scenes/`, `src/scenes/geometries/`, `src/scenes/cameras/`, `src/manifest/`, `src/page/`, `test/`, `test/unit/`, `test/integration/`, `test/fixtures/`, `assets/`, `assets/images/`, `assets/audio/`.",
+      "Step 2: Verify every stub file from the spec exists: `src/cli.ts`, `src/index.ts`, `src/engine/orchestrator.ts`, `src/engine/puppeteer-bridge.ts`, `src/engine/ffmpeg-encoder.ts`, `src/engine/frame-clock.ts`, `src/scenes/scene-sequencer.ts`, `src/scenes/geometries/index.ts`, `src/scenes/cameras/path-presets.ts`, `src/scenes/cameras/interpolate.ts`, `src/manifest/schema.ts`, `src/manifest/loader.ts`, `src/page/scene-renderer.js`, `src/page/geometry-library.js`, `src/page/message-handler.js`, `src/page/index.html`.",
+      "Step 3: Verify `test/fixtures/.gitkeep` exists.",
+      "Step 4: Verify `README.md` exists at project root.",
+      "Step 5: Verify `.gitignore` exists at project root.",
+      "Step 6: This is the comprehensive check for AC-05."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Full end-to-end: clean install, build, typecheck, test, CLI help",
+    "steps": [
+      "Step 1: Run `npm run clean` to remove dist/.",
+      "Step 2: Run `npm run build` and verify exit code 0.",
+      "Step 3: Run `npm run typecheck` and verify exit code 0.",
+      "Step 4: Run `npm test` and verify exit code 0 with at least one passing test.",
+      "Step 5: Run `node dist/cli.js --help` and verify output contains `depthkit` and `0.1.0`.",
+      "Step 6: Verify `dist/page/scene-renderer.js` exists and is > 500KB.",
+      "Step 7: Verify `dist/page/index.html` exists.",
+      "Step 8: Verify `dist/index.js` exists and is importable as ESM.",
+      "Step 9: This is the comprehensive integration test covering AC-01 through AC-13."
+    ],
+    "passes": true
+  }
+]

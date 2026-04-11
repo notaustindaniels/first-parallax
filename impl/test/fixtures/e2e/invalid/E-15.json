@@ -1,0 +1,32 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "test_001",
+      "duration": 1,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./x.png"
+        },
+        "floor": {
+          "src": "./x.png"
+        },
+        "subject": {
+          "src": "./x.png"
+        }
+      },
+      "transition_in": {
+        "type": "crossfade",
+        "duration": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,1058 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at the correct path: src/scenes/geometries/close_up.ts",
+    "steps": [
+      "Step 1: Check that the file src/scenes/geometries/close_up.ts exists on disk.",
+      "Step 2: Verify the file is non-empty and contains TypeScript source code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports closeUpGeometry as a named export",
+    "steps": [
+      "Step 1: Import { closeUpGeometry } from src/scenes/geometries/close_up.ts (using the .js extension convention).",
+      "Step 2: Verify closeUpGeometry is defined and not undefined/null.",
+      "Step 3: Verify typeof closeUpGeometry is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Barrel export in index.ts re-exports closeUpGeometry",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/index.ts and verify it contains an export line for closeUpGeometry from './close_up.js'.",
+      "Step 2: Import { closeUpGeometry } from the barrel export at src/scenes/geometries/index.ts.",
+      "Step 3: Verify the imported closeUpGeometry matches the direct import from close_up.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Geometry name is 'close_up' (AC-01)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.name === 'close_up'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Geometry has exactly 3 slot keys: backdrop, subject, accent (AC-02)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Get Object.keys(closeUpGeometry.slots).",
+      "Step 3: Verify the array has exactly 3 entries.",
+      "Step 4: Verify the keys are exactly: 'backdrop', 'subject', 'accent' (order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Required slots are exactly backdrop and subject; accent is optional (AC-03)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.required === true.",
+      "Step 3: Verify closeUpGeometry.slots.subject.required === true.",
+      "Step 4: Verify closeUpGeometry.slots.accent.required === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "default_camera is 'gentle_float' (AC-04)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.default_camera === 'gentle_float'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "default_camera appears in compatible_cameras (AC-05)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.compatible_cameras.includes(closeUpGeometry.default_camera).",
+      "Step 3: Specifically verify closeUpGeometry.compatible_cameras.includes('gentle_float')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "compatible_cameras includes 'static' and 'gentle_float' (AC-06)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.compatible_cameras.includes('static').",
+      "Step 3: Verify closeUpGeometry.compatible_cameras.includes('gentle_float')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "compatible_cameras includes 'slow_push_forward' and 'slow_pull_back' (AC-07)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.compatible_cameras.includes('slow_push_forward').",
+      "Step 3: Verify closeUpGeometry.compatible_cameras.includes('slow_pull_back')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "compatible_cameras contains exactly 4 entries (AC-08)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.compatible_cameras.length === 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "compatible_cameras does NOT include excluded camera presets (AC-09)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.compatible_cameras does NOT include 'tunnel_push_forward'.",
+      "Step 3: Verify closeUpGeometry.compatible_cameras does NOT include 'flyover_glide'.",
+      "Step 4: Verify closeUpGeometry.compatible_cameras does NOT include 'lateral_track_left'.",
+      "Step 5: Verify closeUpGeometry.compatible_cameras does NOT include 'lateral_track_right'.",
+      "Step 6: Verify closeUpGeometry.compatible_cameras does NOT include 'dramatic_push'.",
+      "Step 7: Verify closeUpGeometry.compatible_cameras does NOT include 'crane_up'.",
+      "Step 8: Verify closeUpGeometry.compatible_cameras does NOT include 'dolly_zoom'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Fog configuration matches spec (AC-10)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.fog is defined (not undefined).",
+      "Step 3: Verify closeUpGeometry.fog.color === '#000000'.",
+      "Step 4: Verify closeUpGeometry.fog.near === 10.",
+      "Step 5: Verify closeUpGeometry.fog.far === 25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Geometry description is non-empty and describes tight/intimate framing (AC-11)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify typeof closeUpGeometry.description === 'string'.",
+      "Step 3: Verify closeUpGeometry.description.length > 0.",
+      "Step 4: Verify closeUpGeometry.description includes language about subject filling the view, intimate framing, or close-up emphasis (e.g., contains words like 'subject', 'intimate', 'emphasis', 'close', 'portrait', or 'detail')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "preferred_aspect is 'both' (AC-12)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.preferred_aspect === 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "All slots use facing-camera rotation [0, 0, 0] (AC-13)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.rotation deep equals [0, 0, 0].",
+      "Step 3: Verify closeUpGeometry.slots.subject.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify closeUpGeometry.slots.accent.rotation deep equals [0, 0, 0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Transparency settings are correct per slot (AC-14)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.transparent === true.",
+      "Step 3: Verify closeUpGeometry.slots.accent.transparent === true.",
+      "Step 4: Verify closeUpGeometry.slots.backdrop.transparent === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "All three slots have fogImmune: true (AC-15)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.fogImmune === true.",
+      "Step 3: Verify closeUpGeometry.slots.subject.fogImmune === true.",
+      "Step 4: Verify closeUpGeometry.slots.accent.fogImmune === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "renderOrder values are strictly increasing: backdrop(0) < subject(1) < accent(2) (AC-16)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.renderOrder === 0.",
+      "Step 3: Verify closeUpGeometry.slots.subject.renderOrder === 1.",
+      "Step 4: Verify closeUpGeometry.slots.accent.renderOrder === 2.",
+      "Step 5: Verify backdrop.renderOrder < subject.renderOrder < accent.renderOrder."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "Geometry passes validateGeometryDefinition() with zero errors (AC-17)",
+    "steps": [
+      "Step 1: Import closeUpGeometry and validateGeometryDefinition from the geometries barrel.",
+      "Step 2: Call validateGeometryDefinition(closeUpGeometry).",
+      "Step 3: Verify the returned array is empty (length === 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "registerGeometry(closeUpGeometry) succeeds without throwing (AC-18)",
+    "steps": [
+      "Step 1: Import _resetRegistry and registerGeometry from the geometries barrel.",
+      "Step 2: Call _resetRegistry() to ensure a clean state.",
+      "Step 3: Call registerGeometry(closeUpGeometry).",
+      "Step 4: Verify it does not throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings (AC-19)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot key in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify typeof slot.description === 'string'.",
+      "Step 4: Verify slot.description.length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "All slot size components are positive (> 0) (AC-20)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot key in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify slot.size[0] > 0 (width).",
+      "Step 4: Verify slot.size[1] > 0 (height)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Backdrop size [45, 28] >= frustum visible area at distance 20 with FOV=50, aspect 16:9 (AC-21)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute frustum visible height at distance 20 from camera (camera at Z=5, backdrop at Z=-15): visibleHeight = 2 * 20 * Math.tan(25 * Math.PI / 180) = ~18.64.",
+      "Step 3: Compute frustum visible width: visibleWidth = 18.64 * (16/9) = ~33.14.",
+      "Step 4: Verify closeUpGeometry.slots.backdrop.size[0] >= 33.14 (width check: 45 >= 33.14).",
+      "Step 5: Verify closeUpGeometry.slots.backdrop.size[1] >= 18.64 (height check: 28 >= 18.64)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Accent size [18, 12] >= frustum visible area at distance 5.5 (AC-22)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute frustum visible height at distance 5.5 from camera (camera at Z=5, accent at Z=-0.5): visibleHeight = 2 * 5.5 * Math.tan(25 * Math.PI / 180) = ~5.13.",
+      "Step 3: Compute frustum visible width: visibleWidth = 5.13 * (16/9) = ~9.12.",
+      "Step 4: Verify closeUpGeometry.slots.accent.size[0] >= 9.12 (width check: 18 >= 9.12).",
+      "Step 5: Verify closeUpGeometry.slots.accent.size[1] >= 5.13 (height check: 12 >= 5.13)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Subject height (10) >= frustum visible height at distance 7 (AC-23)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute frustum visible height at distance 7 from camera (camera at Z=5, subject at Z=-2): visibleHeight = 2 * 7 * Math.tan(25 * Math.PI / 180) = ~6.52.",
+      "Step 3: Verify closeUpGeometry.slots.subject.size[1] >= 6.52 (height check: 10 >= 6.52)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Slot Z-positions decrease as depth increases: accent(-0.5) > subject(-2) > backdrop(-15) (AC-24)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.position[2] === -0.5.",
+      "Step 3: Verify closeUpGeometry.slots.subject.position[2] === -2.",
+      "Step 4: Verify closeUpGeometry.slots.backdrop.position[2] === -15.",
+      "Step 5: Verify accent.position[2] > subject.position[2] > backdrop.position[2]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Module self-registers via registerGeometry() as a side effect of import (AC-25)",
+    "steps": [
+      "Step 1: Import _resetRegistry, getGeometry from the geometries barrel.",
+      "Step 2: Call _resetRegistry() to clear all registrations.",
+      "Step 3: Dynamically import src/scenes/geometries/close_up.ts to trigger its module-level registration side effect.",
+      "Step 4: Call getGeometry('close_up').",
+      "Step 5: Verify the result is defined and its name === 'close_up'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Module exports closeUpGeometry as a named export (AC-26)",
+    "steps": [
+      "Step 1: Import { closeUpGeometry } from src/scenes/geometries/close_up.js.",
+      "Step 2: Verify closeUpGeometry is defined.",
+      "Step 3: Verify closeUpGeometry.name === 'close_up'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Zero runtime dependencies beyond OBJ-005 types/registry (AC-27)",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify import statements only reference './types.js' (or './types') for SceneGeometry type and './registry.js' (or './registry') for registerGeometry.",
+      "Step 3: Verify there is NO import from '../../spatial/constants.js', '../../spatial/math.js', or 'three'.",
+      "Step 4: Optionally, if PLANE_ROTATIONS.FACING_CAMERA is used, verify it comes from the spatial constants module. Per spec D10, literal [0, 0, 0] tuples are acceptable and no OBJ-003 import is required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "All PlaneSlot optional fields explicitly set on every slot (AC-28)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot key in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify slot.renderOrder is not undefined (explicitly set).",
+      "Step 4: Verify slot.transparent is not undefined (explicitly set).",
+      "Step 5: Verify slot.fogImmune is not undefined (explicitly set)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "All slot names match /^[a-z][a-z0-9_]*$/ (AC-29)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Get Object.keys(closeUpGeometry.slots).",
+      "Step 3: For each key, verify it matches the regex /^[a-z][a-z0-9_]*$/.",
+      "Step 4: Specifically verify 'backdrop', 'subject', 'accent' all match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "subject.position[1] is 0 (vertically centered) (AC-30)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Backdrop slot has correct position [0, 0, -15]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.position deep equals [0, 0, -15]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Backdrop slot has correct size [45, 28]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.size[0] === 45.",
+      "Step 3: Verify closeUpGeometry.slots.backdrop.size[1] === 28."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Subject slot has correct position [0, 0, -2]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.position deep equals [0, 0, -2]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Subject slot has correct size [10, 10]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.size[0] === 10.",
+      "Step 3: Verify closeUpGeometry.slots.subject.size[1] === 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Accent slot has correct position [0, 0, -0.5]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.position deep equals [0, 0, -0.5]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Accent slot has correct size [18, 12]",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.size[0] === 18.",
+      "Step 3: Verify closeUpGeometry.slots.accent.size[1] === 12."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Backdrop renderOrder is 0",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.renderOrder === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Subject renderOrder is 1",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.renderOrder === 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Accent renderOrder is 2",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.renderOrder === 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Backdrop is opaque (transparent: false)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.transparent === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Fog configuration has valid structure: near >= 0, far > near, color is hex",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.fog.near >= 0.",
+      "Step 3: Verify closeUpGeometry.fog.far > closeUpGeometry.fog.near.",
+      "Step 4: Verify closeUpGeometry.fog.color matches /^#[0-9a-fA-F]{6}$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "All camera entries in compatible_cameras match /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each entry in closeUpGeometry.compatible_cameras, verify it matches /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "After registration, getGeometry('close_up') returns the geometry",
+    "steps": [
+      "Step 1: Import _resetRegistry, registerGeometry, getGeometry from the geometries barrel.",
+      "Step 2: Call _resetRegistry().",
+      "Step 3: Import closeUpGeometry and call registerGeometry(closeUpGeometry).",
+      "Step 4: Call getGeometry('close_up').",
+      "Step 5: Verify the result is not undefined.",
+      "Step 6: Verify result.name === 'close_up'.",
+      "Step 7: Verify result.slots has keys 'backdrop', 'subject', 'accent'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns ['backdrop', 'subject'] for close_up geometry",
+    "steps": [
+      "Step 1: Import closeUpGeometry and getRequiredSlotNames from the geometries barrel.",
+      "Step 2: Call getRequiredSlotNames(closeUpGeometry).",
+      "Step 3: Verify the result contains exactly 2 entries.",
+      "Step 4: Verify the result contains 'backdrop' and 'subject' (order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns ['accent'] for close_up geometry",
+    "steps": [
+      "Step 1: Import closeUpGeometry and getOptionalSlotNames from the geometries barrel.",
+      "Step 2: Call getOptionalSlotNames(closeUpGeometry).",
+      "Step 3: Verify the result contains exactly 1 entry.",
+      "Step 4: Verify the result contains 'accent'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "getAllSlotNames returns all 3 slot names for close_up geometry",
+    "steps": [
+      "Step 1: Import closeUpGeometry and getAllSlotNames from the geometries barrel.",
+      "Step 2: Call getAllSlotNames(closeUpGeometry).",
+      "Step 3: Verify the result contains exactly 3 entries.",
+      "Step 4: Verify the result contains 'backdrop', 'subject', and 'accent' (order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for all 4 compatible cameras",
+    "steps": [
+      "Step 1: Import closeUpGeometry and isCameraCompatible from the geometries barrel.",
+      "Step 2: Verify isCameraCompatible(closeUpGeometry, 'static') === true.",
+      "Step 3: Verify isCameraCompatible(closeUpGeometry, 'gentle_float') === true.",
+      "Step 4: Verify isCameraCompatible(closeUpGeometry, 'slow_push_forward') === true.",
+      "Step 5: Verify isCameraCompatible(closeUpGeometry, 'slow_pull_back') === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "isCameraCompatible returns false for excluded cameras",
+    "steps": [
+      "Step 1: Import closeUpGeometry and isCameraCompatible from the geometries barrel.",
+      "Step 2: Verify isCameraCompatible(closeUpGeometry, 'tunnel_push_forward') === false.",
+      "Step 3: Verify isCameraCompatible(closeUpGeometry, 'flyover_glide') === false.",
+      "Step 4: Verify isCameraCompatible(closeUpGeometry, 'lateral_track_left') === false.",
+      "Step 5: Verify isCameraCompatible(closeUpGeometry, 'lateral_track_right') === false.",
+      "Step 6: Verify isCameraCompatible(closeUpGeometry, 'dramatic_push') === false.",
+      "Step 7: Verify isCameraCompatible(closeUpGeometry, 'crane_up') === false.",
+      "Step 8: Verify isCameraCompatible(closeUpGeometry, 'dolly_zoom') === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Registration after registry lock throws error",
+    "steps": [
+      "Step 1: Import _resetRegistry, registerGeometry, getGeometry from the geometries barrel.",
+      "Step 2: Call _resetRegistry().",
+      "Step 3: Call getGeometry('anything') to lock the registry.",
+      "Step 4: Attempt to call registerGeometry(closeUpGeometry).",
+      "Step 5: Verify it throws an Error.",
+      "Step 6: Verify the error message contains 'close_up' and 'locked'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Double registration throws duplicate error",
+    "steps": [
+      "Step 1: Import _resetRegistry, registerGeometry from the geometries barrel, and closeUpGeometry.",
+      "Step 2: Call _resetRegistry().",
+      "Step 3: Call registerGeometry(closeUpGeometry) — should succeed.",
+      "Step 4: Call registerGeometry(closeUpGeometry) again.",
+      "Step 5: Verify it throws an Error.",
+      "Step 6: Verify the error message contains 'close_up' and 'already registered'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Backdrop description is non-empty and describes background role",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.description is a non-empty string.",
+      "Step 3: Verify it contains language about background (e.g., 'background', 'backdrop', or 'blurred')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Subject description is non-empty and describes focal element role",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.description is a non-empty string.",
+      "Step 3: Verify it contains language about subject/focal element (e.g., 'subject', 'focal', 'primary', 'person', 'character', or 'object')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Accent description is non-empty and describes atmospheric overlay role",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.description is a non-empty string.",
+      "Step 3: Verify it contains language about foreground/atmosphere (e.g., 'foreground', 'accent', 'particles', 'bokeh', 'atmospheric', or 'haze')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "All slot X-positions are 0 (centered horizontally)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.position[0] === 0.",
+      "Step 3: Verify closeUpGeometry.slots.subject.position[0] === 0.",
+      "Step 4: Verify closeUpGeometry.slots.accent.position[0] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Backdrop Y-position is 0 (centered)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.backdrop.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Accent Y-position is 0 (centered)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.accent.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Subject size is square [10, 10] to accommodate portrait and landscape subjects",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.size[0] === closeUpGeometry.slots.subject.size[1].",
+      "Step 3: Verify closeUpGeometry.slots.subject.size[0] === 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Backdrop oversize is sufficient for slow_pull_back end state (camera at Z=5)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute camera-to-backdrop distance at slow_pull_back end state: camera Z=5, backdrop Z=-15, distance=20.",
+      "Step 3: Compute frustum visible width at distance 20: 2 * 20 * Math.tan(25 * Math.PI / 180) * (16/9) = ~33.14.",
+      "Step 4: Compute frustum visible height: 2 * 20 * Math.tan(25 * Math.PI / 180) = ~18.64.",
+      "Step 5: Verify backdrop.size[0] (45) > visibleWidth (33.14) — oversize factor ~1.36x horizontal.",
+      "Step 6: Verify backdrop.size[1] (28) > visibleHeight (18.64) — oversize factor ~1.50x vertical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Accent plane stays in front of camera during slow_push_forward (camera Z=-3)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: The slow_push_forward camera ends at approximately Z=-3.",
+      "Step 3: Verify accent Z-position (-0.5) is more negative than the camera end position (-3): -0.5 > -3 is true, but we need to verify the accent is IN FRONT of the camera. Camera at Z=-3 looking at negative Z, accent at Z=-0.5 — accent is at a LESS negative Z, meaning it is between the camera starting position and the subject. The distance from camera at Z=-3 to accent at Z=-0.5 is |-0.5 - (-3)| = 2.5 units.",
+      "Step 4: Verify this distance (2.5) is greater than the near-plane (0.1), so the accent is not clipped."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Accent plane stays in front of camera during gentle_float max Z drift (camera Z=5.4)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: gentle_float has max Z drift to camera Z=5.4.",
+      "Step 3: Distance from camera at Z=5.4 to accent at Z=-0.5 is |5.4 - (-0.5)| = 5.9 units.",
+      "Step 4: Verify this distance (5.9) is greater than the near-plane (0.1).",
+      "Step 5: Verify the accent is still in front of the camera (accent Z=-0.5 is less than camera Z=5.4, which means it's further into the scene — correct for being in front)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Subject plane is never near-plane clipped during any compatible camera motion",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Subject at Z=-2. Closest camera approach is slow_push_forward end at Z=-3.",
+      "Step 3: Distance from camera at Z=-3 to subject at Z=-2: |-2 - (-3)| = 1 unit.",
+      "Step 4: Verify 1 > 0.1 (near plane). Subject is not clipped.",
+      "Step 5: For gentle_float, camera Z ranges 4.6 to 5.4. Distance to subject ranges 6.6 to 7.4. All safe.",
+      "Step 6: For static camera at Z=5, distance to subject is 7. Safe."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Backdrop is fully within far plane at all camera positions",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Backdrop at Z=-15. Camera at farthest retreat (slow_pull_back end, Z=5). Distance = 20.",
+      "Step 3: Verify 20 < 100 (default far plane). Backdrop is rendered.",
+      "Step 4: Camera at closest approach (slow_push_forward end, Z=-3). Distance to backdrop = 12.",
+      "Step 5: Verify 12 < 100. Safe."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Accent oversize covers full frame during gentle_float max X drift",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: gentle_float has max X drift of +/-0.3. Camera at X=0.3, Z=5. Accent at Z=-0.5, distance=5.5.",
+      "Step 3: Compute visible width at distance 5.5: 2 * 5.5 * Math.tan(25 * Math.PI / 180) * (16/9) = ~9.12.",
+      "Step 4: The camera is offset by 0.3, so the visible frustum center is offset by 0.3 from the accent center.",
+      "Step 5: The accent half-width is 18/2 = 9, and the frustum half-width is 9.12/2 = 4.56. Offset of 0.3 means the frustum edge reaches 4.56 + 0.3 = 4.86 from accent center.",
+      "Step 6: Verify accent half-width (9) > 4.86. Accent covers the full frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Geometry follows the import pattern: imports type from './types.js' and registerGeometry from './registry.js'",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify it contains an import of SceneGeometry type from './types.js' (or './types').",
+      "Step 3: Verify it contains an import of registerGeometry from './registry.js' (or './registry')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Source file ends with registerGeometry(closeUpGeometry) call",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify the file contains a call to registerGeometry(closeUpGeometry) near the end of the file.",
+      "Step 3: Verify the call is at module scope (not inside a function or conditional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Comprehensive geometry structure validation — all fields present and typed correctly",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify typeof closeUpGeometry.name === 'string'.",
+      "Step 3: Verify typeof closeUpGeometry.slots === 'object' && closeUpGeometry.slots !== null.",
+      "Step 4: Verify Array.isArray(closeUpGeometry.compatible_cameras).",
+      "Step 5: Verify typeof closeUpGeometry.default_camera === 'string'.",
+      "Step 6: Verify typeof closeUpGeometry.fog === 'object' && closeUpGeometry.fog !== null.",
+      "Step 7: Verify typeof closeUpGeometry.description === 'string'.",
+      "Step 8: Verify closeUpGeometry.preferred_aspect is one of 'landscape', 'portrait', or 'both'.",
+      "Step 9: For each slot in slots: verify it has position (array of 3 numbers), rotation (array of 3 numbers), size (array of 2 numbers), required (boolean), description (string).",
+      "Step 10: For each slot: verify renderOrder is a number, transparent is a boolean, fogImmune is a boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Close-up geometry conforms to SceneGeometry interface from OBJ-005 types",
+    "steps": [
+      "Step 1: Import type { SceneGeometry } from src/scenes/geometries/types.js and closeUpGeometry.",
+      "Step 2: Assign closeUpGeometry to a variable typed as SceneGeometry — TypeScript should compile without errors.",
+      "Step 3: Verify closeUpGeometry satisfies all required fields of the SceneGeometry interface: name, slots, compatible_cameras, default_camera, description.",
+      "Step 4: Verify it also includes the optional fields fog and preferred_aspect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Each slot conforms to PlaneSlot interface from OBJ-005 types (extends PlaneTransform)",
+    "steps": [
+      "Step 1: Import type { PlaneSlot } from src/scenes/geometries/types.js and closeUpGeometry.",
+      "Step 2: For each slot in closeUpGeometry.slots, verify it has position (Vec3), rotation (EulerRotation), and size (Size2D) — the PlaneTransform base fields.",
+      "Step 3: Verify each slot also has required (boolean) and description (string) — the PlaneSlot extension fields.",
+      "Step 4: Verify optional PlaneSlot fields renderOrder, transparent, fogImmune are present and correctly typed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Portrait mode (9:16) — backdrop oversize still sufficient",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute visible width at distance 20 for portrait aspect (9/16 = 0.5625): visibleWidth = 2 * 20 * Math.tan(25deg) * 0.5625 = ~10.48.",
+      "Step 3: Compute visible height at distance 20: 18.64 (same as landscape, FOV controls vertical).",
+      "Step 4: Verify backdrop.size[0] (45) >= 10.48 (width). Oversize: ~4.29x.",
+      "Step 5: Verify backdrop.size[1] (28) >= 18.64 (height). Oversize: ~1.50x.",
+      "Step 6: Both dimensions are covered. Portrait mode is safe."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Accent oversize sufficient in portrait mode",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Compute visible area at distance 5.5 for portrait aspect (9/16): visibleWidth = 5.13 * 0.5625 = ~2.89, visibleHeight = 5.13.",
+      "Step 3: Verify accent.size[0] (18) >= 2.89 (width).",
+      "Step 4: Verify accent.size[1] (12) >= 5.13 (height).",
+      "Step 5: Both dimensions safe."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "This is the simplest geometry by slot count (fewest of all geometries)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Count Object.keys(closeUpGeometry.slots).length === 3.",
+      "Step 3: Verify this is <= the slot count of any other geometry (stage has 4-5, tunnel has 5, canyon has 5, flyover has 4, diorama has 6, portal has 5, panorama has 3).",
+      "Step 4: With only 2 required slots, close_up should have the fewest required slots of any geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Subject fills approximately 65% of frame height at default distance",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Camera at Z=5, subject at Z=-2. Distance = 7.",
+      "Step 3: Visible height at distance 7: 2 * 7 * Math.tan(25 * Math.PI / 180) = ~6.52.",
+      "Step 4: Subject height is 10.",
+      "Step 5: Compute fill ratio: 6.52 / 10 = ~0.652 (the visible height is 65.2% of the subject's full height).",
+      "Step 6: Alternatively: subject covers 10 / 6.52 = ~1.53x the visible height, meaning it extends beyond the frame — filling ~65% of visible area vertically if centered. This is the tightest framing of any depthkit geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Subject Z-position (-2) is the shallowest of any geometry",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify closeUpGeometry.slots.subject.position[2] === -2.",
+      "Step 3: Compare to known geometries: stage subject at Z=-5, diorama subject at Z=-5. The close_up subject at Z=-2 is the closest to the camera (most positive Z) of any geometry's subject slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Close_up geometry appears in barrel export alongside other geometries without conflict",
+    "steps": [
+      "Step 1: Import _resetRegistry from the geometries barrel.",
+      "Step 2: Call _resetRegistry().",
+      "Step 3: Import all geometry modules by importing the barrel: import all from src/scenes/geometries/index.ts.",
+      "Step 4: Verify getGeometryNames() includes 'close_up' alongside other registered geometry names.",
+      "Step 5: Verify getGeometry('close_up') returns the close_up geometry.",
+      "Step 6: Verify no errors or conflicts with other geometry registrations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Backdrop distance from slow_push_forward start position (Z=5 to backdrop Z=-15) = 20",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: slow_push_forward starts at camera Z=5. Backdrop at Z=-15.",
+      "Step 3: Compute distance: |5 - (-15)| = 20 units.",
+      "Step 4: Verify this is less than the far plane (100). The backdrop is visible.",
+      "Step 5: At slow_push_forward end (camera Z=-3): distance = |-3 - (-15)| = 12. Still within far plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "slow_push_forward at speed=1.0 — accent plane renderOrder ensures correct compositing when accent is geometrically behind subject",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: At slow_push_forward end: camera at Z=-3, accent at Z=-0.5, subject at Z=-2.",
+      "Step 3: Distance camera-to-accent: 2.5 units. Distance camera-to-subject: 1 unit.",
+      "Step 4: The accent is farther from the camera than the subject — geometrically behind it.",
+      "Step 5: Verify accent.renderOrder (2) > subject.renderOrder (1), ensuring accent renders on top despite being geometrically behind.",
+      "Step 6: Verify accent.transparent === true and subject.transparent === true, which means Three.js respects renderOrder for depth sorting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "slow_push_forward at speed=1.0 — extreme magnification of subject (distance=1)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: At slow_push_forward end: camera at Z=-3, subject at Z=-2. Distance = 1 unit.",
+      "Step 3: Visible height at distance 1: 2 * 1 * Math.tan(25 * Math.PI / 180) = ~0.93 units.",
+      "Step 4: Subject size is [10, 10]. The subject is ~10.7x the visible area height.",
+      "Step 5: This means only about 9% of the subject is visible — extreme zoom to detail.",
+      "Step 6: This is valid behavior per the spec: 'Artistically valid for dramatic zoom to detail.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Backdrop at distance 20 is closer than other geometries' backdrops",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Backdrop at Z=-15, camera at Z=5. Distance = 20.",
+      "Step 3: Compare to stage backdrop at Z=-30 (distance 35), tunnel end_wall at Z=-35 (distance 40).",
+      "Step 4: The close_up backdrop at distance 20 is the closest backdrop of any geometry with a backdrop slot, per the spec D2 rationale: 'Much closer than the stage's backdrop (Z=-30, distance 35).'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Geometry uses slot name 'accent' instead of 'near_fg' (design decision D4)",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: Verify 'accent' is a key in closeUpGeometry.slots.",
+      "Step 3: Verify 'near_fg' is NOT a key in closeUpGeometry.slots.",
+      "Step 4: This confirms the geometry uses a custom slot name per D4 rationale about atmospheric vs framing role."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Frozen registry prevents mutation of close_up geometry data",
+    "steps": [
+      "Step 1: Import _resetRegistry, registerGeometry, getGeometry from the geometries barrel, and closeUpGeometry.",
+      "Step 2: Call _resetRegistry().",
+      "Step 3: Call registerGeometry(closeUpGeometry).",
+      "Step 4: Get the geometry via getGeometry('close_up').",
+      "Step 5: Attempt to mutate geometry.name = 'hacked'. Verify it throws TypeError (frozen).",
+      "Step 6: Attempt to mutate geometry.slots.subject.position[0] = 999. Verify it throws TypeError (deeply frozen)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Source file contains JSDoc documentation header",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify the file begins with a JSDoc comment block (/** ... */).",
+      "Step 3: Verify the comment mentions 'OBJ-025' or 'close_up' or 'close-up'.",
+      "Step 4: Verify the comment describes the geometry's spatial arrangement and purpose."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "All position tuples have exactly 3 elements",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify slot.position is an array (or tuple) of length 3.",
+      "Step 4: Verify all 3 elements are finite numbers (not NaN, not Infinity)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "All rotation tuples have exactly 3 elements",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify slot.rotation is an array (or tuple) of length 3.",
+      "Step 4: Verify all 3 elements are finite numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "All size tuples have exactly 2 elements",
+    "steps": [
+      "Step 1: Import closeUpGeometry.",
+      "Step 2: For each slot in ['backdrop', 'subject', 'accent']:",
+      "Step 3: Verify slot.size is an array (or tuple) of length 2.",
+      "Step 4: Verify both elements are finite positive numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Uses 'as const' for slot position/rotation/size tuples (readonly arrays)",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify the geometry definition uses 'as const' assertion at the object level, OR each position/rotation/size value uses a tuple type assertion (e.g., 'as const' or explicit readonly tuple type), OR the SceneGeometry type enforces readonly tuples via the PlaneSlot interface.",
+      "Step 3: This ensures TypeScript treats position/rotation/size as readonly tuple types matching the Vec3/EulerRotation/Size2D interfaces from OBJ-003."
+    ],
+    "passes": true
+  }
+]

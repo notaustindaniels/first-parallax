@@ -9,7 +9,6 @@ __pycache__/
 venv/
 
 # Implementation output (tracked separately)
-impl/
 
 # Logs
 logs/

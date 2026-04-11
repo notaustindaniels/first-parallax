@@ -1,0 +1,1254 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: src/tools/test-render.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/tools/test-render.ts` exists in the project.",
+      "Step 2: Verify it compiles without TypeScript errors via `npx tsc --noEmit src/tools/test-render.ts` or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: src/tools/tuning-log-schema.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/tools/tuning-log-schema.ts` exists in the project.",
+      "Step 2: Verify it compiles without TypeScript errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "test-render.ts exports QUALITY_PRESETS constant with draft/review/proof tiers",
+    "steps": [
+      "Step 1: Import `QUALITY_PRESETS` from `src/tools/test-render.ts`.",
+      "Step 2: Verify `QUALITY_PRESETS` is an object with exactly three keys: 'draft', 'review', 'proof'.",
+      "Step 3: Verify `QUALITY_PRESETS.draft` equals `{ width: 640, height: 360, crf: 28, fps: 24 }`.",
+      "Step 4: Verify `QUALITY_PRESETS.review` equals `{ width: 1280, height: 720, crf: 23, fps: 30 }`.",
+      "Step 5: Verify `QUALITY_PRESETS.proof` equals `{ width: 1920, height: 1080, crf: 20, fps: 30 }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "test-render.ts exports resolveQualityDimensions function",
+    "steps": [
+      "Step 1: Import `resolveQualityDimensions` from `src/tools/test-render.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts three arguments (quality, manifestWidth, manifestHeight)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "test-render.ts exports renderTestClip async function",
+    "steps": [
+      "Step 1: Import `renderTestClip` from `src/tools/test-render.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it returns a Promise when called (i.e., it is async or returns a promise-like)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "test-render.ts exports TestRenderConfig and TestRenderResult types",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports `TestRenderConfig` and `TestRenderResult` as types from `src/tools/test-render.ts`.",
+      "Step 2: Verify the file compiles without errors.",
+      "Step 3: Verify `TestRenderConfig` includes fields: manifest, registry, geometryRegistry, cameraRegistry, outputPath, assetsDir, quality, maxDuration, isolateScene, extractKeyframes, gpu, debug.",
+      "Step 4: Verify `TestRenderResult` includes fields: orchestratorResult, quality, renderedResolution, keyframePaths, renderedDurationSeconds, renderedSceneIds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "resolveQualityDimensions returns landscape dimensions for landscape manifest",
+    "steps": [
+      "Step 1: Call `resolveQualityDimensions('review', 1920, 1080)`.",
+      "Step 2: Verify the result equals `{ width: 1280, height: 720, crf: 23, fps: 30 }`.",
+      "Step 3: Call `resolveQualityDimensions('draft', 1920, 1080)`.",
+      "Step 4: Verify the result equals `{ width: 640, height: 360, crf: 28, fps: 24 }`.",
+      "Step 5: Call `resolveQualityDimensions('proof', 1920, 1080)`.",
+      "Step 6: Verify the result equals `{ width: 1920, height: 1080, crf: 20, fps: 30 }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "resolveQualityDimensions swaps width/height for portrait manifest (aspect ratio < 1.0)",
+    "steps": [
+      "Step 1: Call `resolveQualityDimensions('review', 1080, 1920)`.",
+      "Step 2: Verify the result equals `{ width: 720, height: 1280, crf: 23, fps: 30 }`.",
+      "Step 3: Call `resolveQualityDimensions('draft', 1080, 1920)`.",
+      "Step 4: Verify the result equals `{ width: 360, height: 640, crf: 28, fps: 24 }`.",
+      "Step 5: Call `resolveQualityDimensions('proof', 1080, 1920)`.",
+      "Step 6: Verify the result equals `{ width: 1080, height: 1920, crf: 20, fps: 30 }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "resolveQualityDimensions treats square (1:1) as landscape (no swap)",
+    "steps": [
+      "Step 1: Call `resolveQualityDimensions('review', 1080, 1080)`.",
+      "Step 2: Verify the result equals `{ width: 1280, height: 720, crf: 23, fps: 30 }` — landscape base dimensions, NOT swapped.",
+      "Step 3: Confirm aspect ratio 1.0 is NOT less than 1.0, so no swap occurs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "tuning-log-schema.ts exports a Zod schema for TuningRound",
+    "steps": [
+      "Step 1: Import the TuningRound Zod schema from `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Verify it is a valid Zod schema (has a `.parse()` method).",
+      "Step 3: Parse a valid TuningRound object with round: 0, rendered_at as ISO string, render_path as string, keyframe_paths as string array, quality: 'review', render_duration_seconds: 10, preset_snapshot: {}, director_critique: null, priority_1_count: null, hitl_disposition: null, hitl_notes: null, approved_feedback: null, changes_made: null.",
+      "Step 4: Verify the parse succeeds without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "tuning-log-schema.ts exports a Zod schema for TuningLog",
+    "steps": [
+      "Step 1: Import the TuningLog Zod schema from `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Parse a valid TuningLog object with objective_id: 'OBJ-059', target: 'stage', camera_paths: ['slow_push_forward'], rounds: [], status: 'in_progress', updated_at as ISO string.",
+      "Step 3: Verify the parse succeeds.",
+      "Step 4: Verify the parsed object has all fields matching the input."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "TuningRound schema validates quality enum to draft/review/proof only",
+    "steps": [
+      "Step 1: Import the TuningRound schema from `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Parse a TuningRound with quality: 'draft'. Verify success.",
+      "Step 3: Parse a TuningRound with quality: 'review'. Verify success.",
+      "Step 4: Parse a TuningRound with quality: 'proof'. Verify success.",
+      "Step 5: Parse a TuningRound with quality: 'ultra'. Verify it fails with a Zod validation error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "TuningRound schema validates hitl_disposition enum",
+    "steps": [
+      "Step 1: Import the TuningRound schema.",
+      "Step 2: Parse with hitl_disposition: 'approved'. Verify success.",
+      "Step 3: Parse with hitl_disposition: 'modified'. Verify success.",
+      "Step 4: Parse with hitl_disposition: 'rejected'. Verify success.",
+      "Step 5: Parse with hitl_disposition: 'overridden'. Verify success.",
+      "Step 6: Parse with hitl_disposition: null. Verify success (nullable).",
+      "Step 7: Parse with hitl_disposition: 'ignored'. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "TuningLog schema validates status enum to in_progress/converged/abandoned",
+    "steps": [
+      "Step 1: Import the TuningLog schema.",
+      "Step 2: Parse with status: 'in_progress'. Verify success.",
+      "Step 3: Parse with status: 'converged'. Verify success.",
+      "Step 4: Parse with status: 'abandoned'. Verify success.",
+      "Step 5: Parse with status: 'paused'. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "TuningRound schema rejects missing required fields",
+    "steps": [
+      "Step 1: Import the TuningRound schema.",
+      "Step 2: Attempt to parse an empty object `{}`.",
+      "Step 3: Verify the parse fails.",
+      "Step 4: Verify the Zod error lists the missing required fields (at minimum: round, rendered_at, render_path, keyframe_paths, quality, render_duration_seconds)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "TuningLog schema rejects missing required fields",
+    "steps": [
+      "Step 1: Import the TuningLog schema.",
+      "Step 2: Attempt to parse an empty object `{}`.",
+      "Step 3: Verify the parse fails.",
+      "Step 4: Verify the Zod error lists the missing fields (objective_id, target, camera_paths, rounds, status, updated_at)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "TuningRound round 0 baseline: preset_snapshot is required as non-null, feedback fields are null",
+    "steps": [
+      "Step 1: Create a valid round 0 TuningRound object: round=0, preset_snapshot={startPos:[0,0,5],endPos:[0,0,-20]}, director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 2: Parse it with the TuningRound schema. Verify success.",
+      "Step 3: Verify all null feedback fields are preserved as null in the parsed output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "TuningRound round 1+ with full feedback: all fields populated",
+    "steps": [
+      "Step 1: Create a valid round 1 TuningRound object with all fields populated: round=1, director_critique='# Visual Critique...', priority_1_count=2, hitl_disposition='approved', hitl_notes='Looks good', approved_feedback='# Visual Critique...', changes_made='Adjusted camera start Z from 5 to 3'.",
+      "Step 2: Parse it with the TuningRound schema. Verify success.",
+      "Step 3: Verify all populated fields are preserved in the parsed output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "TuningLog rounds array accepts mixed rounds (baseline + active rounds)",
+    "steps": [
+      "Step 1: Create a TuningLog with two rounds: round 0 (baseline, all feedback null) and round 1 (with full feedback fields).",
+      "Step 2: Parse with the TuningLog schema.",
+      "Step 3: Verify the parse succeeds and rounds array has length 2.",
+      "Step 4: Verify rounds[0].round === 0 and rounds[0].preset_snapshot is not null.",
+      "Step 5: Verify rounds[1].round === 1 and rounds[1].hitl_disposition is not null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "renderTestClip does not mutate the original manifest object",
+    "steps": [
+      "Step 1: Create a manifest object with composition.width=1920, composition.height=1080, composition.fps=30, and a composition.audio property.",
+      "Step 2: Deep-clone the manifest and store the clone for later comparison.",
+      "Step 3: Call `renderTestClip()` with the original manifest (using mocked dependencies or a minimal valid setup). Use quality='draft'.",
+      "Step 4: After the call (whether it succeeds or fails), compare the original manifest to the deep-clone from Step 2.",
+      "Step 5: Verify every field of the original manifest is unchanged — specifically composition.width is still 1920, composition.fps is still 30, and composition.audio is still present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "renderTestClip overrides resolution and fps with quality preset for landscape manifest",
+    "steps": [
+      "Step 1: Create a mock Orchestrator that captures the manifest it receives.",
+      "Step 2: Create a landscape manifest (1920x1080, 30fps).",
+      "Step 3: Call `renderTestClip()` with quality='draft'.",
+      "Step 4: Inspect the manifest passed to the Orchestrator: verify composition.width=640, composition.height=360, composition.fps=24.",
+      "Step 5: Repeat with quality='review'. Verify 1280x720, 30fps.",
+      "Step 6: Repeat with quality='proof'. Verify 1920x1080, 30fps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "renderTestClip overrides resolution for portrait manifest (swaps width/height)",
+    "steps": [
+      "Step 1: Create a portrait manifest (1080x1920, 30fps).",
+      "Step 2: Call `renderTestClip()` with quality='review'.",
+      "Step 3: Inspect the manifest passed to the Orchestrator: verify composition.width=720, composition.height=1280, composition.fps=30."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "renderTestClip always strips composition.audio from the cloned manifest",
+    "steps": [
+      "Step 1: Create a manifest with composition.audio set to { src: './audio/narration.mp3', volume: 1.0 }.",
+      "Step 2: Call `renderTestClip()` with this manifest.",
+      "Step 3: Inspect the manifest passed to the Orchestrator: verify composition.audio is undefined or removed.",
+      "Step 4: Verify the original manifest still has composition.audio set."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "renderTestClip truncates scenes to maxDuration — basic truncation",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene_001 (start:0, duration:10), scene_002 (start:10, duration:15), scene_003 (start:25, duration:20). Total: 45s.",
+      "Step 2: Call `renderTestClip()` with maxDuration=15.",
+      "Step 3: Inspect the manifest passed to the Orchestrator.",
+      "Step 4: Verify it contains 2 scenes: scene_001 (start:0, duration:10) and scene_002 (start:10, duration:5 — truncated from 15 to fit within 15s).",
+      "Step 5: Verify scene_003 is excluded (its start_time 25 >= maxDuration 15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "renderTestClip truncation strips transition_out from last included scene",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes. Scene_001 has transition_out: { type: 'crossfade', duration: 1.0 }. Scene_002 has transition_out: { type: 'dip_to_black', duration: 0.5 }.",
+      "Step 2: Call `renderTestClip()` with maxDuration that truncates at scene_002.",
+      "Step 3: Verify the last included scene (scene_002) has transition_out stripped (undefined or removed).",
+      "Step 4: Verify scene_001's transition_out is preserved (it's not the last scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "renderTestClip truncation strips crossfade transition_in from first scene",
+    "steps": [
+      "Step 1: Create a manifest where the first scene has transition_in: { type: 'crossfade', duration: 1.0 }.",
+      "Step 2: Call `renderTestClip()` with maxDuration that includes this first scene.",
+      "Step 3: Verify the first included scene has its crossfade transition_in stripped (no preceding scene to blend from).",
+      "Step 4: Verify a first scene with transition_in: { type: 'dip_to_black', duration: 0.5 } is NOT stripped (dip_to_black doesn't require a preceding scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "renderTestClip isolateScene filters to a single scene",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene_001, scene_002, scene_003.",
+      "Step 2: Call `renderTestClip()` with isolateScene='scene_002'.",
+      "Step 3: Inspect the manifest passed to the Orchestrator.",
+      "Step 4: Verify it contains exactly 1 scene with id 'scene_002'.",
+      "Step 5: Verify the isolated scene's start_time is reset to 0.",
+      "Step 6: Verify transition_in and transition_out are stripped from the isolated scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "renderTestClip throws OrchestratorError with MANIFEST_INVALID for unknown isolateScene",
+    "steps": [
+      "Step 1: Create a manifest with scenes: scene_001, scene_002.",
+      "Step 2: Call `renderTestClip()` with isolateScene='scene_999'.",
+      "Step 3: Verify it throws an OrchestratorError.",
+      "Step 4: Verify the error code is 'MANIFEST_INVALID'.",
+      "Step 5: Verify the error message mentions 'scene_999' (the missing scene ID)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "renderTestClip throws Error when maxDuration is 0",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call `renderTestClip()` with maxDuration=0.",
+      "Step 3: Verify it throws an Error (not OrchestratorError).",
+      "Step 4: Verify the error message is 'maxDuration must be positive'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "renderTestClip throws Error when maxDuration is negative",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call `renderTestClip()` with maxDuration=-5.",
+      "Step 3: Verify it throws an Error (not OrchestratorError).",
+      "Step 4: Verify the error message is 'maxDuration must be positive'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "renderTestClip isolateScene + maxDuration: isolation first, then truncation",
+    "steps": [
+      "Step 1: Create a manifest with scene_002 having duration=20, start_time=10.",
+      "Step 2: Call `renderTestClip()` with isolateScene='scene_002' and maxDuration=8.",
+      "Step 3: Verify the manifest contains only scene_002.",
+      "Step 4: Verify scene_002's start_time is reset to 0.",
+      "Step 5: Verify scene_002's duration is truncated to 8 (from 20, capped by maxDuration)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "renderTestClip defaults: quality='review', maxDuration=30, extractKeyframes=true",
+    "steps": [
+      "Step 1: Call `renderTestClip()` with only required fields (manifest, registry, geometryRegistry, cameraRegistry, outputPath) — no quality, maxDuration, or extractKeyframes.",
+      "Step 2: Verify the manifest resolution is set to 1280x720 (review preset for landscape).",
+      "Step 3: Verify maxDuration behavior defaults to 30 seconds (if manifest is longer than 30s, it's truncated).",
+      "Step 4: Verify keyframe extraction is performed (extractKeyframes defaults to true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "renderTestClip propagates OrchestratorError without wrapping",
+    "steps": [
+      "Step 1: Set up a scenario where the underlying Orchestrator.render() throws an OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 2: Call `renderTestClip()`.",
+      "Step 3: Verify the thrown error IS an OrchestratorError (not a generic Error wrapping it).",
+      "Step 4: Verify the error code is 'SCENE_SETUP_FAILED'.",
+      "Step 5: Verify the error's cause and frame properties are preserved from the original."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "renderTestClip accepts manifest as a file path string",
+    "steps": [
+      "Step 1: Write a valid manifest JSON to a temporary file path.",
+      "Step 2: Call `renderTestClip()` with the file path string as the manifest parameter.",
+      "Step 3: Verify the call proceeds correctly (the manifest is loaded from the file).",
+      "Step 4: Verify the loaded manifest is cloned and modified (resolution overridden, audio stripped) before rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "renderTestClip keyframe extraction at 25%, 50%, 75% of duration",
+    "steps": [
+      "Step 1: Set up a test render that produces a 10-second video at 30fps (300 frames).",
+      "Step 2: Call `renderTestClip()` with extractKeyframes=true and outputPath='/tmp/test-render.mp4'.",
+      "Step 3: Verify the result's keyframePaths contains 3 entries.",
+      "Step 4: Verify the filenames are '/tmp/test-render_025.png', '/tmp/test-render_050.png', '/tmp/test-render_075.png'.",
+      "Step 5: Verify keyframe extraction targets timestamps at approximately 2.5s, 5.0s, 7.5s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "renderTestClip keyframe extraction for 1-frame render",
+    "steps": [
+      "Step 1: Set up a test render that produces only 1 frame.",
+      "Step 2: Call `renderTestClip()` with extractKeyframes=true.",
+      "Step 3: Verify the result's keyframePaths contains exactly 1 entry.",
+      "Step 4: Verify the filename follows the pattern '{basename}_000.png'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "renderTestClip with extractKeyframes=false produces no keyframe files",
+    "steps": [
+      "Step 1: Call `renderTestClip()` with extractKeyframes=false.",
+      "Step 2: Verify the result's keyframePaths is an empty array.",
+      "Step 3: Verify no PNG files are created alongside the output MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "TestRenderResult contains correct metadata",
+    "steps": [
+      "Step 1: Call `renderTestClip()` with quality='draft' on a 2-scene manifest.",
+      "Step 2: Verify result.quality === 'draft'.",
+      "Step 3: Verify result.renderedResolution matches the draft preset dimensions.",
+      "Step 4: Verify result.renderedDurationSeconds reflects the actual rendered duration (respecting maxDuration).",
+      "Step 5: Verify result.renderedSceneIds lists the IDs of scenes that were actually rendered.",
+      "Step 6: Verify result.orchestratorResult is present and contains standard OrchestratorResult fields (totalFrames, outputPath, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "renderTestClip with isolateScene sets renderedSceneIds to just the isolated scene",
+    "steps": [
+      "Step 1: Create a 3-scene manifest.",
+      "Step 2: Call `renderTestClip()` with isolateScene='scene_002'.",
+      "Step 3: Verify result.renderedSceneIds === ['scene_002']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "renderTestClip maxDuration less than first scene's duration truncates the first scene",
+    "steps": [
+      "Step 1: Create a manifest with scene_001 (start:0, duration:20).",
+      "Step 2: Call `renderTestClip()` with maxDuration=5.",
+      "Step 3: Verify the manifest passed to the Orchestrator has scene_001 with duration=5.",
+      "Step 4: Verify at least 1 frame is rendered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "renderTestClip with manifest where proof quality matches manifest resolution",
+    "steps": [
+      "Step 1: Create a landscape manifest with width=1920, height=1080.",
+      "Step 2: Call `renderTestClip()` with quality='proof'.",
+      "Step 3: Verify the cloned manifest's resolution is 1920x1080 (same as proof preset).",
+      "Step 4: Verify CRF and FPS are still applied from the proof preset (crf=20, fps=30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "TuningLog schema validates camera_paths as non-empty string array",
+    "steps": [
+      "Step 1: Parse a TuningLog with camera_paths: ['slow_push_forward', 'static']. Verify success.",
+      "Step 2: Parse a TuningLog with camera_paths: []. This should still parse (empty array is valid for initial creation).",
+      "Step 3: Parse a TuningLog with camera_paths: [123]. Verify failure (not strings)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "TuningRound schema allows preset_snapshot as null for rounds > 0",
+    "steps": [
+      "Step 1: Create a TuningRound with round=1 and preset_snapshot=null.",
+      "Step 2: Parse with the TuningRound schema.",
+      "Step 3: Verify the parse succeeds.",
+      "Step 4: Create a TuningRound with round=1 and preset_snapshot={ startZ: 5, endZ: -20 }.",
+      "Step 5: Parse and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "TuningRound schema validates round as non-negative integer",
+    "steps": [
+      "Step 1: Parse a TuningRound with round=0. Verify success.",
+      "Step 2: Parse a TuningRound with round=5. Verify success.",
+      "Step 3: Parse a TuningRound with round=-1. Verify failure.",
+      "Step 4: Parse a TuningRound with round=1.5. Verify failure (must be integer)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "TuningRound schema validates render_duration_seconds as positive number",
+    "steps": [
+      "Step 1: Parse with render_duration_seconds=10.5. Verify success.",
+      "Step 2: Parse with render_duration_seconds=0. Verify failure (must be positive).",
+      "Step 3: Parse with render_duration_seconds=-1. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "TuningRound schema validates priority_1_count as non-negative integer or null",
+    "steps": [
+      "Step 1: Parse with priority_1_count=0. Verify success.",
+      "Step 2: Parse with priority_1_count=3. Verify success.",
+      "Step 3: Parse with priority_1_count=null. Verify success.",
+      "Step 4: Parse with priority_1_count=-1. Verify failure.",
+      "Step 5: Parse with priority_1_count=1.5. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "TuningLog rounds array maintains order",
+    "steps": [
+      "Step 1: Create a TuningLog with rounds array containing round 0, round 1, round 2 in order.",
+      "Step 2: Parse with the schema. Verify success.",
+      "Step 3: Verify parsed rounds[0].round === 0, rounds[1].round === 1, rounds[2].round === 2.",
+      "Step 4: Verify order is preserved exactly as provided."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "tuning-log-schema.ts uses Zod for schema definition",
+    "steps": [
+      "Step 1: Read the source of `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Verify it imports from 'zod'.",
+      "Step 3: Verify the exported schemas are instances of `z.ZodType` (have `.parse()`, `.safeParse()`, `.shape` as appropriate)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "test-render.ts imports OrchestratorError from src/engine/orchestrator.ts",
+    "steps": [
+      "Step 1: Read the source of `src/tools/test-render.ts`.",
+      "Step 2: Verify it imports `OrchestratorError` (or relevant types) from `../engine/orchestrator.js`.",
+      "Step 3: Verify the import is valid and the module resolves correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "test-render.ts imports ManifestRegistry, GeometryRegistry, CameraPathRegistry types",
+    "steps": [
+      "Step 1: Read the source of `src/tools/test-render.ts`.",
+      "Step 2: Verify it imports ManifestRegistry from the manifest schema module.",
+      "Step 3: Verify it imports GeometryRegistry from the scenes/geometries/types module.",
+      "Step 4: Verify it imports CameraPathRegistry from the camera registry module.",
+      "Step 5: Verify the file compiles without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "renderTestClip constructs Orchestrator with correct config from TestRenderConfig",
+    "steps": [
+      "Step 1: Create a mock or spy for the Orchestrator constructor.",
+      "Step 2: Call `renderTestClip()` with gpu=true, debug=true, assetsDir='/test/assets'.",
+      "Step 3: Verify the Orchestrator was constructed with gpu=true, debug=true, assetsDir='/test/assets'.",
+      "Step 4: Verify the Orchestrator config's manifest has resolution overridden by quality preset.",
+      "Step 5: Verify the Orchestrator config's outputPath matches the TestRenderConfig's outputPath."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "renderTestClip maxDuration truncation: scenes starting at or beyond maxDuration are excluded",
+    "steps": [
+      "Step 1: Create a manifest with scene_001 (start:0, duration:5), scene_002 (start:5, duration:5), scene_003 (start:10, duration:5).",
+      "Step 2: Call `renderTestClip()` with maxDuration=10.",
+      "Step 3: Verify scene_003 (start_time=10 which equals maxDuration) is excluded — per spec, only scenes where start_time < maxDuration are included.",
+      "Step 4: Verify scene_001 and scene_002 are included with original durations (both fit within 10s)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "renderTestClip handles manifest with composition.audio undefined gracefully",
+    "steps": [
+      "Step 1: Create a manifest with no composition.audio field (undefined).",
+      "Step 2: Call `renderTestClip()`.",
+      "Step 3: Verify it does not throw when trying to strip audio.",
+      "Step 4: Verify the cloned manifest still has no audio."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Convergence budget counting: rejected rounds do not count toward 5-round limit",
+    "steps": [
+      "Step 1: Create a TuningLog with 6 rounds: round 0 (baseline), round 1 (approved), round 2 (rejected), round 3 (rejected), round 4 (modified), round 5 (approved).",
+      "Step 2: Count budget-counted rounds: exclude round 0 (baseline) and rounds with hitl_disposition='rejected'.",
+      "Step 3: Verify the budget-counted count is 3 (rounds 1, 4, 5).",
+      "Step 4: Verify this is within the 5-round convergence budget."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Convergence budget counting: round 0 (baseline) never counts toward budget",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 (baseline) only.",
+      "Step 2: Count budget-counted rounds.",
+      "Step 3: Verify the count is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "tuning-log-schema.ts exports TypeScript types TuningRound and TuningLog",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports `TuningRound` and `TuningLog` as types from `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Declare a variable of type `TuningRound` and assign valid properties.",
+      "Step 3: Declare a variable of type `TuningLog` and assign valid properties.",
+      "Step 4: Verify the file compiles without TypeScript errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "TuningRound rendered_at validates as ISO 8601 string",
+    "steps": [
+      "Step 1: Parse with rendered_at='2026-03-26T10:30:00Z'. Verify success.",
+      "Step 2: Parse with rendered_at='2026-03-26T10:30:00.000Z'. Verify success.",
+      "Step 3: Parse with rendered_at='not-a-date'. Verify failure or it's accepted as a string (depending on schema strictness — at minimum it should be a string).",
+      "Step 4: Parse with rendered_at=12345. Verify failure (must be string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "TuningLog updated_at validates as string",
+    "steps": [
+      "Step 1: Parse with updated_at='2026-03-26T10:30:00Z'. Verify success.",
+      "Step 2: Parse with updated_at=null. Verify failure (required field).",
+      "Step 3: Parse with updated_at=12345. Verify failure (must be string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "TuningRound keyframe_paths validates as string array",
+    "steps": [
+      "Step 1: Parse with keyframe_paths=['./render_025.png', './render_050.png', './render_075.png']. Verify success.",
+      "Step 2: Parse with keyframe_paths=[]. Verify success (empty array allowed).",
+      "Step 3: Parse with keyframe_paths='not-an-array'. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "TuningRound director_critique is nullable string",
+    "steps": [
+      "Step 1: Parse with director_critique=null. Verify success.",
+      "Step 2: Parse with director_critique='# Visual Critique...'. Verify success.",
+      "Step 3: Parse with director_critique=42. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "TuningRound approved_feedback is nullable string",
+    "steps": [
+      "Step 1: Parse with approved_feedback=null. Verify success.",
+      "Step 2: Parse with approved_feedback='Feedback text here'. Verify success.",
+      "Step 3: Parse with approved_feedback=false. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "TuningRound changes_made is nullable string",
+    "steps": [
+      "Step 1: Parse with changes_made=null. Verify success.",
+      "Step 2: Parse with changes_made='Adjusted Z from -30 to -35'. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "TuningRound hitl_notes is nullable string",
+    "steps": [
+      "Step 1: Parse with hitl_notes=null. Verify success.",
+      "Step 2: Parse with hitl_notes='Human notes here'. Verify success.",
+      "Step 3: Parse with hitl_notes=123. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "TuningRound preset_snapshot is nullable Record<string, unknown>",
+    "steps": [
+      "Step 1: Parse with preset_snapshot=null. Verify success.",
+      "Step 2: Parse with preset_snapshot={ startPos: [0,0,5], endPos: [0,0,-20], easing: 'ease_in_out' }. Verify success.",
+      "Step 3: Parse with preset_snapshot='not-an-object'. Verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "renderTestClip end-to-end: register test geometry, create test images, render draft clip",
+    "steps": [
+      "Step 1: Create a ManifestRegistry and register a 'test_stage' geometry with one required slot 'backdrop'.",
+      "Step 2: Create a GeometryRegistry with the 'test_stage' geometry definition (position, rotation, size for backdrop slot).",
+      "Step 3: Create a CameraPathRegistry with a 'static' camera preset.",
+      "Step 4: Create a solid-color test PNG image file (100x100).",
+      "Step 5: Create a manifest with 1 scene (duration=1s) using 'test_stage' geometry and 'static' camera, referencing the test image.",
+      "Step 6: Call `renderTestClip()` with quality='draft', maxDuration=1, outputPath to a temp file.",
+      "Step 7: Verify the result.orchestratorResult.outputPath points to an existing file.",
+      "Step 8: Verify the output file is a valid MP4 (check with ffprobe if available).",
+      "Step 9: Verify result.quality === 'draft'.",
+      "Step 10: Verify result.renderedResolution matches draft dimensions.",
+      "Step 11: Clean up temporary files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "renderTestClip end-to-end with keyframe extraction",
+    "steps": [
+      "Step 1: Set up a test geometry, camera, and manifest as in test 65 but with duration=2s.",
+      "Step 2: Call `renderTestClip()` with quality='draft', extractKeyframes=true.",
+      "Step 3: Verify result.keyframePaths has 3 entries.",
+      "Step 4: Verify each keyframe PNG file exists on disk.",
+      "Step 5: Verify the keyframe filenames follow the pattern '{basename}_025.png', '{basename}_050.png', '{basename}_075.png'.",
+      "Step 6: Clean up temporary files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "renderTestClip end-to-end with scene isolation",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene_001 (1s) and scene_002 (1s).",
+      "Step 2: Call `renderTestClip()` with isolateScene='scene_002', quality='draft'.",
+      "Step 3: Verify result.renderedSceneIds === ['scene_002'].",
+      "Step 4: Verify result.renderedDurationSeconds is approximately 1 second.",
+      "Step 5: Verify the output MP4 exists and is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "renderTestClip end-to-end with maxDuration truncation",
+    "steps": [
+      "Step 1: Create a manifest with 1 scene (duration=10s).",
+      "Step 2: Call `renderTestClip()` with maxDuration=2, quality='draft'.",
+      "Step 3: Verify result.renderedDurationSeconds <= 2.",
+      "Step 4: Verify the output MP4 exists.",
+      "Step 5: If ffprobe is available, verify the video duration is approximately 2 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "TuningLog complete convergence scenario: in_progress -> converged",
+    "steps": [
+      "Step 1: Create a TuningLog with status='in_progress' and 3 rounds (0=baseline, 1=approved with P1=2, 2=approved with P1=0).",
+      "Step 2: Parse and verify success.",
+      "Step 3: Update status to 'converged'. Parse again and verify success.",
+      "Step 4: Verify the converged log has all rounds preserved.",
+      "Step 5: Verify rounds[2].priority_1_count === 0 (convergence criteria: zero P1 in most recent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "TuningLog abandoned scenario: in_progress -> abandoned",
+    "steps": [
+      "Step 1: Create a TuningLog with status='in_progress' and 6 rounds (0=baseline, 1-5 all approved with P1 > 0).",
+      "Step 2: Update status to 'abandoned'. Parse and verify success.",
+      "Step 3: Verify the log is valid with status='abandoned'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "TuningRound complete round-trip: parse -> serialize -> parse produces identical data",
+    "steps": [
+      "Step 1: Create a complete TuningRound with all fields populated.",
+      "Step 2: Parse it with the schema.",
+      "Step 3: Serialize the parsed result to JSON.",
+      "Step 4: Parse the JSON string back.",
+      "Step 5: Verify all fields match the original."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "TuningLog complete round-trip: parse -> serialize -> parse produces identical data",
+    "steps": [
+      "Step 1: Create a complete TuningLog with 3 rounds, status='converged'.",
+      "Step 2: Parse, serialize to JSON, parse again.",
+      "Step 3: Verify all fields match including nested rounds array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "renderTestClip uses Orchestrator's render() method and returns wrapped result",
+    "steps": [
+      "Step 1: Mock the Orchestrator class.",
+      "Step 2: Configure the mock's render() to return a valid OrchestratorResult.",
+      "Step 3: Call `renderTestClip()`.",
+      "Step 4: Verify the Orchestrator's render() was called exactly once.",
+      "Step 5: Verify the returned TestRenderResult.orchestratorResult matches the mock's return value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "renderTestClip with manifest having only one scene and no transitions",
+    "steps": [
+      "Step 1: Create a manifest with 1 scene (duration=5s), no transition_in or transition_out.",
+      "Step 2: Call `renderTestClip()` with maxDuration=10 (longer than the manifest).",
+      "Step 3: Verify the scene is not truncated (duration remains 5s).",
+      "Step 4: Verify the result succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "renderTestClip handles very short maxDuration (less than 1 second)",
+    "steps": [
+      "Step 1: Create a manifest with scene_001 (start:0, duration:10).",
+      "Step 2: Call `renderTestClip()` with maxDuration=0.5.",
+      "Step 3: Verify the scene's duration is truncated to 0.5s.",
+      "Step 4: Verify at least 1 frame is rendered (0.5s * 24fps = 12 frames for draft)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Keyframe extraction uses FFmpeg post-processing (not inline in render loop)",
+    "steps": [
+      "Step 1: Verify that keyframe extraction happens AFTER the Orchestrator completes rendering.",
+      "Step 2: Verify keyframes are extracted from the output MP4 file (not captured during the frame loop).",
+      "Step 3: The extraction should use FFmpeg to seek to target timestamps and write single-frame PNGs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Keyframe timestamp calculation for various durations",
+    "steps": [
+      "Step 1: For a render of 10 seconds, verify keyframe timestamps are at 2.5s, 5.0s, 7.5s (25%, 50%, 75%).",
+      "Step 2: For a render of 4 seconds, verify keyframe timestamps are at 1.0s, 2.0s, 3.0s.",
+      "Step 3: For a render of 1 second, verify keyframe timestamps are at 0.25s, 0.5s, 0.75s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "renderTestClip gpu defaults to false per C-11",
+    "steps": [
+      "Step 1: Call `renderTestClip()` without specifying gpu.",
+      "Step 2: Verify the Orchestrator is configured with gpu=false.",
+      "Step 3: This ensures test renders use software WebGL matching production behavior per C-11."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "renderTestClip debug defaults to true for test renders",
+    "steps": [
+      "Step 1: Call `renderTestClip()` without specifying debug.",
+      "Step 2: Verify the Orchestrator is configured with debug=true.",
+      "Step 3: This ensures browser console is forwarded for debugging during tuning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "renderTestClip assetsDir defaults to process.cwd()",
+    "steps": [
+      "Step 1: Call `renderTestClip()` without specifying assetsDir.",
+      "Step 2: Verify the Orchestrator is configured with assetsDir=process.cwd()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "TuningRound schema rejects invalid enum combinations gracefully",
+    "steps": [
+      "Step 1: Parse a TuningRound where hitl_disposition='approved' but approved_feedback=null.",
+      "Step 2: Verify the schema either accepts this (schema is loose about cross-field validation) or provides a clear error.",
+      "Step 3: The schema should at minimum validate individual field types independently — cross-field logic may be enforced at the application layer rather than schema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "TuningLog target field is a non-empty string",
+    "steps": [
+      "Step 1: Parse with target='stage'. Verify success.",
+      "Step 2: Parse with target='tunnel_push_forward'. Verify success.",
+      "Step 3: Parse with target=''. Verify failure or acceptance (at minimum must be string).",
+      "Step 4: Parse with target=null. Verify failure (required field)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "TuningLog objective_id field is a non-empty string",
+    "steps": [
+      "Step 1: Parse with objective_id='OBJ-059'. Verify success.",
+      "Step 2: Parse with objective_id=null. Verify failure.",
+      "Step 3: Parse with objective_id=59. Verify failure (must be string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "TuningLog with empty rounds array is valid (initial state)",
+    "steps": [
+      "Step 1: Create a TuningLog with rounds=[], status='in_progress'.",
+      "Step 2: Parse and verify success.",
+      "Step 3: This represents a tuning objective that has been created but no baseline render yet."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "TuningLog schema rejects rounds with duplicate round numbers",
+    "steps": [
+      "Step 1: Create a TuningLog with two rounds that both have round=1.",
+      "Step 2: Check schema validation behavior — the Zod schema may or may not enforce unique round numbers.",
+      "Step 3: If it does not enforce uniqueness at the schema level, note this as an application-layer responsibility."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Budget counting utility: only approved/modified/overridden dispositions count",
+    "steps": [
+      "Step 1: Create rounds with dispositions: [null(baseline), 'approved', 'rejected', 'modified', 'overridden', 'rejected'].",
+      "Step 2: Count budget rounds (exclude round 0 and rejected dispositions).",
+      "Step 3: Verify count is 3 (approved + modified + overridden).",
+      "Step 4: This validates TC-15 measurement: only rounds where feedback was passed to the Code Agent count."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "renderTestClip D9 algorithm: maxDuration excludes scenes at boundary",
+    "steps": [
+      "Step 1: Create a manifest with scene_001 (start:0, duration:10), scene_002 (start:10, duration:10).",
+      "Step 2: Call with maxDuration=10.",
+      "Step 3: Verify scene_002 is excluded (start_time 10 is NOT < maxDuration 10).",
+      "Step 4: Verify scene_001 is included with its full duration of 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "renderTestClip D9 algorithm: transition stripping at truncation boundary",
+    "steps": [
+      "Step 1: Create a 3-scene manifest where scene_001 transition_out is crossfade(1s), scene_002 transition_in is crossfade(1s), scene_002 transition_out is dip_to_black(0.5s).",
+      "Step 2: Call with maxDuration that truncates at scene_002.",
+      "Step 3: Verify scene_002's transition_out is stripped (last included scene).",
+      "Step 4: Verify scene_001's transition_out is preserved.",
+      "Step 5: Verify scene_002's transition_in is preserved (it has a preceding scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "renderTestClip with all scenes starting at 0 (overlapping start times)",
+    "steps": [
+      "Step 1: Create a manifest with scene_001 (start:0, duration:5), scene_002 (start:0, duration:10).",
+      "Step 2: Call with maxDuration=3.",
+      "Step 3: Verify both scenes are included (both start_time < maxDuration).",
+      "Step 4: Verify both durations are truncated to 3s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Vocabulary compliance: code uses 'plane' not 'layer' in test-render.ts",
+    "steps": [
+      "Step 1: Read the source of `src/tools/test-render.ts`.",
+      "Step 2: Search for the word 'layer' (case-insensitive) used as a synonym for 'plane'.",
+      "Step 3: Verify 'layer' is not used to refer to scene geometry planes. (Exception: 'HUD Layer' is acceptable per seed vocabulary.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "Vocabulary compliance: tuning-log-schema.ts uses seed-defined terminology",
+    "steps": [
+      "Step 1: Read the source of `src/tools/tuning-log-schema.ts`.",
+      "Step 2: Verify field names match the spec: 'hitl_disposition' not 'human_decision', 'director_critique' not 'review_feedback', 'priority_1_count' not 'p1_issues'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "renderTestClip with empty scenes array in manifest",
+    "steps": [
+      "Step 1: Create a manifest with scenes=[] (no scenes).",
+      "Step 2: Call `renderTestClip()`.",
+      "Step 3: Verify it throws an error (either OrchestratorError from validation or from the Orchestrator itself).",
+      "Step 4: Verify the error is descriptive about the empty scenes array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "test-render.ts does not import any restricted dependencies (C-01)",
+    "steps": [
+      "Step 1: Read the source of `src/tools/test-render.ts`.",
+      "Step 2: Verify it does not import 'remotion', 'creatomate', 'shotstack', or any other restricted video framework.",
+      "Step 3: Verify imports are limited to: node built-ins, local project modules, and allowed packages (zod, three, puppeteer, ffmpeg-static, commander)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "renderTestClip creates deep clone of manifest (nested objects are independent)",
+    "steps": [
+      "Step 1: Create a manifest with scenes[0].planes = { backdrop: { src: './original.png' } }.",
+      "Step 2: Call `renderTestClip()` (which modifies the clone's resolution).",
+      "Step 3: Verify the original manifest's scenes[0].planes.backdrop.src is still './original.png'.",
+      "Step 4: Verify nested objects in the original are not the same references as in the clone (true deep clone, not shallow)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "renderTestClip renderedSceneIds lists all rendered scenes when no isolation",
+    "steps": [
+      "Step 1: Create a 3-scene manifest (scene_001, scene_002, scene_003, total 15s).",
+      "Step 2: Call `renderTestClip()` with maxDuration=30 (no truncation).",
+      "Step 3: Verify result.renderedSceneIds === ['scene_001', 'scene_002', 'scene_003']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "renderTestClip renderedSceneIds reflects truncation",
+    "steps": [
+      "Step 1: Create a 3-scene manifest: scene_001 (0-5s), scene_002 (5-10s), scene_003 (10-15s).",
+      "Step 2: Call `renderTestClip()` with maxDuration=8.",
+      "Step 3: Verify result.renderedSceneIds === ['scene_001', 'scene_002'] (scene_003 excluded)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "TuningRound schema accepts large round numbers",
+    "steps": [
+      "Step 1: Parse with round=100. Verify success.",
+      "Step 2: This handles edge case where budget was extended multiple times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "TuningLog safeParse returns success:false for invalid input with error details",
+    "steps": [
+      "Step 1: Call `.safeParse()` on the TuningLog schema with an invalid object (e.g., { status: 'invalid_status' }).",
+      "Step 2: Verify result.success === false.",
+      "Step 3: Verify result.error contains Zod issue details.",
+      "Step 4: Verify the error identifies the specific field(s) that failed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "TuningRound safeParse returns success:false for invalid input with error details",
+    "steps": [
+      "Step 1: Call `.safeParse()` on the TuningRound schema with { round: 'not-a-number' }.",
+      "Step 2: Verify result.success === false.",
+      "Step 3: Verify result.error identifies the round field as invalid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "renderTestClip renderedDurationSeconds reflects actual rendered duration, not manifest total",
+    "steps": [
+      "Step 1: Create a manifest with total duration 60s.",
+      "Step 2: Call `renderTestClip()` with maxDuration=10.",
+      "Step 3: Verify result.renderedDurationSeconds is approximately 10 (not 60).",
+      "Step 4: The rendered duration should match the truncated manifest duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "edge_case",
+    "description": "TuningRound with preset_snapshot containing deeply nested objects",
+    "steps": [
+      "Step 1: Create a TuningRound with preset_snapshot containing nested data: { geometry: { slots: { floor: { position: [0,-2,-15] } } }, camera: { startPos: [0,0,5] } }.",
+      "Step 2: Parse and verify success.",
+      "Step 3: Verify the nested structure is preserved in the parsed output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "QUALITY_PRESETS is immutable (frozen or readonly)",
+    "steps": [
+      "Step 1: Import QUALITY_PRESETS.",
+      "Step 2: Attempt to modify QUALITY_PRESETS.draft.width = 999.",
+      "Step 3: Verify the modification either throws (if frozen) or the original value is preserved via TypeScript readonly typing.",
+      "Step 4: Verify QUALITY_PRESETS.draft.width is still 640."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "functional",
+    "description": "renderTestClip skipValidation is NOT exposed — validation always runs through Orchestrator",
+    "steps": [
+      "Step 1: Verify that TestRenderConfig does NOT have a skipValidation field.",
+      "Step 2: The test render utility should always validate manifests (it creates Orchestrator with skipValidation=false or undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "edge_case",
+    "description": "renderTestClip with very long manifest respects maxDuration default of 30",
+    "steps": [
+      "Step 1: Create a manifest with total duration 300 seconds (5 minutes).",
+      "Step 2: Call `renderTestClip()` without specifying maxDuration.",
+      "Step 3: Verify the manifest passed to the Orchestrator has scenes truncated to fit within 30 seconds (the default maxDuration per spec)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "edge_case",
+    "description": "renderTestClip handles maxDuration when manifest is shorter than maxDuration",
+    "steps": [
+      "Step 1: Create a manifest with total duration 5 seconds.",
+      "Step 2: Call `renderTestClip()` with maxDuration=30.",
+      "Step 3: Verify no truncation occurs — all scenes are preserved with original durations.",
+      "Step 4: Verify result.renderedDurationSeconds is approximately 5."
+    ],
+    "passes": true
+  }
+]

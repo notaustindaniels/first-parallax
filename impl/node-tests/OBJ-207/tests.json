@@ -1,0 +1,992 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Geometry source file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/cavern.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript file that compiles without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports cavernGeometry as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/cavern.ts`.",
+      "Step 2: Verify that `cavernGeometry` is a named export.",
+      "Step 3: Verify it is a non-null object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports cavernSlotGuidance as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/cavern.ts`.",
+      "Step 2: Verify that `cavernSlotGuidance` is a named export.",
+      "Step 3: Verify it is a non-null object with keys matching the geometry's slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Barrel export in index.ts re-exports cavern geometry",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it contains an export statement for `cavernGeometry` from `./cavern.js`.",
+      "Step 3: Verify it contains an export statement for `cavernSlotGuidance` from `./cavern.js`.",
+      "Step 4: Verify the import line includes a comment referencing OBJ-207."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Geometry name is 'cavern' matching snake_case convention",
+    "steps": [
+      "Step 1: Import `cavernGeometry` from the geometry module.",
+      "Step 2: Verify `cavernGeometry.name` equals exactly `'cavern'`.",
+      "Step 3: Verify the name matches the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Geometry has a non-empty description string mentioning underground/cavern concepts",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `cavernGeometry.description` is a string.",
+      "Step 3: Verify it is non-empty (length > 0).",
+      "Step 4: Verify the description mentions underground, cavern, or cave concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Geometry conforms to SceneGeometry interface",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and the `SceneGeometry` type from `src/scenes/geometries/types.ts`.",
+      "Step 2: Verify the object has all required SceneGeometry fields: `name` (string), `slots` (Record<string, PlaneSlot>), `compatible_cameras` (readonly string[]), `default_camera` (string), `description` (string).",
+      "Step 3: Verify TypeScript accepts `const g: SceneGeometry = cavernGeometry` without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Self-registers with the geometry registry on import",
+    "steps": [
+      "Step 1: Call `_resetRegistry()` to clear any existing registrations.",
+      "Step 2: Dynamically import `src/scenes/geometries/cavern.ts` (or trigger its side effect).",
+      "Step 3: Call `getGeometry('cavern')`.",
+      "Step 4: Verify the returned object is defined and has `name === 'cavern'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Passes validateGeometryDefinition with zero errors",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `validateGeometryDefinition` from the geometry module.",
+      "Step 2: Call `validateGeometryDefinition(cavernGeometry)`.",
+      "Step 3: Verify the returned array is empty (length === 0), meaning no validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Geometry has exactly the 9 slots defined in the spec",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Get all slot keys via `Object.keys(cavernGeometry.slots)`.",
+      "Step 3: Verify the slot keys are exactly: `ceiling`, `floor`, `left_wall`, `right_wall`, `left_wall_inner`, `right_wall_inner`, `end_wall`, `light_crack`, `subject`.",
+      "Step 4: Verify there are exactly 9 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Ceiling slot exists with correct properties",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.ceiling` exists and `required` is `true`.",
+      "Step 3: Verify `slots.ceiling.position` is `[0, 3, -20]`.",
+      "Step 4: Verify `slots.ceiling.rotation` uses CEILING rotation `[Math.PI/2, 0, 0]`.",
+      "Step 5: Verify `slots.ceiling.size` is `[12, 50]`.",
+      "Step 6: Verify `slots.ceiling.description` is a non-empty string mentioning stalactites or cave ceiling."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Floor slot exists with correct properties",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.floor` exists and `required` is `true`.",
+      "Step 3: Verify `slots.floor.position` is `[0, -2.5, -20]`.",
+      "Step 4: Verify `slots.floor.rotation` uses FLOOR rotation `[-Math.PI/2, 0, 0]`.",
+      "Step 5: Verify `slots.floor.size` is `[12, 50]`.",
+      "Step 6: Verify `slots.floor.description` is a non-empty string mentioning rubble, soil, or cave floor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Left wall slot exists with angled rotation (pi/2.3, not pi/2)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.left_wall` exists and `required` is `true`.",
+      "Step 3: Verify `slots.left_wall.position` is `[-5, 0, -20]`.",
+      "Step 4: Verify `slots.left_wall.rotation[1]` is approximately `Math.PI / 2.3` (about 1.366 radians), NOT exactly `Math.PI / 2`.",
+      "Step 5: Verify the rotation is NOT equal to `PLANE_ROTATIONS.LEFT_WALL` (`[0, Math.PI/2, 0]`), confirming the non-rectangular cave feel.",
+      "Step 6: Verify `slots.left_wall.size` is `[50, 6]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Right wall slot exists with angled rotation (-pi/2.3, not -pi/2)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.right_wall` exists and `required` is `true`.",
+      "Step 3: Verify `slots.right_wall.position` is `[5, 0, -20]`.",
+      "Step 4: Verify `slots.right_wall.rotation[1]` is approximately `-Math.PI / 2.3` (about -1.366 radians), NOT exactly `-Math.PI / 2`.",
+      "Step 5: Verify the rotation is NOT equal to `PLANE_ROTATIONS.RIGHT_WALL` (`[0, -Math.PI/2, 0]`), confirming the non-rectangular cave feel.",
+      "Step 6: Verify `slots.right_wall.size` is `[50, 6]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Left wall inner slot exists as optional with different angle from left_wall",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.left_wall_inner` exists and `required` is `false`.",
+      "Step 3: Verify `slots.left_wall_inner.position` is `[-3.5, 0, -15]`.",
+      "Step 4: Verify `slots.left_wall_inner.rotation[1]` is approximately `Math.PI / 2.8` (about 1.122 radians).",
+      "Step 5: Verify this angle is different from `slots.left_wall.rotation[1]` (creating irregularity).",
+      "Step 6: Verify `slots.left_wall_inner.size` is `[30, 5]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Right wall inner slot exists as optional with different angle from right_wall",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.right_wall_inner` exists and `required` is `false`.",
+      "Step 3: Verify `slots.right_wall_inner.position` is `[3.5, 0, -15]`.",
+      "Step 4: Verify `slots.right_wall_inner.rotation[1]` is approximately `-Math.PI / 2.8` (about -1.122 radians).",
+      "Step 5: Verify this angle is different from `slots.right_wall.rotation[1]` (creating irregularity).",
+      "Step 6: Verify `slots.right_wall_inner.size` is `[30, 5]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "End wall slot exists as required with correct properties",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.end_wall` exists and `required` is `true`.",
+      "Step 3: Verify `slots.end_wall.position` is `[0, 0, -45]`.",
+      "Step 4: Verify `slots.end_wall.rotation` is `[0, 0, 0]` (facing camera).",
+      "Step 5: Verify `slots.end_wall.size` is `[10, 6]`.",
+      "Step 6: Verify `slots.end_wall.description` mentions receding darkness or far end."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Light crack slot exists as optional at correct position above and forward",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.light_crack` exists and `required` is `false`.",
+      "Step 3: Verify `slots.light_crack.position` is `[0, 3.5, -8]`.",
+      "Step 4: Verify `slots.light_crack.rotation` uses CEILING rotation `[Math.PI/2, 0, 0]`.",
+      "Step 5: Verify `slots.light_crack.size` is `[2, 3]`.",
+      "Step 6: Verify `slots.light_crack.description` mentions light from above or crack."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Light crack slot has transparent flag set to true",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.light_crack.transparent` is `true`.",
+      "Step 3: This is needed because the light crack texture should support alpha blending to create a convincing light-from-above effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Subject slot exists as optional at natural discovery position",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.subject` exists and `required` is `false`.",
+      "Step 3: Verify `slots.subject.position` is `[0, -1, -8]`.",
+      "Step 4: Verify `slots.subject.rotation` is `[0, 0, 0]` (facing camera).",
+      "Step 5: Verify `slots.subject.size` is `[3, 4]`.",
+      "Step 6: Verify `slots.subject.transparent` is `true`.",
+      "Step 7: Verify `slots.subject.description` mentions focal object or subject."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Required slots are exactly: ceiling, floor, left_wall, right_wall, end_wall",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Filter all slots where `required === true`.",
+      "Step 3: Verify the required slot names are exactly: `ceiling`, `floor`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 4: Verify there are exactly 5 required slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Optional slots are exactly: left_wall_inner, right_wall_inner, light_crack, subject",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Filter all slots where `required === false`.",
+      "Step 3: Verify the optional slot names are exactly: `left_wall_inner`, `right_wall_inner`, `light_crack`, `subject`.",
+      "Step 4: Verify there are exactly 4 optional slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "All slot keys match the naming convention regex",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Get all slot keys via `Object.keys(cavernGeometry.slots)`.",
+      "Step 3: Verify every key matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "All slots have non-empty description strings",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Iterate over all slot values.",
+      "Step 3: Verify every slot has a `description` field that is a non-empty string (length > 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "All slot sizes have positive dimensions",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Iterate over all slot values.",
+      "Step 3: Verify every slot's `size[0]` (width) is > 0.",
+      "Step 4: Verify every slot's `size[1]` (height) is > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Default camera is 'slow_push_forward'",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `cavernGeometry.default_camera` equals `'slow_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Compatible cameras include all specified presets plus debug_observer",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'slow_push_forward'`.",
+      "Step 3: Verify `compatible_cameras` includes `'gentle_float'`.",
+      "Step 4: Verify `compatible_cameras` includes `'static'`.",
+      "Step 5: Verify `compatible_cameras` includes `'debug_observer'`.",
+      "Step 6: Verify `compatible_cameras` includes the default_camera value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Compatible cameras include fpv_cinematic and fpv_gentle",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'fpv_cinematic'`.",
+      "Step 3: Verify `compatible_cameras` includes `'fpv_gentle'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Fog configuration matches spec defaults for deep darkness",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `cavernGeometry.fog` is defined.",
+      "Step 3: Verify `fog.color` is `'#0a0a0f'` (near-black with slight blue tint).",
+      "Step 4: Verify `fog.near` is `5`.",
+      "Step 5: Verify `fog.far` is `35`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Fog near/far range is tighter than tunnel geometry (more enclosed feeling)",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify both have fog defined.",
+      "Step 3: Verify cavern fog far (35) is less than tunnel fog far (50).",
+      "Step 4: Verify cavern fog near (5) is less than tunnel fog near (15).",
+      "Step 5: This tighter fog range creates a more enclosed, atmospheric feeling appropriate for underground spaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Cavern is wider than tunnel (wall X positions)",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify cavern `left_wall` X position (-5) has greater absolute value than tunnel `left_wall` X position (-4).",
+      "Step 3: Verify cavern `right_wall` X position (5) has greater absolute value than tunnel `right_wall` X position (4).",
+      "Step 4: This confirms the cavern is a wider space than the tunnel as specified."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Cavern ceiling is higher than tunnel ceiling (more vertical space)",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify cavern `ceiling` Y position (3) is at or above tunnel `ceiling` Y position (3).",
+      "Step 3: Verify cavern `floor` Y position (-2.5) is higher than tunnel `floor` Y position (-3).",
+      "Step 4: The ceiling-to-floor distance in the cavern should be at least as large as in the tunnel."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Wall angles differ between cavern and tunnel (non-rectangular vs rectangular)",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify tunnel left_wall rotation[1] is exactly `Math.PI / 2` (rectangular).",
+      "Step 3: Verify cavern left_wall rotation[1] is `Math.PI / 2.3` (non-rectangular, angled inward).",
+      "Step 4: Verify `Math.PI / 2.3` !== `Math.PI / 2`, confirming the cavern wall angle creates a non-rectangular space.",
+      "Step 5: The angle difference should be approximately 0.204 radians (about 11.7 degrees of inward tilt)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Inner wall positions are closer to center than outer walls",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `Math.abs(slots.left_wall_inner.position[0])` (3.5) < `Math.abs(slots.left_wall.position[0])` (5).",
+      "Step 3: Verify `Math.abs(slots.right_wall_inner.position[0])` (3.5) < `Math.abs(slots.right_wall.position[0])` (5).",
+      "Step 4: This confirms inner walls overlap with outer walls, creating visible texture layering for irregularity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Inner walls have different Y-rotation angles than outer walls",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.left_wall_inner.rotation[1]` (Math.PI/2.8) differs from `slots.left_wall.rotation[1]` (Math.PI/2.3).",
+      "Step 3: Verify `slots.right_wall_inner.rotation[1]` (-Math.PI/2.8) differs from `slots.right_wall.rotation[1]` (-Math.PI/2.3).",
+      "Step 4: Both inner wall angles should be more perpendicular than outer wall angles (closer to pi/2)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Inner walls are positioned further forward (less negative Z) than outer walls",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.left_wall_inner.position[2]` (-15) is greater than `slots.left_wall.position[2]` (-20).",
+      "Step 3: Verify `slots.right_wall_inner.position[2]` (-15) is greater than `slots.right_wall.position[2]` (-20).",
+      "Step 4: Inner walls at Z=-15 are closer to the camera than outer walls at Z=-20, creating depth layering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Inner walls are shorter than outer walls (smaller size)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.left_wall_inner.size[0]` (30) < `slots.left_wall.size[0]` (50).",
+      "Step 3: Verify `slots.left_wall_inner.size[1]` (5) < `slots.left_wall.size[1]` (6).",
+      "Step 4: Verify `slots.right_wall_inner.size[0]` (30) < `slots.right_wall.size[0]` (50).",
+      "Step 5: Inner walls being smaller contributes to the irregular cave feel rather than uniform corridor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Light crack is positioned above and in front of the ceiling plane",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.light_crack.position[1]` (3.5) > `slots.ceiling.position[1]` (3).",
+      "Step 3: Verify `slots.light_crack.position[2]` (-8) > `slots.ceiling.position[2]` (-20), meaning it's closer to the camera.",
+      "Step 4: The light crack sits slightly above the ceiling surface and closer to the viewer, creating a convincing overhead light source."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Light crack has fogImmune set to true so it remains visible through fog",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.light_crack.fogImmune` is `true`.",
+      "Step 3: A light source should not be dimmed by fog -- it should appear as a bright crack even through the dark atmosphere."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Subject slot position is at a natural discovery point within the cavern",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify subject position Y (-1) is above the floor position Y (-2.5) but below center (0).",
+      "Step 3: Verify subject position Z (-8) is between the camera default position (Z=5) and the cavern midpoint.",
+      "Step 4: Verify subject is centered on X-axis (position[0] === 0).",
+      "Step 5: The subject sits naturally on or near the cavern floor, slightly forward, as if discovered during exploration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Ceiling slot width (12) is wider than tunnel ceiling width (8)",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify cavern ceiling size[0] (12) > tunnel ceiling size[0] (8).",
+      "Step 3: Verify cavern floor size[0] (12) > tunnel floor size[0] (8).",
+      "Step 4: The wider ceiling and floor match the wider wall positions, creating a cohesive larger space."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Slot guidance exists for all geometry slots",
+    "steps": [
+      "Step 1: Import `cavernSlotGuidance` from the cavern module.",
+      "Step 2: Get all keys from `cavernGeometry.slots`.",
+      "Step 3: Verify every slot key exists as a key in `cavernSlotGuidance`.",
+      "Step 4: Verify each guidance entry has `promptGuidance` (non-empty string) and `expectsAlpha` (boolean) fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Slot guidance for subject and light_crack expects alpha",
+    "steps": [
+      "Step 1: Import `cavernSlotGuidance`.",
+      "Step 2: Verify `cavernSlotGuidance.subject.expectsAlpha` is `true`.",
+      "Step 3: Verify `cavernSlotGuidance.light_crack.expectsAlpha` is `true`.",
+      "Step 4: Verify `cavernSlotGuidance.floor.expectsAlpha` is `false`.",
+      "Step 5: Verify `cavernSlotGuidance.ceiling.expectsAlpha` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Slot guidance prompt text is relevant to underground/cavern themes",
+    "steps": [
+      "Step 1: Import `cavernSlotGuidance`.",
+      "Step 2: Verify `ceiling.promptGuidance` mentions stalactites, rough rock, or cave ceiling concepts.",
+      "Step 3: Verify `floor.promptGuidance` mentions rubble, debris, soil, or cave floor concepts.",
+      "Step 4: Verify `left_wall.promptGuidance` mentions rough or irregular rock surfaces.",
+      "Step 5: Verify `end_wall.promptGuidance` mentions darkness, deep cavern, or receding void.",
+      "Step 6: Verify `light_crack.promptGuidance` mentions light from above, crack, or surface light."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "End wall is at the deepest Z position of all slots",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Collect all slot Z positions (position[2]).",
+      "Step 3: Verify `slots.end_wall.position[2]` (-45) is the most negative Z value of all slots.",
+      "Step 4: The end wall is the furthest point in the cavern, serving as the vanishing-point target."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "End wall size matches the cavern cross-section appropriately",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.end_wall.size[0]` (10) is approximately the width between the outer walls.",
+      "Step 3: Verify `slots.end_wall.size[1]` (6) is approximately the ceiling-to-floor distance (3 - (-2.5) = 5.5, rounded up to 6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Fog color is near-black but not pure black (atmospheric tint)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `fog.color` is `'#0a0a0f'`.",
+      "Step 3: Verify this color is different from the tunnel's fog color (`'#000000'`).",
+      "Step 4: The slight blue-black tint adds atmospheric depth to the underground environment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Preferred aspect ratio is landscape",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `cavernGeometry.preferred_aspect` is `'landscape'` or `'both'`.",
+      "Step 3: Underground cavern scenes benefit from wide aspect ratios to show wall-to-wall coverage."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "RenderOrder values create correct layering (walls over floor/ceiling, subject on top)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Check that slots which need to render on top of others have higher renderOrder values.",
+      "Step 3: Verify `subject` renderOrder > wall renderOrder values.",
+      "Step 4: Verify `light_crack` has a renderOrder that allows it to appear above the ceiling."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Cavern geometry can be retrieved from the global geometry registry",
+    "steps": [
+      "Step 1: Import all geometries (trigger side-effect registrations) by importing from `src/scenes/geometries/index.ts`.",
+      "Step 2: Call `getGeometry('cavern')`.",
+      "Step 3: Verify the returned geometry has `name === 'cavern'`.",
+      "Step 4: Verify `getGeometryNames()` includes `'cavern'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Cavern geometry coexists with tunnel geometry without conflicts",
+    "steps": [
+      "Step 1: Import both `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify both can be retrieved from the registry independently.",
+      "Step 3: Verify `cavernGeometry.name` ('cavern') !== `tunnelGeometry.name` ('tunnel').",
+      "Step 4: Verify they have different slot configurations (different number of slots, different wall angles)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns correct required slots for cavern",
+    "steps": [
+      "Step 1: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts` (or index).",
+      "Step 2: Call `getRequiredSlotNames(cavernGeometry)`.",
+      "Step 3: Verify the result contains exactly: `ceiling`, `floor`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 4: Verify the result does NOT contain: `left_wall_inner`, `right_wall_inner`, `light_crack`, `subject`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns correct optional slots for cavern",
+    "steps": [
+      "Step 1: Import `getOptionalSlotNames` from the geometry utilities.",
+      "Step 2: Call `getOptionalSlotNames(cavernGeometry)`.",
+      "Step 3: Verify the result contains exactly: `left_wall_inner`, `right_wall_inner`, `light_crack`, `subject`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for all listed compatible cameras",
+    "steps": [
+      "Step 1: Import `isCameraCompatible` from the geometry utilities.",
+      "Step 2: Verify `isCameraCompatible(cavernGeometry, 'slow_push_forward')` returns `true`.",
+      "Step 3: Verify `isCameraCompatible(cavernGeometry, 'gentle_float')` returns `true`.",
+      "Step 4: Verify `isCameraCompatible(cavernGeometry, 'static')` returns `true`.",
+      "Step 5: Verify `isCameraCompatible(cavernGeometry, 'debug_observer')` returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "isCameraCompatible returns false for incompatible cameras",
+    "steps": [
+      "Step 1: Import `isCameraCompatible` from the geometry utilities.",
+      "Step 2: Verify `isCameraCompatible(cavernGeometry, 'flyover_glide')` returns `false`.",
+      "Step 3: Verify `isCameraCompatible(cavernGeometry, 'tunnel_push_forward')` returns `false`.",
+      "Step 4: Cameras designed for open-air or tunnel-specific geometries should not be compatible with cavern."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Cavern geometry is included in the complete geometry registry alongside all other geometries",
+    "steps": [
+      "Step 1: Import everything from `src/scenes/geometries/index.ts` to trigger all registrations.",
+      "Step 2: Call `getGeometryRegistry()`.",
+      "Step 3: Verify the registry contains `'cavern'` as a key.",
+      "Step 4: Verify the registry also still contains `'tunnel'`, `'stage'`, and other previously registered geometries.",
+      "Step 5: The cavern registration must not displace or break any other geometry registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Geometry renders correctly with only required slots (no optional slots provided)",
+    "steps": [
+      "Step 1: Create a mock plane assignment that provides only the 5 required slots: ceiling, floor, left_wall, right_wall, end_wall.",
+      "Step 2: Verify that calling `getRequiredSlotNames(cavernGeometry)` returns exactly those 5 names.",
+      "Step 3: Verify none of the required slots reference or depend on optional slots.",
+      "Step 4: A manifest providing only required cavern slots should pass validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "All slots provided (maximum configuration) has no spatial conflicts",
+    "steps": [
+      "Step 1: List all 9 slot positions from the geometry.",
+      "Step 2: Verify no two slots at the same Z-depth share the exact same XY position (which would cause z-fighting).",
+      "Step 3: Verify the light_crack position (Y=3.5) does not exactly overlap the ceiling position (Y=3).",
+      "Step 4: Verify inner walls do not have positions that would cause them to be fully hidden behind outer walls from the default camera position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Inner walls without outer walls still produce valid geometry",
+    "steps": [
+      "Step 1: Consider a manifest that provides floor, ceiling, end_wall, left_wall, right_wall, plus left_wall_inner and right_wall_inner.",
+      "Step 2: Verify that inner wall positions are independently valid (they don't depend on outer walls being present).",
+      "Step 3: The inner walls should provide partial cave wall coverage even if used alongside the outer walls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Fog far distance (35) is less than end_wall Z distance (45) creating proper fade-out",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Calculate the distance from default camera position (Z=5) to end_wall (Z=-45): distance = 50 units.",
+      "Step 3: Verify fog far (35) is less than this distance (50), meaning the end wall is fully obscured by fog.",
+      "Step 4: This ensures the end wall's edges are hidden by fog, preventing visible edge artifacts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Fog near distance is close enough to create visible atmospheric depth",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify fog near (5) means fog starts affecting objects at Z=0 (from default camera at Z=5).",
+      "Step 3: Verify the subject at Z=-8 (distance 13 from camera) is partially fogged but still clearly visible.",
+      "Step 4: Verify fog at the subject distance is less than 50% opacity (subject is in the near half of the fog range)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Wall angles create inward-narrowing space (not outward-widening)",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: The left wall at X=-5 with rotation Math.PI/2.3 (less than Math.PI/2) means the wall face tilts inward.",
+      "Step 3: Verify that Math.PI/2.3 < Math.PI/2, confirming the left wall angles inward (toward center).",
+      "Step 4: Verify that -Math.PI/2.3 > -Math.PI/2, confirming the right wall also angles inward.",
+      "Step 5: This creates the effect of a narrowing cave space rather than a widening one, adding to the enclosed feel."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Light crack is small enough to read as a crack, not a skylight",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify light_crack size is [2, 3] -- much smaller than the ceiling size [12, 50].",
+      "Step 3: Calculate the ratio: light_crack area (6 sq units) / ceiling area (600 sq units) = 1%.",
+      "Step 4: A 1% coverage ratio reads as a narrow crack of light, not an open skylight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "Default camera position can see ceiling, floor, both walls, and end wall simultaneously",
+    "steps": [
+      "Step 1: Using the default camera position [0, 0, 5] with FOV=50 and aspect 16:9, calculate the visible area at various Z depths.",
+      "Step 2: At Z=-20 (wall/ceiling/floor Z center), distance from camera = 25. Visible height = 2 * 25 * tan(25) = 23.3 units. Visible width = 23.3 * 1.778 = 41.4 units.",
+      "Step 3: Verify ceiling at Y=3 is within visible height range (-11.65 to 11.65 from center). 3 < 11.65: VISIBLE.",
+      "Step 4: Verify floor at Y=-2.5 is within visible height range. |-2.5| < 11.65: VISIBLE.",
+      "Step 5: Verify left wall at X=-5 is within visible width range. |-5| < 20.7: VISIBLE.",
+      "Step 6: Verify right wall at X=5 is within visible width range. |5| < 20.7: VISIBLE.",
+      "Step 7: The end wall at Z=-45 (distance 50) would be heavily fogged but geometrically visible.",
+      "Step 8: All 5 required slots are visible from the default camera position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Ceiling and floor planes extend far enough to avoid edge reveals during slow_push_forward",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: The slow_push_forward camera typically moves from Z=5 to Z=-5 (or similar range) over 10 seconds.",
+      "Step 3: Ceiling and floor planes extend from Z=-20 center with depth 50 units (from Z=+5 to Z=-45).",
+      "Step 4: At the camera's closest approach (Z=5), the nearest edge of floor/ceiling is at Z=-20+25=Z=5, matching camera position.",
+      "Step 5: Verify the plane depth (50 units) provides sufficient coverage for the expected camera travel range.",
+      "Step 6: No near-edge reveal should occur because the planes extend to at least the camera start position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Wall planes extend far enough to cover the full camera travel range",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Left and right wall planes have size[0] = 50 (depth along Z), centered at Z=-20.",
+      "Step 3: This means walls span from approximately Z=+5 to Z=-45.",
+      "Step 4: Inner walls have size[0] = 30, centered at Z=-15, spanning Z=0 to Z=-30.",
+      "Step 5: Verify the outer wall coverage (Z=+5 to Z=-45) encompasses the expected camera travel range for slow_push_forward.",
+      "Step 6: No lateral edge reveals should occur during forward camera motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Cavern feels distinctly different from tunnel in proportions",
+    "steps": [
+      "Step 1: Import both `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Compare width: cavern walls at X=+-5 vs tunnel at X=+-4 (cavern is 25% wider).",
+      "Step 3: Compare wall angles: cavern uses pi/2.3 vs tunnel uses pi/2 (cavern walls angle inward).",
+      "Step 4: Compare fog: cavern '#0a0a0f' near=5 far=35 vs tunnel '#000000' near=15 far=50 (cavern is darker, closer fog).",
+      "Step 5: Verify cavern has extra slots (inner walls, light_crack, subject) not present in tunnel.",
+      "Step 6: Verify cavern ceiling is required while tunnel ceiling is optional.",
+      "Step 7: At least 4 of these 6 differences must hold to ensure the geometries feel distinct."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Light crack creates a convincing overhead illumination area",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify light_crack position Y (3.5) is above ceiling Y (3), so it appears to be light coming through the ceiling.",
+      "Step 3: Verify light_crack uses CEILING rotation so it faces downward into the cavern.",
+      "Step 4: Verify light_crack is transparent to allow alpha blending for soft light edges.",
+      "Step 5: Verify light_crack is fogImmune so the light remains visible even in thick atmospheric fog.",
+      "Step 6: The combination of position, transparency, and fog immunity creates a convincing light shaft."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "style",
+    "description": "Subject is positioned within the light crack's illumination zone",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify light_crack X position (0) matches subject X position (0) -- both centered.",
+      "Step 3: Verify light_crack Z position (-8) matches subject Z position (-8) -- both at same depth.",
+      "Step 4: The subject is directly below the light crack, creating a dramatic discovery reveal effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "style",
+    "description": "Inner wall texture layering creates visual irregularity",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: The inner walls at X=+-3.5 overlap spatially with outer walls at X=+-5.",
+      "Step 3: Inner walls have different angles (pi/2.8) than outer walls (pi/2.3).",
+      "Step 4: Inner walls are at Z=-15 while outer walls are at Z=-20, creating depth parallax between the two layers.",
+      "Step 5: This layering means the camera sees portions of both wall textures at different angles, creating the impression of irregular rock surfaces rather than flat panels."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Cavern geometry imports use PLANE_ROTATIONS from spatial/constants for standard rotations",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/cavern.ts`.",
+      "Step 2: Verify the file imports `PLANE_ROTATIONS` from `../../spatial/constants.js`.",
+      "Step 3: Verify ceiling rotation uses `PLANE_ROTATIONS.CEILING`.",
+      "Step 4: Verify floor rotation uses `PLANE_ROTATIONS.FLOOR`.",
+      "Step 5: Verify end_wall rotation uses `PLANE_ROTATIONS.FACING_CAMERA`.",
+      "Step 6: Custom wall rotations (pi/2.3, pi/2.8) should NOT use PLANE_ROTATIONS constants since they are non-standard angles."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Cavern geometry imports registerGeometry from registry module",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/cavern.ts`.",
+      "Step 2: Verify the file imports `registerGeometry` from `./registry.js`.",
+      "Step 3: Verify the file calls `registerGeometry(cavernGeometry)` at module level.",
+      "Step 4: Verify the file imports `SceneGeometry` type from `./types.js`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "No sky slot exists -- this is an underground geometry",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify `slots.sky` is `undefined`.",
+      "Step 3: The cavern is underground -- there should be no sky visibility. The light_crack provides the only glimpse of 'above'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "No slot has fogImmune=true except light_crack",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Iterate over all slots.",
+      "Step 3: Verify that only `light_crack` has `fogImmune: true`.",
+      "Step 4: All other slots should have `fogImmune` as `false` or undefined (defaulting to false).",
+      "Step 5: This ensures fog properly affects all cave surfaces, creating atmospheric depth."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "comprehensive",
+    "description": "End-to-end: geometry definition passes validation, registers, and all spatial relationships are correct",
+    "steps": [
+      "Step 1: Call `_resetRegistry()` to start clean.",
+      "Step 2: Import `src/scenes/geometries/cavern.ts` to trigger registration.",
+      "Step 3: Call `validateGeometryDefinition(cavernGeometry)` and verify zero errors.",
+      "Step 4: Call `getGeometry('cavern')` and verify it returns the geometry.",
+      "Step 5: Verify all 5 required slots exist: ceiling, floor, left_wall, right_wall, end_wall.",
+      "Step 6: Verify all 4 optional slots exist: left_wall_inner, right_wall_inner, light_crack, subject.",
+      "Step 7: Verify wall angles are non-rectangular (pi/2.3 != pi/2).",
+      "Step 8: Verify inner walls have different angles than outer walls.",
+      "Step 9: Verify fog is configured with near-black color.",
+      "Step 10: Verify default_camera is in compatible_cameras list.",
+      "Step 11: Verify debug_observer is in compatible_cameras list.",
+      "Step 12: Verify cavernSlotGuidance has entries for all 9 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "comprehensive",
+    "description": "End-to-end: cavern vs tunnel differentiation across all dimensions",
+    "steps": [
+      "Step 1: Import both `cavernGeometry` and `tunnelGeometry`.",
+      "Step 2: Verify names are different ('cavern' vs 'tunnel').",
+      "Step 3: Verify cavern has more slots (9) than tunnel (5).",
+      "Step 4: Verify cavern has inner wall slots that tunnel lacks.",
+      "Step 5: Verify cavern wall angles differ from tunnel (pi/2.3 vs pi/2).",
+      "Step 6: Verify cavern is wider (walls at X=+-5 vs X=+-4).",
+      "Step 7: Verify cavern fog is different color and range from tunnel fog.",
+      "Step 8: Verify cavern ceiling is required while tunnel ceiling is optional.",
+      "Step 9: Verify cavern has a light_crack slot that tunnel does not have.",
+      "Step 10: Verify cavern has a subject slot that tunnel does not have.",
+      "Step 11: All 9 differences confirm the cavern is a distinct geometry, not a tunnel variant."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "comprehensive",
+    "description": "Full spatial consistency check across all cavern slots",
+    "steps": [
+      "Step 1: Import `cavernGeometry`.",
+      "Step 2: Verify all floor/ceiling slots have horizontal rotations (X-axis rotation of +-PI/2).",
+      "Step 3: Verify all wall slots have vertical rotations (Y-axis rotation only).",
+      "Step 4: Verify end_wall and subject face the camera (rotation [0,0,0]).",
+      "Step 5: Verify left-side slots have negative X positions and right-side slots have positive X positions.",
+      "Step 6: Verify ceiling slots have positive Y and floor slots have negative Y.",
+      "Step 7: Verify all Z positions are negative (into the scene, away from default camera at Z=5).",
+      "Step 8: Verify no two required slots share the exact same position (prevent overlap/z-fighting).",
+      "Step 9: Verify the spatial envelope (min/max XYZ across all slots) forms a reasonable cave-shaped volume."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "comprehensive",
+    "description": "Camera compatibility validation for all listed cameras",
+    "steps": [
+      "Step 1: Import `cavernGeometry` and `isCameraCompatible`.",
+      "Step 2: Test each camera in the spec's compatible list: slow_push_forward, gentle_float, static, fpv_cinematic, fpv_gentle.",
+      "Step 3: Verify `isCameraCompatible` returns true for each.",
+      "Step 4: Also verify debug_observer returns true.",
+      "Step 5: Test at least 3 cameras NOT in the list (e.g., flyover_glide, tunnel_push_forward, lateral_track_left).",
+      "Step 6: Verify those return false.",
+      "Step 7: Verify the default_camera ('slow_push_forward') is the first entry in compatible_cameras or at least present.",
+      "Step 8: Verify all camera names in compatible_cameras match the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  }
+]

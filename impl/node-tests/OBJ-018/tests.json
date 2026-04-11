@@ -1,0 +1,1131 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at correct path: src/scenes/geometries/stage.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/stage.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript module (not empty, contains export statements)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports stageGeometry as a named export",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from `src/scenes/geometries/stage.ts`.",
+      "Step 2: Verify `stageGeometry` is defined and is an object (not undefined, not null).",
+      "Step 3: Verify `stageGeometry` conforms to the `SceneGeometry` interface from `src/scenes/geometries/types.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Barrel export in index.ts re-exports from ./stage",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it contains a re-export from `'./stage'` or `'./stage.js'` (e.g., `export { stageGeometry } from './stage.js'` or `export * from './stage.js'`).",
+      "Step 3: Import `{ stageGeometry }` from `src/scenes/geometries/index.ts` and verify it is defined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Zero runtime dependencies beyond OBJ-005 types/registry and OBJ-003 constants (AC-26)",
+    "steps": [
+      "Step 1: Read the contents of `src/scenes/geometries/stage.ts`.",
+      "Step 2: Verify all import statements only reference modules from `../../spatial` (OBJ-003), local geometry files (`./types`, `./registry`, etc.), or standard JavaScript. No imports from `three`, `puppeteer`, `zod`, or any npm package.",
+      "Step 3: Verify the file does not import from `../../spatial/depth-model` directly (it may reference OBJ-007 concepts via OBJ-003's barrel export or OBJ-005 types, but should not construct DepthSlot objects)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "stageGeometry.name is 'stage' (AC-01)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.name === 'stage'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "stageGeometry.slots contains exactly 6 keys (AC-02)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Get `Object.keys(stageGeometry.slots)`.",
+      "Step 3: Assert the length is exactly 6.",
+      "Step 4: Assert the keys are exactly: `sky`, `backdrop`, `floor`, `midground`, `subject`, `near_fg` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Required slots are exactly backdrop, floor, subject (AC-03)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.backdrop.required === true`.",
+      "Step 3: Assert `stageGeometry.slots.floor.required === true`.",
+      "Step 4: Assert `stageGeometry.slots.subject.required === true`.",
+      "Step 5: Assert `stageGeometry.slots.sky.required === false`.",
+      "Step 6: Assert `stageGeometry.slots.midground.required === false`.",
+      "Step 7: Assert `stageGeometry.slots.near_fg.required === false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "stageGeometry.default_camera is 'slow_push_forward' (AC-04)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.default_camera === 'slow_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "default_camera appears in compatible_cameras (AC-05)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.includes(stageGeometry.default_camera)` is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "compatible_cameras includes 'static' and 'gentle_float' (AC-06)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.includes('static')` is true.",
+      "Step 3: Assert `stageGeometry.compatible_cameras.includes('gentle_float')` is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "compatible_cameras does NOT include 'tunnel_push_forward' or 'flyover_glide' (AC-07)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.includes('tunnel_push_forward')` is false.",
+      "Step 3: Assert `stageGeometry.compatible_cameras.includes('flyover_glide')` is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "compatible_cameras contains all 8 expected presets per spec D5",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Define expected list: `['static', 'slow_push_forward', 'slow_pull_back', 'lateral_track_left', 'lateral_track_right', 'gentle_float', 'dramatic_push', 'crane_up']`.",
+      "Step 3: Assert `stageGeometry.compatible_cameras` contains all 8 entries.",
+      "Step 4: Assert `stageGeometry.compatible_cameras` has length 8 (no extras)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Fog config matches spec exactly (AC-08)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.fog` is defined (not undefined).",
+      "Step 3: Assert `stageGeometry.fog.color === '#000000'`.",
+      "Step 4: Assert `stageGeometry.fog.near === 20`.",
+      "Step 5: Assert `stageGeometry.fog.far === 60`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Description is non-empty and describes subject-in-front-of-background (AC-09)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `typeof stageGeometry.description === 'string'`.",
+      "Step 3: Assert `stageGeometry.description.length > 0`.",
+      "Step 4: Assert the description contains references to 'subject' or 'background' or 'backdrop' (case-insensitive), confirming it describes a subject-in-front-of-background setup."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "preferred_aspect is 'both' (AC-10)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.preferred_aspect === 'both'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Floor slot uses PLANE_ROTATIONS.FLOOR rotation exactly (AC-11)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ PLANE_ROTATIONS }` from `src/spatial/constants.ts`.",
+      "Step 3: Assert `stageGeometry.slots.floor.rotation[0] === PLANE_ROTATIONS.FLOOR[0]` (which is `-Math.PI / 2`).",
+      "Step 4: Assert `stageGeometry.slots.floor.rotation[1] === PLANE_ROTATIONS.FLOOR[1]` (which is `0`).",
+      "Step 5: Assert `stageGeometry.slots.floor.rotation[2] === PLANE_ROTATIONS.FLOOR[2]` (which is `0`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "All non-floor slots use FACING_CAMERA rotation [0,0,0] (AC-12)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each of `sky`, `backdrop`, `midground`, `subject`, `near_fg`:",
+      "Step 3: Assert `slot.rotation[0] === 0`, `slot.rotation[1] === 0`, `slot.rotation[2] === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Transparent flags: subject and near_fg true, all others false (AC-13)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.subject.transparent === true`.",
+      "Step 3: Assert `stageGeometry.slots.near_fg.transparent === true`.",
+      "Step 4: Assert `stageGeometry.slots.sky.transparent === false`.",
+      "Step 5: Assert `stageGeometry.slots.backdrop.transparent === false`.",
+      "Step 6: Assert `stageGeometry.slots.floor.transparent === false`.",
+      "Step 7: Assert `stageGeometry.slots.midground.transparent === false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "FogImmune flags: sky and near_fg true, all others false (AC-14)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.fogImmune === true`.",
+      "Step 3: Assert `stageGeometry.slots.near_fg.fogImmune === true`.",
+      "Step 4: Assert `stageGeometry.slots.backdrop.fogImmune === false`.",
+      "Step 5: Assert `stageGeometry.slots.floor.fogImmune === false`.",
+      "Step 6: Assert `stageGeometry.slots.midground.fogImmune === false`.",
+      "Step 7: Assert `stageGeometry.slots.subject.fogImmune === false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "renderOrder values are strictly increasing sky(-1) < backdrop(0) < floor(1) < midground(2) < subject(3) < near_fg(4) (AC-15)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.renderOrder === -1`.",
+      "Step 3: Assert `stageGeometry.slots.backdrop.renderOrder === 0`.",
+      "Step 4: Assert `stageGeometry.slots.floor.renderOrder === 1`.",
+      "Step 5: Assert `stageGeometry.slots.midground.renderOrder === 2`.",
+      "Step 6: Assert `stageGeometry.slots.subject.renderOrder === 3`.",
+      "Step 7: Assert `stageGeometry.slots.near_fg.renderOrder === 4`.",
+      "Step 8: Collect all renderOrder values into an array sorted by the expected depth order [sky, backdrop, floor, midground, subject, near_fg] and verify each value is strictly less than the next."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "renderOrder values have no duplicates (AC-15 supplement)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Collect all renderOrder values: `Object.values(stageGeometry.slots).map(s => s.renderOrder)`.",
+      "Step 3: Assert the set size equals the array length (no duplicates)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings (AC-18)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `typeof slot.description === 'string'`.",
+      "Step 4: Assert `slot.description.length > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "All slot size components are positive (AC-19)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `slot.size[0] > 0` (width is positive).",
+      "Step 4: Assert `slot.size[1] > 0` (height is positive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "All PlaneSlot optional fields explicitly set on every slot (AC-27)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `slot.renderOrder !== undefined` (explicitly set, not relying on defaults).",
+      "Step 4: Assert `slot.transparent !== undefined` (explicitly set).",
+      "Step 5: Assert `slot.fogImmune !== undefined` (explicitly set).",
+      "Step 6: Verify that the values are actual booleans/numbers (not null or other types): `typeof slot.renderOrder === 'number'`, `typeof slot.transparent === 'boolean'`, `typeof slot.fogImmune === 'boolean'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Slot positions match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.position` deep-equals `[0, 5, -50]`.",
+      "Step 3: Assert `stageGeometry.slots.backdrop.position` deep-equals `[0, 0, -30]`.",
+      "Step 4: Assert `stageGeometry.slots.floor.position` deep-equals `[0, -3, -10]`.",
+      "Step 5: Assert `stageGeometry.slots.midground.position` deep-equals `[0, -1, -15]`.",
+      "Step 6: Assert `stageGeometry.slots.subject.position` deep-equals `[0, -0.5, -5]`.",
+      "Step 7: Assert `stageGeometry.slots.near_fg.position` deep-equals `[0, 0, -1]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Slot sizes match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.size` deep-equals `[120, 70]`.",
+      "Step 3: Assert `stageGeometry.slots.backdrop.size` deep-equals `[75, 45]`.",
+      "Step 4: Assert `stageGeometry.slots.floor.size` deep-equals `[20, 40]`.",
+      "Step 5: Assert `stageGeometry.slots.midground.size` deep-equals `[40, 25]`.",
+      "Step 6: Assert `stageGeometry.slots.subject.size` deep-equals `[12, 12]`.",
+      "Step 7: Assert `stageGeometry.slots.near_fg.size` deep-equals `[25, 16]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Z-positions decrease with depth: near_fg > subject > floor > midground > backdrop > sky (AC-23)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Extract Z-positions: near_fg.position[2] = -1, subject.position[2] = -5, floor.position[2] = -10, midground.position[2] = -15, backdrop.position[2] = -30, sky.position[2] = -50.",
+      "Step 3: Assert -1 > -5 > -10 > -15 > -30 > -50 (each Z is strictly greater than the next)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Coverage slot sky: size >= frustum visible area at distance 55 (AC-20)",
+    "steps": [
+      "Step 1: Camera at [0,0,5], sky at Z=-50, distance = 55 units. FOV = 50 degrees.",
+      "Step 2: Compute visible height: 2 * 55 * tan(25 * PI/180) = 2 * 55 * 0.4663 = 51.30.",
+      "Step 3: Compute visible width: 51.30 * (16/9) = 91.20.",
+      "Step 4: Assert sky size [120, 70]: width 120 >= 91.20 (pass), height 70 >= 51.30 (pass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Coverage slot backdrop: size >= frustum visible area at distance 35 (AC-20)",
+    "steps": [
+      "Step 1: Camera at [0,0,5], backdrop at Z=-30, distance = 35 units. FOV = 50 degrees.",
+      "Step 2: Compute visible height: 2 * 35 * tan(25 * PI/180) = 2 * 35 * 0.4663 = 32.64.",
+      "Step 3: Compute visible width: 32.64 * (16/9) = 58.03.",
+      "Step 4: Assert backdrop size [75, 45]: width 75 >= 58.03 (pass), height 45 >= 32.64 (pass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Coverage slot midground: size >= frustum visible area at distance 20 (AC-20)",
+    "steps": [
+      "Step 1: Camera at [0,0,5], midground at Z=-15, distance = 20 units. FOV = 50 degrees.",
+      "Step 2: Compute visible height: 2 * 20 * tan(25 * PI/180) = 2 * 20 * 0.4663 = 18.65.",
+      "Step 3: Compute visible width: 18.65 * (16/9) = 33.16.",
+      "Step 4: Assert midground size [40, 25]: width 40 >= 33.16 (pass), height 25 >= 18.65 (pass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Coverage slot near_fg: size >= frustum visible area at distance 6 (AC-20)",
+    "steps": [
+      "Step 1: Camera at [0,0,5], near_fg at Z=-1, distance = 6 units. FOV = 50 degrees.",
+      "Step 2: Compute visible height: 2 * 6 * tan(25 * PI/180) = 2 * 6 * 0.4663 = 5.60.",
+      "Step 3: Compute visible width: 5.60 * (16/9) = 9.95.",
+      "Step 4: Assert near_fg size [25, 16]: width 25 >= 9.95 (pass), height 16 >= 5.60 (pass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Subject slot height >= frustum visible height at distance 10 (AC-21)",
+    "steps": [
+      "Step 1: Camera at [0,0,5], subject at Z=-5, distance = 10 units. FOV = 50 degrees.",
+      "Step 2: Compute visible height: 2 * 10 * tan(25 * PI/180) = 2 * 10 * 0.4663 = 9.33.",
+      "Step 3: Assert subject size[1] (height = 12) >= 9.33.",
+      "Step 4: Note: subject width (12) is intentionally less than frustum visible width (~16.6) per D10 — subject is a focal element, not a coverage plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Floor slot is exempt from direct frustum-dimension comparison (AC-22)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Verify floor slot exists with rotation [-Math.PI/2, 0, 0] (confirming it is a rotated plane).",
+      "Step 3: Document that floor edge-reveal safety is deferred to OBJ-040 per the spec. This test just verifies the floor is rotated (not facing camera) to confirm the exemption applies."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Geometry passes validateGeometryDefinition with zero errors (AC-16)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ validateGeometryDefinition }` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Call `validateGeometryDefinition(stageGeometry)`.",
+      "Step 4: Assert the result is an empty array (zero validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "registerGeometry(stageGeometry) succeeds without throwing (AC-17)",
+    "steps": [
+      "Step 1: Import `{ registerGeometry, _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Call `_resetRegistry()` to ensure clean state.",
+      "Step 3: Import `{ stageGeometry }` from the stage module.",
+      "Step 4: Call `registerGeometry(stageGeometry)` and assert it does NOT throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "After registration, getGeometry('stage') returns the stageGeometry (AC-24 supplement)",
+    "steps": [
+      "Step 1: Import `{ registerGeometry, getGeometry, _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Call `_resetRegistry()` to ensure clean state.",
+      "Step 3: Import `{ stageGeometry }` from the stage module.",
+      "Step 4: Call `registerGeometry(stageGeometry)`.",
+      "Step 5: Call `getGeometry('stage')` and assert the result is defined.",
+      "Step 6: Assert the returned geometry's `name` is `'stage'` and its `slots` contain the same 6 keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Module self-registers via registerGeometry as a side effect of import (AC-24)",
+    "steps": [
+      "Step 1: Import `{ _resetRegistry, getGeometry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Call `_resetRegistry()` to ensure clean state.",
+      "Step 3: Dynamically import `src/scenes/geometries/stage.ts` (which should call registerGeometry as a module-level side effect).",
+      "Step 4: Call `getGeometry('stage')` and assert the result is defined.",
+      "Step 5: Assert the returned geometry has `name === 'stage'`.",
+      "Step 6: Note: Due to Node.js module caching, the dynamic import may need `jest.isolateModules()` or similar test isolation to properly test the side effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns exactly the 3 required slots",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ getRequiredSlotNames }` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(stageGeometry)`.",
+      "Step 4: Assert the result contains exactly 3 entries.",
+      "Step 5: Assert the result contains `'backdrop'`, `'floor'`, and `'subject'` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns exactly the 3 optional slots",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ getOptionalSlotNames }` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getOptionalSlotNames(stageGeometry)`.",
+      "Step 4: Assert the result contains exactly 3 entries.",
+      "Step 5: Assert the result contains `'sky'`, `'midground'`, and `'near_fg'` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "getAllSlotNames returns all 6 slot names",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ getAllSlotNames }` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getAllSlotNames(stageGeometry)`.",
+      "Step 4: Assert the result contains exactly 6 entries: `sky`, `backdrop`, `floor`, `midground`, `subject`, `near_fg`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for all listed cameras and false for excluded ones",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ isCameraCompatible }` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Assert `isCameraCompatible(stageGeometry, 'static')` is `true`.",
+      "Step 4: Assert `isCameraCompatible(stageGeometry, 'slow_push_forward')` is `true`.",
+      "Step 5: Assert `isCameraCompatible(stageGeometry, 'gentle_float')` is `true`.",
+      "Step 6: Assert `isCameraCompatible(stageGeometry, 'tunnel_push_forward')` is `false`.",
+      "Step 7: Assert `isCameraCompatible(stageGeometry, 'flyover_glide')` is `false`.",
+      "Step 8: Assert `isCameraCompatible(stageGeometry, 'nonexistent_camera')` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "All slot names match SLOT_NAME_PATTERN /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ SLOT_NAME_PATTERN }` from `src/spatial/depth-model.ts`.",
+      "Step 3: For each key in `Object.keys(stageGeometry.slots)`, assert it matches `SLOT_NAME_PATTERN`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "All camera names match /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each entry in `stageGeometry.compatible_cameras`, assert it matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Fog near >= 0 and far > near",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.fog` is defined.",
+      "Step 3: Assert `stageGeometry.fog.near >= 0`.",
+      "Step 4: Assert `stageGeometry.fog.far > stageGeometry.fog.near`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Fog color is valid hex format #RRGGBB",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.fog.color` matches `/^#[0-9a-fA-F]{6}$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Sky slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert sky position is [0, 5, -50].",
+      "Step 3: Assert sky rotation is [0, 0, 0].",
+      "Step 4: Assert sky size is [120, 70].",
+      "Step 5: Assert sky required is false.",
+      "Step 6: Assert sky renderOrder is -1.",
+      "Step 7: Assert sky transparent is false.",
+      "Step 8: Assert sky fogImmune is true.",
+      "Step 9: Assert sky description is non-empty and mentions 'sky' or 'gradient' or 'backdrop' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Backdrop slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert backdrop position is [0, 0, -30].",
+      "Step 3: Assert backdrop rotation is [0, 0, 0].",
+      "Step 4: Assert backdrop size is [75, 45].",
+      "Step 5: Assert backdrop required is true.",
+      "Step 6: Assert backdrop renderOrder is 0.",
+      "Step 7: Assert backdrop transparent is false.",
+      "Step 8: Assert backdrop fogImmune is false.",
+      "Step 9: Assert backdrop description is non-empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Floor slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert floor position is [0, -3, -10].",
+      "Step 3: Assert floor rotation is [-Math.PI/2, 0, 0].",
+      "Step 4: Assert floor size is [20, 40].",
+      "Step 5: Assert floor required is true.",
+      "Step 6: Assert floor renderOrder is 1.",
+      "Step 7: Assert floor transparent is false.",
+      "Step 8: Assert floor fogImmune is false.",
+      "Step 9: Assert floor description is non-empty and mentions 'floor' or 'ground' or 'perspective' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Midground slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert midground position is [0, -1, -15].",
+      "Step 3: Assert midground rotation is [0, 0, 0].",
+      "Step 4: Assert midground size is [40, 25].",
+      "Step 5: Assert midground required is false.",
+      "Step 6: Assert midground renderOrder is 2.",
+      "Step 7: Assert midground transparent is false.",
+      "Step 8: Assert midground fogImmune is false.",
+      "Step 9: Assert midground description is non-empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Subject slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert subject position is [0, -0.5, -5].",
+      "Step 3: Assert subject rotation is [0, 0, 0].",
+      "Step 4: Assert subject size is [12, 12].",
+      "Step 5: Assert subject required is true.",
+      "Step 6: Assert subject renderOrder is 3.",
+      "Step 7: Assert subject transparent is true.",
+      "Step 8: Assert subject fogImmune is false.",
+      "Step 9: Assert subject description is non-empty and mentions 'subject' or 'focal' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Near_fg slot: all field values match spec exactly",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert near_fg position is [0, 0, -1].",
+      "Step 3: Assert near_fg rotation is [0, 0, 0].",
+      "Step 4: Assert near_fg size is [25, 16].",
+      "Step 5: Assert near_fg required is false.",
+      "Step 6: Assert near_fg renderOrder is 4.",
+      "Step 7: Assert near_fg transparent is true.",
+      "Step 8: Assert near_fg fogImmune is true.",
+      "Step 9: Assert near_fg description is non-empty and mentions 'foreground' or 'framing' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Geometry constructs PlaneSlot objects (OBJ-005 type), not DepthSlot objects (OBJ-007 type)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`, verify it does NOT have a `promptGuidance` property (DepthSlot-specific field).",
+      "Step 3: For each slot, verify it does NOT have an `expectsAlpha` property (DepthSlot-specific field).",
+      "Step 4: For each slot, verify it does NOT have a `name` property (DepthSlot-specific field — PlaneSlot does not carry its own name, the Record key serves as the name).",
+      "Step 5: For each slot, verify it DOES have `position`, `rotation`, `size`, `required`, `description` fields (PlaneSlot fields)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Double registration throws 'already registered' error",
+    "steps": [
+      "Step 1: Import `{ registerGeometry, _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Import `{ stageGeometry }` from the stage module.",
+      "Step 3: Call `_resetRegistry()` to ensure clean state.",
+      "Step 4: Call `registerGeometry(stageGeometry)` — should succeed.",
+      "Step 5: Call `registerGeometry(stageGeometry)` again.",
+      "Step 6: Assert the second call throws an Error with a message containing `'stage'` and `'already registered'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Registration after registry is locked throws 'registry is locked' error",
+    "steps": [
+      "Step 1: Import `{ registerGeometry, getGeometryRegistry, _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Call `_resetRegistry()` to ensure clean state.",
+      "Step 3: Call `getGeometryRegistry()` to lock the registry.",
+      "Step 4: Import `{ stageGeometry }` from the stage module.",
+      "Step 5: Call `registerGeometry(stageGeometry)`.",
+      "Step 6: Assert it throws an Error with a message containing `'stage'` and `'locked'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Comprehensive end-to-end: import barrel, get geometry, validate, check all ACs",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/index.ts`: `stageGeometry`, `getGeometry`, `getGeometryNames`, `registerGeometry`, `_resetRegistry`, `validateGeometryDefinition`, `getRequiredSlotNames`, `getOptionalSlotNames`, `getAllSlotNames`, `isCameraCompatible`.",
+      "Step 2: Call `_resetRegistry()` then `registerGeometry(stageGeometry)`.",
+      "Step 3: Assert `validateGeometryDefinition(stageGeometry)` returns empty array.",
+      "Step 4: Assert `getGeometry('stage')` returns the geometry with name 'stage'.",
+      "Step 5: Assert `getGeometryNames()` includes 'stage'.",
+      "Step 6: Assert `getRequiredSlotNames(stageGeometry)` returns 3 names: backdrop, floor, subject.",
+      "Step 7: Assert `getOptionalSlotNames(stageGeometry)` returns 3 names: sky, midground, near_fg.",
+      "Step 8: Assert `getAllSlotNames(stageGeometry)` returns 6 names.",
+      "Step 9: Assert `isCameraCompatible(stageGeometry, 'slow_push_forward')` is true.",
+      "Step 10: Assert `isCameraCompatible(stageGeometry, 'tunnel_push_forward')` is false.",
+      "Step 11: Assert fog is defined with color '#000000', near 20, far 60.",
+      "Step 12: Assert preferred_aspect is 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "stageGeometry slots are assignable to PlaneTransform (structural subtyping)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import type `{ PlaneTransform }` from `src/spatial/types.ts`.",
+      "Step 3: For each slot in `Object.values(stageGeometry.slots)`, verify it has `position` (Vec3), `rotation` (EulerRotation), and `size` (Size2D) fields — confirming structural compatibility with `PlaneTransform`.",
+      "Step 4: Verify that `slot.position` is a 3-element readonly array of numbers.",
+      "Step 5: Verify that `slot.rotation` is a 3-element readonly array of numbers.",
+      "Step 6: Verify that `slot.size` is a 2-element readonly array of numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "validatePlaneSlots succeeds with all 3 required stage slots provided",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ validatePlaneSlots }` from `src/spatial/depth-model.ts`.",
+      "Step 3: Construct a planes object with the 3 required slot keys: `{ backdrop: undefined, floor: undefined, subject: undefined }`.",
+      "Step 4: Build a SlotSet-compatible representation from stageGeometry.slots (converting PlaneSlot to match what validatePlaneSlots expects as DepthSlot-like records).",
+      "Step 5: Call `validatePlaneSlots(planes, slotSet, 'stage')`.",
+      "Step 6: Assert `result.valid === true`.",
+      "Step 7: Assert `result.errors` is empty.",
+      "Step 8: Assert `result.warnings` contains warnings for the 3 missing optional slots (sky, midground, near_fg)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Manifest provides only required slots — valid scene",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Verify that the 3 required slots (`backdrop`, `floor`, `subject`) form a valid minimal scene.",
+      "Step 3: The remaining 3 slots (`sky`, `midground`, `near_fg`) have `required: false`.",
+      "Step 4: Confirm this matches the edge case table: 'Manifest provides only the 3 required slots — Valid scene.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Manifest provides all 6 slots — valid scene",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Verify all 6 slot keys are valid slot names by checking each exists in stageGeometry.slots.",
+      "Step 3: Confirm that providing all 6 slots (all required + all optional) is a valid configuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Unknown slot key 'ceiling' is not a valid stage slot",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `'ceiling' in stageGeometry.slots` is `false`.",
+      "Step 3: Assert `stageGeometry.slots['ceiling']` is `undefined`.",
+      "Step 4: This confirms the edge case: 'Manifest provides an unknown slot key (e.g., ceiling) — Rejected by manifest validation.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Slot 'back_wall' is not a valid stage slot (stage uses 'backdrop')",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `'back_wall' in stageGeometry.slots` is `false`.",
+      "Step 3: Assert `'backdrop' in stageGeometry.slots` is `true`.",
+      "Step 4: This confirms D3: stage uses 'backdrop' not the seed taxonomy's 'back_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Subject Y position is -0.5 (slightly below center per D4)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.subject.position[1] === -0.5`.",
+      "Step 3: Verify this is below center (Y=0), confirming the lower-third composition rule from D4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Sky Y position is 5 (raised above center per spec)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.position[1] === 5`.",
+      "Step 3: This confirms the sky is raised to fill the upper portion of the frame behind the backdrop."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Floor Y position is -3 (below frame center per D2)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.floor.position[1] === -3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Midground Y position is -1 (slightly below center to sit on floor visually)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.midground.position[1] === -1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "All slot X positions are 0 (centered horizontally)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `slot.position[0] === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "After deep-freeze via registry read, slot values are immutable",
+    "steps": [
+      "Step 1: Import `{ registerGeometry, getGeometry, _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Import `{ stageGeometry }` from the stage module.",
+      "Step 3: Call `_resetRegistry()` then `registerGeometry(stageGeometry)`.",
+      "Step 4: Call `const geo = getGeometry('stage')` to trigger freeze.",
+      "Step 5: Attempt to assign `geo.slots.floor.description = 'hacked'` and verify it throws TypeError.",
+      "Step 6: Attempt to assign `geo.name = 'changed'` and verify it throws TypeError.",
+      "Step 7: Attempt to modify `geo.slots.floor.position[0] = 99` and verify it throws TypeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Fog near=20 leaves subject (distance ~10 from camera) unaffected",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Camera at Z=5, subject at Z=-5 => distance = 10.",
+      "Step 3: Assert fog.near (20) > subject distance (10), confirming subject is fully clear of fog.",
+      "Step 4: Camera at Z=5, floor nearest point approximately at Z=0 (after rotation, nearest edge) => distance ~5. Assert fog.near (20) > 5, confirming near floor is clear."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Fog settings create progressive fade on backdrop and sky",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Camera at Z=5, backdrop at Z=-30 => distance = 35. Fog near=20, far=60.",
+      "Step 3: Assert 35 > fog.near (20), confirming backdrop starts to fade.",
+      "Step 4: Assert 35 < fog.far (60), confirming backdrop is not fully fogged.",
+      "Step 5: Sky at Z=-50, distance=55. Assert 55 < fog.far (60), confirming sky is mostly but not fully fogged.",
+      "Step 6: Sky is fogImmune=true, so the fog calculation doesn't apply to it in practice."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Floor depth extent (size[1]=40 after rotation) covers camera push range",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Floor at position [0, -3, -10] with size [20, 40] and FLOOR rotation.",
+      "Step 3: After rotation, the floor extends along the Z-axis. The center is at Z=-10, with 40/2=20 units in each direction, so roughly Z=10 to Z=-30.",
+      "Step 4: Camera starts at Z=5. A forward push to Z=-20 means the camera is still within the floor's Z extent (Z=-20 > Z=-30).",
+      "Step 5: Assert floor size[1] (40) provides sufficient depth coverage for a 25-unit camera push from Z=5 to Z=-20."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Subject size is intentionally smaller than full frustum width (D10)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Subject at Z=-5, camera at Z=5, distance=10. FOV=50 degrees.",
+      "Step 3: Compute visible width at distance 10: 2 * 10 * tan(25 deg) * (16/9) = 9.33 * 1.778 = 16.58.",
+      "Step 4: Assert subject size[0] (12) < visible width (~16.58), confirming subject is a focal element, not a coverage plane.",
+      "Step 5: Assert subject size[1] (12) >= visible height (~9.33), confirming subject can fill the frame vertically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Near_fg has sufficient clearance from camera near plane",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ DEFAULT_CAMERA }` from `src/spatial/constants.ts`.",
+      "Step 3: Camera at Z=5, near_fg at Z=-1. Distance = 6 units.",
+      "Step 4: Assert distance (6) > DEFAULT_CAMERA.near (0.1), confirming near_fg won't be clipped by the near plane at the camera's starting position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "compatible_cameras list is non-empty",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.length > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "At least one slot is required",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `Object.values(stageGeometry.slots).some(s => s.required === true)` is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Imports PLANE_ROTATIONS.FLOOR from OBJ-003 constants",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/stage.ts`.",
+      "Step 2: Verify the file imports `PLANE_ROTATIONS` from the spatial module (e.g., `import { PLANE_ROTATIONS } from '../../spatial/constants.js'` or via barrel export `'../../spatial'`).",
+      "Step 3: Verify the floor slot rotation uses `PLANE_ROTATIONS.FLOOR` or an equivalent value `[-Math.PI/2, 0, 0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Geometry description string matches spec content",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.description` contains the word 'subject' (case-insensitive).",
+      "Step 3: Assert `stageGeometry.description` contains the word 'background' or 'backdrop' (case-insensitive).",
+      "Step 4: Assert `stageGeometry.description` contains the word 'perspective' or 'foreshortening' or 'versatile' (case-insensitive).",
+      "Step 5: Assert `stageGeometry.description.length >= 50` (substantive description, not a stub)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Sky renderOrder is negative (-1), which is valid in Three.js",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.slots.sky.renderOrder === -1`.",
+      "Step 3: Verify this passes `validateGeometryDefinition` (negative renderOrder is valid per OBJ-005 spec: 'Not range-validated')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Comprehensive frustum validation for all coverage slots with formula verification",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ DEFAULT_CAMERA }` from `src/spatial/constants.ts`.",
+      "Step 3: Define frustum formula: visibleHeight = 2 * distance * Math.tan((DEFAULT_CAMERA.fov / 2) * Math.PI / 180); visibleWidth = visibleHeight * (16/9).",
+      "Step 4: For sky (distance=55): compute visible area and assert size[0] >= visibleWidth AND size[1] >= visibleHeight.",
+      "Step 5: For backdrop (distance=35): compute visible area and assert size[0] >= visibleWidth AND size[1] >= visibleHeight.",
+      "Step 6: For midground (distance=20): compute visible area and assert size[0] >= visibleWidth AND size[1] >= visibleHeight.",
+      "Step 7: For near_fg (distance=6): compute visible area and assert size[0] >= visibleWidth AND size[1] >= visibleHeight.",
+      "Step 8: For subject (distance=10): assert size[1] >= visibleHeight (focal plane, height must fill). Width may be less.",
+      "Step 9: Skip floor (rotated plane, exempt from frustum comparison per AC-22)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Stage geometry is compatible with OBJ-005's SceneGeometry type shape",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `typeof stageGeometry.name === 'string'`.",
+      "Step 3: Assert `typeof stageGeometry.slots === 'object' && stageGeometry.slots !== null`.",
+      "Step 4: Assert `Array.isArray(stageGeometry.compatible_cameras)`.",
+      "Step 5: Assert `typeof stageGeometry.default_camera === 'string'`.",
+      "Step 6: Assert `typeof stageGeometry.description === 'string'`.",
+      "Step 7: Assert `stageGeometry.fog === undefined || (typeof stageGeometry.fog === 'object')`.",
+      "Step 8: Assert `stageGeometry.preferred_aspect === undefined || ['landscape', 'portrait', 'both'].includes(stageGeometry.preferred_aspect)`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Each slot has exactly the expected PlaneSlot fields (no extra, no missing)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Define the expected PlaneSlot fields: `['position', 'rotation', 'size', 'required', 'description', 'renderOrder', 'transparent', 'fogImmune']`.",
+      "Step 3: For each slot in `Object.values(stageGeometry.slots)`, get `Object.keys(slot)`.",
+      "Step 4: Assert every expected field is present in the slot.",
+      "Step 5: Assert no unexpected fields exist beyond the expected list (no DepthSlot-only fields like `name`, `promptGuidance`, `expectsAlpha`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Importing the barrel export triggers stage geometry self-registration",
+    "steps": [
+      "Step 1: Import `{ _resetRegistry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Call `_resetRegistry()` to clear state.",
+      "Step 3: Dynamically import `src/scenes/geometries/index.ts` (which re-exports from stage.ts, triggering its side effect).",
+      "Step 4: Import `{ getGeometry }` from `src/scenes/geometries/registry.ts`.",
+      "Step 5: Assert `getGeometry('stage')` is defined.",
+      "Step 6: Note: Module caching may require test isolation (jest.isolateModules or vitest equivalent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Slot position tuples are 3-element arrays with finite numbers",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `Array.isArray(slot.position)` and `slot.position.length === 3`.",
+      "Step 4: Assert each element is a finite number: `Number.isFinite(slot.position[0])`, etc."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Slot rotation tuples are 3-element arrays with finite numbers",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `Array.isArray(slot.rotation)` and `slot.rotation.length === 3`.",
+      "Step 4: Assert each element is a finite number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Slot size tuples are 2-element arrays with positive finite numbers",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: For each slot in `Object.values(stageGeometry.slots)`:",
+      "Step 3: Assert `Array.isArray(slot.size)` and `slot.size.length === 2`.",
+      "Step 4: Assert each element is a finite positive number: `slot.size[0] > 0 && Number.isFinite(slot.size[0])`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "near_fg distance is within camera frustum far plane",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ DEFAULT_CAMERA }` from `src/spatial/constants.ts`.",
+      "Step 3: near_fg at Z=-1, camera at Z=5. Distance = 6.",
+      "Step 4: Assert distance (6) < DEFAULT_CAMERA.far (100), confirming near_fg is within the frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "sky distance is within camera frustum far plane",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ DEFAULT_CAMERA }` from `src/spatial/constants.ts`.",
+      "Step 3: Sky at Z=-50, camera at Z=5. Distance = 55.",
+      "Step 4: Assert distance (55) < DEFAULT_CAMERA.far (100), confirming sky is within the frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "All slots are within the camera frustum (near < distance < far)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Import `{ DEFAULT_CAMERA }` from `src/spatial/constants.ts`.",
+      "Step 3: Camera at Z=5. For each slot, compute distance = |5 - slot.position[2]| (for non-rotated slots) or approximate for floor.",
+      "Step 4: Assert each distance > DEFAULT_CAMERA.near (0.1) and < DEFAULT_CAMERA.far (100).",
+      "Step 5: Distances: sky=55, backdrop=35, floor_center=15, midground=20, subject=10, near_fg=6. All in (0.1, 100)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "compatible_cameras does not include 'dolly_zoom' (excluded per D5)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.includes('dolly_zoom')` is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "compatible_cameras does not include 'panorama' (excluded per D5 — flat backdrop would reveal edge)",
+    "steps": [
+      "Step 1: Import `{ stageGeometry }` from the stage module.",
+      "Step 2: Assert `stageGeometry.compatible_cameras.includes('panorama')` is false."
+    ],
+    "passes": true
+  }
+]

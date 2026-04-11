@@ -1,0 +1,106 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "vertical_shaft_vertical_descent",
+      "duration": 8.0,
+      "start_time": 0.0,
+      "geometry": "vertical_shaft",
+      "camera": "vertical_descent",
+      "planes": {
+        "surface": {
+          "src": "./surface.png"
+        },
+        "sky_above": {
+          "src": "./sky_above.png"
+        },
+        "shaft_north": {
+          "src": "./shaft_north.png"
+        },
+        "shaft_south": {
+          "src": "./shaft_south.png"
+        },
+        "shaft_east": {
+          "src": "./shaft_east.png"
+        },
+        "shaft_west": {
+          "src": "./shaft_west.png"
+        },
+        "shaft_floor": {
+          "src": "./shaft_floor.png"
+        }
+      }
+    },
+    {
+      "id": "vertical_shaft_spiral_descent",
+      "duration": 8.0,
+      "start_time": 8.0,
+      "geometry": "vertical_shaft",
+      "camera": "spiral_descent",
+      "planes": {
+        "surface": {
+          "src": "./surface.png"
+        },
+        "sky_above": {
+          "src": "./sky_above.png"
+        },
+        "shaft_north": {
+          "src": "./shaft_north.png"
+        },
+        "shaft_south": {
+          "src": "./shaft_south.png"
+        },
+        "shaft_east": {
+          "src": "./shaft_east.png"
+        },
+        "shaft_west": {
+          "src": "./shaft_west.png"
+        },
+        "shaft_floor": {
+          "src": "./shaft_floor.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "vertical_shaft_vertical_ascent",
+      "duration": 8.0,
+      "start_time": 16.0,
+      "geometry": "vertical_shaft",
+      "camera": "vertical_ascent",
+      "planes": {
+        "surface": {
+          "src": "./surface.png"
+        },
+        "sky_above": {
+          "src": "./sky_above.png"
+        },
+        "shaft_north": {
+          "src": "./shaft_north.png"
+        },
+        "shaft_south": {
+          "src": "./shaft_south.png"
+        },
+        "shaft_east": {
+          "src": "./shaft_east.png"
+        },
+        "shaft_west": {
+          "src": "./shaft_west.png"
+        },
+        "shaft_floor": {
+          "src": "./shaft_floor.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    }
+  ]
+}

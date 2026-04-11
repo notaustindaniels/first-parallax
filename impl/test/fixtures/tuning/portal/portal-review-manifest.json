@@ -1,0 +1,73 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "portal_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "portal",
+      "camera": "static",
+      "planes": {
+        "frame_outer": { "src": "./frame_outer.png" },
+        "frame_mid": { "src": "./frame_mid.png" },
+        "frame_inner": { "src": "./frame_inner.png" },
+        "frame_deep": { "src": "./frame_deep.png" },
+        "backdrop": { "src": "./backdrop.png" },
+        "near_fg": { "src": "./near_fg.png" }
+      }
+    },
+    {
+      "id": "portal_push_forward",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "portal",
+      "camera": "slow_push_forward",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "frame_outer": { "src": "./frame_outer.png" },
+        "frame_mid": { "src": "./frame_mid.png" },
+        "frame_inner": { "src": "./frame_inner.png" },
+        "frame_deep": { "src": "./frame_deep.png" },
+        "backdrop": { "src": "./backdrop.png" },
+        "near_fg": { "src": "./near_fg.png" }
+      }
+    },
+    {
+      "id": "portal_pull_back",
+      "duration": 8.0,
+      "start_time": 13.0,
+      "geometry": "portal",
+      "camera": "slow_pull_back",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "frame_outer": { "src": "./frame_outer.png" },
+        "frame_mid": { "src": "./frame_mid.png" },
+        "frame_inner": { "src": "./frame_inner.png" },
+        "frame_deep": { "src": "./frame_deep.png" },
+        "backdrop": { "src": "./backdrop.png" },
+        "near_fg": { "src": "./near_fg.png" }
+      }
+    },
+    {
+      "id": "portal_gentle_float",
+      "duration": 8.0,
+      "start_time": 21.0,
+      "geometry": "portal",
+      "camera": "gentle_float",
+      "transition_in": { "type": "cut" },
+      "planes": {
+        "frame_outer": { "src": "./frame_outer.png" },
+        "frame_mid": { "src": "./frame_mid.png" },
+        "frame_inner": { "src": "./frame_inner.png" },
+        "frame_deep": { "src": "./frame_deep.png" },
+        "backdrop": { "src": "./backdrop.png" },
+        "near_fg": { "src": "./near_fg.png" }
+      }
+    }
+  ]
+}

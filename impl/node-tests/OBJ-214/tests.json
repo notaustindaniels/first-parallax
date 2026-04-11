@@ -1,0 +1,1023 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Source file exists at the correct path: src/scenes/transitions/environment-transition.ts",
+    "steps": [
+      "Step 1: Verify the file src/scenes/transitions/environment-transition.ts exists on disk.",
+      "Step 2: Verify the file is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "EnvironmentTransitionConfig interface is exported from the module",
+    "steps": [
+      "Step 1: Import from 'src/scenes/transitions/environment-transition.ts'.",
+      "Step 2: Verify that EnvironmentTransitionConfig is exported as a TypeScript type/interface.",
+      "Step 3: Verify it has the fields: type (union of 'descent' | 'ascent' | 'environment_morph'), duration (number), fogFrom (object with color, near, far), fogTo (object with color, near, far).",
+      "Step 4: Verify optional fields: shaftGeometry (string), cameraPath (string), ambientLightFrom (string), ambientLightTo (string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "EnvironmentTransition class is exported from the module",
+    "steps": [
+      "Step 1: Import { EnvironmentTransition } from 'src/scenes/transitions/environment-transition.ts'.",
+      "Step 2: Verify EnvironmentTransition is a class (typeof EnvironmentTransition === 'function' and has prototype).",
+      "Step 3: Verify the constructor accepts a single EnvironmentTransitionConfig argument.",
+      "Step 4: Verify the class has an evaluate(t: number) method."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "evaluate() return type has all required atmospheric properties",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 2: Call evaluate(0.5).",
+      "Step 3: Verify the returned object has properties: fogColor (string), fogNear (number), fogFar (number), ambientLight (string), outgoingSceneOpacity (number), incomingSceneOpacity (number).",
+      "Step 4: Verify all numeric properties are finite numbers.",
+      "Step 5: Verify fogColor and ambientLight are valid hex color strings matching /^#[0-9a-fA-F]{6}$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "evaluate(0) returns fogFrom values exactly for descent type",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 2: Call evaluate(0).",
+      "Step 3: Verify fogColor equals '#87CEEB' (case-insensitive hex comparison).",
+      "Step 4: Verify fogNear equals 20.",
+      "Step 5: Verify fogFar equals 60.",
+      "Step 6: Verify outgoingSceneOpacity equals 1 (outgoing scene fully visible at start).",
+      "Step 7: Verify incomingSceneOpacity equals 0 (incoming scene not visible at start)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "evaluate(1) returns fogTo values exactly for descent type",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 2: Call evaluate(1).",
+      "Step 3: Verify fogColor equals '#0a0a0f' (case-insensitive hex comparison).",
+      "Step 4: Verify fogNear equals 3.",
+      "Step 5: Verify fogFar equals 20.",
+      "Step 6: Verify outgoingSceneOpacity equals 0 (outgoing scene fully gone at end).",
+      "Step 7: Verify incomingSceneOpacity equals 1 (incoming scene fully visible at end)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "evaluate(0.5) returns midpoint interpolation for fog near and far values",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 0, far: 20 }.",
+      "Step 2: Call evaluate(0.5).",
+      "Step 3: Verify fogNear is approximately 10 (midpoint between 20 and 0, within tolerance of 0.5 for easing).",
+      "Step 4: Verify fogFar is approximately 40 (midpoint between 60 and 20, within tolerance of 2.0 for easing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Fog color interpolation produces valid intermediate hex colors",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#FF0000', near: 10, far: 40 }, fogTo { color: '#0000FF', near: 10, far: 40 }.",
+      "Step 2: Call evaluate(0.5).",
+      "Step 3: Verify fogColor is a valid 6-digit hex string matching /^#[0-9a-fA-F]{6}$/.",
+      "Step 4: Parse the fogColor RGB components. The red channel should be approximately 128 (halfway between 255 and 0). The blue channel should be approximately 128 (halfway between 0 and 255).",
+      "Step 5: Call evaluate(0) and verify fogColor red component is 255 and blue is 0.",
+      "Step 6: Call evaluate(1) and verify fogColor red component is 0 and blue is 255."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Ambient light color interpolation from ambientLightFrom to ambientLightTo",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }, ambientLightFrom: '#FFFFFF', ambientLightTo: '#1a1a2e'.",
+      "Step 2: Call evaluate(0). Verify ambientLight equals '#FFFFFF' (or case-equivalent).",
+      "Step 3: Call evaluate(1). Verify ambientLight equals '#1a1a2e' (or case-equivalent).",
+      "Step 4: Call evaluate(0.5). Verify ambientLight is a valid hex color string with RGB components between the from and to values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Default ambient light when ambientLightFrom/To are not provided",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 } — without ambientLightFrom or ambientLightTo.",
+      "Step 2: Call evaluate(0.5).",
+      "Step 3: Verify ambientLight is a valid hex color string (a sensible default, e.g., '#ffffff' or matching fog color).",
+      "Step 4: Call evaluate(0) and evaluate(1) — both should return valid hex strings for ambientLight without throwing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Descent type: outgoing opacity fades from 1 to 0 and incoming from 0 to 1",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom/fogTo with any valid values.",
+      "Step 2: Call evaluate(0). Verify outgoingSceneOpacity === 1 and incomingSceneOpacity === 0.",
+      "Step 3: Call evaluate(0.25). Verify outgoingSceneOpacity > 0 and outgoingSceneOpacity < 1. Verify incomingSceneOpacity > 0 and incomingSceneOpacity < 1.",
+      "Step 4: Call evaluate(0.5). Verify outgoingSceneOpacity + incomingSceneOpacity is approximately 1 (complementary or close).",
+      "Step 5: Call evaluate(1). Verify outgoingSceneOpacity === 0 and incomingSceneOpacity === 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Ascent type: fog interpolates from dark to light (reverse of descent)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'ascent', duration 4, fogFrom { color: '#0a0a0f', near: 3, far: 20 }, fogTo { color: '#87CEEB', near: 20, far: 60 }.",
+      "Step 2: Call evaluate(0). Verify fogColor equals '#0a0a0f' (dark, underground).",
+      "Step 3: Call evaluate(1). Verify fogColor equals '#87CEEB' (light, sky-blue).",
+      "Step 4: Verify fogNear goes from 3 to 20 and fogFar from 20 to 60.",
+      "Step 5: Call evaluate(0.5) and verify intermediate values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Ascent type: opacity transitions mirror descent behavior",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'ascent', duration 4, fogFrom/fogTo with any valid values.",
+      "Step 2: Call evaluate(0). Verify outgoingSceneOpacity === 1 (underground scene fully visible at start).",
+      "Step 3: Call evaluate(1). Verify incomingSceneOpacity === 1 (above-ground scene fully visible at end).",
+      "Step 4: Verify the crossfade opacity behavior is similar to descent — outgoing fades out, incoming fades in."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Environment morph type: fog color transitions smoothly",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'environment_morph', duration 3, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#003366', near: 5, far: 30 }.",
+      "Step 2: Call evaluate(0). Verify fogColor matches fogFrom.color.",
+      "Step 3: Call evaluate(1). Verify fogColor matches fogTo.color.",
+      "Step 4: Call evaluate(0.5). Verify fogColor is an intermediate value.",
+      "Step 5: Verify fogNear and fogFar interpolate between from and to values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Environment morph type: scenes cross-fade while atmospheric properties transition",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'environment_morph', duration 3, fogFrom/fogTo with valid values.",
+      "Step 2: Call evaluate(0). Verify outgoingSceneOpacity is 1 and incomingSceneOpacity is 0.",
+      "Step 3: Call evaluate(1). Verify outgoingSceneOpacity is 0 and incomingSceneOpacity is 1.",
+      "Step 4: Call evaluate(0.5). Verify both opacities are between 0 and 1 (cross-fade in progress).",
+      "Step 5: Verify that at every sampled t in [0, 0.25, 0.5, 0.75, 1.0], outgoingSceneOpacity + incomingSceneOpacity approximately equals 1.0 (complementary cross-fade)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "evaluate() monotonicity: fog values change monotonically from start to end",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#ffffff', near: 20, far: 60 }, fogTo { color: '#000000', near: 2, far: 15 }.",
+      "Step 2: Sample evaluate() at t = 0, 0.1, 0.2, ..., 1.0 (11 samples).",
+      "Step 3: Verify fogNear is monotonically non-increasing from 20 to 2 across samples.",
+      "Step 4: Verify fogFar is monotonically non-increasing from 60 to 15 across samples.",
+      "Step 5: Verify outgoingSceneOpacity is monotonically non-increasing from 1 to 0.",
+      "Step 6: Verify incomingSceneOpacity is monotonically non-decreasing from 0 to 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Config stores shaftGeometry and cameraPath for descent/ascent types",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom/fogTo with valid values, shaftGeometry: 'vertical_shaft', cameraPath: 'spiral_descent'.",
+      "Step 2: Verify the instance can be constructed without error.",
+      "Step 3: Verify the config is accessible (either via a public property or by verifying it influences evaluate() behavior)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Ambient light color does not pop — smooth transition at all sample points",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }, ambientLightFrom: '#FFFFFF', ambientLightTo: '#0a0a14'.",
+      "Step 2: Sample evaluate() at t = 0, 0.05, 0.1, ..., 1.0 (21 samples).",
+      "Step 3: Parse the ambientLight hex color at each sample into R, G, B components.",
+      "Step 4: Verify that between consecutive samples, no single RGB channel changes by more than 30 (out of 255). This ensures no color popping.",
+      "Step 5: Verify the R, G, B components at t=0 match ambientLightFrom and at t=1 match ambientLightTo."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "evaluate() clamps t to [0, 1] range without throwing",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom/fogTo with valid values.",
+      "Step 2: Call evaluate(-0.1). Verify it returns the same result as evaluate(0) (clamped to start), OR throws a descriptive error about t being out of range.",
+      "Step 3: Call evaluate(1.5). Verify it returns the same result as evaluate(1) (clamped to end), OR throws a descriptive error about t being out of range.",
+      "Step 4: Document which behavior the implementation chose (clamp vs throw) — both are acceptable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "evaluate() is a pure function — same t always returns same result",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 2: Call evaluate(0.3) and store the result as result1.",
+      "Step 3: Call evaluate(0.7) (different t to change internal state if any exists).",
+      "Step 4: Call evaluate(0.3) again and store as result2.",
+      "Step 5: Verify result1 and result2 are deeply equal (all properties match exactly)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Duration property is accessible on the transition instance",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration: 4.5, fogFrom/fogTo with valid values.",
+      "Step 2: Verify the duration is accessible (either via a public readonly property or getter).",
+      "Step 3: Verify the duration value is 4.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Type property is accessible on the transition instance",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration: 4, fogFrom/fogTo with valid values.",
+      "Step 2: Verify the type is accessible (either via a public readonly property or getter).",
+      "Step 3: Verify the type value is 'descent'.",
+      "Step 4: Create another with type 'ascent' and verify type is 'ascent'.",
+      "Step 5: Create another with type 'environment_morph' and verify type is 'environment_morph'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "Module exports are accessible from the barrel export path (transitions index or scenes index)",
+    "steps": [
+      "Step 1: Verify that EnvironmentTransition and EnvironmentTransitionConfig can be imported, either directly from 'src/scenes/transitions/environment-transition.ts' or via a barrel export in 'src/transitions/index.ts' or 'src/scenes/index.ts'.",
+      "Step 2: Verify the re-export matches the direct import (same class reference)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "Manifest TransitionSchema accepts descent transition type",
+    "steps": [
+      "Step 1: Import the TransitionSchema (or the extended version) from src/manifest/schema.ts.",
+      "Step 2: Parse a transition object: { type: 'descent', duration: 4 }.",
+      "Step 3: Verify the parse succeeds without validation errors.",
+      "Step 4: Parse { type: 'descent', duration: 4, fogFrom: { color: '#87CEEB', near: 20, far: 60 }, fogTo: { color: '#0a0a0f', near: 3, far: 20 }, shaftGeometry: 'vertical_shaft', cameraPath: 'spiral_descent' }.",
+      "Step 5: Verify the extended parse succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "Manifest TransitionSchema accepts ascent transition type",
+    "steps": [
+      "Step 1: Import the TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse a transition object: { type: 'ascent', duration: 4 }.",
+      "Step 3: Verify the parse succeeds without validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Manifest TransitionSchema accepts environment_morph transition type",
+    "steps": [
+      "Step 1: Import the TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse a transition object: { type: 'environment_morph', duration: 3 }.",
+      "Step 3: Verify the parse succeeds without validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Manifest TransitionSchema rejects unknown environment transition types",
+    "steps": [
+      "Step 1: Import the TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse a transition object: { type: 'teleport', duration: 2 }.",
+      "Step 3: Verify the parse fails with a validation error that mentions 'teleport' as invalid.",
+      "Step 4: Parse { type: 'warp', duration: 1 } and verify it also fails."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "TransitionSchema for descent/ascent requires duration > 0",
+    "steps": [
+      "Step 1: Import the TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse { type: 'descent', duration: 0 }.",
+      "Step 3: Verify the parse fails with a validation error about duration being required > 0 for descent type.",
+      "Step 4: Parse { type: 'ascent', duration: -1 }.",
+      "Step 5: Verify the parse fails with a validation error about invalid duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Full manifest with descent transition_out validates successfully",
+    "steps": [
+      "Step 1: Construct a complete manifest with version '3.0', composition { width: 1920, height: 1080, fps: 30 }, and two scenes.",
+      "Step 2: Scene 1 has geometry 'stage', duration 12, start_time 0, transition_out: { type: 'descent', duration: 4 } (or the extended form with fogFrom/fogTo).",
+      "Step 3: Scene 2 has geometry 'vertical_shaft' (or 'cavern'), duration 15, start_time 8 (overlapping for transition), transition_in: { type: 'descent', duration: 4 }.",
+      "Step 4: Parse the manifest with ManifestSchema.safeParse().",
+      "Step 5: Verify the parse succeeds. If it doesn't, check that the transition_out extended fields are in the right schema location."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "TransitionSchema includes fogFrom and fogTo fields for environment transitions",
+    "steps": [
+      "Step 1: Import the TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse { type: 'descent', duration: 4, fogFrom: { color: '#87CEEB', near: 20, far: 60 }, fogTo: { color: '#0a0a0f', near: 3, far: 20 } }.",
+      "Step 3: Verify the parse succeeds and the fogFrom/fogTo values are present in the parsed result.",
+      "Step 4: Parse the same but with fogFrom missing. Verify the parse either succeeds (fogFrom optional) or fails with a clear error.",
+      "Step 5: Document the design decision — whether fogFrom/fogTo are required for descent/ascent types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Existing transition types (cut, crossfade, dip_to_black) still validate after schema extension",
+    "steps": [
+      "Step 1: Import TransitionSchema from src/manifest/schema.ts.",
+      "Step 2: Parse { type: 'cut', duration: 0 }. Verify success.",
+      "Step 3: Parse { type: 'crossfade', duration: 1.5 }. Verify success.",
+      "Step 4: Parse { type: 'dip_to_black', duration: 2.0 }. Verify success.",
+      "Step 5: Verify the parsed results match the original TransitionSchema behavior (backward compatibility)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Existing SceneSequencer continues to work with standard transition types after the module is loaded",
+    "steps": [
+      "Step 1: Import SceneSequencer from src/scenes/scene-sequencer.ts.",
+      "Step 2: Create a SceneSequencer with two scenes using crossfade transition (the existing behavior).",
+      "Step 3: Verify planFrame() returns correct FramePlan objects with crossfade opacities.",
+      "Step 4: Verify no errors or behavioral changes from loading the environment-transition module."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "EnvironmentTransition works with FogConfig type from geometry types",
+    "steps": [
+      "Step 1: Import FogConfig from src/scenes/geometries/types.ts.",
+      "Step 2: Create a FogConfig object: { color: '#87CEEB', near: 20, far: 60 }.",
+      "Step 3: Use this FogConfig as the fogFrom parameter when constructing an EnvironmentTransition.",
+      "Step 4: Verify the EnvironmentTransition accepts it without type errors.",
+      "Step 5: Verify evaluate(0).fogColor matches the FogConfig.color."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "EnvironmentTransition references shaft geometry and vertical camera path names correctly",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', shaftGeometry: 'vertical_shaft', cameraPath: 'vertical_descent'.",
+      "Step 2: Verify 'vertical_shaft' is a registered geometry name (import geometry registry and check).",
+      "Step 3: Verify 'vertical_descent' is a registered camera path name (import camera registry and check).",
+      "Step 4: Verify 'spiral_descent' is also a valid cameraPath value for descent transitions.",
+      "Step 5: Verify the EnvironmentTransition config references match actual registered names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Scene sequencer can plan frames for a scene sequence with descent transition",
+    "steps": [
+      "Step 1: Import SceneSequencer.",
+      "Step 2: Create a SceneSequencer with 3 scenes: scene_above (start: 0, duration: 12, transition_out: { type: 'descent', duration: 4 } or { type: 'crossfade', duration: 4 } if the sequencer delegates environment transition to a separate layer), scene_shaft (start: 8, duration: 8, no transitions), scene_below (start: 16, duration: 15).",
+      "Step 3: Verify the sequencer constructs without errors.",
+      "Step 4: Call planFrame() for frames during the transition window (frames at start_time of second scene).",
+      "Step 5: Verify the frame plan shows the expected scene overlap (both scene_above and scene_shaft active during transition).",
+      "Step 6: Verify opacity values are between 0 and 1 for both scenes during the overlap."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "EnvironmentTransition integrates with the scene sequencer's existing overlap window model",
+    "steps": [
+      "Step 1: Construct an EnvironmentTransition with type 'descent', duration 4.",
+      "Step 2: For a 30fps composition, verify that 4 seconds = 120 frames of transition.",
+      "Step 3: Verify that at frame 0 of the transition (t=0), evaluate(0) returns the expected start values.",
+      "Step 4: Verify that at frame 60 of the transition (t=0.5), evaluate(0.5) returns midpoint values.",
+      "Step 5: Verify that at frame 119 of the transition (t≈1), evaluate(119/120) returns near-end values.",
+      "Step 6: Verify the overlap window concept is compatible with the SceneSequencer's boundary resolution."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Descent transition renders shaft geometry between outgoing and incoming scenes",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', shaftGeometry: 'vertical_shaft'.",
+      "Step 2: At t=0 (start of descent), verify outgoingSceneOpacity is 1 — the above-ground scene is fully visible.",
+      "Step 3: At t=0.3 (early descent), verify the outgoing scene is fading and incoming is appearing.",
+      "Step 4: At t=0.7 (late descent), verify the incoming underground scene is mostly visible.",
+      "Step 5: At t=1 (end of descent), verify incomingSceneOpacity is 1 — the underground scene is fully visible.",
+      "Step 6: Verify that the shaftGeometry field is 'vertical_shaft' throughout, indicating the shaft should be rendered as the transition geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Camera path switches to vertical_descent during a descent transition",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', cameraPath: 'vertical_descent'.",
+      "Step 2: Verify the cameraPath property is 'vertical_descent'.",
+      "Step 3: Import the vertical_descent camera preset from src/camera/presets/vertical_motion.ts.",
+      "Step 4: Verify that calling verticalDescent.evaluate(0.5) returns a valid CameraFrameState with position on the Y-axis between START_Y and END_Y.",
+      "Step 5: Verify the camera path is compatible with the vertical_shaft geometry (verticalDescent.compatibleGeometries includes 'vertical_shaft')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Constructor rejects negative duration",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with type 'descent', duration: -2, fogFrom/fogTo with valid values.",
+      "Step 2: Verify it throws an error.",
+      "Step 3: Verify the error message mentions 'duration' and indicates it must be positive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Constructor rejects zero duration",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with type 'descent', duration: 0, fogFrom/fogTo with valid values.",
+      "Step 2: Verify it throws an error.",
+      "Step 3: Verify the error message indicates duration must be > 0 for environment transitions (unlike 'cut' which allows 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Constructor rejects invalid transition type",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with type 'teleport' as any, duration: 4, fogFrom/fogTo with valid values.",
+      "Step 2: Verify it throws an error.",
+      "Step 3: Verify the error message names 'teleport' as invalid and lists valid types (descent, ascent, environment_morph)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Constructor handles invalid fogFrom color (not hex format)",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with fogFrom: { color: 'not-a-color', near: 10, far: 40 }, fogTo with valid values.",
+      "Step 2: Verify it throws an error or handles gracefully.",
+      "Step 3: Verify the error message references the invalid fog color."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Constructor handles fogFrom.near >= fogFrom.far",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#87CEEB', near: 60, far: 20 } (near > far).",
+      "Step 2: Verify it either throws a validation error, or handles it gracefully (documentation should clarify).",
+      "Step 3: If it doesn't throw, verify evaluate(0) returns the provided values as-is (fogNear=60, fogFar=20)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Constructor handles fogTo with negative near/far values",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with fogTo: { color: '#000000', near: -5, far: -1 }.",
+      "Step 2: Verify it either throws a validation error about negative fog distances, or accepts and interpolates correctly.",
+      "Step 3: Document the behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate() with identical fogFrom and fogTo returns constant values",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#336699', near: 10, far: 40 } and fogTo: { color: '#336699', near: 10, far: 40 } (identical).",
+      "Step 2: Call evaluate(0), evaluate(0.5), evaluate(1).",
+      "Step 3: Verify all three return fogColor '#336699', fogNear 10, fogFar 40.",
+      "Step 4: The fog should remain constant throughout the transition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Very short duration (0.01 seconds) does not cause division errors",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'environment_morph', duration: 0.01, fogFrom/fogTo with different values.",
+      "Step 2: Call evaluate(0), evaluate(0.5), evaluate(1).",
+      "Step 3: Verify no NaN, Infinity, or thrown errors.",
+      "Step 4: Verify evaluate(0) matches fogFrom and evaluate(1) matches fogTo."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Very long duration (300 seconds) works correctly",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration: 300, fogFrom/fogTo with valid values.",
+      "Step 2: Call evaluate(0), evaluate(0.5), evaluate(1).",
+      "Step 3: Verify correct interpolation — same as any other duration.",
+      "Step 4: Verify no numerical precision issues at extreme durations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Fog color interpolation with black (#000000) to white (#FFFFFF)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#000000', near: 5, far: 30 }, fogTo: { color: '#FFFFFF', near: 5, far: 30 }.",
+      "Step 2: Call evaluate(0). Verify fogColor is '#000000'.",
+      "Step 3: Call evaluate(1). Verify fogColor is '#ffffff' or '#FFFFFF'.",
+      "Step 4: Call evaluate(0.5). Parse fogColor RGB. Verify R, G, B are each approximately 128 (midpoint, allowing for easing).",
+      "Step 5: Verify the transition covers the full color range without clamping issues."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "environment_morph works without shaftGeometry (no shaft needed)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'environment_morph', duration: 3, fogFrom/fogTo with valid values. Do NOT provide shaftGeometry or cameraPath.",
+      "Step 2: Verify construction succeeds.",
+      "Step 3: Call evaluate(0.5). Verify it returns valid results.",
+      "Step 4: Verify no error about missing shaftGeometry — environment_morph doesn't need a shaft."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "ambientLightFrom provided but ambientLightTo omitted",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with ambientLightFrom: '#FFFFFF' but without ambientLightTo.",
+      "Step 2: Verify construction either succeeds (with a sensible default for ambientLightTo) or throws a clear error.",
+      "Step 3: If it succeeds, call evaluate(0) and evaluate(1) and verify ambientLight is a valid hex at both endpoints."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Comprehensive descent transition lifecycle: full t sweep from 0 to 1",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration: 4, fogFrom: { color: '#87CEEB', near: 20, far: 60 }, fogTo: { color: '#0a0a0f', near: 3, far: 20 }, ambientLightFrom: '#FFFFFF', ambientLightTo: '#1a1a2e'.",
+      "Step 2: Sample evaluate() at 21 evenly-spaced t values: 0.0, 0.05, 0.10, ..., 1.0.",
+      "Step 3: Verify all fogColor values are valid hex strings.",
+      "Step 4: Verify fogNear starts at 20 and ends at 3, with intermediate values in between.",
+      "Step 5: Verify fogFar starts at 60 and ends at 20, with intermediate values in between.",
+      "Step 6: Verify ambientLight starts matching '#FFFFFF' and ends matching '#1a1a2e'.",
+      "Step 7: Verify outgoingSceneOpacity starts at 1 and ends at 0.",
+      "Step 8: Verify incomingSceneOpacity starts at 0 and ends at 1.",
+      "Step 9: Verify all opacity values are in [0, 1] range at every sample.",
+      "Step 10: Verify fog transitions feel continuous — no sudden jumps between adjacent samples (fogNear delta < 3 between adjacent samples, fogFar delta < 6 between adjacent samples)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Comprehensive ascent transition lifecycle: full t sweep from 0 to 1",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'ascent', duration: 5, fogFrom: { color: '#0a0a0f', near: 3, far: 20 }, fogTo: { color: '#87CEEB', near: 20, far: 60 }, ambientLightFrom: '#1a1a2e', ambientLightTo: '#FFFFFF'.",
+      "Step 2: Sample evaluate() at t = 0, 0.1, 0.2, ..., 1.0 (11 samples).",
+      "Step 3: Verify fogColor transitions from dark to light.",
+      "Step 4: Verify fogNear transitions from 3 to 20.",
+      "Step 5: Verify fogFar transitions from 20 to 60.",
+      "Step 6: Verify ambientLight transitions from dark to bright.",
+      "Step 7: Verify opacity crossfade: outgoing (underground) fades out, incoming (surface) fades in.",
+      "Step 8: Verify all values are finite and within expected ranges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Comprehensive environment_morph lifecycle: atmosphere dissolves without physical shaft",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'environment_morph', duration: 3, fogFrom: { color: '#87CEEB', near: 20, far: 60 }, fogTo: { color: '#003300', near: 5, far: 25 }, ambientLightFrom: '#FFFFFF', ambientLightTo: '#336633'.",
+      "Step 2: Sample evaluate() at t = 0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: At t=0: verify fogColor='#87CEEB', fogNear=20, fogFar=60, ambientLight='#FFFFFF', outgoingOpacity=1, incomingOpacity=0.",
+      "Step 4: At t=0.5: verify all values are intermediate — fogNear between 5 and 20, fogFar between 25 and 60, etc.",
+      "Step 5: At t=1: verify fogColor='#003300', fogNear=5, fogFar=25, ambientLight='#336633', outgoingOpacity=0, incomingOpacity=1.",
+      "Step 6: Verify environment_morph does NOT reference shaftGeometry or cameraPath.",
+      "Step 7: Verify the cross-fade is smooth and continuous."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Comprehensive manifest validation: above-ground to underground 3-scene sequence",
+    "steps": [
+      "Step 1: Construct a manifest with 3 scenes: (a) 'forest_above' with geometry 'stage', duration 12, start_time 0, transition_out: descent with fogFrom/fogTo; (b) 'shaft_transition' with geometry 'vertical_shaft', duration 8, start_time 8; (c) 'cavern_below' with geometry 'cavern', duration 15, start_time 16.",
+      "Step 2: Parse the complete manifest with ManifestSchema.",
+      "Step 3: Verify all three scenes parse successfully.",
+      "Step 4: Verify the descent transition fields are preserved in the parsed output.",
+      "Step 5: Verify the geometry names ('stage', 'vertical_shaft', 'cavern') are all valid registered geometry names.",
+      "Step 6: Construct a SceneSequencer from the parsed scenes.",
+      "Step 7: Verify planFrame() returns valid plans for frames across the full timeline.",
+      "Step 8: Verify the transition window between scene 1 and scene 2 shows two-scene overlap."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Determinism: same config produces identical evaluate() results across multiple instances",
+    "steps": [
+      "Step 1: Define a config: type 'descent', duration 4, fogFrom { color: '#87CEEB', near: 20, far: 60 }, fogTo { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 2: Create instance1 = new EnvironmentTransition(config).",
+      "Step 3: Create instance2 = new EnvironmentTransition(config).",
+      "Step 4: For t in [0, 0.25, 0.5, 0.75, 1.0], call evaluate(t) on both instances.",
+      "Step 5: Verify each pair of results is deeply equal (fogColor, fogNear, fogFar, ambientLight, outgoingSceneOpacity, incomingSceneOpacity all match exactly).",
+      "Step 6: This confirms C-05 deterministic output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "EnvironmentTransition works with the virtualized clock model (frame-based t computation)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', duration: 4.",
+      "Step 2: For a composition at 30fps, the transition spans 120 frames.",
+      "Step 3: For each frame from 0 to 119, compute t = frame / 120 and call evaluate(t).",
+      "Step 4: Verify no NaN or Infinity values at any frame.",
+      "Step 5: Verify evaluate(0/120) matches the start state and evaluate(119/120) is close to the end state.",
+      "Step 6: This confirms C-03 compatibility with the virtualized clock."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "EnvironmentTransition config is constructible from manifest-parsed data",
+    "steps": [
+      "Step 1: Define a manifest scene transition_out as JSON: { type: 'descent', duration: 4, fogFrom: { color: '#87CEEB', near: 20, far: 60 }, fogTo: { color: '#0a0a0f', near: 3, far: 20 }, shaftGeometry: 'vertical_shaft', cameraPath: 'spiral_descent' }.",
+      "Step 2: Parse it through the schema (TransitionSchema or extended version).",
+      "Step 3: Use the parsed result to construct an EnvironmentTransitionConfig.",
+      "Step 4: Pass the config to new EnvironmentTransition(config).",
+      "Step 5: Verify the instance constructs successfully and evaluate(0.5) returns valid results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Multiple EnvironmentTransition instances can coexist without interfering",
+    "steps": [
+      "Step 1: Create instance1 with type 'descent', fogFrom '#FF0000' / fogTo '#0000FF'.",
+      "Step 2: Create instance2 with type 'ascent', fogFrom '#000000' / fogTo '#FFFFFF'.",
+      "Step 3: Call instance1.evaluate(0.5) — verify fogColor has red component > 0.",
+      "Step 4: Call instance2.evaluate(0.5) — verify fogColor has equal R/G/B (gray midpoint).",
+      "Step 5: Call instance1.evaluate(0.5) again — verify the result hasn't changed (no shared state between instances)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "style",
+    "description": "File uses correct vocabulary: 'plane' not 'layer', 'fog' not 'haze'",
+    "steps": [
+      "Step 1: Read the source file src/scenes/transitions/environment-transition.ts.",
+      "Step 2: Verify it does not contain the word 'layer' in comments or identifiers (except 'HUD Layer' references if any).",
+      "Step 3: Verify it uses 'plane' consistently when referring to mesh surfaces.",
+      "Step 4: Verify it uses vocabulary from the seed document Section 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "style",
+    "description": "Module is isomorphic — no Node.js-specific or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source file src/scenes/transitions/environment-transition.ts.",
+      "Step 2: Verify it does not import 'fs', 'path', 'child_process', or any Node.js built-in modules.",
+      "Step 3: Verify it does not reference 'window', 'document', 'navigator', or any browser globals.",
+      "Step 4: Verify it does not import Three.js (THREE) — this module should be pure math/data.",
+      "Step 5: The module should be usable in both Node.js and headless Chromium contexts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "style",
+    "description": "Module has proper JSDoc comments on exports",
+    "steps": [
+      "Step 1: Read src/scenes/transitions/environment-transition.ts.",
+      "Step 2: Verify the EnvironmentTransitionConfig interface has a JSDoc comment explaining its purpose.",
+      "Step 3: Verify the EnvironmentTransition class has a JSDoc comment.",
+      "Step 4: Verify the evaluate() method has a JSDoc comment explaining the t parameter and return value.",
+      "Step 5: Verify the module header comment explains this is the cross-environment transition system for OBJ-214."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "style",
+    "description": "File is placed in correct directory per seed Section 4.5 project structure",
+    "steps": [
+      "Step 1: Verify the file is at src/scenes/transitions/environment-transition.ts (under the scenes/transitions directory).",
+      "Step 2: Verify this directory exists and is the appropriate location for scene transition logic.",
+      "Step 3: Verify the module is importable from its expected path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Hex color interpolation handles lowercase and uppercase input",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#aabbcc', near: 10, far: 30 }, fogTo: { color: '#DDEEFF', near: 10, far: 30 }.",
+      "Step 2: Call evaluate(0). Verify fogColor represents the same color as '#aabbcc' (case-insensitive comparison).",
+      "Step 3: Call evaluate(1). Verify fogColor represents the same color as '#DDEEFF'.",
+      "Step 4: Both lowercase and uppercase hex inputs should work without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Output hex colors are consistently formatted (always #RRGGBB)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom/fogTo having different colors.",
+      "Step 2: Sample evaluate() at t=0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: Verify every fogColor output matches the pattern /^#[0-9a-fA-F]{6}$/.",
+      "Step 4: Verify every ambientLight output matches the same pattern.",
+      "Step 5: Verify the format is consistent (either all lowercase or all with consistent casing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Fog color interpolation with 3-digit shorthand hex is rejected or handled",
+    "steps": [
+      "Step 1: Attempt to create an EnvironmentTransition with fogFrom: { color: '#ABC', near: 10, far: 30 } (3-digit shorthand).",
+      "Step 2: Verify it either throws a validation error about invalid color format, or expands '#ABC' to '#AABBCC' automatically.",
+      "Step 3: Document the behavior chosen."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "isTransitionTypeName extended to recognize new environment transition types",
+    "steps": [
+      "Step 1: Import isTransitionTypeName from src/transitions/presets.ts (or wherever the type guard lives).",
+      "Step 2: Verify isTransitionTypeName('descent') returns true, OR verify there is a separate isEnvironmentTransitionType guard.",
+      "Step 3: Verify isTransitionTypeName('ascent') returns true (or separate guard).",
+      "Step 4: Verify isTransitionTypeName('environment_morph') returns true (or separate guard).",
+      "Step 5: Verify existing type names still work: isTransitionTypeName('cut') === true, isTransitionTypeName('crossfade') === true, isTransitionTypeName('dip_to_black') === true.",
+      "Step 6: Document whether the new types extend TransitionTypeName union or use a separate type system."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Transition presets registry includes or accommodates new environment transition types",
+    "steps": [
+      "Step 1: Import transitionPresets from src/transitions/presets.ts.",
+      "Step 2: Check if descent, ascent, and environment_morph are included in the presets registry, OR verify they are handled via a separate environment transition registry.",
+      "Step 3: If in the main registry, verify each has appropriate metadata (description, defaultEasing, requiresOverlap, requiresDuration).",
+      "Step 4: Verify descent and ascent have requiresDuration: true.",
+      "Step 5: Document the integration strategy: merged into existing registry vs. parallel system."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "All three transition types construct and evaluate without error",
+    "steps": [
+      "Step 1: Create a descent EnvironmentTransition with valid config. Verify evaluate(0.5) returns valid result.",
+      "Step 2: Create an ascent EnvironmentTransition with valid config. Verify evaluate(0.5) returns valid result.",
+      "Step 3: Create an environment_morph EnvironmentTransition with valid config. Verify evaluate(0.5) returns valid result.",
+      "Step 4: All three should work independently without setup or registration steps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "evaluate() at exact boundary values t=0 and t=1 returns exact boundary fog values (not slightly off)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#112233', near: 5, far: 30 }, fogTo: { color: '#AABBCC', near: 15, far: 50 }.",
+      "Step 2: Call evaluate(0). Verify fogNear === 5 exactly (not 5.0001 or 4.9999).",
+      "Step 3: Verify fogFar === 30 exactly.",
+      "Step 4: Call evaluate(1). Verify fogNear === 15 exactly.",
+      "Step 5: Verify fogFar === 50 exactly.",
+      "Step 6: This tests that the easing function correctly special-cases boundaries (like the easings in interpolation/easings.ts that return exact 0 and 1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Opacity values never exceed [0, 1] range at any t value",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with type 'descent', valid fog config.",
+      "Step 2: Sample evaluate() at 101 t values from 0.0 to 1.0 in steps of 0.01.",
+      "Step 3: For every sample, verify outgoingSceneOpacity >= 0 and <= 1.",
+      "Step 4: For every sample, verify incomingSceneOpacity >= 0 and <= 1.",
+      "Step 5: Repeat for type 'ascent' and type 'environment_morph'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Fog near and far values stay within the interpolation range (no overshoot)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom: { color: '#000000', near: 5, far: 30 }, fogTo: { color: '#FFFFFF', near: 20, far: 60 }.",
+      "Step 2: Sample evaluate() at 101 t values from 0.0 to 1.0.",
+      "Step 3: For every sample, verify fogNear >= 5 and fogNear <= 20 (within the from-to range).",
+      "Step 4: For every sample, verify fogFar >= 30 and fogFar <= 60.",
+      "Step 5: If easing functions can overshoot (e.g., some spring functions), document this exception."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Rendered output of descent transition: fog changes from bright to dark across frames",
+    "steps": [
+      "Step 1: Create a composition with 2 scenes at 30fps, connected by a 4-second (120 frame) descent transition.",
+      "Step 2: Create an EnvironmentTransition with fogFrom: { color: '#87CEEB', near: 20, far: 60 } and fogTo: { color: '#0a0a0f', near: 3, far: 20 }.",
+      "Step 3: At frame 0 of the transition, evaluate(0) returns sky-blue fog (#87CEEB).",
+      "Step 4: At frame 60 of the transition, evaluate(0.5) returns an intermediate fog color (neither sky-blue nor cave-dark).",
+      "Step 5: At frame 119 of the transition, evaluate(119/120) returns near-dark fog (#0a0a0f approx).",
+      "Step 6: Verify the fog color progression would create a visible atmospheric change in rendered output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "style",
+    "description": "No restricted third-party dependencies (C-01 compliance)",
+    "steps": [
+      "Step 1: Read the imports in src/scenes/transitions/environment-transition.ts.",
+      "Step 2: Verify no imports from Remotion, Creatomate, Shotstack, or any restricted video framework.",
+      "Step 3: Verify only allowed dependencies are used: standard library, zod (if validation), internal depthkit modules.",
+      "Step 4: Verify no new npm dependencies are added to package.json for this module."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Descent and ascent types are symmetrical — ascent is the reverse of descent",
+    "steps": [
+      "Step 1: Create descentTransition with fogFrom A, fogTo B.",
+      "Step 2: Create ascentTransition with fogFrom B, fogTo A (reversed).",
+      "Step 3: Call descentTransition.evaluate(0.3) and ascentTransition.evaluate(0.7).",
+      "Step 4: Verify the fog values (fogColor, fogNear, fogFar) are approximately equal — a descent at 30% progress should look like an ascent at 70% progress.",
+      "Step 5: Verify opacity values are complementary: descent outgoing at t=0.3 ≈ ascent incoming at t=0.7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Full end-to-end: manifest parse → EnvironmentTransition construction → frame-by-frame evaluation",
+    "steps": [
+      "Step 1: Define a manifest JSON with 2 scenes connected by a descent transition (transition_out on scene 1, transition_in on scene 2).",
+      "Step 2: Parse the manifest through ManifestSchema and verify success.",
+      "Step 3: Extract the transition config from the parsed scene 1's transition_out.",
+      "Step 4: Construct an EnvironmentTransition from the extracted config.",
+      "Step 5: Compute 120 frames of the transition at 30fps (4s transition).",
+      "Step 6: For each frame, compute t = frame / 120 and call evaluate(t).",
+      "Step 7: Collect all fog colors, fog near/far values, and opacities.",
+      "Step 8: Verify the fog color array starts at fogFrom.color and ends at fogTo.color.",
+      "Step 9: Verify opacity starts at (1, 0) and ends at (0, 1).",
+      "Step 10: Verify total progression is smooth and deterministic (same results if re-run)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "Environment transition coexists with existing crossfade in a multi-scene manifest",
+    "steps": [
+      "Step 1: Create a manifest with 4 scenes: A → crossfade → B → descent → C → crossfade → D.",
+      "Step 2: Parse the manifest. Verify all transitions validate.",
+      "Step 3: Construct a SceneSequencer from the scenes.",
+      "Step 4: Verify planFrame() works for frames in the crossfade between A and B.",
+      "Step 5: Verify planFrame() works for frames in the descent transition between B and C.",
+      "Step 6: Verify planFrame() works for frames in the crossfade between C and D.",
+      "Step 7: Verify no interference between the transition types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "evaluate() handles NaN input gracefully",
+    "steps": [
+      "Step 1: Create a valid EnvironmentTransition.",
+      "Step 2: Call evaluate(NaN).",
+      "Step 3: Verify it either throws a descriptive error or clamps to a boundary value.",
+      "Step 4: Verify it does NOT return NaN in any output field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "evaluate() handles Infinity input gracefully",
+    "steps": [
+      "Step 1: Create a valid EnvironmentTransition.",
+      "Step 2: Call evaluate(Infinity).",
+      "Step 3: Verify it either throws a descriptive error or clamps to evaluate(1).",
+      "Step 4: Call evaluate(-Infinity). Verify same defensive behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Fog near value always less than or equal to fog far value during interpolation (when inputs respect this)",
+    "steps": [
+      "Step 1: Create an EnvironmentTransition with fogFrom { near: 10, far: 40 } and fogTo { near: 5, far: 25 } (both have near < far).",
+      "Step 2: Sample evaluate() at 21 t values from 0 to 1.",
+      "Step 3: At every sample, verify fogNear <= fogFar.",
+      "Step 4: This ensures the fog parameters remain physically valid during interpolation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "TypeScript compiles without errors when environment-transition module is included",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (tsc --noEmit) on the project.",
+      "Step 2: Verify no type errors in src/scenes/transitions/environment-transition.ts.",
+      "Step 3: Verify no type errors in any files that import from environment-transition.ts.",
+      "Step 4: Verify all exported types are compatible with their consuming modules."
+    ],
+    "passes": true
+  }
+]

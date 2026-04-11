@@ -1,0 +1,896 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: frame-capture.ts exists at src/engine/frame-capture.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/engine/frame-capture.ts` exists in the project.",
+      "Step 2: Verify the file is non-empty and contains TypeScript code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports: FrameCapture class is exported from src/engine/frame-capture.ts",
+    "steps": [
+      "Step 1: Import from `src/engine/frame-capture.ts`.",
+      "Step 2: Verify that `FrameCapture` is exported and is a class (typeof constructor === 'function')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports: FrameCaptureError class is exported",
+    "steps": [
+      "Step 1: Import `FrameCaptureError` from `src/engine/frame-capture.ts`.",
+      "Step 2: Verify `FrameCaptureError` is a class.",
+      "Step 3: Verify `new FrameCaptureError('CAPTURE_FAILED', 'test')` produces an instance where `error instanceof FrameCaptureError === true` and `error instanceof Error === true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports: CaptureStrategy type, FrameCaptureConfig, CaptureResult, CaptureStats, FrameCaptureErrorCode types are exported",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports `CaptureStrategy`, `FrameCaptureConfig`, `CaptureResult`, `CaptureStats`, `FrameCaptureErrorCode` from `src/engine/frame-capture.ts`.",
+      "Step 2: Verify the file compiles without TypeScript errors (tsc --noEmit).",
+      "Step 3: Verify CaptureStrategy allows 'viewport-png' and 'canvas-png' as values.",
+      "Step 4: Verify FrameCaptureErrorCode allows 'BRIDGE_NOT_LAUNCHED', 'CANVAS_NOT_FOUND', 'WEBGL_CONTEXT_LOST', 'CAPTURE_FAILED', 'INVALID_BUFFER'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "FrameCaptureError has code, message, and optional details properties (AC-13)",
+    "steps": [
+      "Step 1: Construct `new FrameCaptureError('BRIDGE_NOT_LAUNCHED', 'Bridge is not launched')` without details.",
+      "Step 2: Verify `error.code === 'BRIDGE_NOT_LAUNCHED'`.",
+      "Step 3: Verify `error.message === 'Bridge is not launched'`.",
+      "Step 4: Verify `error.details === undefined`.",
+      "Step 5: Construct `new FrameCaptureError('CAPTURE_FAILED', 'CDP error', { reason: 'timeout' })`.",
+      "Step 6: Verify `error.details` deep equals `{ reason: 'timeout' }`.",
+      "Step 7: Verify `error.name === 'FrameCaptureError'` (or at minimum the name property is set)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Construction defaults: new FrameCapture(bridge) uses viewport-png strategy and default canvasSelector (AC-01)",
+    "steps": [
+      "Step 1: Create a mock or stub PuppeteerBridge with `width: 1920`, `height: 1080`, `isLaunched: true`.",
+      "Step 2: Construct `new FrameCapture(bridge)` with no config argument.",
+      "Step 3: Verify `capture.strategy === 'viewport-png'`.",
+      "Step 4: Verify `capture.width === 1920`.",
+      "Step 5: Verify `capture.height === 1080`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Construction with config: custom strategy and canvasSelector are stored (AC-02)",
+    "steps": [
+      "Step 1: Create a mock PuppeteerBridge with `width: 320`, `height: 240`.",
+      "Step 2: Construct `new FrameCapture(bridge, { strategy: 'canvas-png', canvasSelector: '#my-canvas' })`.",
+      "Step 3: Verify `capture.strategy === 'canvas-png'`.",
+      "Step 4: Verify `capture.width === 320` and `capture.height === 240`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Width and height match bridge viewport dimensions (AC-03)",
+    "steps": [
+      "Step 1: Create a mock PuppeteerBridge with `width: 1080`, `height: 1920` (portrait).",
+      "Step 2: Construct `new FrameCapture(bridge)`.",
+      "Step 3: Verify `capture.width === 1080` and `capture.height === 1920`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Stats initial state: getStats() before any captures returns zeroed values (AC-14)",
+    "steps": [
+      "Step 1: Create a mock PuppeteerBridge and construct `new FrameCapture(bridge)`.",
+      "Step 2: Call `capture.getStats()`.",
+      "Step 3: Verify `stats.captureCount === 0`.",
+      "Step 4: Verify `stats.totalCaptureMs === 0`.",
+      "Step 5: Verify `stats.averageCaptureMs === 0`.",
+      "Step 6: Verify `stats.minCaptureMs === Infinity`.",
+      "Step 7: Verify `stats.maxCaptureMs === 0`.",
+      "Step 8: Verify `stats.strategy === 'viewport-png'` (the configured strategy)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Stats reset: resetStats() returns statistics to initial values (AC-16)",
+    "steps": [
+      "Step 1: Create a mock PuppeteerBridge and construct `new FrameCapture(bridge)`.",
+      "Step 2: Manually modify internal stats (or if not possible, note this test requires integration with a real capture). For unit testing, directly verify resetStats() sets stats to initial state.",
+      "Step 3: Call `capture.resetStats()`.",
+      "Step 4: Call `capture.getStats()`.",
+      "Step 5: Verify all stats fields match the initial state: captureCount=0, totalCaptureMs=0, averageCaptureMs=0, minCaptureMs=Infinity, maxCaptureMs=0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "PNG magic byte validation: valid PNG buffer passes validation",
+    "steps": [
+      "Step 1: Create a Buffer containing the PNG magic bytes: `Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...additional bytes...])`.",
+      "Step 2: Verify the buffer passes internal PNG validation (buffer.length > 8 and starts with PNG magic bytes).",
+      "Step 3: This may require exposing the validation logic or testing indirectly through capture behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "PNG magic byte validation: truncated buffer (< 8 bytes) fails validation",
+    "steps": [
+      "Step 1: Create a Buffer of length 4 containing partial PNG magic bytes: `Buffer.from([0x89, 0x50, 0x4e, 0x47])`.",
+      "Step 2: Verify the validation rejects this buffer.",
+      "Step 3: The error should be FrameCaptureError with code 'INVALID_BUFFER' and message mentioning buffer size."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "PNG magic byte validation: non-PNG data fails validation",
+    "steps": [
+      "Step 1: Create a Buffer of length 100 containing JPEG magic bytes or random data: `Buffer.from('not a png file at all, just random text data here')`.",
+      "Step 2: Verify the validation rejects this buffer.",
+      "Step 3: The error should be FrameCaptureError with code 'INVALID_BUFFER' and message indicating not valid PNG data."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "PNG magic byte validation: empty buffer (0 bytes) fails validation",
+    "steps": [
+      "Step 1: Create an empty Buffer: `Buffer.alloc(0)`.",
+      "Step 2: Verify the validation rejects this buffer.",
+      "Step 3: The error should be FrameCaptureError with code 'INVALID_BUFFER'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "capture() when bridge is not launched throws BRIDGE_NOT_LAUNCHED (AC-11)",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge instance but do NOT call bridge.launch().",
+      "Step 2: Construct `new FrameCapture(bridge)` with default config.",
+      "Step 3: Call `capture.capture()`.",
+      "Step 4: Verify it rejects with a FrameCaptureError.",
+      "Step 5: Verify `error.code === 'BRIDGE_NOT_LAUNCHED'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "integration",
+    "description": "viewport-png basic capture: captures a rendered scene as valid PNG (AC-04)",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge with `width: 320, height: 240` and launch it.",
+      "Step 2: Create a PageProtocol and initialize it with `{ width: 320, height: 240 }`.",
+      "Step 3: Create a test scene: use `protocol.setupScene()` with a simple colored mesh (e.g., a plane with a solid-color texture).",
+      "Step 4: Render a frame via `protocol.renderFrame()` with the scene at opacity 1.0.",
+      "Step 5: Create a `FrameCapture(bridge)` with default config (viewport-png).",
+      "Step 6: Call `capture.capture()` and await the result.",
+      "Step 7: Verify `result.format === 'png'`.",
+      "Step 8: Verify `result.data` is a Buffer starting with PNG magic bytes `0x89504e47 0d0a1a0a`.",
+      "Step 9: Verify `result.width === 320` and `result.height === 240`.",
+      "Step 10: Verify `result.captureMs > 0`.",
+      "Step 11: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "integration",
+    "description": "viewport-png captured PNG is NOT all-black (proves scene was captured) (AC-05)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene with a bright red or green solid-color texture on a plane.",
+      "Step 3: Render a frame with the scene at opacity 1.0 and camera looking at the plane.",
+      "Step 4: Create FrameCapture(bridge) with viewport-png strategy.",
+      "Step 5: Capture the frame.",
+      "Step 6: Decode the PNG buffer (e.g., using a simple PNG decoder or by checking that the buffer is not identical to an all-black PNG of the same dimensions).",
+      "Step 7: Verify the captured image contains non-black pixels (the rendered colored mesh).",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "integration",
+    "description": "viewport-png determinism: two captures of same frame produce identical buffers (AC-06, TC-06)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene with a colored mesh.",
+      "Step 3: Render a frame.",
+      "Step 4: Create FrameCapture(bridge) with viewport-png.",
+      "Step 5: Capture frame -> result1.",
+      "Step 6: Capture frame again (same rendered state) -> result2.",
+      "Step 7: Verify `result1.data.equals(result2.data)` is true (byte-identical).",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "integration",
+    "description": "viewport-png captures HTML elements overlaid on canvas (AC-07)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene (or just init the renderer).",
+      "Step 3: Via `bridge.evaluate()`, add a visible `<div>` with a bright solid background color (e.g., red #ff0000) positioned absolutely over part of the canvas, e.g., top-left 50x50 pixels.",
+      "Step 4: Render a frame (or just let the canvas show its clear color).",
+      "Step 5: Create FrameCapture(bridge) with viewport-png strategy.",
+      "Step 6: Capture the frame.",
+      "Step 7: Decode the PNG and check pixels in the area where the overlay div was placed.",
+      "Step 8: Verify those pixels contain the overlay's color (red), proving viewport-level capture includes HTML overlays.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "canvas-png basic capture: returns valid PNG with correct metadata (AC-08)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol and initialize with `{ width: 320, height: 240 }` (preserveDrawingBuffer defaults to true per OBJ-010).",
+      "Step 3: Set up a scene with a colored mesh and render a frame.",
+      "Step 4: Create `new FrameCapture(bridge, { strategy: 'canvas-png' })`.",
+      "Step 5: Call `capture.capture()` and await the result.",
+      "Step 6: Verify `result.format === 'png'`.",
+      "Step 7: Verify `result.data` is a Buffer starting with PNG magic bytes.",
+      "Step 8: Verify `result.width === 320` and `result.height === 240`.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "canvas-png excludes HTML overlays (AC-09)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, render a frame showing the canvas clear color (black).",
+      "Step 3: Via `bridge.evaluate()`, add a visible bright red `<div>` overlaying part of the canvas.",
+      "Step 4: Create FrameCapture with strategy 'canvas-png'.",
+      "Step 5: Capture the frame.",
+      "Step 6: Decode the PNG or compare with a capture taken before the overlay was added.",
+      "Step 7: Verify the red overlay color does NOT appear in the captured image (canvas-only capture).",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "canvas-png with missing canvas element throws CANVAS_NOT_FOUND (AC-12)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol and initialize normally.",
+      "Step 3: Create `new FrameCapture(bridge, { strategy: 'canvas-png', canvasSelector: '#nonexistent-canvas' })`.",
+      "Step 4: Call `capture.capture()`.",
+      "Step 5: Verify it rejects with FrameCaptureError.",
+      "Step 6: Verify `error.code === 'CANVAS_NOT_FOUND'`.",
+      "Step 7: Verify error message contains the selector '#nonexistent-canvas'.",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "edge_case",
+    "description": "capture() after bridge is closed throws BRIDGE_NOT_LAUNCHED (AC-11 variant)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create FrameCapture(bridge) with viewport-png.",
+      "Step 3: Close the bridge via `bridge.close()`.",
+      "Step 4: Call `capture.capture()`.",
+      "Step 5: Verify it rejects with FrameCaptureError with code 'BRIDGE_NOT_LAUNCHED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "Statistics tracking after N captures (AC-15)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture 5 frames (call capture() 5 times, awaiting each).",
+      "Step 5: Call `capture.getStats()`.",
+      "Step 6: Verify `stats.captureCount === 5`.",
+      "Step 7: Verify `stats.totalCaptureMs > 0`.",
+      "Step 8: Verify `stats.averageCaptureMs` is approximately `stats.totalCaptureMs / 5` (within floating point tolerance).",
+      "Step 9: Verify `stats.minCaptureMs > 0` and `stats.minCaptureMs <= stats.averageCaptureMs`.",
+      "Step 10: Verify `stats.maxCaptureMs >= stats.averageCaptureMs`.",
+      "Step 11: Verify `stats.strategy === 'viewport-png'`.",
+      "Step 12: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Each CaptureResult.captureMs is > 0 (AC-17)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge).",
+      "Step 4: Call `capture.capture()` and get the result.",
+      "Step 5: Verify `result.captureMs > 0`.",
+      "Step 6: Capture a second frame and verify its `captureMs > 0` as well.",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Statistics reset then re-accumulate (AC-16 integration)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge).",
+      "Step 4: Capture 3 frames.",
+      "Step 5: Verify `getStats().captureCount === 3`.",
+      "Step 6: Call `capture.resetStats()`.",
+      "Step 7: Verify `getStats().captureCount === 0` and `minCaptureMs === Infinity`, `maxCaptureMs === 0`.",
+      "Step 8: Capture 1 more frame.",
+      "Step 9: Verify `getStats().captureCount === 1`.",
+      "Step 10: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "CDPSession is created lazily on first viewport-png capture",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol and initialize.",
+      "Step 3: Set up a scene and render a frame.",
+      "Step 4: Create FrameCapture(bridge) with viewport-png.",
+      "Step 5: At this point, no CDPSession should have been created yet (no capture called).",
+      "Step 6: Call `capture.capture()` — first capture.",
+      "Step 7: Verify capture succeeds and returns valid PNG data.",
+      "Step 8: Call `capture.capture()` again — second capture reuses the CDPSession.",
+      "Step 9: Verify the second capture also succeeds.",
+      "Step 10: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "CDPSession staleness detection after bridge re-launch (AC-21)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture a frame successfully (creates CDPSession internally).",
+      "Step 5: Close the bridge via `bridge.close()`.",
+      "Step 6: Re-launch the bridge via `bridge.launch()`.",
+      "Step 7: Re-initialize via protocol (create new PageProtocol, call initialize, setup scene, render frame).",
+      "Step 8: Call `capture.capture()` again on the same FrameCapture instance.",
+      "Step 9: Verify capture succeeds — FrameCapture detected stale page reference and created a new CDPSession.",
+      "Step 10: Verify the returned CaptureResult has valid PNG data.",
+      "Step 11: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "canvas-png strategy does not create a CDPSession",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 4: Capture a frame successfully.",
+      "Step 5: Verify the capture uses bridge.evaluate() (canvas.toDataURL), not CDP.",
+      "Step 6: This can be verified indirectly: the capture succeeds and returns valid PNG data without any CDPSession being created.",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Multiple FrameCapture instances on the same bridge do not interfere",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create `capture1 = new FrameCapture(bridge)` (viewport-png).",
+      "Step 4: Create `capture2 = new FrameCapture(bridge, { strategy: 'canvas-png' })`.",
+      "Step 5: Call `capture1.capture()` — succeeds with valid PNG.",
+      "Step 6: Call `capture2.capture()` — succeeds with valid PNG.",
+      "Step 7: Verify `capture1.getStats().captureCount === 1`.",
+      "Step 8: Verify `capture2.getStats().captureCount === 1`.",
+      "Step 9: Statistics are independent per instance.",
+      "Step 10: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Very small viewport (1x1) captures successfully",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge with `width: 1, height: 1`.",
+      "Step 2: Create PageProtocol, initialize with width:1, height:1.",
+      "Step 3: Create FrameCapture(bridge).",
+      "Step 4: Render a frame (even if trivial).",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: Verify result is a valid PNG with width=1, height=1.",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "capture() with viewport-png on a page with no WebGL canvas (init not called) captures blank page as valid PNG",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Do NOT call PageProtocol.initialize() — the page has no rendered WebGL scene.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Call `capture.capture()`.",
+      "Step 5: Verify capture succeeds and returns a valid PNG (the blank/default page).",
+      "Step 6: The PNG should pass magic byte validation (it's a valid image, just blank).",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "canvas-png with default canvasSelector when canvas element exists (OBJ-010 contract)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize (which creates the canvas with id='depthkit-canvas' per OBJ-010).",
+      "Step 3: Set up a scene and render a frame.",
+      "Step 4: Create FrameCapture(bridge, { strategy: 'canvas-png' }) — uses default canvasSelector '#depthkit-canvas'.",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: Verify capture succeeds (proving the default selector matches OBJ-010's canvas ID).",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "viewport-png uses CDP Page.captureScreenshot with optimizeForSpeed (D1)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Call `capture.capture()` successfully.",
+      "Step 5: Verify the capture used CDP (not page.screenshot) — indirectly verified by the capture succeeding and returning a valid PNG. The implementation should use `cdpSession.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })`.",
+      "Step 6: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "canvas-png strips data URI prefix and decodes base64 correctly",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up scene with a colored mesh, render a frame.",
+      "Step 3: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 4: Call `capture.capture()`.",
+      "Step 5: Verify the returned `result.data` is a Buffer (not a string), starts with PNG magic bytes.",
+      "Step 6: Verify there is no `data:image/png;base64,` prefix in the buffer (properly stripped before decoding).",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "capture() handles CDP session disconnection gracefully (CAPTURE_FAILED)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture one frame successfully (CDPSession created).",
+      "Step 5: Navigate the page away or close it to invalidate the CDPSession (e.g., via bridge.evaluate to navigate).",
+      "Step 6: Attempt another capture.",
+      "Step 7: Verify capture throws FrameCaptureError with code 'CAPTURE_FAILED' (the CDP call fails because the session is disconnected).",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Blank but valid PNG (all-black frame) is NOT treated as an error",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize (but do NOT set up any scene — just the renderer with black clear color).",
+      "Step 3: Render a frame with an empty scene (or just a black canvas).",
+      "Step 4: Create FrameCapture(bridge) with viewport-png.",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: Verify capture succeeds — returns a valid CaptureResult with PNG data.",
+      "Step 7: The PNG may be all-black, but that's a valid frame (not an error). Buffer validation checks structure, not content.",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "CaptureResult data is directly consumable as PNG by downstream (AC-20)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene with a colored mesh, render a frame.",
+      "Step 3: Create FrameCapture(bridge).",
+      "Step 4: Call `capture.capture()` and get the result.",
+      "Step 5: Write `result.data` to a temporary file with .png extension.",
+      "Step 6: Verify the file is a valid PNG by checking its magic bytes and that it can be read back as a Buffer.",
+      "Step 7: The data format ('png') should match what FFmpegEncoder expects when configured with `frameFormat: 'png'`.",
+      "Step 8: Clean up: remove temp file, close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "viewport-png capture at 1920x1080 produces correctly sized output",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 1920x1080.",
+      "Step 2: Create PageProtocol, initialize at 1920x1080.",
+      "Step 3: Set up a simple scene and render a frame.",
+      "Step 4: Create FrameCapture(bridge) with viewport-png.",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: Verify `result.width === 1920` and `result.height === 1080`.",
+      "Step 7: Verify `result.data` is a valid PNG buffer (magic bytes check).",
+      "Step 8: Verify `result.data.length > 1000` (a 1080p PNG should be substantially larger than a tiny image).",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Performance baseline: viewport-png capture latency at 320x240 (TC-02)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene with one textured plane, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture 30 frames (call capture() 30 times sequentially).",
+      "Step 5: Get stats via `capture.getStats()`.",
+      "Step 6: Log `stats.averageCaptureMs` to console for performance baseline.",
+      "Step 7: Verify `stats.captureCount === 30`.",
+      "Step 8: Do NOT assert a threshold — this test logs performance data for TC-02.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Performance baseline: canvas-png capture latency at 320x240 (TC-02)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 4: Capture 30 frames sequentially.",
+      "Step 5: Get stats and log `stats.averageCaptureMs`.",
+      "Step 6: Verify `stats.captureCount === 30`.",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Performance baseline: viewport-png at 1920x1080 (production-relevant TC-02)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 1920x1080.",
+      "Step 2: Create PageProtocol, initialize at 1920x1080, set up a scene with one textured plane, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture 10 frames sequentially.",
+      "Step 5: Get stats and log `stats.averageCaptureMs` with label '1080p viewport-png avg capture ms'.",
+      "Step 6: This is the production-relevant data point for TC-02.",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "CDPSession reuse shows consistent performance after first capture",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture first frame (cold start — CDPSession created lazily). Record `result.captureMs`.",
+      "Step 5: Capture 9 more frames. Record each `result.captureMs`.",
+      "Step 6: The first capture may be slower due to CDPSession creation. Captures 2-10 should have more consistent timing.",
+      "Step 7: Log all 10 capture times for inspection.",
+      "Step 8: Verify all 10 captures produced valid PNG data.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "WebGL context lost detection for canvas-png strategy",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 4: Via bridge.evaluate(), force a WebGL context loss: `document.querySelector('#depthkit-canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`.",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: Verify it throws FrameCaptureError with code 'WEBGL_CONTEXT_LOST' (if the implementation checks gl.isContextLost()) or 'INVALID_BUFFER' (if the toDataURL returns corrupt data caught by validation).",
+      "Step 7: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "FrameCapture does not call bridge.launch() or bridge.close() (D3)",
+    "steps": [
+      "Step 1: Review the source code of `src/engine/frame-capture.ts`.",
+      "Step 2: Verify that the class never calls `bridge.launch()` anywhere in its implementation.",
+      "Step 3: Verify that the class never calls `bridge.close()` anywhere in its implementation.",
+      "Step 4: The FrameCapture accepts the bridge as a dependency but does not own its lifecycle."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "FrameCapture does not use bridge.captureFrame() (D1/D9)",
+    "steps": [
+      "Step 1: Review the source code of `src/engine/frame-capture.ts`.",
+      "Step 2: Verify the class does NOT call `bridge.captureFrame()` anywhere.",
+      "Step 3: The viewport-png strategy should use CDP Page.captureScreenshot directly.",
+      "Step 4: The canvas-png strategy should use bridge.evaluate() with canvas.toDataURL()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "FrameCapture imports PuppeteerBridge type from ./puppeteer-bridge",
+    "steps": [
+      "Step 1: Review imports in `src/engine/frame-capture.ts`.",
+      "Step 2: Verify it imports the PuppeteerBridge type from `./puppeteer-bridge.js` (or similar relative path matching the project convention).",
+      "Step 3: Verify it does NOT import from OBJ-011 page-protocol or OBJ-010 page-types (FrameCapture is independent of the protocol layer)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "End-to-end: render scene, capture with viewport-png, write to FFmpeg as PNG frame",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize with width:320, height:240.",
+      "Step 3: Set up a scene with a colored textured plane.",
+      "Step 4: Render a frame via protocol.renderFrame().",
+      "Step 5: Create FrameCapture(bridge) with viewport-png.",
+      "Step 6: Capture the frame: `const result = await capture.capture()`.",
+      "Step 7: Spawn an FFmpeg process that accepts PNG frames on stdin and outputs an MP4: `ffmpeg -f image2pipe -framerate 1 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -frames:v 1 output.mp4`.",
+      "Step 8: Write `result.data` to FFmpeg's stdin, then close stdin.",
+      "Step 9: Wait for FFmpeg to complete.",
+      "Step 10: Verify the output MP4 file exists and has non-zero size.",
+      "Step 11: Clean up: remove output.mp4, close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "End-to-end: render scene, capture with canvas-png, write to FFmpeg as PNG frame",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up scene, render frame.",
+      "Step 3: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 4: Capture: `const result = await capture.capture()`.",
+      "Step 5: Spawn FFmpeg accepting PNG on stdin, output single-frame MP4.",
+      "Step 6: Write `result.data` to FFmpeg stdin, close stdin.",
+      "Step 7: Wait for FFmpeg to complete.",
+      "Step 8: Verify output MP4 exists and has non-zero size.",
+      "Step 9: Clean up: remove output, close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Capture with canvas-png when preserveDrawingBuffer is false produces blank/black PNG (AC-10 scenario)",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol and initialize with `preserveDrawingBuffer: false` (if the PageInitConfig supports this override).",
+      "Step 3: Set up a scene with a bright colored mesh and render a frame.",
+      "Step 4: Create FrameCapture(bridge, { strategy: 'canvas-png' }).",
+      "Step 5: Call `capture.capture()`.",
+      "Step 6: The captured PNG should be valid (passes magic byte check) but contain only black/blank pixels — toDataURL() returns blank data when preserveDrawingBuffer is false.",
+      "Step 7: Verify this is a valid CaptureResult (no error thrown) — blank frames are not errors per the spec.",
+      "Step 8: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Two different FrameCapture instances with different strategies produce different results for same scene with HUD overlay",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Via bridge.evaluate(), add a visible red `<div>` overlay on the canvas.",
+      "Step 4: Create `viewportCapture = new FrameCapture(bridge, { strategy: 'viewport-png' })`.",
+      "Step 5: Create `canvasCapture = new FrameCapture(bridge, { strategy: 'canvas-png' })`.",
+      "Step 6: Capture with viewportCapture -> viewportResult.",
+      "Step 7: Capture with canvasCapture -> canvasResult.",
+      "Step 8: Verify `viewportResult.data.equals(canvasResult.data)` is FALSE — they differ because viewport includes the HUD overlay and canvas does not.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "getStats().strategy reflects the configured strategy",
+    "steps": [
+      "Step 1: Create a mock PuppeteerBridge.",
+      "Step 2: Create `capture1 = new FrameCapture(bridge)` — default viewport-png.",
+      "Step 3: Verify `capture1.getStats().strategy === 'viewport-png'`.",
+      "Step 4: Create `capture2 = new FrameCapture(bridge, { strategy: 'canvas-png' })`.",
+      "Step 5: Verify `capture2.getStats().strategy === 'canvas-png'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Comprehensive lifecycle: init, setup, render, capture, teardown, dispose, re-init, capture again",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize.",
+      "Step 3: Set up a scene with a red plane, render a frame.",
+      "Step 4: Create FrameCapture(bridge).",
+      "Step 5: Capture frame -> result1. Verify valid PNG.",
+      "Step 6: Teardown the scene via protocol.teardownScene().",
+      "Step 7: Dispose the renderer via protocol.dispose().",
+      "Step 8: Re-initialize via protocol.initialize().",
+      "Step 9: Set up a new scene with a blue plane, render a frame.",
+      "Step 10: Capture frame -> result2. Verify valid PNG.",
+      "Step 11: Verify result1.data and result2.data are different (different scenes).",
+      "Step 12: Verify getStats().captureCount === 2.",
+      "Step 13: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "FrameCapture works with software WebGL (SwiftShader) in headless mode (TC-11)",
+    "steps": [
+      "Step 1: Create PuppeteerBridge with `gpu: false` (which adds --disable-gpu flag for software rendering).",
+      "Step 2: Launch the bridge at 320x240.",
+      "Step 3: Create PageProtocol, initialize, set up a scene with a colored mesh.",
+      "Step 4: Render a frame.",
+      "Step 5: Create FrameCapture(bridge) with viewport-png.",
+      "Step 6: Capture the frame.",
+      "Step 7: Verify capture succeeds and produces valid PNG data.",
+      "Step 8: Verify the captured image is not all-black (the scene actually rendered in software mode).",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "FrameCapture handles rapid sequential captures without state corruption",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Capture 50 frames sequentially as fast as possible (await each, no delay).",
+      "Step 5: Verify all 50 captures return valid PNG data (check magic bytes on each).",
+      "Step 6: Verify getStats().captureCount === 50.",
+      "Step 7: Verify getStats().totalCaptureMs > 0.",
+      "Step 8: Verify no captures threw errors.",
+      "Step 9: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "CaptureResult format field is always 'png'",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up a scene, render a frame.",
+      "Step 3: Create FrameCapture(bridge) with viewport-png. Capture. Verify `result.format === 'png'`.",
+      "Step 4: Create another FrameCapture with canvas-png. Capture. Verify `result.format === 'png'`.",
+      "Step 5: Both strategies always return format 'png' in V1.",
+      "Step 6: Clean up: close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "FrameCaptureError extends Error properly",
+    "steps": [
+      "Step 1: Create `const err = new FrameCaptureError('CAPTURE_FAILED', 'test error')`.",
+      "Step 2: Verify `err instanceof Error === true`.",
+      "Step 3: Verify `err instanceof FrameCaptureError === true`.",
+      "Step 4: Verify `err.stack` is defined (inherits stack trace from Error).",
+      "Step 5: Verify `err.code === 'CAPTURE_FAILED'`.",
+      "Step 6: Verify `err.message === 'test error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "FrameCaptureError.details is readonly (or at minimum, set at construction)",
+    "steps": [
+      "Step 1: Create `const err = new FrameCaptureError('INVALID_BUFFER', 'bad', { size: 0 })`.",
+      "Step 2: Verify `err.details` deep equals `{ size: 0 }`.",
+      "Step 3: Verify `err.code` is readonly (per the spec: `readonly code`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "FrameCaptureError without details parameter",
+    "steps": [
+      "Step 1: Create `const err = new FrameCaptureError('BRIDGE_NOT_LAUNCHED', 'not launched')`.",
+      "Step 2: Verify `err.details === undefined`.",
+      "Step 3: Verify `err.code === 'BRIDGE_NOT_LAUNCHED'`.",
+      "Step 4: Verify `err.message === 'not launched'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Comprehensive multi-capture workflow with stats verification",
+    "steps": [
+      "Step 1: Create and launch PuppeteerBridge at 320x240.",
+      "Step 2: Create PageProtocol, initialize, set up two scenes (sceneA with red texture, sceneB with blue texture).",
+      "Step 3: Create FrameCapture(bridge) with viewport-png.",
+      "Step 4: Render sceneA at opacity 1.0, capture -> resultA.",
+      "Step 5: Render sceneB at opacity 1.0, capture -> resultB.",
+      "Step 6: Render multi-pass [sceneA@1.0, sceneB@0.5], capture -> resultBlend.",
+      "Step 7: Verify all three captures have valid PNG data.",
+      "Step 8: Verify resultA and resultB produce different PNG buffers (different scenes).",
+      "Step 9: Verify resultBlend differs from both resultA and resultB.",
+      "Step 10: Verify getStats().captureCount === 3.",
+      "Step 11: Verify each result.captureMs > 0.",
+      "Step 12: Clean up: close bridge."
+    ],
+    "passes": true
+  }
+]

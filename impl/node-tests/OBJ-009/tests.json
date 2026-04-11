@@ -1,0 +1,1028 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "FrameClock module exports exist at correct path",
+    "steps": [
+      "Step 1: Verify that `src/engine/frame-clock.ts` exists and is not an empty stub (contains more than just `export {}`)",
+      "Step 2: Verify that the module exports a `FrameClock` class",
+      "Step 3: Verify that `FrameClock` can be imported: `import { FrameClock } from '../src/engine/frame-clock.js'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "FrameClock constructor sets readonly properties correctly (AC-01)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Verify `clock.fps === 30`",
+      "Step 3: Verify `clock.totalFrames === 900`",
+      "Step 4: Verify `clock.duration === 30.0` (900 / 30)",
+      "Step 5: Verify `Math.abs(clock.frameDuration - 1/30) < 1e-10` (approximately 0.03333)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "FrameClock constructor with 24fps configuration",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 24, totalFrames: 720 })`",
+      "Step 2: Verify `clock.fps === 24`",
+      "Step 3: Verify `clock.totalFrames === 720`",
+      "Step 4: Verify `clock.duration === 30.0` (720 / 24)",
+      "Step 5: Verify `Math.abs(clock.frameDuration - 1/24) < 1e-10`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "FrameClock.frameToTimestamp returns correct values (AC-02)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Verify `clock.frameToTimestamp(0) === 0.0`",
+      "Step 3: Verify `clock.frameToTimestamp(450) === 15.0`",
+      "Step 4: Verify `Math.abs(clock.frameToTimestamp(899) - 899/30) < 1e-10` (approximately 29.9667)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "FrameClock.frameToTimestamp at 24fps",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 24, totalFrames: 240 })`",
+      "Step 2: Verify `clock.frameToTimestamp(0) === 0.0`",
+      "Step 3: Verify `clock.frameToTimestamp(24) === 1.0`",
+      "Step 4: Verify `Math.abs(clock.frameToTimestamp(239) - 239/24) < 1e-10`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "FrameClock.timestampToFrame returns correct values (AC-03)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Verify `clock.timestampToFrame(0) === 0`",
+      "Step 3: Verify `clock.timestampToFrame(15.0) === 450`",
+      "Step 4: Verify `clock.timestampToFrame(30.0) === 899` (clamped to totalFrames - 1, not 900)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "FrameClock.timestampToFrame round-trip consistency",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 100 })`",
+      "Step 2: For every frame N from 0 to 99, verify `clock.timestampToFrame(clock.frameToTimestamp(N)) === N`",
+      "Step 3: This confirms the round-trip property holds for all frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "FrameClock.timestampToFrame clamps beyond duration",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Verify `clock.timestampToFrame(100.0) === 899` (timestamp far beyond duration clamps to last frame)",
+      "Step 3: Verify `clock.timestampToFrame(30.5) === 899` (slightly beyond duration still clamps)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "FrameClock.frameToTimestamp throws RangeError for negative frame (AC-04)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `clock.frameToTimestamp(-1)`",
+      "Step 3: Verify it throws a `RangeError`",
+      "Step 4: Verify the error message contains 'frame must be in range [0, 899]' and '-1'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "FrameClock.frameToTimestamp throws RangeError for frame >= totalFrames (AC-04)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `clock.frameToTimestamp(900)`",
+      "Step 3: Verify it throws a `RangeError`",
+      "Step 4: Verify the error message contains 'frame must be in range [0, 899]' and '900'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "FrameClock.frameToTimestamp throws RangeError for non-integer frame (AC-04)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `clock.frameToTimestamp(1.5)`",
+      "Step 3: Verify it throws a `RangeError`",
+      "Step 4: Verify the error message contains 'frame must be an integer' and '1.5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "FrameClock.timestampToFrame throws RangeError for negative timestamp (AC-05)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `clock.timestampToFrame(-0.1)`",
+      "Step 3: Verify it throws a `RangeError`",
+      "Step 4: Verify the error message contains 'timestamp must be non-negative' and '-0.1'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "FrameClock.fromDuration factory creates correct clock (AC-06)",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(30, 10.0)`",
+      "Step 2: Verify the returned clock has `totalFrames === 300`",
+      "Step 3: Verify `clock.fps === 30`",
+      "Step 4: Verify `clock.duration === 10.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "FrameClock.fromDuration uses Math.ceil for fractional durations (AC-06)",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(30, 10.01)`",
+      "Step 2: Verify the returned clock has `totalFrames === 301` (Math.ceil(10.01 * 30) = Math.ceil(300.3) = 301)",
+      "Step 3: Call `FrameClock.fromDuration(30, 10.5)`",
+      "Step 4: Verify the returned clock has `totalFrames === 315` (Math.ceil(315) = 315)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "FrameClock.fromDuration with very short duration",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(30, 0.001)`",
+      "Step 2: Verify the returned clock has `totalFrames === 1` (Math.ceil(0.03) = 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "FrameClock.frames() generator yields correct FrameTick objects (AC-07)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 3 })`",
+      "Step 2: Call `Array.from(clock.frames())`",
+      "Step 3: Verify the result has length 3",
+      "Step 4: Verify tick[0] is `{ frame: 0, timestamp: 0, isFirst: true, isLast: false }`",
+      "Step 5: Verify tick[1] is `{ frame: 1, timestamp: 1/30, isFirst: false, isLast: false }`",
+      "Step 6: Verify tick[2] is `{ frame: 2, timestamp: 2/30, isFirst: false, isLast: true }`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "FrameClock.frames() generator length matches totalFrames",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `Array.from(clock.frames())`",
+      "Step 3: Verify the result has length 900",
+      "Step 4: Verify the first tick has `frame === 0` and `isFirst === true`",
+      "Step 5: Verify the last tick has `frame === 899` and `isLast === true`",
+      "Step 6: Verify every tick's `timestamp === tick.frame / 30`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "FrameClock.frames() returns independent generators",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 10 })`",
+      "Step 2: Call `const gen1 = clock.frames()` and advance it 3 times via `gen1.next()`",
+      "Step 3: Call `const gen2 = clock.frames()` — a second independent generator",
+      "Step 4: Verify `gen2.next().value.frame === 0` (gen2 starts at the beginning, not where gen1 left off)",
+      "Step 5: Verify `gen1.next().value.frame === 3` (gen1 continues from where it was)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "FrameClock single-frame clock (totalFrames = 1)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 1 })`",
+      "Step 2: Verify `clock.duration` equals `1/30`",
+      "Step 3: Call `Array.from(clock.frames())`",
+      "Step 4: Verify it yields exactly one tick: `{ frame: 0, timestamp: 0, isFirst: true, isLast: true }`",
+      "Step 5: Verify `clock.frameToTimestamp(0) === 0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for fps = 0 (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 0, totalFrames: 100 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'fps must be a positive finite number' and '0'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for negative fps (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: -1, totalFrames: 100 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'fps must be a positive finite number'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for NaN fps (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: NaN, totalFrames: 100 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'fps must be a positive finite number'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for Infinity fps (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: Infinity, totalFrames: 100 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'fps must be a positive finite number'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for totalFrames = 0 (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 30, totalFrames: 0 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'totalFrames must be a positive integer' and '0'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for negative totalFrames (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 30, totalFrames: -5 })`",
+      "Step 2: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws RangeError for non-integer totalFrames (AC-08)",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 30, totalFrames: 1.5 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'totalFrames must be a positive integer' and '1.5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "FrameClock.fromDuration throws for non-positive duration (AC-09)",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(30, -1)`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'durationSeconds must be positive'",
+      "Step 4: Call `FrameClock.fromDuration(30, 0)`",
+      "Step 5: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "FrameClock.fromDuration throws for invalid fps (AC-09)",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(0, 10)`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'fps must be a positive finite number'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "FrameClock properties are immutable/readonly",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Attempt to set `clock.fps = 60` — verify the property remains 30 (readonly enforced via TypeScript or runtime)",
+      "Step 3: Attempt to set `clock.totalFrames = 100` — verify the property remains 900",
+      "Step 4: Attempt to set `clock.duration = 5` — verify the property remains 30.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "FrameClock determinism — same config always produces same results (TC-06)",
+    "steps": [
+      "Step 1: Create two clocks: `const a = new FrameClock({ fps: 30, totalFrames: 100 })` and `const b = new FrameClock({ fps: 30, totalFrames: 100 })`",
+      "Step 2: For frames 0 through 99, verify `a.frameToTimestamp(n) === b.frameToTimestamp(n)`",
+      "Step 3: Verify `Array.from(a.frames())` deep-equals `Array.from(b.frames())`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "FrameClock exports FrameClockConfig and FrameTick types",
+    "steps": [
+      "Step 1: Verify that `src/engine/frame-clock.ts` exports the `FrameClockConfig` interface (check via TypeScript import or source inspection)",
+      "Step 2: Verify that `src/engine/frame-clock.ts` exports the `FrameTick` interface",
+      "Step 3: Verify that `FrameTick` includes `frame`, `timestamp`, `isFirst`, and `isLast` fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "PuppeteerBridge module exports exist at correct path (AC-10)",
+    "steps": [
+      "Step 1: Verify that `src/engine/puppeteer-bridge.ts` exists and is not an empty stub",
+      "Step 2: Verify that the module exports a `PuppeteerBridge` class",
+      "Step 3: Verify that `PuppeteerBridge` can be imported: `import { PuppeteerBridge } from '../src/engine/puppeteer-bridge.js'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "PuppeteerBridge exports PuppeteerBridgeConfig type",
+    "steps": [
+      "Step 1: Verify that `src/engine/puppeteer-bridge.ts` exports the `PuppeteerBridgeConfig` interface",
+      "Step 2: Verify it includes `width`, `height`, `pagePath`, `headless`, `executablePath`, `gpu`, `extraArgs`, and `debug` fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "PuppeteerBridge launch and verify isLaunched (AC-11)",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240 })` with pagePath pointing to the built `dist/page/` directory",
+      "Step 2: Verify `bridge.isLaunched === false` before launch",
+      "Step 3: Verify `bridge.page === null` before launch",
+      "Step 4: Call `await bridge.launch()`",
+      "Step 5: Verify `bridge.isLaunched === true`",
+      "Step 6: Verify `bridge.page` is a non-null Puppeteer `Page` instance",
+      "Step 7: Call `await bridge.close()` to clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "PuppeteerBridge evaluate detects window.depthkit (AC-12)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.evaluate(() => typeof window.depthkit)`",
+      "Step 3: Verify the result is `'object'`",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "PuppeteerBridge captureFrame returns PNG buffer after init (AC-13)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Initialize depthkit via evaluate: `await bridge.evaluate(() => window.depthkit.init({ width: 320, height: 240 }))`",
+      "Step 3: Render a frame via evaluate: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 4: Call `const buf = await bridge.captureFrame()`",
+      "Step 5: Verify `buf` is a Buffer",
+      "Step 6: Verify the first 8 bytes are the PNG magic number: `89 50 4E 47 0D 0A 1A 0A` (\\x89PNG\\r\\n\\x1a\\n)",
+      "Step 7: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "PuppeteerBridge close terminates browser (AC-14)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.close()`",
+      "Step 3: Verify `bridge.isLaunched === false`",
+      "Step 4: Verify `bridge.page === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "PuppeteerBridge close is idempotent (AC-15)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.close()`",
+      "Step 3: Call `await bridge.close()` again — verify it does NOT throw"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "PuppeteerBridge close when never launched is idempotent",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240 })` but do NOT call launch()",
+      "Step 2: Call `await bridge.close()` — verify it does NOT throw"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "PuppeteerBridge evaluate before launch throws (AC-16)",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240 })` but do NOT call launch()",
+      "Step 2: Call `await bridge.evaluate(() => 1)`",
+      "Step 3: Verify it throws an Error with message containing 'not launched'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "PuppeteerBridge captureFrame before launch throws (AC-17)",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240 })` but do NOT call launch()",
+      "Step 2: Call `await bridge.captureFrame()`",
+      "Step 3: Verify it throws an Error with message containing 'not launched'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "PuppeteerBridge double launch throws (AC-18)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.launch()` again without closing first",
+      "Step 3: Verify it throws an Error with message containing 'already launched'",
+      "Step 4: Call `await bridge.close()` to clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "PuppeteerBridge viewport matches config dimensions (AC-19)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=640, height=480",
+      "Step 2: Access `bridge.page.viewport()`",
+      "Step 3: Verify `viewport.width === 640`",
+      "Step 4: Verify `viewport.height === 480`",
+      "Step 5: Verify `viewport.deviceScaleFactor === 1`",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "PuppeteerBridge GPU flag controls --disable-gpu arg (AC-20)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240, gpu=false (default)",
+      "Step 2: Access the browser process spawn args (via `bridge.page.browser().process().spawnargs` or similar)",
+      "Step 3: Verify `--disable-gpu` is present in the args",
+      "Step 4: Close the bridge",
+      "Step 5: Create and launch a new PuppeteerBridge with width=320, height=240, gpu=true",
+      "Step 6: Verify `--disable-gpu` is NOT present in the args",
+      "Step 7: Close the bridge"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "PuppeteerBridge launch with missing index.html throws (AC-21)",
+    "steps": [
+      "Step 1: Create a temporary empty directory at a known path (e.g., `/tmp/claude/depthkit-test-empty-page`)",
+      "Step 2: Create `new PuppeteerBridge({ width: 320, height: 240, pagePath: '/tmp/claude/depthkit-test-empty-page' })`",
+      "Step 3: Call `await bridge.launch()`",
+      "Step 4: Verify it throws an Error with a descriptive message mentioning 'page not found' or 'index.html'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "PuppeteerBridge re-entrant lifecycle: close then re-launch (AC-22)",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.launch()` — verify `bridge.isLaunched === true`",
+      "Step 3: Call `await bridge.close()` — verify `bridge.isLaunched === false`",
+      "Step 4: Call `await bridge.launch()` again — verify it succeeds and `bridge.isLaunched === true`",
+      "Step 5: Verify `bridge.evaluate(() => typeof window.depthkit)` returns `'object'`",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "PuppeteerBridge propagates synchronous page errors from evaluate (AC-23)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `await bridge.evaluate(() => { throw new Error('sync test error') })`",
+      "Step 3: Verify the promise is rejected with an Error whose message contains 'sync test error'",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "PuppeteerBridge constructor throws for zero width (AC-24)",
+    "steps": [
+      "Step 1: Call `new PuppeteerBridge({ width: 0, height: 1080 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message mentions 'positive integers'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "PuppeteerBridge constructor throws for non-integer width (AC-24)",
+    "steps": [
+      "Step 1: Call `new PuppeteerBridge({ width: 1920.5, height: 1080 })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message mentions 'positive integers' and shows the invalid values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "PuppeteerBridge constructor throws for negative height",
+    "steps": [
+      "Step 1: Call `new PuppeteerBridge({ width: 1920, height: -1 })`",
+      "Step 2: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "PuppeteerBridge constructor throws for non-integer height",
+    "steps": [
+      "Step 1: Call `new PuppeteerBridge({ width: 1920, height: 1080.7 })`",
+      "Step 2: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "PuppeteerBridge always includes --allow-file-access-from-files (AC-25)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240, gpu=false",
+      "Step 2: Access the browser process spawn args",
+      "Step 3: Verify `--allow-file-access-from-files` is present in the args",
+      "Step 4: Close the bridge",
+      "Step 5: Create and launch a new PuppeteerBridge with width=320, height=240, gpu=true",
+      "Step 6: Verify `--allow-file-access-from-files` is still present in the args",
+      "Step 7: Close the bridge"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "PuppeteerBridge default pagePath resolves relative to module location (AC-26)",
+    "steps": [
+      "Step 1: Ensure the project has been built (`dist/page/index.html` exists)",
+      "Step 2: Create `new PuppeteerBridge({ width: 320, height: 240 })` with NO pagePath specified",
+      "Step 3: Call `await bridge.launch()`",
+      "Step 4: Verify launch succeeds — `bridge.isLaunched === true`",
+      "Step 5: Verify `bridge.evaluate(() => typeof window.depthkit)` returns `'object'`",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "PuppeteerBridge surfaces uncaught page errors (AC-27)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Trigger an uncaught async error via `await bridge.evaluate(() => { setTimeout(() => { throw new Error('async boom') }, 0) })`",
+      "Step 3: Wait briefly (e.g., 100ms) for the async error to propagate to the pageerror listener",
+      "Step 4: Call `await bridge.evaluate(() => 1)`",
+      "Step 5: Verify the promise is rejected with an error message containing 'async boom' or 'page crashed'",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "PuppeteerBridge evaluate passes arguments and returns values",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `const result = await bridge.evaluate((a, b) => a + b, 3, 7)`",
+      "Step 3: Verify `result === 10`",
+      "Step 4: Call `const str = await bridge.evaluate((msg) => msg.toUpperCase(), 'hello')`",
+      "Step 5: Verify `str === 'HELLO'`",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "PuppeteerBridge captureFrame produces non-black image with scene content",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Initialize depthkit with a visible clear color: `await bridge.evaluate(() => window.depthkit.init({ width: 320, height: 240, clearColor: '#FF0000' }))`",
+      "Step 3: Render a frame: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 4: Capture: `const buf = await bridge.captureFrame()`",
+      "Step 5: Verify the PNG buffer has size > 100 bytes (not empty/trivial)",
+      "Step 6: The PNG should contain red pixels (verifying the clear color rendered), confirming the capture is not just a blank/default image",
+      "Step 7: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "PuppeteerBridge launch verifies window.depthkit exists",
+    "steps": [
+      "Step 1: Create a temporary directory with a minimal index.html that does NOT define window.depthkit:",
+      "  `<html><body><script>console.log('no depthkit here')</script></body></html>`",
+      "Step 2: Create `new PuppeteerBridge({ width: 320, height: 240, pagePath: tmpDir })`",
+      "Step 3: Call `await bridge.launch()`",
+      "Step 4: Verify it throws an Error with message containing 'window.depthkit not found' or similar"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "PuppeteerBridge includes standard Chromium args for Docker/headless",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Access the browser process spawn args",
+      "Step 3: Verify `--disable-dev-shm-usage` is present in the args",
+      "Step 4: Verify `--no-sandbox` is present in the args",
+      "Step 5: Verify `--hide-scrollbars` is present in the args",
+      "Step 6: Verify `--mute-audio` is present in the args",
+      "Step 7: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "PuppeteerBridge small viewport capture works (test with 100x100)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=100, height=100",
+      "Step 2: Initialize depthkit: `await bridge.evaluate(() => window.depthkit.init({ width: 100, height: 100 }))`",
+      "Step 3: Render a frame: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 4: Capture: `const buf = await bridge.captureFrame()`",
+      "Step 5: Verify the first 8 bytes are the PNG magic number",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "PuppeteerBridge HD viewport capture works (1920x1080)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=1920, height=1080",
+      "Step 2: Initialize depthkit: `await bridge.evaluate(() => window.depthkit.init({ width: 1920, height: 1080 }))`",
+      "Step 3: Render a frame: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 4: Capture: `const buf = await bridge.captureFrame()`",
+      "Step 5: Verify the buffer is a valid PNG (magic bytes)",
+      "Step 6: Verify the buffer size is > 1000 bytes (HD frame should have substantial data)",
+      "Step 7: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "PuppeteerBridge deterministic capture — same scene produces identical PNG (TC-06)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Initialize depthkit: `await bridge.evaluate(() => window.depthkit.init({ width: 320, height: 240, clearColor: '#336699' }))`",
+      "Step 3: Render a frame: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 4: Capture: `const buf1 = await bridge.captureFrame()`",
+      "Step 5: Render the same frame again: `await bridge.evaluate(() => window.depthkit.renderFrame())`",
+      "Step 6: Capture again: `const buf2 = await bridge.captureFrame()`",
+      "Step 7: Verify `buf1.equals(buf2)` — identical buffers for identical scene state",
+      "Step 8: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "PuppeteerBridge debug mode forwards console messages",
+    "steps": [
+      "Step 1: Create a PuppeteerBridge with width=320, height=240, debug=true",
+      "Step 2: Spy on or capture Node's console.log output",
+      "Step 3: Call `await bridge.launch()`",
+      "Step 4: Call `await bridge.evaluate(() => console.log('test debug message'))`",
+      "Step 5: Verify the console output includes text like '[depthkit:page]' and 'test debug message'",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "PuppeteerBridge uncaught error clears on close and re-launch",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Trigger an uncaught async error via evaluate",
+      "Step 3: Wait briefly for the pageerror to register",
+      "Step 4: Call `await bridge.close()` — this should clear the stored error",
+      "Step 5: Call `await bridge.launch()` again",
+      "Step 6: Verify `await bridge.evaluate(() => 1)` resolves to 1 (no stored error from prior session)",
+      "Step 7: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "PuppeteerBridge pagePath with nonexistent directory throws clear error",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240, pagePath: '/nonexistent/path/to/page' })`",
+      "Step 2: Call `await bridge.launch()`",
+      "Step 3: Verify it throws an Error whose message mentions the path and suggests running 'npm run build'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "PuppeteerBridge does NOT call window.depthkit.init during launch (D6)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `const isInit = await bridge.evaluate(() => window.depthkit.isInitialized())`",
+      "Step 3: Verify `isInit === false` — the bridge only loads the page, it does not initialize the renderer",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "FrameClock.timestampToFrame uses Math.round",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 900 })`",
+      "Step 2: Call `clock.timestampToFrame(0.016)` — 0.016 * 30 = 0.48, Math.round(0.48) = 0",
+      "Step 3: Verify result is 0",
+      "Step 4: Call `clock.timestampToFrame(0.017)` — 0.017 * 30 = 0.51, Math.round(0.51) = 1",
+      "Step 5: Verify result is 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "FrameClock constructor accepts fractional fps (e.g., 29.97)",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 29.97, totalFrames: 900 })`",
+      "Step 2: Verify `clock.fps === 29.97`",
+      "Step 3: Verify `Math.abs(clock.duration - 900 / 29.97) < 1e-10`",
+      "Step 4: Verify `clock.frameToTimestamp(0) === 0`",
+      "Step 5: Verify `Math.abs(clock.frameToTimestamp(1) - 1 / 29.97) < 1e-10`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "End-to-end: FrameClock drives PuppeteerBridge frame capture loop",
+    "steps": [
+      "Step 1: Create `const clock = new FrameClock({ fps: 30, totalFrames: 5 })`",
+      "Step 2: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 3: Initialize depthkit via evaluate with width=320, height=240",
+      "Step 4: Iterate over `clock.frames()` and for each tick:",
+      "  a. Call `await bridge.evaluate((f) => window.depthkit.renderFrame(), tick.frame)`",
+      "  b. Call `const buf = await bridge.captureFrame()`",
+      "  c. Verify buf starts with PNG magic bytes",
+      "Step 5: Verify exactly 5 frames were captured",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "PuppeteerBridge captureFrame captures full viewport including HTML elements",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Add a visible HTML element via evaluate: `await bridge.evaluate(() => { const div = document.createElement('div'); div.style.cssText = 'position:absolute;top:0;left:0;width:100px;height:100px;background:red;z-index:9999'; document.body.appendChild(div); })`",
+      "Step 3: Capture: `const buf = await bridge.captureFrame()`",
+      "Step 4: Verify the buffer is a valid PNG (magic bytes)",
+      "Step 5: The capture should include the red div because page.screenshot captures the full composited viewport",
+      "Step 6: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "PuppeteerBridge handles extraArgs configuration",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240, extraArgs=['--disable-background-timer-throttling']",
+      "Step 2: Access the browser process spawn args",
+      "Step 3: Verify `--disable-background-timer-throttling` is present in the args",
+      "Step 4: Verify all default args (--no-sandbox, --disable-dev-shm-usage, etc.) are also present",
+      "Step 5: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "PuppeteerBridge headless mode defaults to true",
+    "steps": [
+      "Step 1: Create `new PuppeteerBridge({ width: 320, height: 240 })` without specifying headless",
+      "Step 2: Call `await bridge.launch()` — it should launch in headless mode (no visible window)",
+      "Step 3: Verify `bridge.isLaunched === true`",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "File placement: frame-clock.ts is in src/engine/ per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify `src/engine/frame-clock.ts` exists",
+      "Step 2: Verify the file contains a `FrameClock` class definition",
+      "Step 3: Verify the file does NOT import from puppeteer-bridge (clean separation per D1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "File placement: puppeteer-bridge.ts is in src/engine/ per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify `src/engine/puppeteer-bridge.ts` exists",
+      "Step 2: Verify the file contains a `PuppeteerBridge` class definition",
+      "Step 3: Verify the file does NOT import from frame-clock (clean separation per D1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "PuppeteerBridge uses file:// protocol to load page (D10)",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `const url = await bridge.evaluate(() => window.location.href)`",
+      "Step 3: Verify the URL starts with `file://`",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "FrameClock.frameToTimestamp with NaN frame throws RangeError",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 100 })`",
+      "Step 2: Call `clock.frameToTimestamp(NaN)`",
+      "Step 3: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "FrameClock.timestampToFrame with NaN timestamp throws RangeError",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 100 })`",
+      "Step 2: Call `clock.timestampToFrame(NaN)`",
+      "Step 3: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws for NaN totalFrames",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 30, totalFrames: NaN })`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'totalFrames must be a positive integer'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "FrameClock constructor throws for Infinity totalFrames",
+    "steps": [
+      "Step 1: Call `new FrameClock({ fps: 30, totalFrames: Infinity })`",
+      "Step 2: Verify it throws a `RangeError`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "PuppeteerBridge evaluate returns complex serializable objects",
+    "steps": [
+      "Step 1: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 2: Call `const result = await bridge.evaluate(() => ({ a: 1, b: [2, 3], c: 'hello' }))`",
+      "Step 3: Verify `result.a === 1`, `result.b[0] === 2`, `result.b[1] === 3`, `result.c === 'hello'`",
+      "Step 4: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Comprehensive end-to-end: clock + bridge render a 3-scene 10-frame video simulation",
+    "steps": [
+      "Step 1: Create `const clock = FrameClock.fromDuration(30, 1.0)` — should give ~30 frames",
+      "Step 2: Verify `clock.totalFrames === 30`",
+      "Step 3: Create and launch a PuppeteerBridge with width=320, height=240",
+      "Step 4: Initialize depthkit via evaluate with width=320, height=240, clearColor='#000000'",
+      "Step 5: Collect all captured buffers: iterate `clock.frames()`, render and capture each frame",
+      "Step 6: Verify exactly 30 PNG buffers were collected",
+      "Step 7: Verify all buffers start with PNG magic bytes",
+      "Step 8: Verify the first tick had `isFirst === true` and the last had `isLast === true`",
+      "Step 9: Verify `clock.frameToTimestamp(29)` is approximately `29/30`",
+      "Step 10: Call `await bridge.close()`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "PuppeteerBridge uses import.meta.url-based path resolution (D11)",
+    "steps": [
+      "Step 1: Read `src/engine/puppeteer-bridge.ts` source code",
+      "Step 2: Verify it uses `import.meta.url` (not __dirname or process.cwd()) for default pagePath resolution",
+      "Step 3: Verify it uses `fileURLToPath` from `node:url` to convert the URL to a filesystem path",
+      "Step 4: Verify the default resolution pattern resolves from `dist/engine/` to `dist/page/`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "FrameClock.fromDuration with zero duration throws",
+    "steps": [
+      "Step 1: Call `FrameClock.fromDuration(30, 0)`",
+      "Step 2: Verify it throws a `RangeError`",
+      "Step 3: Verify the error message contains 'durationSeconds must be positive'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "FrameClock.timestampToFrame at exact frame boundaries",
+    "steps": [
+      "Step 1: Create `new FrameClock({ fps: 30, totalFrames: 300 })`",
+      "Step 2: Verify `clock.timestampToFrame(0.0) === 0`",
+      "Step 3: Verify `clock.timestampToFrame(1.0) === 30` (exactly 1 second = frame 30)",
+      "Step 4: Verify `clock.timestampToFrame(5.0) === 150`",
+      "Step 5: Verify `clock.timestampToFrame(9.0) === 270`"
+    ],
+    "passes": true
+  }
+]

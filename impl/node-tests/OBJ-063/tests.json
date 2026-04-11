@@ -1,0 +1,771 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-063 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-063 node directory with objective_id 'OBJ-063', target 'diorama', camera_paths ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4, keyframe_paths as an array of 3 PNG paths, quality='review', render_duration_seconds set to the actual rendered duration, preset_snapshot containing the full dioramaGeometry slot definitions (all 6 slots with position, rotation, size, required, renderOrder, transparent, fogImmune), and fog settings.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all diorama geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import dioramaGeometry from src/scenes/geometries/diorama.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions (backdrop [0,0,-30], wing_left [-8,0,-18], wing_right [8,0,-18], midground [0,0,-12], subject [0,-0.5,-5], near_fg [0,0,-1]), all slot rotations (backdrop [0,0,0], wing_left [0,PI/10,0], wing_right [0,-PI/10,0], midground [0,0,0], subject [0,0,0], near_fg [0,0,0]), all slot sizes (backdrop [75,45], wing_left [18,28], wing_right [18,28], midground [35,22], subject [12,12], near_fg [25,16]), fog settings {color:'#0d0d1a', near:15, far:45}, default_camera 'slow_push_forward', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references). Math.PI/10 must be serialized as its numeric value ~0.31416.",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Test render manifest creation for diorama geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'diorama', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include the 2 required slots: backdrop (src pointing to a solid-color test PNG), subject (src pointing to a solid-color test PNG with transparency).",
+      "Step 3: Verify the manifest passes validation against the manifest schema (loadManifest succeeds with a populated ManifestRegistry containing 'diorama' geometry and 'static' camera registrations).",
+      "Step 4: Verify the manifest's planes keys ('backdrop', 'subject') are a subset of dioramaGeometry.slots keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Test render manifest creation for diorama geometry with slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'diorama', camera 'slow_push_forward', duration 10 seconds.",
+      "Step 2: Include all 6 plane slots: backdrop, wing_left, wing_right, midground, subject, near_fg — each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_push_forward' is in dioramaGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Test render manifest creation for diorama geometry with slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'diorama', camera 'slow_pull_back', duration 10 seconds.",
+      "Step 2: Include the 2 required slots (backdrop, subject) plus wing_left and wing_right for the paper-theater effect.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_pull_back' is in dioramaGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Test render manifest creation for diorama geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'diorama', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 6 plane slots with test image sources.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in dioramaGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Diorama geometry compatible cameras match expected set for tuning",
+    "steps": [
+      "Step 1: Import dioramaGeometry from src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras contains exactly: ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float', 'dramatic_push'].",
+      "Step 3: Verify dioramaGeometry.default_camera is 'slow_push_forward'.",
+      "Step 4: Verify all four cameras being tuned in OBJ-063 (static, slow_push_forward, slow_pull_back, gentle_float) are present in compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 6 diorama geometry slots",
+    "steps": [
+      "Step 1: Create 6 test PNG images suitable for each diorama slot: backdrop (sky blue gradient, 1920x1080, opaque — the painted scenery), wing_left (dark forest green with irregular edge, 900x1400, with alpha — scenic wing cutout), wing_right (dark forest green with irregular edge, 900x1400, with alpha — scenic wing cutout), midground (olive/sage terrain silhouette, 1750x1100, with alpha — scenic cutout), subject (red/orange figure on transparent background, 600x600, with alpha), near_fg (proscenium arch frame on transparent, 1250x800, with alpha).",
+      "Step 2: Save images to a test assets directory (e.g., test/fixtures/tuning/diorama/).",
+      "Step 3: Verify all 6 image files exist and are valid PNGs by checking file headers.",
+      "Step 4: Verify wing_left, wing_right, midground, subject, and near_fg images have alpha channels (RGBA) since their slots have transparent: true.",
+      "Step 5: Verify backdrop image is opaque (RGB or RGBA with full opacity) since backdrop slot has transparent: false.",
+      "Step 6: Verify images are at least 640x360 to work with draft quality renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Minimal diorama manifest uses only 2 required slots (backdrop + subject)",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'diorama', camera 'static', with only backdrop and subject planes specified.",
+      "Step 2: Verify the manifest passes validation (backdrop and subject are the only required slots).",
+      "Step 3: This confirms the minimal viable diorama works without wing panels.",
+      "Step 4: Verify no validation errors about missing optional slots (wing_left, wing_right, midground, near_fg)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Asymmetric wing configuration: wing_left without wing_right is valid",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'diorama', camera 'slow_push_forward', planes including backdrop, wing_left, subject (but NOT wing_right).",
+      "Step 2: Verify the manifest passes validation — wing_right is optional.",
+      "Step 3: This confirms asymmetric diorama compositions are accepted per OBJ-022 edge case."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "Invalid slot name rejected: 'floor' is not a diorama slot",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'diorama' and a planes record that includes 'floor' as a key (in addition to the required backdrop and subject).",
+      "Step 2: Run manifest validation.",
+      "Step 3: Verify validation fails with an error naming the invalid key 'floor' and listing the valid diorama slot names: backdrop, wing_left, wing_right, midground, subject, near_fg."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "Invalid slot name rejected: 'back_wall' is not a diorama slot",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'diorama' and a planes record that includes 'back_wall' instead of 'backdrop'.",
+      "Step 2: Run manifest validation.",
+      "Step 3: Verify validation fails — diorama uses 'backdrop', not the default taxonomy's 'back_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "Render baseline test clip for diorama + static camera using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a test manifest with diorama geometry, static camera, 5-second duration, 2 required slots (backdrop, subject) with test images.",
+      "Step 3: Create and populate ManifestRegistry with diorama geometry registration and static camera registration.",
+      "Step 4: Create GeometryRegistry containing the dioramaGeometry.",
+      "Step 5: Create CameraPathRegistry containing the staticPreset.",
+      "Step 6: Call renderTestClip() with quality='draft', maxDuration=5, extractKeyframes=true, outputPath pointing to a temp directory.",
+      "Step 7: Verify the result contains: orchestratorResult with totalFrames = 5 * 24 = 120 (draft fps=24), renderedResolution {width:640, height:360}, quality 'draft'.",
+      "Step 8: Verify the output MP4 file exists at the specified path.",
+      "Step 9: Verify 3 keyframe PNG files exist alongside the MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "integration",
+    "description": "Render baseline test clip for diorama + slow_push_forward camera (default camera)",
+    "steps": [
+      "Step 1: Create a test manifest with diorama geometry, slow_push_forward camera, 10-second duration, all 6 plane slots with test images.",
+      "Step 2: Set up registries with diorama geometry and slow_push_forward camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10, extractKeyframes=true.",
+      "Step 4: Verify the result: totalFrames = 10 * 30 = 300 (review fps=30), renderedResolution {width:1280, height:720}.",
+      "Step 5: Verify the output MP4 exists and is a valid H.264 file (check via ffprobe or file size > 0).",
+      "Step 6: Verify 3 keyframe PNGs are extracted at 25%, 50%, 75% of duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "integration",
+    "description": "Render baseline test clip for diorama + slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest with diorama geometry, slow_pull_back camera, 10-second duration, all 6 slots with test images.",
+      "Step 2: Set up registries with diorama geometry and slow_pull_back camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 300 (10s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "integration",
+    "description": "Render baseline test clip for diorama + gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest with diorama geometry, gentle_float camera, 15-second duration, all 6 slots with test images.",
+      "Step 2: Set up registries with diorama geometry and gentle_float camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=15.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 450 (15s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "style",
+    "description": "Diorama + static camera: backdrop is visible and centered in frame",
+    "steps": [
+      "Step 1: Render a 2-second test clip with diorama geometry, static camera, draft quality, with a distinctly colored backdrop (e.g., solid blue #0000FF).",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Verify the backdrop color is visible in the center region of the frame.",
+      "Step 4: Verify the frame is not entirely black (scene rendered correctly).",
+      "Step 5: Verify no plane edges are visible (no rectangular cutoffs at frame boundaries)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "style",
+    "description": "Diorama + static camera: subject is visible in front of backdrop",
+    "steps": [
+      "Step 1: Render a 2-second test clip with diorama geometry, static camera, draft quality, with a blue backdrop and a red subject (with alpha transparency).",
+      "Step 2: Extract the first frame.",
+      "Step 3: Verify the red subject color is visible in the center-lower area of the frame (subject at position [0, -0.5, -5] should appear slightly below center).",
+      "Step 4: Verify the blue backdrop is visible around the subject (not fully occluded).",
+      "Step 5: Verify subject renders in front of backdrop (renderOrder 3 > 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "style",
+    "description": "Diorama + static camera: wing panels are visible at lateral positions",
+    "steps": [
+      "Step 1: Render a 2-second test clip with diorama geometry, static camera, draft quality, with blue backdrop, green wing_left, green wing_right, and red subject.",
+      "Step 2: Extract the first frame.",
+      "Step 3: Verify green wing color is visible in the left portion of the frame (wing_left at x=-8).",
+      "Step 4: Verify green wing color is visible in the right portion of the frame (wing_right at x=8).",
+      "Step 5: Verify the wings are rendered between backdrop and subject in depth (renderOrder 1 between 0 and 3)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Diorama + slow_push_forward: camera pushes forward creating depth effect",
+    "steps": [
+      "Step 1: Render a 5-second test clip with diorama geometry, slow_push_forward camera at default speed, all 6 slots with distinctly colored test images.",
+      "Step 2: Extract the first frame (frame 0, t=0) and the last frame (t=1).",
+      "Step 3: Verify the last frame shows the subject plane appearing larger than in the first frame (camera has moved closer from z=5 to z=-3).",
+      "Step 4: Verify the backdrop in the last frame appears slightly larger/closer than in the first frame (but less dramatically than the subject, since it is farther away).",
+      "Step 5: Verify no plane edges are visible in any extracted frame.",
+      "Step 6: This demonstrates the paper-theater layering effect with differential parallax between depth planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Diorama + slow_push_forward: wing foreshortening is visible during camera push",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_push_forward camera, review quality, with highly contrasting wing images (e.g., bright yellow on transparent background).",
+      "Step 2: Extract keyframes at 25%, 50%, 75% of duration.",
+      "Step 3: Compare the wing appearance across keyframes — as the camera pushes forward (z=5 to z=-3), the wings at z=-18 with PI/10 inward rotation should exhibit visible perspective foreshortening.",
+      "Step 4: The near edge of each wing (closer to center) should appear proportionally wider than the far edge as the camera approaches.",
+      "Step 5: Verify the foreshortening effect is the defining visual distinction of the diorama from a flat parallel-layer arrangement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Diorama + slow_pull_back: scene reveals progressively as camera retreats",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_pull_back camera (camera moves from z=-3 to z=5), all 6 slots.",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Verify the first keyframe (25%) shows a closer view — subject appears larger, wings fill more of the frame.",
+      "Step 4: Verify the last keyframe (75%) shows a wider reveal — more of the backdrop is visible, subject appears smaller, wings are more visible at the edges.",
+      "Step 5: This is the reverse of the push-forward effect, creating a 'scene reveal' from close to wide."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Diorama + gentle_float: subtle drift produces sense of life without visible motion",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, gentle_float camera, review quality, all 6 slots.",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Compare keyframes — the camera position should differ very slightly across frames (gentle_float has max displacement of +-0.3 X, +-0.2 Y, +-0.4 Z at speed=1.0).",
+      "Step 4: Verify the differences between frames are subtle and not jarring — the scene should feel 'alive' but not actively moving.",
+      "Step 5: Verify no plane edges are visible at any keyframe despite the multi-axis drift."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "style",
+    "description": "Diorama fog: wings are subtly fogged at mid-depth, subject is clear",
+    "steps": [
+      "Step 1: Render a 5-second test clip with diorama geometry, static camera, draft quality. Use bright white wings and bright red subject to make fog effect visible.",
+      "Step 2: Extract a frame. With fog {color: '#0d0d1a', near: 15, far: 45}, the wings at distance 23 from camera should receive ~27% fog (slightly darkened/desaturated toward #0d0d1a).",
+      "Step 3: The subject at distance 10 from camera is within fog.near (15), so it should receive zero fog — full color clarity.",
+      "Step 4: The near_fg at distance 6 is fog-immune (fogImmune: true), so it should also be fully clear.",
+      "Step 5: The backdrop is fog-immune (fogImmune: true), so despite being at distance 35, it should be fully vivid.",
+      "Step 6: Verify the fog creates depth separation between the wings and the subject, with the wings being slightly more muted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "Diorama + slow_push_forward: no edge reveals at default speed",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_push_forward at speed=1.0, review quality, all 6 slots with solid-color images on a contrasting clear color (black background).",
+      "Step 2: Extract every 30th frame (one per second) throughout the clip.",
+      "Step 3: Inspect each extracted frame for rectangular plane edges — particularly at the top, bottom, left, and right boundaries of the backdrop plane.",
+      "Step 4: Verify no frame shows a visible edge of any plane. The backdrop size [75, 45] should be sufficiently oversized for the 8-unit Z displacement of slow_push_forward.",
+      "Step 5: Verify the wing planes' edges do not create visible rectangular artifacts (wing transparency should prevent hard edges)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "style",
+    "description": "Diorama + slow_pull_back: no edge reveals during retreat (critical oversize test)",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_pull_back at speed=1.0, review quality, all 6 slots with solid-color images.",
+      "Step 2: The pull-back camera moves from z=-3 to z=5. At z=5, the frustum at the backdrop (z=-30, distance 35) is wider. Backdrop size [75, 45] must cover visible area ~58.0w x ~32.6h at distance 35 — verify 75 >= 58.0 and 45 >= 32.6.",
+      "Step 3: Extract the last frame (camera at z=5, widest frustum). Verify no backdrop edges are visible.",
+      "Step 4: Extract frames throughout the render and verify no midground edges are visible. Midground at distance 17 from camera at z=5: visible area ~28.2w x ~15.9h. Midground size [35, 22] should cover this.",
+      "Step 5: Verify no edge reveals throughout the entire pull-back motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "style",
+    "description": "Diorama near_fg: foreground framing element renders on top of everything",
+    "steps": [
+      "Step 1: Render a 2-second test clip with diorama geometry, static camera, draft quality. Use a semi-transparent near_fg image (e.g., a proscenium arch shape with alpha) and solid-color backdrop/subject.",
+      "Step 2: Extract the first frame.",
+      "Step 3: Verify the near_fg element (renderOrder 4) renders on top of all other layers — it should be the frontmost visible element.",
+      "Step 4: Verify the near_fg plane at z=-1 (very close to camera at z=5, distance 6) appears large in frame, consistent with its size [25, 16] oversized relative to the ~9.9w x ~5.6h frustum at distance 6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "style",
+    "description": "Diorama midground: intermediate layer visible between wings and subject",
+    "steps": [
+      "Step 1: Render a 2-second test clip with diorama geometry, static camera, draft quality. Use distinctly colored planes: blue backdrop, green wings, yellow midground, red subject.",
+      "Step 2: Extract the first frame.",
+      "Step 3: Verify yellow midground color is visible in the scene between the wings and subject in depth ordering.",
+      "Step 4: Verify the midground at z=-12 (renderOrder 2) renders behind the subject (renderOrder 3) but in front of the wings (renderOrder 1) and backdrop (renderOrder 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Tuning log records round 1 with Director critique and HITL disposition",
+    "steps": [
+      "Step 1: After round 0 baseline render exists in tuning-log.json, add a round 1 entry.",
+      "Step 2: Set director_critique to a markdown string following the Visual Critique template from OBJ-058, including timestamped observations about the diorama render, priority tweaks labeled P1/P2, and things that work well.",
+      "Step 3: Set priority_1_count to the number of P1 issues identified (e.g., 2).",
+      "Step 4: Set hitl_disposition to 'approved' (or 'modified' if the human edited the feedback).",
+      "Step 5: Set hitl_notes to the human's review notes.",
+      "Step 6: Set approved_feedback to the feedback passed to the Code Agent.",
+      "Step 7: Validate the updated tuning-log.json against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Tuning log records Code Agent changes after approved feedback",
+    "steps": [
+      "Step 1: After round 1 has approved_feedback populated, the Code Agent makes parameter adjustments.",
+      "Step 2: Record the changes in round 1's changes_made field, e.g., 'Increased wing rotation from PI/10 to PI/8 for more dramatic foreshortening. Adjusted wing_left position from [-8,0,-18] to [-9,0,-18] for wider spacing.'",
+      "Step 3: Verify changes_made is a non-empty string.",
+      "Step 4: Validate the tuning log still passes TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Convergence: tuning log status transitions to 'converged' when no P1 issues remain",
+    "steps": [
+      "Step 1: Create a tuning-log.json with multiple rounds where the final round has priority_1_count=0.",
+      "Step 2: Verify the human has signed off (hitl_disposition is 'approved' on the final round).",
+      "Step 3: Set the tuning log's status to 'converged'.",
+      "Step 4: Update the OBJ-063 meta.json with visual_status='tuned' and tuning_rounds set to the count of budget-counted rounds (rounds with approved/modified/overridden disposition, excluding round 0 and rejected rounds).",
+      "Step 5: Validate the tuning log against TuningLogSchema with status 'converged'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "meta.json updated with visual_status 'tuned' on convergence",
+    "steps": [
+      "Step 1: Read the OBJ-063 meta.json file.",
+      "Step 2: Update visual_status from 'needs_tuning' (or 'in_progress') to 'tuned'.",
+      "Step 3: Update tuning_rounds to the final count of budget-counted rounds.",
+      "Step 4: Verify meta.json contains: visual_status='tuned', tuning_rounds is a non-negative integer <= 5 (per TC-15 budget).",
+      "Step 5: Verify the updated_at field is set to the current ISO timestamp."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "TC-15 compliance: convergence within 5 budget-counted rounds",
+    "steps": [
+      "Step 1: Count the budget-counted rounds in the tuning log: rounds with hitl_disposition in ['approved', 'modified', 'overridden'], excluding round 0 (baseline) and rejected rounds.",
+      "Step 2: Verify the count is <= 5.",
+      "Step 3: If the count exceeds 5, verify the escalation protocol was triggered: log includes a note explaining why convergence failed.",
+      "Step 4: Document the final round count for TC-15 measurement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Rejected HITL round does not count toward convergence budget",
+    "steps": [
+      "Step 1: Create a tuning log with rounds: round 0 (baseline), round 1 (approved), round 2 (rejected), round 3 (approved).",
+      "Step 2: Count budget-counted rounds: round 1 (approved) + round 3 (approved) = 2 budget-counted rounds.",
+      "Step 3: Verify round 2 (rejected) does NOT count toward the 5-round budget.",
+      "Step 4: Verify that rejected rounds still exist in the log (they are recorded but not counted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Visual Critique follows OBJ-058 template structure for diorama review",
+    "steps": [
+      "Step 1: Create a sample Visual Critique for the diorama geometry following the OBJ-058 template.",
+      "Step 2: Verify it includes the header 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL'.",
+      "Step 3: Verify it includes sections: Overall Impression, Timestamped Observations (with HH:MM:SS timestamps), Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks (with P1/P2 labels), Things That Work Well, Convergence Assessment.",
+      "Step 4: Verify timestamped observations reference specific moments in the render (e.g., '00:02 – 00:05 (Initial View)').",
+      "Step 5: Verify priority tweaks use directional deltas, not absolute values (e.g., 'push wings further apart' not 'set x=-10')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "renderTestClip with isolateScene isolates a single diorama scene",
+    "steps": [
+      "Step 1: Create a multi-scene manifest with 2 scenes: scene_001 (diorama + static, 5s) and scene_002 (diorama + slow_push_forward, 10s).",
+      "Step 2: Call renderTestClip() with isolateScene='scene_002', quality='draft', maxDuration=10.",
+      "Step 3: Verify only scene_002 is rendered — the output contains only the slow_push_forward camera motion.",
+      "Step 4: Verify the rendered duration matches scene_002's duration (up to maxDuration).",
+      "Step 5: Verify renderedSceneIds in the result contains only ['scene_002']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "renderTestClip with maxDuration truncates long diorama scene",
+    "steps": [
+      "Step 1: Create a manifest with a single diorama scene of 30 seconds duration.",
+      "Step 2: Call renderTestClip() with maxDuration=10, quality='draft'.",
+      "Step 3: Verify the rendered duration is approximately 10 seconds (10 * 24 = 240 frames at draft fps).",
+      "Step 4: Verify the orchestratorResult.totalFrames equals 240.",
+      "Step 5: Verify the output MP4 exists and is a valid file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "renderTestClip strips audio from diorama test renders",
+    "steps": [
+      "Step 1: Create a diorama manifest with composition.audio set to a test audio file path.",
+      "Step 2: Call renderTestClip() with quality='draft'.",
+      "Step 3: Verify the render succeeds without audio-related errors.",
+      "Step 4: Verify the output MP4 has only a video stream (no audio stream), confirming audio was stripped per OBJ-058 D11.",
+      "Step 5: Verify orchestratorResult.audioResult is null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "style",
+    "description": "Diorama + slow_push_forward with speed=0.5: conservative push, smaller depth effect",
+    "steps": [
+      "Step 1: Create a diorama manifest with slow_push_forward camera and camera_params { speed: 0.5 }.",
+      "Step 2: Render a 10-second test clip at review quality.",
+      "Step 3: Compare the first and last keyframes — the depth effect (subject growth, wing foreshortening) should be less dramatic than at speed=1.0 because the camera only moves 4 units instead of 8.",
+      "Step 4: Verify no edge reveals (conservative speed is safer for oversizing).",
+      "Step 5: This tests that the diorama geometry works well with reduced-speed camera motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "style",
+    "description": "Diorama + slow_push_forward with easing ease_in_out: cinematic dolly feel",
+    "steps": [
+      "Step 1: Create a diorama manifest with slow_push_forward camera and camera_params { easing: 'ease_in_out' } (the default).",
+      "Step 2: Render a 10-second test clip at review quality.",
+      "Step 3: Extract keyframes at 10%, 25%, 50%, 75%, 90% of duration.",
+      "Step 4: Verify the camera motion has a smooth acceleration/deceleration profile — early and late frames show less position change per frame than mid-duration frames.",
+      "Step 5: Compare with a linear easing render to confirm the ease_in_out version has a more cinematic feel (TC-09)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "style",
+    "description": "Full paper-theater composition: all 6 diorama slots produce layered depth effect",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_push_forward camera, review quality, with all 6 slots populated with distinctly colored test images: blue backdrop, green wings (both with alpha), yellow midground (with alpha), red subject (with alpha), white near_fg arch (with alpha).",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Verify all 6 layers are visible in the composition, creating a clear paper-theater layering effect.",
+      "Step 4: Verify the depth ordering is correct: near_fg (closest, on top) -> subject -> midground -> wings -> backdrop (farthest, behind).",
+      "Step 5: Verify the wings exhibit perspective foreshortening due to their PI/10 inward rotation — the inner edges appear slightly different from the outer edges.",
+      "Step 6: Verify differential parallax: as the camera pushes forward, the subject grows faster than the wings, which grow faster than the backdrop.",
+      "Step 7: This is the definitive visual test for the diorama geometry's paper-theater effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Director Agent system prompt includes diorama-specific context",
+    "steps": [
+      "Step 1: Prepare the Director Agent system prompt per OBJ-058's Director Agent System Prompt Template.",
+      "Step 2: Fill in geometry: 'diorama', camera_path: 'slow_push_forward' (or the current camera being tested), round number.",
+      "Step 3: Verify the system prompt instructs the Director to assess: convincing 2.5D depth, no edge reveals, camera motion feels physical, depth separation between planes, wing foreshortening quality.",
+      "Step 4: Verify the prompt does NOT instruct the Director to write code or prescribe specific coordinate values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "HITL circuit breaker: Code Agent receives only human-approved feedback",
+    "steps": [
+      "Step 1: Simulate a Director critique for a diorama render.",
+      "Step 2: The human reviews the critique and modifies it (disposition='modified').",
+      "Step 3: Verify the approved_feedback field contains the human's edited version, not the raw Director output.",
+      "Step 4: Verify the Code Agent acts on the approved_feedback content.",
+      "Step 5: This enforces AP-09: the Code Agent never receives unfiltered Director output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Diorama with near_fg during push_forward: near_fg may exit camera view",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_push_forward at speed=1.0. Camera moves from z=5 to z=-3. near_fg is at z=-1.",
+      "Step 2: At the end of the push (camera at z=-3), near_fg at z=-1 is 2 units between the camera and the lookAt. The near_fg plane may appear very large or partially clip.",
+      "Step 3: Verify the render completes without errors even if near_fg passes through or very close to the camera.",
+      "Step 4: Note: this is expected behavior for foreground framing elements during camera pushes — they slide out of view naturally.",
+      "Step 5: Verify the near_fg being fog-immune (fogImmune: true) means it doesn't fade as it gets close to the camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Diorama wing back-face never visible: camera always stays in front of wings",
+    "steps": [
+      "Step 1: With slow_push_forward at speed=1.0, the camera moves from z=5 to z=-3. Wings are at z=-18.",
+      "Step 2: Verify the camera never reaches z=-18 or beyond — the camera is always in front of the wings.",
+      "Step 3: Even at speed=2.0 (camera from z=5 to z=-11), the camera is still in front of the wings at z=-18.",
+      "Step 4: This confirms no risk of seeing the wing's back face during normal camera paths."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Tuning adjustments: wing rotation angle can be modified and re-rendered",
+    "steps": [
+      "Step 1: If Director feedback suggests changing wing angle (e.g., 'wings need more dramatic rotation'), modify the dioramaGeometry's wing_left rotation from [0, PI/10, 0] to [0, PI/8, 0] and wing_right from [0, -PI/10, 0] to [0, -PI/8, 0].",
+      "Step 2: Re-render a test clip with the modified geometry.",
+      "Step 3: Verify the render succeeds with the adjusted rotation values.",
+      "Step 4: Record the change in the tuning log's changes_made field.",
+      "Step 5: After tuning, restore the original values if the adjustment was rejected, or commit the new values if approved."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Tuning adjustments: wing positions can be modified for wider/narrower spacing",
+    "steps": [
+      "Step 1: If Director feedback suggests adjusting wing spacing (e.g., 'wings feel too close to center'), modify wing_left.position from [-8, 0, -18] to [-10, 0, -18] and wing_right.position from [8, 0, -18] to [10, 0, -18].",
+      "Step 2: Re-render a test clip with the modified geometry.",
+      "Step 3: Verify the render succeeds and the wings appear wider apart.",
+      "Step 4: Verify wing symmetry is maintained: wing_left.position[0] is the negation of wing_right.position[0].",
+      "Step 5: Record the change in the tuning log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Tuning adjustments: fog parameters can be modified for atmosphere",
+    "steps": [
+      "Step 1: If Director feedback suggests adjusting fog (e.g., 'depth feels flat, needs more atmospheric haze'), modify fog.near from 15 to 10 and fog.far from 45 to 35.",
+      "Step 2: Re-render a test clip with the modified fog settings.",
+      "Step 3: Verify the render succeeds with stronger fog effect — wings at distance 23 now receive more fog: (23-10)/(35-10) = 52% instead of 27%.",
+      "Step 4: Verify backdrop and near_fg remain unaffected (fogImmune: true).",
+      "Step 5: Record the fog adjustment in the tuning log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Tuning adjustments: backdrop size can be modified for edge-reveal prevention",
+    "steps": [
+      "Step 1: If Director feedback identifies a backdrop edge reveal, increase backdrop size from [75, 45] to [85, 50].",
+      "Step 2: Re-render a test clip, particularly with slow_pull_back which is the riskiest for backdrop edge reveals.",
+      "Step 3: Verify the render shows no backdrop edges even at the camera's widest position (z=5).",
+      "Step 4: Record the size adjustment in the tuning log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Render proof-quality test clip for final human sign-off",
+    "steps": [
+      "Step 1: After tuning rounds converge (zero P1 issues), render a proof-quality test clip with diorama geometry and the default camera (slow_push_forward).",
+      "Step 2: Call renderTestClip() with quality='proof' (1920x1080, crf=20, 30fps).",
+      "Step 3: Verify the output is high-quality MP4 at full resolution.",
+      "Step 4: Extract keyframes for the human to review.",
+      "Step 5: This proof render is the final visual artifact for human sign-off before marking visual_status='tuned'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "TC-16 paired comparison: baseline vs tuned preset renders for human evaluation",
+    "steps": [
+      "Step 1: Retrieve the round 0 preset_snapshot from tuning-log.json. This contains the original blind-authored diorama geometry parameters.",
+      "Step 2: Reconstruct a geometry definition from the baseline snapshot (using the original slot positions, rotations, sizes, fog).",
+      "Step 3: Render a test clip using the baseline geometry definition and slow_push_forward camera.",
+      "Step 4: Render a test clip using the final tuned geometry definition and slow_push_forward camera.",
+      "Step 5: Present both renders to a human evaluator for 1-5 cinematic quality rating.",
+      "Step 6: Record the ratings. TC-16 passes if the tuned version scores higher.",
+      "Step 7: Both renders must use identical test images and identical camera params to ensure a fair comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "style",
+    "description": "Diorama wing symmetry: left and right wings produce mirror-image perspective",
+    "steps": [
+      "Step 1: Render a 5-second test clip with diorama geometry, static camera, with identical images on both wings (same color/pattern).",
+      "Step 2: Extract a frame and verify the wings appear as mirror images of each other — wing_left at x=-8 with rotation [0, PI/10, 0] should mirror wing_right at x=8 with rotation [0, -PI/10, 0].",
+      "Step 3: The perspective foreshortening should be symmetric: both wings' near edges (toward center) appear the same width, both wings' far edges (toward frame edge) appear the same width.",
+      "Step 4: This validates the rotational symmetry from OBJ-022 AC-34, AC-35, AC-36."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Diorama in portrait mode: wings may be partially outside frame",
+    "steps": [
+      "Step 1: Create a diorama manifest with portrait composition (1080x1920) and all 6 slots.",
+      "Step 2: Render a test clip at draft quality (resolveQualityDimensions should swap to 360x640 for portrait).",
+      "Step 3: Verify the render completes without errors.",
+      "Step 4: Extract a frame and note that wings at x=+-8 may be partially outside the narrower portrait frame.",
+      "Step 5: Verify the geometry's preferred_aspect is 'landscape' — SKILL.md should guide LLMs away from portrait dioramas, but the render must still succeed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Diorama with position_override on subject: custom placement still works",
+    "steps": [
+      "Step 1: Create a diorama manifest where the subject plane has a position_override of [2, 0, -5] (shifted 2 units right from default [0, -0.5, -5]).",
+      "Step 2: Render a test clip with static camera.",
+      "Step 3: Verify the render succeeds and the subject appears shifted right of center in the frame.",
+      "Step 4: Verify the override does not affect other slots' positions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Diorama geometry works with each compatible camera path in the cameraRegistry",
+    "steps": [
+      "Step 1: For each camera in dioramaGeometry.compatible_cameras that is available in the cameraRegistry (static, slow_push_forward, slow_pull_back, gentle_float — dramatic_push may not be implemented yet as OBJ-032 is status 'open'):",
+      "Step 2: Create a test manifest using diorama geometry with that camera.",
+      "Step 3: Render a short (3-second) test clip at draft quality.",
+      "Step 4: Verify each render succeeds without errors.",
+      "Step 5: Verify each render produces a valid MP4 file.",
+      "Step 6: This confirms all available compatible cameras work with the diorama geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Tuning log round numbering: rounds are sequential starting from 0",
+    "steps": [
+      "Step 1: Verify the tuning log's rounds array has round 0 as the baseline.",
+      "Step 2: Each subsequent round increments the round number by 1: round 0, round 1, round 2, etc.",
+      "Step 3: Verify no gaps in round numbering.",
+      "Step 4: Verify each round has a rendered_at timestamp that is chronologically later than the previous round's."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Convergence budget exceeded: escalation protocol triggered",
+    "steps": [
+      "Step 1: Simulate a tuning log where 5 budget-counted rounds (approved/modified dispositions) have completed but priority_1_count > 0 on the final round.",
+      "Step 2: Verify the escalation protocol requires: log the failure with explanation, update meta.json with a note, and present the decision to the human.",
+      "Step 3: Verify the human can choose: allow additional rounds (new 3-round budget), restructure the preset, or accept-with-caveat and mark tuned.",
+      "Step 4: If abandoned, verify tuning log status is set to 'abandoned' and meta.json visual_status remains 'in_progress' (not 'tuned')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Tuning log updated_at timestamp reflects last modification",
+    "steps": [
+      "Step 1: Create a tuning log with updated_at set to the current ISO timestamp.",
+      "Step 2: Add a new round entry.",
+      "Step 3: Update the updated_at field to the new current timestamp.",
+      "Step 4: Verify updated_at is a valid ISO 8601 timestamp and is more recent than the previous value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "style",
+    "description": "Diorama + slow_push_forward: Z-depth ordering preserved throughout camera motion",
+    "steps": [
+      "Step 1: Render a 10-second test clip with diorama geometry, slow_push_forward, all 6 slots with distinctly colored images.",
+      "Step 2: Extract frames at t=0, t=0.25, t=0.5, t=0.75, t=1.0.",
+      "Step 3: At every extracted frame, verify the visual Z-ordering is maintained: near_fg > subject > midground > wings > backdrop (front to back).",
+      "Step 4: Verify no depth fighting or incorrect occlusion between adjacent layers.",
+      "Step 5: The renderOrder values (0, 1, 2, 3, 4) should ensure correct drawing order regardless of camera position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "style",
+    "description": "Diorama wing rotation PI/10 produces visible but not excessive foreshortening",
+    "steps": [
+      "Step 1: Render a static frame with diorama geometry showing the wings clearly.",
+      "Step 2: The wing rotation of PI/10 (~18 degrees) means cos(18°) ≈ 0.95 — the wing loses only ~5% apparent width to rotation in the static view.",
+      "Step 3: Verify the wing imagery is still legible/recognizable at this rotation (not excessively distorted).",
+      "Step 4: Render a slow_push_forward clip. During the forward push, the perspective CHANGE on the wing should be noticeable — the near edge grows faster than the far edge.",
+      "Step 5: Document whether the PI/10 angle is sufficient for a visible foreshortening effect or whether it needs adjustment (OBJ-022 OQ-A). Record observations for the Director Agent."
+    ],
+    "passes": true
+  }
+]

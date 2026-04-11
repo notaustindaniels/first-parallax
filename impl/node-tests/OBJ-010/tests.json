@@ -1,0 +1,1136 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "src/page/index.html exists and is valid HTML5 with required structure",
+    "steps": [
+      "Step 1: Verify file exists at src/page/index.html",
+      "Step 2: Verify it starts with <!DOCTYPE html> and has <html lang=\"en\">",
+      "Step 3: Verify it contains <canvas id=\"depthkit-canvas\"></canvas>",
+      "Step 4: Verify it contains <script src=\"scene-renderer.js\"></script>",
+      "Step 5: Verify CSS resets: * { margin: 0; padding: 0; box-sizing: border-box; }",
+      "Step 6: Verify html, body have overflow: hidden and background: #000",
+      "Step 7: Verify #depthkit-canvas has display: block"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "src/page/scene-renderer.js exists and imports Three.js",
+    "steps": [
+      "Step 1: Verify file exists at src/page/scene-renderer.js",
+      "Step 2: Verify it imports from 'three' (e.g., import * as THREE from 'three' or similar)",
+      "Step 3: Verify it imports './geometry-library.js'",
+      "Step 4: Verify it imports './message-handler.js'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "src/page/geometry-library.js exists with documented stub contract",
+    "steps": [
+      "Step 1: Verify file exists at src/page/geometry-library.js",
+      "Step 2: Verify it contains a comment referencing OBJ-011 and/or OBJ-005 for geometry materialization",
+      "Step 3: Verify the file is syntactically valid JavaScript (no parse errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "src/page/message-handler.js exists with documented stub contract",
+    "steps": [
+      "Step 1: Verify file exists at src/page/message-handler.js",
+      "Step 2: Verify it contains a comment referencing OBJ-011 for the message protocol",
+      "Step 3: Verify the file is syntactically valid JavaScript (no parse errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "src/engine/page-types.ts exports PageInitConfig type",
+    "steps": [
+      "Step 1: Verify file exists at src/engine/page-types.ts",
+      "Step 2: Verify it exports a PageInitConfig interface/type",
+      "Step 3: Verify PageInitConfig has required fields: width (number), height (number)",
+      "Step 4: Verify PageInitConfig has optional fields: clearColor (string), clearAlpha (number), fov (number), near (number), far (number), cameraPosition (Vec3), cameraLookAt (Vec3), antialias (boolean), preserveDrawingBuffer (boolean)",
+      "Step 5: Verify the file compiles without TypeScript errors via 'npx tsc --noEmit'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "src/engine/page-types.ts exports RendererInfo type",
+    "steps": [
+      "Step 1: Verify src/engine/page-types.ts exports a RendererInfo interface/type",
+      "Step 2: Verify RendererInfo has fields: initialized (boolean), canvasSize ([number, number]), webglVersion (string), vendor (string), gpuRenderer (string), maxTextureSize (number), antialias (boolean)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "src/engine/page-types.ts exports FrameCameraState type",
+    "steps": [
+      "Step 1: Verify src/engine/page-types.ts exports a FrameCameraState interface/type",
+      "Step 2: Verify FrameCameraState has optional fields: position (Vec3), lookAt (Vec3), fov (number)",
+      "Step 3: Verify it imports Vec3 from the spatial types module (src/spatial/types.ts or similar)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "page-types.ts types are JSON-serializable (no functions, no class instances, no THREE.* types)",
+    "steps": [
+      "Step 1: Read src/engine/page-types.ts",
+      "Step 2: Verify no field in PageInitConfig, RendererInfo, or FrameCameraState references THREE.* types",
+      "Step 3: Verify no field uses Function, class, or non-serializable types",
+      "Step 4: Verify all vector types use plain tuple arrays (Vec3 = [number, number, number]), not THREE.Vector3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "integration",
+    "description": "npm run build produces dist/page/scene-renderer.js with Three.js bundled",
+    "steps": [
+      "Step 1: Run 'npm run build'",
+      "Step 2: Verify dist/page/scene-renderer.js exists",
+      "Step 3: Verify the file size is > 500KB (Three.js is ~1MB when bundled)",
+      "Step 4: Verify the file contains Three.js code (e.g., search for 'THREE' or 'WebGLRenderer' in the bundle)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "npm run build produces dist/page/index.html",
+    "steps": [
+      "Step 1: Run 'npm run build'",
+      "Step 2: Verify dist/page/index.html exists",
+      "Step 3: Verify it contains <canvas id=\"depthkit-canvas\">",
+      "Step 4: Verify it contains <script src=\"scene-renderer.js\">"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "window.depthkit namespace is exposed after loading the page bundle",
+    "steps": [
+      "Step 1: Build the project with 'npm run build'",
+      "Step 2: Launch Puppeteer and load dist/page/index.html",
+      "Step 3: Evaluate window.depthkit in the page context",
+      "Step 4: Verify window.depthkit is a non-null object",
+      "Step 5: Verify window.depthkit has methods: init, dispose, isInitialized, getRendererInfo, renderFrame",
+      "Step 6: Verify window.depthkit has properties: renderer, scene, camera",
+      "Step 7: Close the Puppeteer browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "init() with default config creates renderer, scene, camera successfully",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Verify window.depthkit.isInitialized() returns true",
+      "Step 4: Verify window.depthkit.renderer is not null",
+      "Step 5: Verify window.depthkit.scene is not null",
+      "Step 6: Verify window.depthkit.camera is not null",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "init() sets canvas intrinsic dimensions to exactly the requested width and height",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Evaluate document.getElementById('depthkit-canvas').width in the page",
+      "Step 4: Verify canvas.width === 1920",
+      "Step 5: Evaluate document.getElementById('depthkit-canvas').height",
+      "Step 6: Verify canvas.height === 1080",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "init() sets renderer pixel ratio to 1",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Evaluate window.depthkit.renderer.getPixelRatio()",
+      "Step 4: Verify the returned value is exactly 1",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "init() with default camera uses OBJ-003 DEFAULT_CAMERA values",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Verify camera.fov === 50",
+      "Step 4: Verify camera.near === 0.1",
+      "Step 5: Verify camera.far === 100",
+      "Step 6: Verify camera.position.x === 0, camera.position.y === 0, camera.position.z === 5",
+      "Step 7: Verify camera.aspect is approximately 1920/1080 (1.7778, tolerance ±0.001)",
+      "Step 8: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "init() with custom fov and cameraPosition uses provided values",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080, fov: 35, cameraPosition: [0, 2, 10] })",
+      "Step 3: Verify camera.fov === 35",
+      "Step 4: Verify camera.position.x === 0, camera.position.y === 2, camera.position.z === 10",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "init() with custom near/far plane values",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080, near: 0.5, far: 200 })",
+      "Step 3: Verify camera.near === 0.5",
+      "Step 4: Verify camera.far === 200",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "init() sets clear color via renderer.setClearColor, scene.background remains null",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080, clearColor: '#ff0000', clearAlpha: 0.5 })",
+      "Step 3: Verify window.depthkit.scene.background is null",
+      "Step 4: Evaluate window.depthkit.renderer.getClearColor(new THREE.Color()).getHexString() — verify it equals 'ff0000'",
+      "Step 5: Evaluate window.depthkit.renderer.getClearAlpha() — verify it equals 0.5",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "init() defaults clearColor to '#000000' and clearAlpha to 1 when not specified",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Evaluate renderer.getClearColor(new THREE.Color()).getHexString() — verify '000000'",
+      "Step 4: Evaluate renderer.getClearAlpha() — verify 1",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "getRendererInfo() returns correct structure after init",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Call window.depthkit.getRendererInfo()",
+      "Step 4: Verify result.initialized === true",
+      "Step 5: Verify result.canvasSize is [1920, 1080]",
+      "Step 6: Verify result.webglVersion is a non-empty string",
+      "Step 7: Verify result.maxTextureSize is a number greater than 0",
+      "Step 8: Verify result.antialias === false",
+      "Step 9: Verify result.vendor is a string (may be 'unknown')",
+      "Step 10: Verify result.gpuRenderer is a string (may be 'unknown')",
+      "Step 11: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "getRendererInfo() before init returns zeroed-out structure",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.getRendererInfo() WITHOUT calling init first",
+      "Step 3: Verify result.initialized === false",
+      "Step 4: Verify result.canvasSize is [0, 0]",
+      "Step 5: Verify result.webglVersion === ''",
+      "Step 6: Verify result.vendor === 'unknown'",
+      "Step 7: Verify result.gpuRenderer === 'unknown'",
+      "Step 8: Verify result.maxTextureSize === 0",
+      "Step 9: Verify result.antialias === false",
+      "Step 10: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "isInitialized() returns false before init and true after init",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Verify window.depthkit.isInitialized() returns false",
+      "Step 3: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 4: Verify window.depthkit.isInitialized() returns true",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "dispose() releases all Three.js resources",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Verify isInitialized() === true",
+      "Step 4: Call window.depthkit.dispose()",
+      "Step 5: Verify window.depthkit.isInitialized() returns false",
+      "Step 6: Verify window.depthkit.renderer is null",
+      "Step 7: Verify window.depthkit.scene is null",
+      "Step 8: Verify window.depthkit.camera is null",
+      "Step 9: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "dispose() calls forceContextLoss then dispose on the renderer",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Monkey-patch renderer.forceContextLoss and renderer.dispose to record calls via page.evaluate",
+      "Step 4: Call window.depthkit.dispose()",
+      "Step 5: Verify forceContextLoss was called before dispose (order matters)",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "dispose() is idempotent — calling when not initialized is a no-op",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Verify isInitialized() === false",
+      "Step 3: Call window.depthkit.dispose() — should NOT throw",
+      "Step 4: Verify isInitialized() still returns false",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Re-entrant lifecycle: init → dispose → init succeeds",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 3: Verify isInitialized() === true",
+      "Step 4: Call window.depthkit.dispose()",
+      "Step 5: Verify isInitialized() === false",
+      "Step 6: Call window.depthkit.init({ width: 1280, height: 720 })",
+      "Step 7: Verify isInitialized() === true",
+      "Step 8: Evaluate canvas.width === 1280 and canvas.height === 720",
+      "Step 9: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "renderFrame() with no arguments renders current state without error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call window.depthkit.renderFrame() with no arguments",
+      "Step 4: Verify no error is thrown",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "renderFrame() with cameraState applies position, then lookAt, then fov in correct order",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call window.depthkit.renderFrame({ position: [1, 2, 3], lookAt: [0, 0, -10], fov: 35 })",
+      "Step 4: Verify camera.position.x === 1, camera.position.y === 2, camera.position.z === 3",
+      "Step 5: Verify camera.fov === 35",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "renderFrame() with partial cameraState only updates provided fields",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, fov: 50, cameraPosition: [0, 0, 5] })",
+      "Step 3: Call window.depthkit.renderFrame({ position: [1, 2, 3] }) — only position provided",
+      "Step 4: Verify camera.position.x === 1, camera.position.y === 2, camera.position.z === 3",
+      "Step 5: Verify camera.fov is still 50 (unchanged)",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "renderFrame() with empty cameraState {} renders without changing camera",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, fov: 50, cameraPosition: [0, 0, 5] })",
+      "Step 3: Call window.depthkit.renderFrame({})",
+      "Step 4: Verify camera.position.z is still 5",
+      "Step 5: Verify camera.fov is still 50",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "renderFrame() calls renderer.render(scene, camera)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Add a colored mesh to the scene (e.g., a small plane with MeshBasicMaterial color 0xff0000)",
+      "Step 4: Call window.depthkit.renderFrame()",
+      "Step 5: Capture canvas.toDataURL() and verify the result is NOT an all-black image (the red mesh should be visible)",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "preserveDrawingBuffer defaults to true — canvas.toDataURL works after renderFrame",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Add a visible mesh (e.g., bright green plane at z=0) to the scene",
+      "Step 4: Call window.depthkit.renderFrame()",
+      "Step 5: Call canvas.toDataURL() on the depthkit-canvas element",
+      "Step 6: Verify the returned data URL is a valid image data URL (starts with 'data:image/png;base64,')",
+      "Step 7: Verify the image data is not all-black (decode base64 and check pixel values, or check the data URL length is substantial)",
+      "Step 8: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "antialias defaults to false",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call window.depthkit.getRendererInfo()",
+      "Step 4: Verify result.antialias === false",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "antialias can be enabled via config",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, antialias: true })",
+      "Step 3: Call window.depthkit.getRendererInfo()",
+      "Step 4: Verify result.antialias === true",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "scene.background is null after init — background uses renderer clear color",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Evaluate window.depthkit.scene.background",
+      "Step 4: Verify it is null",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "scene is a THREE.Scene instance after init",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Verify window.depthkit.scene.type === 'Scene' (Three.js objects expose a .type property)",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "camera is a THREE.PerspectiveCamera instance after init",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Verify window.depthkit.camera.type === 'PerspectiveCamera'",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "renderFrame with fov updates projection matrix",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, fov: 50 })",
+      "Step 3: Record camera.projectionMatrix.elements before fov change",
+      "Step 4: Call window.depthkit.renderFrame({ fov: 35 })",
+      "Step 5: Verify camera.fov === 35",
+      "Step 6: Record camera.projectionMatrix.elements after fov change",
+      "Step 7: Verify the projection matrix elements have changed (camera.updateProjectionMatrix was called)",
+      "Step 8: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "init() twice without dispose throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call window.depthkit.init({ width: 200, height: 200 }) a second time",
+      "Step 4: Verify it throws an Error",
+      "Step 5: Verify the error message contains 'already initialized' and 'dispose()' (exact: 'depthkit: already initialized. Call dispose() first.')",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "init() with missing canvas element throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer with a blank HTML page (no canvas element) or remove the canvas before calling init",
+      "Step 2: Inject the scene-renderer.js bundle into the page",
+      "Step 3: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 4: Verify it throws an Error",
+      "Step 5: Verify the error message contains '#depthkit-canvas' (exact: \"depthkit: canvas element '#depthkit-canvas' not found\")",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "init() with width=0 (after rounding) throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 0, height: 1080 })",
+      "Step 3: Verify it throws an Error",
+      "Step 4: Verify the error message contains 'positive integers' (matches pattern: 'depthkit: width and height must be positive integers, got 0x1080')",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "init() with height=0 throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1920, height: 0 })",
+      "Step 3: Verify it throws an Error with message containing 'positive integers'",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "init() with negative dimensions throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: -100, height: 1080 })",
+      "Step 3: Verify it throws an Error with message containing 'positive integers'",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "init() with non-integer dimensions rounds and warns",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Set up a console listener via page.on('console') to capture console.warn messages",
+      "Step 3: Call window.depthkit.init({ width: 1919.7, height: 1080.3 })",
+      "Step 4: Verify canvas.width === 1920 (rounded from 1919.7)",
+      "Step 5: Verify canvas.height === 1080 (rounded from 1080.3)",
+      "Step 6: Verify a console warning was emitted containing 'non-integer dimensions rounded'",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "init() with dimensions that round to 0 throws error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 0.3, height: 1080 }) — 0.3 rounds to 0",
+      "Step 3: Verify it throws an Error with message containing 'positive integers'",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "renderFrame() before init throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.renderFrame() WITHOUT calling init first",
+      "Step 3: Verify it throws an Error",
+      "Step 4: Verify the error message is 'depthkit: not initialized. Call init() first.'",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "renderFrame() with cameraState before init throws expected error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.renderFrame({ position: [1, 2, 3] }) WITHOUT init",
+      "Step 3: Verify it throws the 'not initialized' error",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "dispose() when not initialized is a no-op (no throw)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Verify isInitialized() === false",
+      "Step 3: Call window.depthkit.dispose()",
+      "Step 4: Verify no error was thrown",
+      "Step 5: Verify isInitialized() is still false",
+      "Step 6: Verify renderer, scene, camera are all null",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "renderer, scene, camera are null before init",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Verify window.depthkit.renderer === null",
+      "Step 3: Verify window.depthkit.scene === null",
+      "Step 4: Verify window.depthkit.camera === null",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Camera lookAt defaults to [0, 0, 0]",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 }) with no cameraLookAt",
+      "Step 3: Add a small mesh at world origin [0, 0, 0]",
+      "Step 4: Call renderFrame() and capture canvas — the mesh should be visible near center",
+      "Step 5: Alternatively, verify via camera.getWorldDirection() that the camera faces toward [0, 0, 0] from [0, 0, 5] (direction should be approximately [0, 0, -1])",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Custom cameraLookAt in init is applied",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, cameraPosition: [0, 0, 5], cameraLookAt: [5, 0, 0] })",
+      "Step 3: Verify the camera's world direction points approximately toward [5, 0, 0] from [0, 0, 5]",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "setPixelRatio(1) is always called regardless of window.devicePixelRatio",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Before init, set window.devicePixelRatio = 2 via page.evaluate",
+      "Step 3: Call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 4: Verify renderer.getPixelRatio() === 1 (not 2)",
+      "Step 5: Verify canvas.width === 1920 (not 3840)",
+      "Step 6: Verify canvas.height === 1080 (not 2160)",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Portrait mode dimensions (1080x1920) work correctly",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 1080, height: 1920 })",
+      "Step 3: Verify canvas.width === 1080 and canvas.height === 1920",
+      "Step 4: Verify camera.aspect is approximately 1080/1920 (0.5625, tolerance ±0.001)",
+      "Step 5: Call renderFrame() — no errors",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Small dimensions (100x100) work for testing",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Verify isInitialized() === true",
+      "Step 4: Verify canvas.width === 100 and canvas.height === 100",
+      "Step 5: Call renderFrame() — no errors",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Downstream code can add meshes to window.depthkit.scene",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 200, height: 200 })",
+      "Step 3: Via page.evaluate, create a Three.js mesh and add to window.depthkit.scene: const geom = new THREE.PlaneGeometry(2, 2); const mat = new THREE.MeshBasicMaterial({ color: 0xff0000 }); const mesh = new THREE.Mesh(geom, mat); window.depthkit.scene.add(mesh);",
+      "Step 4: Verify window.depthkit.scene.children.length is at least 1",
+      "Step 5: Call window.depthkit.renderFrame() — no errors",
+      "Step 6: Capture canvas.toDataURL() and verify the image is not all black",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "window.depthkit.renderer.autoClear is accessible and mutable for downstream transition work",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Verify window.depthkit.renderer.autoClear === true (Three.js default)",
+      "Step 4: Set window.depthkit.renderer.autoClear = false via page.evaluate",
+      "Step 5: Verify window.depthkit.renderer.autoClear === false",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "getRendererInfo returns 'unknown' for vendor/gpuRenderer when debug extension unavailable",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call window.depthkit.getRendererInfo()",
+      "Step 4: Verify result.vendor is either a real string or 'unknown' (both are acceptable)",
+      "Step 5: Verify result.gpuRenderer is either a real string or 'unknown' (both are acceptable)",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Multiple renderFrame calls in sequence update camera correctly each time",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Call renderFrame({ position: [0, 0, 5] })",
+      "Step 4: Verify camera.position.z === 5",
+      "Step 5: Call renderFrame({ position: [0, 0, 3] })",
+      "Step 6: Verify camera.position.z === 3",
+      "Step 7: Call renderFrame({ position: [0, 0, -10], fov: 75 })",
+      "Step 8: Verify camera.position.z === -10 and camera.fov === 75",
+      "Step 9: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "renderFrame only with lookAt updates camera direction without changing position",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, cameraPosition: [0, 0, 5] })",
+      "Step 3: Call renderFrame({ lookAt: [10, 0, 0] }) — only lookAt provided",
+      "Step 4: Verify camera.position.z is still 5 (position unchanged)",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "renderFrame only with fov updates fov and projection matrix without changing position",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, fov: 50, cameraPosition: [0, 0, 5] })",
+      "Step 3: Call renderFrame({ fov: 70 }) — only fov provided",
+      "Step 4: Verify camera.fov === 70",
+      "Step 5: Verify camera.position.z is still 5 (unchanged)",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Build produces IIFE format bundle (not ESM)",
+    "steps": [
+      "Step 1: Run 'npm run build'",
+      "Step 2: Read dist/page/scene-renderer.js",
+      "Step 3: Verify the file does NOT start with 'export' or contain top-level 'import' statements",
+      "Step 4: Verify the file uses IIFE wrapping (contains a self-executing function pattern, e.g., starts with '(' or contains '})()')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "WebGL context creation failure produces descriptive error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Before calling init, mock the canvas getContext method to return null via page.evaluate",
+      "Step 3: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 4: Verify it throws an Error with message containing 'WebGL' (expected: 'depthkit: WebGL context creation failed')",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "preserveDrawingBuffer can be explicitly set to true in config",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, preserveDrawingBuffer: true })",
+      "Step 3: Add a visible mesh and call renderFrame()",
+      "Step 4: Call canvas.toDataURL() — should return non-blank image",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Comprehensive lifecycle: init → add mesh → renderFrame → capture → dispose → re-init",
+    "steps": [
+      "Step 1: Build the project",
+      "Step 2: Launch Puppeteer and load dist/page/index.html",
+      "Step 3: Call init({ width: 200, height: 200 })",
+      "Step 4: Verify isInitialized() === true, getRendererInfo().initialized === true",
+      "Step 5: Add a bright red plane mesh to the scene at z=0",
+      "Step 6: Call renderFrame({ position: [0, 0, 3] })",
+      "Step 7: Capture canvas via toDataURL() and verify it's not all black",
+      "Step 8: Call renderFrame({ position: [0, 0, 1], fov: 35 })",
+      "Step 9: Verify camera.fov === 35 and camera.position.z === 1",
+      "Step 10: Call dispose()",
+      "Step 11: Verify isInitialized() === false, renderer/scene/camera are null",
+      "Step 12: Call init({ width: 100, height: 100 }) again",
+      "Step 13: Verify isInitialized() === true, canvas dimensions are 100x100",
+      "Step 14: Call renderFrame() — no error (scene is empty now, renders clear color)",
+      "Step 15: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "page-types.ts imports Vec3 from spatial/types correctly",
+    "steps": [
+      "Step 1: Read src/engine/page-types.ts",
+      "Step 2: Verify it imports Vec3 from '../spatial/types.js' or '../spatial/types' or the spatial barrel export",
+      "Step 3: Verify the import resolves successfully (npx tsc --noEmit does not report unresolved import)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "PageInitConfig cameraPosition and cameraLookAt use Vec3 type",
+    "steps": [
+      "Step 1: Read src/engine/page-types.ts",
+      "Step 2: Verify cameraPosition field type is Vec3 (which is readonly [number, number, number])",
+      "Step 3: Verify cameraLookAt field type is Vec3",
+      "Step 4: Verify FrameCameraState.position field type is Vec3",
+      "Step 5: Verify FrameCameraState.lookAt field type is Vec3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "HTML shell CSS sets body/html width and height to 100%",
+    "steps": [
+      "Step 1: Read src/page/index.html",
+      "Step 2: Verify the CSS contains rules for html, body with width: 100% and height: 100%",
+      "Step 3: Verify overflow: hidden is set on html or body"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Integer dimensions pass without warning",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Set up a console listener to capture all console warnings",
+      "Step 3: Call window.depthkit.init({ width: 1920, height: 1080 }) — exact integers",
+      "Step 4: Verify NO console warning about 'non-integer dimensions' was emitted",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Non-integer width only logs warning for the non-integer dimension",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Set up a console listener",
+      "Step 3: Call window.depthkit.init({ width: 1919.7, height: 1080 })",
+      "Step 4: Verify canvas.width === 1920 (rounded)",
+      "Step 5: Verify canvas.height === 1080 (already integer)",
+      "Step 6: Verify a warning was logged mentioning the rounding",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "getRendererInfo after dispose returns zeroed structure",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call init({ width: 1920, height: 1080 })",
+      "Step 3: Verify getRendererInfo().initialized === true",
+      "Step 4: Call dispose()",
+      "Step 5: Call getRendererInfo()",
+      "Step 6: Verify result matches the not-initialized defaults: { initialized: false, canvasSize: [0, 0], webglVersion: '', vendor: 'unknown', gpuRenderer: 'unknown', maxTextureSize: 0, antialias: false }",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Window.depthkit exposes renderer, scene, camera as direct properties (not just via getters)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call init({ width: 100, height: 100 })",
+      "Step 3: Verify 'renderer' in window.depthkit === true",
+      "Step 4: Verify 'scene' in window.depthkit === true",
+      "Step 5: Verify 'camera' in window.depthkit === true",
+      "Step 6: Verify window.depthkit.renderer is an object with a .render method",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Esbuild entry point is scene-renderer.js (confirms OBJ-001 D-02 strategy)",
+    "steps": [
+      "Step 1: Read package.json",
+      "Step 2: Verify the build:page script references src/page/scene-renderer.js as the entry point",
+      "Step 3: Verify the esbuild flags include --bundle --format=iife --platform=browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "scene-renderer.js exposes window.depthkit namespace (D7 decision)",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Verify the code assigns to window.depthkit (e.g., window.depthkit = { ... })",
+      "Step 3: Verify init, dispose, isInitialized, getRendererInfo, renderFrame are assigned to the namespace"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "WebGLRenderer created without explicit WebGL version forcing (D9)",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Verify the WebGLRenderer constructor does NOT pass a 'context' option forcing WebGL 1 or 2",
+      "Step 3: Build and launch Puppeteer, init, and call getRendererInfo()",
+      "Step 4: Verify webglVersion is a non-empty string (whatever Three.js negotiated)",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Very large canvas dimensions are allowed (no engine-imposed limit)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 3840, height: 2160 }) — 4K resolution",
+      "Step 3: Verify isInitialized() === true (unless WebGL MAX_VIEWPORT_DIMS rejects it)",
+      "Step 4: If init succeeded, verify canvas.width === 3840 and canvas.height === 2160",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "No lighting added by init (D8 — unlit rendering by default)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100 })",
+      "Step 3: Verify window.depthkit.scene.children.length === 0 (no lights or other objects added by init)",
+      "Step 4: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Camera defaults in page JS match OBJ-003 DEFAULT_CAMERA constants",
+    "steps": [
+      "Step 1: Read src/spatial/constants.ts and extract DEFAULT_CAMERA values: fov=50, near=0.1, far=100, position=[0,0,5], lookAt=[0,0,0]",
+      "Step 2: Read src/page/scene-renderer.js",
+      "Step 3: Verify the default values used in init() match: fov defaults to 50, near to 0.1, far to 100, position to [0,0,5], lookAt to [0,0,0]",
+      "Step 4: Verify there is a comment in scene-renderer.js noting these defaults must match OBJ-003 DEFAULT_CAMERA"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Page JS does NOT import from OBJ-003 spatial module directly",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Verify there are no imports from '../spatial/', '../../spatial/', or any path containing 'spatial'",
+      "Step 3: Verify there are no imports from '../engine/' or other Node-side modules (per D1 — dumb page architecture)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Comprehensive multi-frame render test with visual verification",
+    "steps": [
+      "Step 1: Build the project",
+      "Step 2: Launch Puppeteer and load dist/page/index.html",
+      "Step 3: Call init({ width: 200, height: 200, clearColor: '#000000' })",
+      "Step 4: Add a green plane (MeshBasicMaterial, color 0x00ff00) at position [0, 0, 0] facing camera",
+      "Step 5: Call renderFrame({ position: [0, 0, 5] }) — camera far from plane",
+      "Step 6: Capture frame as dataURL (frame A)",
+      "Step 7: Call renderFrame({ position: [0, 0, 1] }) — camera close to plane",
+      "Step 8: Capture frame as dataURL (frame B)",
+      "Step 9: Verify both frames are valid image data URLs",
+      "Step 10: Verify frame A and frame B are different (different base64 content — plane appears larger in B)",
+      "Step 11: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "dispose then renderFrame throws not-initialized error",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call init({ width: 100, height: 100 })",
+      "Step 3: Call dispose()",
+      "Step 4: Call renderFrame()",
+      "Step 5: Verify it throws 'depthkit: not initialized. Call init() first.'",
+      "Step 6: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "Double dispose is idempotent (no error on second call)",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call init({ width: 100, height: 100 })",
+      "Step 3: Call dispose() — first call",
+      "Step 4: Call dispose() — second call, should be no-op",
+      "Step 5: Verify no error was thrown",
+      "Step 6: Verify isInitialized() === false",
+      "Step 7: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "init with preserveDrawingBuffer explicitly false still initializes",
+    "steps": [
+      "Step 1: Build and launch Puppeteer loading dist/page/index.html",
+      "Step 2: Call window.depthkit.init({ width: 100, height: 100, preserveDrawingBuffer: false })",
+      "Step 3: Verify isInitialized() === true",
+      "Step 4: Call renderFrame() — no error",
+      "Step 5: Close the browser"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "File placement matches spec exactly",
+    "steps": [
+      "Step 1: Verify src/page/index.html exists",
+      "Step 2: Verify src/page/scene-renderer.js exists",
+      "Step 3: Verify src/page/geometry-library.js exists",
+      "Step 4: Verify src/page/message-handler.js exists",
+      "Step 5: Verify src/engine/page-types.ts exists",
+      "Step 6: Verify no extra files were added to src/page/ beyond these four and possibly any additional supporting files"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,675 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "DynamicSlotDefinition interface exists in types.ts with required fields",
+    "steps": [
+      "Step 1: Verify that `src/scenes/geometries/types.ts` exports a `DynamicSlotDefinition` interface.",
+      "Step 2: Verify the interface includes `template: PlaneSlot` — the spatial template for each generated slot instance.",
+      "Step 3: Verify the interface includes `min: number` — minimum number of slot instances (must be >= 0).",
+      "Step 4: Verify the interface includes `max: number` — maximum number of slot instances (must be >= min, must be >= 1).",
+      "Step 5: Verify the interface includes `namePattern: string` — pattern for generated slot names, e.g., `'backdrop_{n}'` where `{n}` is replaced by 1-based index.",
+      "Step 6: Verify the interface includes `zSpacing: number` — Z-axis spacing between consecutive instances in world units (must be > 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "DynamicSlotDefinition has optional zDirection field defaulting to 'recede'",
+    "steps": [
+      "Step 1: Verify `DynamicSlotDefinition` includes an optional field `zDirection?: 'recede' | 'approach'`.",
+      "Step 2: 'recede' means each successive instance is placed at a more negative Z (deeper into the scene).",
+      "Step 3: 'approach' means each successive instance is placed at a less negative Z (closer to camera).",
+      "Step 4: When omitted, the default behavior is 'recede' (implemented by consumers, not by this type)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "SceneGeometry interface extended with optional dynamic_slots field",
+    "steps": [
+      "Step 1: Verify the `SceneGeometry` interface in `src/scenes/geometries/types.ts` includes an optional field `dynamic_slots?: Record<string, DynamicSlotDefinition>`.",
+      "Step 2: Verify the keys in `dynamic_slots` are group names matching `/^[a-z][a-z0-9_]*$/` (validated by `validateGeometryDefinition`).",
+      "Step 3: Verify that `dynamic_slots` is optional — existing geometries without it remain valid with no changes.",
+      "Step 4: Import `SceneGeometry` and confirm that the existing `stageGeometry` object (without `dynamic_slots`) still satisfies the type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Backward compatibility: existing geometries pass validation unchanged",
+    "steps": [
+      "Step 1: Import `_resetRegistry` and `registerGeometry` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Reset the registry.",
+      "Step 3: Register the existing `stageGeometry` (from OBJ-018) — it has no `dynamic_slots` field.",
+      "Step 4: Verify registration succeeds without errors.",
+      "Step 5: Import `validateGeometryDefinition` and call it on `stageGeometry`.",
+      "Step 6: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "validateGeometryDefinition accepts a geometry with valid dynamic_slots",
+    "steps": [
+      "Step 1: Create a test geometry with `dynamic_slots: { bg_layer: { template: { position: [0, 0, -20], rotation: [0, 0, 0], size: [60, 40], required: false, description: 'Background layer' }, min: 1, max: 3, namePattern: 'bg_layer_{n}', zSpacing: 5 } }`.",
+      "Step 2: Include at least one required fixed slot (e.g., `subject`) in `slots` so the geometry passes existing validation.",
+      "Step 3: Call `validateGeometryDefinition` on this geometry.",
+      "Step 4: Verify it returns an empty error array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "validateGeometryDefinition rejects dynamic_slots group name not matching naming regex",
+    "steps": [
+      "Step 1: Create a test geometry with `dynamic_slots: { 'BadName': { ... valid DynamicSlotDefinition ... } }`.",
+      "Step 2: Call `validateGeometryDefinition` on this geometry.",
+      "Step 3: Verify it returns an error with path `dynamic_slots.BadName` and message matching `dynamic_slots group key must match /^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with min < 0",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group where `min: -1`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error with path containing the group name and message indicating `min must be >= 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with max < 1",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group where `max: 0`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error with path containing the group name and message indicating `max must be >= 1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with max < min",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group where `min: 3, max: 2`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error with message indicating `max must be >= min`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with zSpacing <= 0",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group where `zSpacing: 0`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error with message indicating `zSpacing must be > 0`.",
+      "Step 4: Repeat with `zSpacing: -2` and verify the same error class."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with namePattern missing {n} placeholder",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group where `namePattern: 'bg_layer'` (no `{n}`).",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error indicating `namePattern must contain '{n}' placeholder`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with template having empty description",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group whose template has `description: ''`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error indicating the template description must be non-empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects dynamic_slots with template having zero/negative size",
+    "steps": [
+      "Step 1: Create a test geometry with a dynamic slot group whose template has `size: [0, 40]`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error indicating template size components must be > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects namePattern that generates slot names conflicting with fixed slots",
+    "steps": [
+      "Step 1: Create a test geometry with a fixed slot named `subject` and a dynamic slot group with `namePattern: 'subject_{n}'`.",
+      "Step 2: This is VALID because generated names ('subject_1', 'subject_2') don't clash with the fixed name 'subject'.",
+      "Step 3: Create another test geometry with a fixed slot named `bg_layer_1` and a dynamic slot group with `namePattern: 'bg_layer_{n}'`.",
+      "Step 4: Call `validateGeometryDefinition`.",
+      "Step 5: Verify an error indicating potential name conflict between dynamic slot names and fixed slot name `bg_layer_1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "expandDynamicSlots utility function exists and generates correct slot instances",
+    "steps": [
+      "Step 1: Verify `src/scenes/geometries/slot-utils.ts` exports a function `expandDynamicSlots`.",
+      "Step 2: The function signature should be: `expandDynamicSlots(geometry: SceneGeometry, counts: Record<string, number>): Record<string, PlaneSlot>`.",
+      "Step 3: `counts` maps dynamic slot group names to the desired instance count (e.g., `{ bg_layer: 2 }`).",
+      "Step 4: The function returns a Record of generated PlaneSlot instances with their computed names and positions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "expandDynamicSlots generates correctly named and positioned slots",
+    "steps": [
+      "Step 1: Create a geometry with `dynamic_slots: { bg_layer: { template: { position: [0, 0, -20], rotation: [0, 0, 0], size: [60, 40], required: false, description: 'Background layer' }, min: 1, max: 3, namePattern: 'bg_layer_{n}', zSpacing: 5 } }`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 2 })`.",
+      "Step 3: Verify the result contains keys `bg_layer_1` and `bg_layer_2`.",
+      "Step 4: Verify `bg_layer_1` has position `[0, 0, -20]` (same as template).",
+      "Step 5: Verify `bg_layer_2` has position `[0, 0, -25]` (Z decreased by zSpacing=5, default direction 'recede').",
+      "Step 6: Both slots should have the same rotation, size, description, and other template fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "expandDynamicSlots respects zDirection 'approach'",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where template position is `[0, 0, -20]`, `zSpacing: 3`, `zDirection: 'approach'`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify instance 1 position Z = -20 (template).",
+      "Step 4: Verify instance 2 position Z = -17 (Z + 3, approaching camera).",
+      "Step 5: Verify instance 3 position Z = -14 (Z + 6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "expandDynamicSlots throws when count < min for a group",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 2, max: 5`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 1 })`.",
+      "Step 3: Verify it throws an Error with message indicating count 1 is below the minimum 2 for group 'bg_layer'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "expandDynamicSlots throws when count > max for a group",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 1, max: 3`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 5 })`.",
+      "Step 3: Verify it throws an Error with message indicating count 5 exceeds the maximum 3 for group 'bg_layer'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "expandDynamicSlots throws when counts reference a non-existent group",
+    "steps": [
+      "Step 1: Create a geometry with dynamic_slots group named 'bg_layer'.",
+      "Step 2: Call `expandDynamicSlots(geometry, { nonexistent_group: 2 })`.",
+      "Step 3: Verify it throws an Error indicating 'nonexistent_group' is not a defined dynamic slot group."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "expandDynamicSlots uses min count when a group is omitted from counts",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 1, max: 5, namePattern: 'bg_{n}'`.",
+      "Step 2: Call `expandDynamicSlots(geometry, {})` — counts is empty.",
+      "Step 3: Verify it generates exactly `min` (1) slot instance named `bg_1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with min: 0 and count 0 returns empty for that group",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 0, max: 3`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 0 })`.",
+      "Step 3: Verify the result contains no slots for that group (empty record or no keys matching the pattern)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "expandDynamicSlots preserves template renderOrder, transparent, and fogImmune on all instances",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group whose template has `renderOrder: 5, transparent: true, fogImmune: true`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify all 3 generated slots have `renderOrder: 5`, `transparent: true`, `fogImmune: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "getMergedSlots utility combines fixed and dynamic slots into a single record",
+    "steps": [
+      "Step 1: Verify `src/scenes/geometries/slot-utils.ts` exports a function `getMergedSlots`.",
+      "Step 2: Signature: `getMergedSlots(geometry: SceneGeometry, dynamicCounts?: Record<string, number>): Record<string, PlaneSlot>`.",
+      "Step 3: Create a geometry with fixed slots `{ subject: ... }` and dynamic_slots `{ bg_layer: { ..., min: 1, max: 3, namePattern: 'bg_layer_{n}' } }`.",
+      "Step 4: Call `getMergedSlots(geometry, { bg_layer: 2 })`.",
+      "Step 5: Verify the result contains keys: `subject`, `bg_layer_1`, `bg_layer_2`.",
+      "Step 6: Verify the `subject` slot matches the original fixed slot definition exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "getMergedSlots with no dynamic_slots returns only fixed slots",
+    "steps": [
+      "Step 1: Call `getMergedSlots(stageGeometry)` — stageGeometry has no `dynamic_slots` field.",
+      "Step 2: Verify the result contains exactly the same keys as `stageGeometry.slots`.",
+      "Step 3: Verify slot values match the original fixed slot definitions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "getDynamicSlotGroups utility returns group names and definitions",
+    "steps": [
+      "Step 1: Verify `src/scenes/geometries/slot-utils.ts` exports a function `getDynamicSlotGroups`.",
+      "Step 2: Signature: `getDynamicSlotGroups(geometry: SceneGeometry): Record<string, DynamicSlotDefinition>`.",
+      "Step 3: For a geometry with dynamic_slots, verify it returns the dynamic_slots record.",
+      "Step 4: For a geometry without dynamic_slots (e.g., stageGeometry), verify it returns an empty object `{}`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "isDynamicGeometry utility correctly identifies geometries with dynamic slots",
+    "steps": [
+      "Step 1: Verify `src/scenes/geometries/slot-utils.ts` exports a function `isDynamicGeometry`.",
+      "Step 2: Signature: `isDynamicGeometry(geometry: SceneGeometry): boolean`.",
+      "Step 3: Call with `stageGeometry` (no dynamic_slots) — returns `false`.",
+      "Step 4: Call with a test geometry that has `dynamic_slots` — returns `true`.",
+      "Step 5: Call with a geometry where `dynamic_slots` is an empty object `{}` — returns `false` (no actual groups defined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "expandDynamicSlots generates sequential renderOrder offsets",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group whose template has `renderOrder: 0`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify instance 1 has `renderOrder: 0`, instance 2 has `renderOrder: 0`, instance 3 has `renderOrder: 0` (renderOrder is NOT auto-incremented — it's preserved from template).",
+      "Step 4: This confirms renderOrder is the author's responsibility, not auto-generated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Dynamic slot instances are marked as required based on min count",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 2, max: 5` and template `required: false`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 3 })`.",
+      "Step 3: Verify instances 1 and 2 have `required: true` (within min count, these are mandatory).",
+      "Step 4: Verify instance 3 has `required: false` (beyond min count, this is optional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "registerGeometry succeeds with a geometry containing valid dynamic_slots",
+    "steps": [
+      "Step 1: Import `_resetRegistry` and `registerGeometry`.",
+      "Step 2: Reset the registry.",
+      "Step 3: Create a geometry with name 'dynamic_stage', a required fixed slot 'subject', and dynamic_slots `{ bg_layer: { template: ..., min: 1, max: 3, namePattern: 'bg_layer_{n}', zSpacing: 5 } }`.",
+      "Step 4: Call `registerGeometry` with this geometry.",
+      "Step 5: Verify no error is thrown.",
+      "Step 6: Call `getGeometry('dynamic_stage')` and verify it returns the registered geometry with `dynamic_slots` intact."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "registerGeometry rejects a geometry with invalid dynamic_slots",
+    "steps": [
+      "Step 1: Reset the registry.",
+      "Step 2: Create a geometry with dynamic_slots where one group has `max: 0`.",
+      "Step 3: Call `registerGeometry` and verify it throws an Error.",
+      "Step 4: Verify the error message contains 'Cannot register geometry' and the validation error about max."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Deep freeze applies to dynamic_slots in registered geometries",
+    "steps": [
+      "Step 1: Reset the registry.",
+      "Step 2: Register a geometry with dynamic_slots.",
+      "Step 3: Call `getGeometry` to trigger lock and freeze.",
+      "Step 4: Attempt to mutate `geometry.dynamic_slots.bg_layer.min = 99`.",
+      "Step 5: Verify a TypeError is thrown (frozen object).",
+      "Step 6: Attempt to mutate `geometry.dynamic_slots.bg_layer.template.position[0] = 99`.",
+      "Step 7: Verify a TypeError is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "getAllSlotNames returns only fixed slot names (not expanded dynamic ones)",
+    "steps": [
+      "Step 1: Create a geometry with fixed slots 'subject' and 'floor', and dynamic_slots 'bg_layer'.",
+      "Step 2: Call `getAllSlotNames(geometry)`.",
+      "Step 3: Verify it returns `['subject', 'floor']` — only the fixed slot names.",
+      "Step 4: Dynamic slot expansion is a separate step (via expandDynamicSlots/getMergedSlots), not part of the basic slot utilities."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "getRequiredSlotNames considers only fixed required slots",
+    "steps": [
+      "Step 1: Create a geometry with a required fixed slot 'subject' and an optional fixed slot 'near_fg', plus a dynamic_slots group with min: 2.",
+      "Step 2: Call `getRequiredSlotNames(geometry)`.",
+      "Step 3: Verify it returns `['subject']` only — dynamic slot required-ness is resolved at expansion time, not at the geometry-level query."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Barrel export includes new types and functions",
+    "steps": [
+      "Step 1: Import `DynamicSlotDefinition` type from `src/scenes/geometries/index.ts`.",
+      "Step 2: Import `expandDynamicSlots` function from `src/scenes/geometries/index.ts`.",
+      "Step 3: Import `getMergedSlots` function from `src/scenes/geometries/index.ts`.",
+      "Step 4: Import `getDynamicSlotGroups` function from `src/scenes/geometries/index.ts`.",
+      "Step 5: Import `isDynamicGeometry` function from `src/scenes/geometries/index.ts`.",
+      "Step 6: Verify all imports are defined (not undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Multiple dynamic slot groups on a single geometry",
+    "steps": [
+      "Step 1: Create a geometry with two dynamic_slots groups: `bg_layer` (min: 1, max: 3) and `fg_particle` (min: 0, max: 2).",
+      "Step 2: Call `validateGeometryDefinition` — verify no errors.",
+      "Step 3: Call `expandDynamicSlots(geometry, { bg_layer: 2, fg_particle: 1 })`.",
+      "Step 4: Verify result contains `bg_layer_1`, `bg_layer_2`, and `fg_particle_1`.",
+      "Step 5: Verify each has correct Z-positions based on their respective templates and zSpacing values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "expandDynamicSlots returns new objects (does not mutate template)",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group.",
+      "Step 2: Store a reference to the template: `const templateRef = geometry.dynamic_slots.bg_layer.template`.",
+      "Step 3: Call `expandDynamicSlots(geometry, { bg_layer: 2 })`.",
+      "Step 4: Verify that the returned slot objects are NOT the same reference as `templateRef` (use `!==` identity check).",
+      "Step 5: Verify that `templateRef.position` is unchanged (not mutated by the expansion)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Geometry with only dynamic slots (no fixed slots) — requires at least one required fixed slot",
+    "steps": [
+      "Step 1: Create a geometry with `slots: {}` (empty) and `dynamic_slots: { bg: { ..., min: 1, max: 5, ... } }`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify it returns errors for empty slots and no required slot (existing validation rules 2 and 4 still apply).",
+      "Step 4: Confirm that dynamic_slots alone cannot satisfy the 'at least one slot' and 'at least one required' rules — fixed slots are still required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition catches multiple dynamic_slots errors simultaneously",
+    "steps": [
+      "Step 1: Create a geometry with dynamic_slots containing group 'BadName' (invalid key), and another group 'ok_name' with `min: -1, max: 0, zSpacing: -3, namePattern: 'no_placeholder'`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify the returned array contains at least 5 errors (bad key, negative min, max < 1, negative zSpacing, missing {n} in namePattern).",
+      "Step 4: Verify each error has a distinct path and descriptive message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with count equal to max generates exactly max instances",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 1, max: 5, namePattern: 'layer_{n}', zSpacing: 3`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { layer: 5 })` — note: group name is 'layer', not 'layer_'.",
+      "Step 3: Verify exactly 5 slots are generated: `layer_1` through `layer_5`.",
+      "Step 4: Verify Z positions are template.position[2], template.position[2] - 3, ..., template.position[2] - 12."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "namePattern generates valid slot names that match the naming regex",
+    "steps": [
+      "Step 1: Create a dynamic slot group with `namePattern: 'bg_layer_{n}'`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify generated names are `bg_layer_1`, `bg_layer_2`, `bg_layer_3`.",
+      "Step 4: Verify each generated name matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "validateGeometryDefinition rejects namePattern that would generate names not matching the naming regex",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `namePattern: 'BG_{n}'` (uppercase).",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error about namePattern generating slot names that don't match the naming convention."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "expandDynamicSlots generates unique descriptions per instance",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group whose template has `description: 'Background layer'`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify instance 1 description is `'Background layer (1 of 3)'` or similar pattern that includes the index.",
+      "Step 4: Verify instance 2 description is `'Background layer (2 of 3)'`.",
+      "Step 5: Verify instance 3 description is `'Background layer (3 of 3)'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with geometry that has no dynamic_slots returns empty",
+    "steps": [
+      "Step 1: Call `expandDynamicSlots(stageGeometry, {})` — stageGeometry has no dynamic_slots.",
+      "Step 2: Verify it returns an empty object `{}`.",
+      "Step 3: No error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "getMergedSlots produces complete slot set consumable by page-side renderer",
+    "steps": [
+      "Step 1: Create a geometry with fixed slots `{ subject: { position: [0, 0, -5], rotation: [0, 0, 0], size: [12, 12], required: true, description: 'Subject', transparent: true } }` and dynamic_slots `{ bg_layer: { template: { position: [0, 0, -20], rotation: [0, 0, 0], size: [60, 40], required: false, description: 'Background layer' }, min: 1, max: 3, namePattern: 'bg_layer_{n}', zSpacing: 5 } }`.",
+      "Step 2: Call `getMergedSlots(geometry, { bg_layer: 2 })`.",
+      "Step 3: Verify result has keys: `subject`, `bg_layer_1`, `bg_layer_2`.",
+      "Step 4: Verify each slot value satisfies the `PlaneSlot` interface (has position, rotation, size, required, description).",
+      "Step 5: Verify each slot value also satisfies the `PlaneTransform` interface (structural subtype).",
+      "Step 6: Verify fixed slot `subject` has `transparent: true` and dynamic slot `bg_layer_1` has the template's transparent value (or undefined/false if not set)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Two dynamic slot groups with overlapping namePatterns are rejected",
+    "steps": [
+      "Step 1: Create a geometry with dynamic_slots: `{ wall: { namePattern: 'wall_{n}', ... }, wall_section: { namePattern: 'wall_{n}', ... } }`.",
+      "Step 2: Call `validateGeometryDefinition`.",
+      "Step 3: Verify an error indicating duplicate namePattern across groups (both would generate 'wall_1', etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "DynamicSlotDefinition template inherits X and Y position unchanged across instances",
+    "steps": [
+      "Step 1: Create a dynamic slot group with template position `[5, 3, -20]`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify all 3 instances have X=5 and Y=3.",
+      "Step 4: Only Z varies across instances (by zSpacing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "DynamicSlotDefinition template rotation is identical for all instances",
+    "steps": [
+      "Step 1: Create a dynamic slot group with template rotation `[-Math.PI/2, 0, 0]` (floor rotation).",
+      "Step 2: Call `expandDynamicSlots` with count 2.",
+      "Step 3: Verify both instances have rotation `[-Math.PI/2, 0, 0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "DynamicSlotDefinition template size is identical for all instances",
+    "steps": [
+      "Step 1: Create a dynamic slot group with template size `[60, 40]`.",
+      "Step 2: Call `expandDynamicSlots` with count 3.",
+      "Step 3: Verify all 3 instances have size `[60, 40]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Existing OBJ-005 tests still pass after OBJ-080 extensions",
+    "steps": [
+      "Step 1: Import all original OBJ-005 exports: PlaneSlot, SceneGeometry, FogConfig, GeometryRegistry, GeometryValidationError, registerGeometry, getGeometry, getGeometryRegistry, getGeometryNames, _resetRegistry, validateGeometryDefinition, getRequiredSlotNames, getOptionalSlotNames, getAllSlotNames, isCameraCompatible.",
+      "Step 2: Verify all exports are defined.",
+      "Step 3: Reset registry and register the original `stageGeometry` — verify no errors.",
+      "Step 4: Call `validateGeometryDefinition(stageGeometry)` — verify empty error array.",
+      "Step 5: Call `getRequiredSlotNames(stageGeometry)` — verify returns `['backdrop', 'floor', 'subject']`.",
+      "Step 6: Call `getAllSlotNames(stageGeometry)` — verify returns all 5 stage slot names.",
+      "Step 7: Call `isCameraCompatible(stageGeometry, 'slow_push_forward')` — verify returns true.",
+      "Step 8: Call `isCameraCompatible(stageGeometry, 'nonexistent')` — verify returns false.",
+      "Step 9: This confirms OBJ-080 changes are backward-compatible with OBJ-005."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with min: 0, count omitted defaults to 0 instances",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 0, max: 3`.",
+      "Step 2: Call `expandDynamicSlots(geometry, {})` — group not mentioned in counts.",
+      "Step 3: Verify the result contains no slots for that group (min is 0, so default count is 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Practical example: stage geometry with 1-3 background layers at varying Z-depths",
+    "steps": [
+      "Step 1: Create a 'dynamic_stage' geometry based on stage, but with `backdrop` moved to `dynamic_slots` as a group: `{ backdrop: { template: { position: [0, 0, -30], rotation: [0, 0, 0], size: [75, 45], required: false, description: 'Backdrop layer' }, min: 1, max: 3, namePattern: 'backdrop_{n}', zSpacing: 8 } }`.",
+      "Step 2: Keep fixed slots: subject (required), floor (required), near_fg (optional).",
+      "Step 3: Register the geometry — verify no errors.",
+      "Step 4: Expand with 3 backdrops: `expandDynamicSlots(geo, { backdrop: 3 })`.",
+      "Step 5: Verify `backdrop_1` at Z=-30, `backdrop_2` at Z=-38, `backdrop_3` at Z=-46.",
+      "Step 6: Merge: `getMergedSlots(geo, { backdrop: 3 })` — verify keys include subject, floor, near_fg, backdrop_1, backdrop_2, backdrop_3.",
+      "Step 7: This validates the OQ-08 use case: 'stage with 1-3 background planes at varying Z-depths'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Practical example: tunnel geometry with variable wall segment count",
+    "steps": [
+      "Step 1: Create a 'segmented_tunnel' geometry with fixed slots: end_wall, floor, ceiling; and dynamic_slots for wall segments: `{ left_segment: { template: { position: [-4, 0, -10], rotation: [0, Math.PI/2, 0], size: [10, 4], ... }, min: 2, max: 6, namePattern: 'left_segment_{n}', zSpacing: 8 }, right_segment: { template: { position: [4, 0, -10], rotation: [0, -Math.PI/2, 0], size: [10, 4], ... }, min: 2, max: 6, namePattern: 'right_segment_{n}', zSpacing: 8 } }`.",
+      "Step 2: Validate — verify no errors.",
+      "Step 3: Expand with 4 segments each side.",
+      "Step 4: Verify 8 wall slots are generated (left_segment_1 through left_segment_4, right_segment_1 through right_segment_4).",
+      "Step 5: Verify left segments have consistent X=-4 and right segments have consistent X=4.",
+      "Step 6: Verify Z positions are staggered correctly by zSpacing for both groups."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with count exactly equal to min is valid",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 2, max: 5`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 2 })`.",
+      "Step 3: Verify exactly 2 slots are generated without error.",
+      "Step 4: Both instances should have `required: true` (both within min count)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "expandDynamicSlots with min: 1 and max: 1 creates exactly one slot",
+    "steps": [
+      "Step 1: Create a geometry with a dynamic slot group where `min: 1, max: 1`.",
+      "Step 2: Call `expandDynamicSlots(geometry, { bg_layer: 1 })`.",
+      "Step 3: Verify exactly 1 slot is generated.",
+      "Step 4: The slot should be required (within min count).",
+      "Step 5: Verify the slot's position matches the template exactly (no zSpacing offset for first instance)."
+    ],
+    "passes": true
+  }
+]

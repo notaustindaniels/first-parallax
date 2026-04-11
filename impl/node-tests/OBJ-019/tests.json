@@ -1,0 +1,1178 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at correct path",
+    "steps": [
+      "Step 1: Verify the file `src/scenes/geometries/tunnel.ts` exists.",
+      "Step 2: Verify the file is a TypeScript source file (not empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports tunnelGeometry as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry` is a named export.",
+      "Step 3: Verify `tunnelGeometry` is an object (not null or undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports tunnelSlotGuidance as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance` is a named export.",
+      "Step 3: Verify `tunnelSlotGuidance` is an object (not null or undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "integration",
+    "description": "Barrel export re-exports tunnelGeometry and tunnelSlotGuidance",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `tunnelGeometry` and `tunnelSlotGuidance` from `src/scenes/geometries/index.ts`.",
+      "Step 3: Verify both exports are defined and non-null.",
+      "Step 4: Verify `tunnelGeometry.name` is `'tunnel'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "integration",
+    "description": "Barrel export triggers tunnel registration side effect",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `src/scenes/geometries/index.ts` (which imports `./tunnel`).",
+      "Step 3: Call `getGeometry('tunnel')`.",
+      "Step 4: Verify the returned value is defined and its `name` property is `'tunnel'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "tunnelGeometry.name is 'tunnel' (AC-03)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.name` is exactly the string `'tunnel'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "tunnelGeometry.slots has exactly 5 keys (AC-04)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Get `Object.keys(tunnelGeometry.slots)`.",
+      "Step 3: Verify the array has exactly 5 elements.",
+      "Step 4: Verify the keys are exactly: `floor`, `ceiling`, `left_wall`, `right_wall`, `end_wall` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Floor slot has correct rotation and required flag (AC-05)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Access `tunnelGeometry.slots.floor`.",
+      "Step 3: Verify `floor.rotation` is `[-Math.PI / 2, 0, 0]` (lies flat, facing up).",
+      "Step 4: Verify `floor.required` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Ceiling slot has correct rotation and required flag (AC-06)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Access `tunnelGeometry.slots.ceiling`.",
+      "Step 3: Verify `ceiling.rotation` is `[Math.PI / 2, 0, 0]` (lies flat, facing down).",
+      "Step 4: Verify `ceiling.required` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Left wall slot has correct rotation and required flag (AC-07)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Access `tunnelGeometry.slots.left_wall`.",
+      "Step 3: Verify `left_wall.rotation` is `[0, Math.PI / 2, 0]` (faces right).",
+      "Step 4: Verify `left_wall.required` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Right wall slot has correct rotation and required flag (AC-08)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Access `tunnelGeometry.slots.right_wall`.",
+      "Step 3: Verify `right_wall.rotation` is `[0, -Math.PI / 2, 0]` (faces left).",
+      "Step 4: Verify `right_wall.required` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "End wall slot has correct rotation and required flag (AC-09)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Access `tunnelGeometry.slots.end_wall`.",
+      "Step 3: Verify `end_wall.rotation` is `[0, 0, 0]` (faces camera).",
+      "Step 4: Verify `end_wall.required` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Floor and ceiling Y-positions are symmetric about Y=0 (AC-10)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Get `floor.position[1]` and `ceiling.position[1]`.",
+      "Step 3: Verify `floor.position[1] === -ceiling.position[1]`.",
+      "Step 4: Verify both values are non-zero (the tunnel has height)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Left and right wall X-positions are symmetric about X=0 (AC-11)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Get `left_wall.position[0]` and `right_wall.position[0]`.",
+      "Step 3: Verify `left_wall.position[0] === -right_wall.position[0]`.",
+      "Step 4: Verify both values are non-zero (the tunnel has width)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "End wall size matches tunnel cross-section (AC-12)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Compute tunnel width as `Math.abs(left_wall.position[0]) + Math.abs(right_wall.position[0])`.",
+      "Step 3: Compute tunnel height as `Math.abs(floor.position[1]) + Math.abs(ceiling.position[1])`.",
+      "Step 4: Verify `end_wall.size[0]` equals the computed tunnel width.",
+      "Step 5: Verify `end_wall.size[1]` equals the computed tunnel height."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Floor and ceiling plane width equals tunnel width (AC-13)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Compute tunnel width as `Math.abs(left_wall.position[0]) + Math.abs(right_wall.position[0])`.",
+      "Step 3: Verify `floor.size[0]` equals the computed tunnel width.",
+      "Step 4: Verify `ceiling.size[0]` equals the computed tunnel width."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Wall plane height equals tunnel height (AC-14)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Compute tunnel height as `Math.abs(floor.position[1]) + Math.abs(ceiling.position[1])`.",
+      "Step 3: Verify `left_wall.size[1]` equals the computed tunnel height.",
+      "Step 4: Verify `right_wall.size[1]` equals the computed tunnel height."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Corridor planes Z-extent covers from camera to end wall (AC-15) -- floor",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For the floor plane: the depth axis after rotation `[-PI/2,0,0]` is `size[1]` (index 1).",
+      "Step 3: Compute rear edge Z as `floor.position[2] + floor.size[1] / 2`.",
+      "Step 4: Compute front edge Z as `floor.position[2] - floor.size[1] / 2`.",
+      "Step 5: Verify rear edge Z >= `DEFAULT_CAMERA.position[2]` (5).",
+      "Step 6: Verify front edge Z <= `tunnelGeometry.slots.end_wall.position[2]` (-45)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Corridor planes Z-extent covers from camera to end wall (AC-15) -- ceiling",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For the ceiling plane: the depth axis after rotation `[PI/2,0,0]` is `size[1]` (index 1).",
+      "Step 3: Compute rear edge Z as `ceiling.position[2] + ceiling.size[1] / 2`.",
+      "Step 4: Compute front edge Z as `ceiling.position[2] - ceiling.size[1] / 2`.",
+      "Step 5: Verify rear edge Z >= `DEFAULT_CAMERA.position[2]` (5).",
+      "Step 6: Verify front edge Z <= `tunnelGeometry.slots.end_wall.position[2]` (-45)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Corridor planes Z-extent covers from camera to end wall (AC-15) -- left_wall",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For the left_wall plane: the depth axis after rotation `[0,PI/2,0]` is `size[0]` (index 0).",
+      "Step 3: Compute rear edge Z as `left_wall.position[2] + left_wall.size[0] / 2`.",
+      "Step 4: Compute front edge Z as `left_wall.position[2] - left_wall.size[0] / 2`.",
+      "Step 5: Verify rear edge Z >= `DEFAULT_CAMERA.position[2]` (5).",
+      "Step 6: Verify front edge Z <= `tunnelGeometry.slots.end_wall.position[2]` (-45)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Corridor planes Z-extent covers from camera to end wall (AC-15) -- right_wall",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For the right_wall plane: the depth axis after rotation `[0,-PI/2,0]` is `size[0]` (index 0).",
+      "Step 3: Compute rear edge Z as `right_wall.position[2] + right_wall.size[0] / 2`.",
+      "Step 4: Compute front edge Z as `right_wall.position[2] - right_wall.size[0] / 2`.",
+      "Step 5: Verify rear edge Z >= `DEFAULT_CAMERA.position[2]` (5).",
+      "Step 6: Verify front edge Z <= `tunnelGeometry.slots.end_wall.position[2]` (-45)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "compatible_cameras contains tunnel_push_forward (AC-16)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.compatible_cameras` includes `'tunnel_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "compatible_cameras contains static (AC-16)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.compatible_cameras` includes `'static'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "default_camera is tunnel_push_forward and is in compatible_cameras (AC-17)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.default_camera` is `'tunnel_push_forward'`.",
+      "Step 3: Verify `tunnelGeometry.compatible_cameras` includes `tunnelGeometry.default_camera`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Fog is defined with valid hex color, near >= 0, far > near (AC-18)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.fog` is defined (not undefined).",
+      "Step 3: Verify `tunnelGeometry.fog.color` matches the regex `/^#[0-9a-fA-F]{6}$/`.",
+      "Step 4: Verify `tunnelGeometry.fog.near >= 0`.",
+      "Step 5: Verify `tunnelGeometry.fog.far > tunnelGeometry.fog.near`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Fog defaults match spec: color '#000000', near 15, far 50",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.fog.color` is `'#000000'`.",
+      "Step 3: Verify `tunnelGeometry.fog.near` is `15`.",
+      "Step 4: Verify `tunnelGeometry.fog.far` is `50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Description is non-empty and mentions corridor/tunnel and vanishing point (AC-19)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.description` is a string with length > 0.",
+      "Step 3: Verify `tunnelGeometry.description` contains the word 'corridor' or 'tunnel' (case-insensitive).",
+      "Step 4: Verify `tunnelGeometry.description` contains 'vanishing point' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "preferred_aspect is 'landscape' (AC-20)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.preferred_aspect` is exactly `'landscape'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "tunnelGeometry passes validateGeometryDefinition with zero errors (AC-21)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Call `validateGeometryDefinition(tunnelGeometry)`.",
+      "Step 4: Verify the returned array is empty (length 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Importing tunnel.ts calls registerGeometry and getGeometry returns it (AC-02, AC-22)",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Dynamically import `src/scenes/geometries/tunnel.ts` to trigger the side-effect registration.",
+      "Step 3: Call `getGeometry('tunnel')`.",
+      "Step 4: Verify the returned object is defined.",
+      "Step 5: Verify the returned object's `name` is `'tunnel'`.",
+      "Step 6: Verify the returned object has 5 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "All slot names match SLOT_NAME_PATTERN (AC-23)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `SLOT_NAME_PATTERN` from `src/spatial/depth-model.ts` (or `src/spatial/index.ts`).",
+      "Step 3: For each key in `tunnelGeometry.slots`, verify it matches `SLOT_NAME_PATTERN` (/^[a-z][a-z0-9_]*$/).",
+      "Step 4: Confirm all 5 keys pass: `floor`, `ceiling`, `left_wall`, `right_wall`, `end_wall`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings (AC-24)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify `slot.description` is a string.",
+      "Step 3: For each slot, verify `slot.description.length > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "All slot size components are > 0 (AC-25)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify `slot.size[0] > 0` and `slot.size[1] > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "No slot has transparent: true (AC-26)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify `slot.transparent` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "No slot has fogImmune: true (AC-27)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify `slot.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Exactly 4 required slots and 1 optional slot (AC-28)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Count slots where `required === true`. Verify the count is 4.",
+      "Step 3: Count slots where `required === false`. Verify the count is 1.",
+      "Step 4: Verify the optional slot is `ceiling`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "tunnelSlotGuidance has exactly the same keys as tunnelGeometry.slots (AC-29)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` and `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Get the keys of both objects and sort them.",
+      "Step 3: Verify the sorted key arrays are identical: `ceiling`, `end_wall`, `floor`, `left_wall`, `right_wall`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Every tunnelSlotGuidance entry has non-empty promptGuidance and boolean expectsAlpha (AC-30)",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each entry in `tunnelSlotGuidance`, verify `entry.promptGuidance` is a string with length > 0.",
+      "Step 3: For each entry, verify `typeof entry.expectsAlpha === 'boolean'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "All tunnelSlotGuidance entries have expectsAlpha: false (AC-31)",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each entry in `tunnelSlotGuidance`, verify `entry.expectsAlpha` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Floor slot spatial values match spec",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.position` is `[0, -3, -20]`.",
+      "Step 3: Verify `floor.rotation` is `[-Math.PI / 2, 0, 0]`.",
+      "Step 4: Verify `floor.size` is `[8, 50]`.",
+      "Step 5: Verify `floor.renderOrder` is `0`.",
+      "Step 6: Verify `floor.transparent` is `false`.",
+      "Step 7: Verify `floor.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Ceiling slot spatial values match spec",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `ceiling.position` is `[0, 3, -20]`.",
+      "Step 3: Verify `ceiling.rotation` is `[Math.PI / 2, 0, 0]`.",
+      "Step 4: Verify `ceiling.size` is `[8, 50]`.",
+      "Step 5: Verify `ceiling.renderOrder` is `0`.",
+      "Step 6: Verify `ceiling.transparent` is `false`.",
+      "Step 7: Verify `ceiling.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Left wall slot spatial values match spec",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `left_wall.position` is `[-4, 0, -20]`.",
+      "Step 3: Verify `left_wall.rotation` is `[0, Math.PI / 2, 0]`.",
+      "Step 4: Verify `left_wall.size` is `[50, 6]`.",
+      "Step 5: Verify `left_wall.renderOrder` is `1`.",
+      "Step 6: Verify `left_wall.transparent` is `false`.",
+      "Step 7: Verify `left_wall.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Right wall slot spatial values match spec",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `right_wall.position` is `[4, 0, -20]`.",
+      "Step 3: Verify `right_wall.rotation` is `[0, -Math.PI / 2, 0]`.",
+      "Step 4: Verify `right_wall.size` is `[50, 6]`.",
+      "Step 5: Verify `right_wall.renderOrder` is `1`.",
+      "Step 6: Verify `right_wall.transparent` is `false`.",
+      "Step 7: Verify `right_wall.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "End wall slot spatial values match spec",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `end_wall.position` is `[0, 0, -45]`.",
+      "Step 3: Verify `end_wall.rotation` is `[0, 0, 0]`.",
+      "Step 4: Verify `end_wall.size` is `[8, 6]`.",
+      "Step 5: Verify `end_wall.renderOrder` is `0`.",
+      "Step 6: Verify `end_wall.transparent` is `false`.",
+      "Step 7: Verify `end_wall.fogImmune` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "compatible_cameras includes all 4 specified presets",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `compatible_cameras` includes `'tunnel_push_forward'`.",
+      "Step 3: Verify `compatible_cameras` includes `'slow_push_forward'`.",
+      "Step 4: Verify `compatible_cameras` includes `'static'`.",
+      "Step 5: Verify `compatible_cameras` includes `'gentle_float'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "All compatible_cameras names match naming convention",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each entry in `compatible_cameras`, verify it matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns the 4 required tunnel slots",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(tunnelGeometry)`.",
+      "Step 4: Sort the result and verify it equals `['end_wall', 'floor', 'left_wall', 'right_wall']` (4 items, sorted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns only ceiling",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `getOptionalSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getOptionalSlotNames(tunnelGeometry)`.",
+      "Step 4: Verify the result is `['ceiling']` (1 item)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "getAllSlotNames returns all 5 slot names",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `getAllSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getAllSlotNames(tunnelGeometry)`.",
+      "Step 4: Sort the result and verify it equals `['ceiling', 'end_wall', 'floor', 'left_wall', 'right_wall']` (5 items, sorted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for tunnel_push_forward",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `isCameraCompatible` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `isCameraCompatible(tunnelGeometry, 'tunnel_push_forward')`.",
+      "Step 4: Verify the result is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "isCameraCompatible returns false for lateral_track_left",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `isCameraCompatible` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `isCameraCompatible(tunnelGeometry, 'lateral_track_left')`.",
+      "Step 4: Verify the result is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Registry returns deeply frozen geometry -- mutation throws TypeError",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import tunnel module to re-register.",
+      "Step 3: Call `getGeometry('tunnel')` to get the registered geometry.",
+      "Step 4: Attempt to assign `result.name = 'hacked'` and verify a `TypeError` is thrown.",
+      "Step 5: Attempt to assign `result.slots.floor.description = 'hacked'` and verify a `TypeError` is thrown.",
+      "Step 6: Attempt to assign `result.slots.floor.position[0] = 99` and verify a `TypeError` is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "getGeometryNames includes 'tunnel' after registration",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import tunnel module to re-register.",
+      "Step 3: Call `getGeometryNames()`.",
+      "Step 4: Verify the result includes `'tunnel'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Floor and ceiling share the same Z-position (centered at same depth)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.position[2]` equals `ceiling.position[2]`.",
+      "Step 3: Verify this Z-position is `-20` per spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Left and right walls share the same Z-position (centered at same depth)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `left_wall.position[2]` equals `right_wall.position[2]`.",
+      "Step 3: Verify this Z-position is `-20` per spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Left wall X is negative (left side) and right wall X is positive (right side)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `left_wall.position[0] < 0`.",
+      "Step 3: Verify `right_wall.position[0] > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Floor Y is negative (below center) and ceiling Y is positive (above center)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.position[1] < 0`.",
+      "Step 3: Verify `ceiling.position[1] > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Tunnel cross-section is 8 units wide x 6 units tall per spec D2",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Compute tunnel width: `Math.abs(left_wall.position[0]) * 2` (symmetric about X=0).",
+      "Step 3: Verify width is 8.",
+      "Step 4: Compute tunnel height: `Math.abs(floor.position[1]) * 2` (symmetric about Y=0).",
+      "Step 5: Verify height is 6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "End wall is at Z=-45, deeper than corridor center at Z=-20",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `end_wall.position[2]` is `-45`.",
+      "Step 3: Verify `end_wall.position[2] < floor.position[2]` (end wall is deeper than corridor center)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "End wall renderOrder and floor/ceiling renderOrder are 0, walls are 1 (D11)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `end_wall.renderOrder` is `0`.",
+      "Step 3: Verify `floor.renderOrder` is `0`.",
+      "Step 4: Verify `ceiling.renderOrder` is `0`.",
+      "Step 5: Verify `left_wall.renderOrder` is `1`.",
+      "Step 6: Verify `right_wall.renderOrder` is `1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Floor/ceiling depth dimension (size[1]) is 50 units per spec D3",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.size[1]` is `50`.",
+      "Step 3: Verify `ceiling.size[1]` is `50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Wall depth dimension (size[0]) is 50 units per spec D3",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `left_wall.size[0]` is `50`.",
+      "Step 3: Verify `right_wall.size[0]` is `50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Floor rotation matches PLANE_ROTATIONS.FLOOR constant",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify `floor.rotation[0]` equals `PLANE_ROTATIONS.FLOOR[0]`.",
+      "Step 4: Verify `floor.rotation[1]` equals `PLANE_ROTATIONS.FLOOR[1]`.",
+      "Step 5: Verify `floor.rotation[2]` equals `PLANE_ROTATIONS.FLOOR[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Ceiling rotation matches PLANE_ROTATIONS.CEILING constant",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify `ceiling.rotation[0]` equals `PLANE_ROTATIONS.CEILING[0]`.",
+      "Step 4: Verify `ceiling.rotation[1]` equals `PLANE_ROTATIONS.CEILING[1]`.",
+      "Step 5: Verify `ceiling.rotation[2]` equals `PLANE_ROTATIONS.CEILING[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Left wall rotation matches PLANE_ROTATIONS.LEFT_WALL constant",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify `left_wall.rotation[0]` equals `PLANE_ROTATIONS.LEFT_WALL[0]`.",
+      "Step 4: Verify `left_wall.rotation[1]` equals `PLANE_ROTATIONS.LEFT_WALL[1]`.",
+      "Step 5: Verify `left_wall.rotation[2]` equals `PLANE_ROTATIONS.LEFT_WALL[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Right wall rotation matches PLANE_ROTATIONS.RIGHT_WALL constant",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify `right_wall.rotation[0]` equals `PLANE_ROTATIONS.RIGHT_WALL[0]`.",
+      "Step 4: Verify `right_wall.rotation[1]` equals `PLANE_ROTATIONS.RIGHT_WALL[1]`.",
+      "Step 5: Verify `right_wall.rotation[2]` equals `PLANE_ROTATIONS.RIGHT_WALL[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "End wall rotation matches PLANE_ROTATIONS.FACING_CAMERA constant",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify `end_wall.rotation[0]` equals `PLANE_ROTATIONS.FACING_CAMERA[0]`.",
+      "Step 4: Verify `end_wall.rotation[1]` equals `PLANE_ROTATIONS.FACING_CAMERA[1]`.",
+      "Step 5: Verify `end_wall.rotation[2]` equals `PLANE_ROTATIONS.FACING_CAMERA[2]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Tunnel does NOT use DEFAULT_SLOT_TAXONOMY slots (D10)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Import `DEFAULT_SLOT_TAXONOMY` from `src/spatial/depth-model.ts`.",
+      "Step 3: Get the keys of `DEFAULT_SLOT_TAXONOMY`: `sky`, `back_wall`, `midground`, `subject`, `near_fg`.",
+      "Step 4: Get the keys of `tunnelGeometry.slots`: `floor`, `ceiling`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 5: Verify there is NO overlap between the two key sets (no shared slot names)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "tunnelSlotGuidance.floor has correct content",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance.floor.expectsAlpha` is `false`.",
+      "Step 3: Verify `tunnelSlotGuidance.floor.promptGuidance` is a non-empty string.",
+      "Step 4: Verify the promptGuidance mentions texture/surface/ground-related concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "tunnelSlotGuidance.ceiling has correct content",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance.ceiling.expectsAlpha` is `false`.",
+      "Step 3: Verify `tunnelSlotGuidance.ceiling.promptGuidance` is a non-empty string.",
+      "Step 4: Verify the promptGuidance mentions overhead/ceiling-related concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "tunnelSlotGuidance.left_wall has correct content",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance.left_wall.expectsAlpha` is `false`.",
+      "Step 3: Verify `tunnelSlotGuidance.left_wall.promptGuidance` is a non-empty string.",
+      "Step 4: Verify the promptGuidance mentions wall/surface/vanishing point related concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "tunnelSlotGuidance.right_wall has correct content",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance.right_wall.expectsAlpha` is `false`.",
+      "Step 3: Verify `tunnelSlotGuidance.right_wall.promptGuidance` is a non-empty string.",
+      "Step 4: Verify the promptGuidance mentions wall/vanishing point and possibly same-image symmetry with left wall."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "tunnelSlotGuidance.end_wall has correct content",
+    "steps": [
+      "Step 1: Import `tunnelSlotGuidance` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelSlotGuidance.end_wall.expectsAlpha` is `false`.",
+      "Step 3: Verify `tunnelSlotGuidance.end_wall.promptGuidance` is a non-empty string.",
+      "Step 4: Verify the promptGuidance mentions distant/vanishing point/light/end concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "End wall position is at X=0, Y=0 (centered in cross-section)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `end_wall.position[0]` is `0` (centered horizontally).",
+      "Step 3: Verify `end_wall.position[1]` is `0` (centered vertically)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Floor and ceiling have X=0 positions (centered horizontally)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.position[0]` is `0`.",
+      "Step 3: Verify `ceiling.position[0]` is `0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Left and right walls have Y=0 positions (centered vertically)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `left_wall.position[1]` is `0`.",
+      "Step 3: Verify `right_wall.position[1]` is `0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Corridor planes meet end wall with no gap (front edge Z = end_wall Z)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For floor: compute front edge Z as `floor.position[2] - floor.size[1] / 2` (depth axis is size[1]). Verify it equals `end_wall.position[2]` (-45).",
+      "Step 3: For ceiling: compute front edge Z as `ceiling.position[2] - ceiling.size[1] / 2`. Verify it equals `-45`.",
+      "Step 4: For left_wall: compute front edge Z as `left_wall.position[2] - left_wall.size[0] / 2`. Verify it equals `-45`.",
+      "Step 5: For right_wall: compute front edge Z as `right_wall.position[2] - right_wall.size[0] / 2`. Verify it equals `-45`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Corridor planes reach exactly to DEFAULT_CAMERA Z position (rear edge Z = 5)",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For floor: compute rear edge Z as `floor.position[2] + floor.size[1] / 2`. Verify it equals `DEFAULT_CAMERA.position[2]` (5).",
+      "Step 3: For ceiling: compute rear edge Z as `ceiling.position[2] + ceiling.size[1] / 2`. Verify it equals `5`.",
+      "Step 4: For left_wall: compute rear edge Z as `left_wall.position[2] + left_wall.size[0] / 2`. Verify it equals `5`.",
+      "Step 5: For right_wall: compute rear edge Z as `right_wall.position[2] + right_wall.size[0] / 2`. Verify it equals `5`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Module uses SceneGeometry type from OBJ-005 types",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify it imports `SceneGeometry` (or compatible type) from `./types.js` or `./types`.",
+      "Step 3: Verify `tunnelGeometry` is declared with the `SceneGeometry` type annotation (or const satisfies pattern)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Module imports and calls registerGeometry at module level",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify it imports `registerGeometry` from `./registry.js` or `./registry`.",
+      "Step 3: Verify the file calls `registerGeometry(tunnelGeometry)` at module level (not inside a function or conditional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Barrel index.ts imports ./tunnel to trigger side effect and re-exports",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it contains an import of `'./tunnel'` or `'./tunnel.js'` (either bare import for side effect or export-from).",
+      "Step 3: Verify it re-exports `tunnelGeometry` and `tunnelSlotGuidance` (either via `export { ... } from './tunnel'` or re-export pattern)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Module has zero restricted dependencies (C-01 compliance)",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify it does NOT import from `three`, `puppeteer`, `ffmpeg`, or any rendering library.",
+      "Step 3: Verify its only imports are from the local `./types`, `./registry`, and `../../spatial/` modules (OBJ-003/OBJ-005 dependencies)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: geometry definition, registration, retrieval, validation, slot utilities",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `src/scenes/geometries/tunnel.ts` to trigger registration.",
+      "Step 3: Call `getGeometry('tunnel')` and verify it returns a non-undefined value.",
+      "Step 4: Call `validateGeometryDefinition(tunnelGeometry)` and verify empty errors array.",
+      "Step 5: Call `getRequiredSlotNames(tunnelGeometry)` and verify it returns 4 names: `end_wall`, `floor`, `left_wall`, `right_wall` (sorted).",
+      "Step 6: Call `getOptionalSlotNames(tunnelGeometry)` and verify it returns `['ceiling']`.",
+      "Step 7: Call `getAllSlotNames(tunnelGeometry)` and verify it returns 5 names.",
+      "Step 8: Call `isCameraCompatible(tunnelGeometry, 'tunnel_push_forward')` and verify `true`.",
+      "Step 9: Call `isCameraCompatible(tunnelGeometry, 'dolly_zoom')` and verify `false`.",
+      "Step 10: Verify `getGeometryNames()` includes `'tunnel'`.",
+      "Step 11: Verify `tunnelSlotGuidance` keys match `tunnelGeometry.slots` keys exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive spatial consistency: all symmetry and sizing constraints simultaneously",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify floor and ceiling Y-positions are symmetric: `floor.position[1] === -ceiling.position[1]`.",
+      "Step 3: Verify left and right wall X-positions are symmetric: `left_wall.position[0] === -right_wall.position[0]`.",
+      "Step 4: Compute tunnel width as `Math.abs(left_wall.position[0]) + Math.abs(right_wall.position[0])`.",
+      "Step 5: Compute tunnel height as `Math.abs(floor.position[1]) + Math.abs(ceiling.position[1])`.",
+      "Step 6: Verify `end_wall.size[0]` equals tunnel width.",
+      "Step 7: Verify `end_wall.size[1]` equals tunnel height.",
+      "Step 8: Verify `floor.size[0]` equals tunnel width.",
+      "Step 9: Verify `ceiling.size[0]` equals tunnel width.",
+      "Step 10: Verify `left_wall.size[1]` equals tunnel height.",
+      "Step 11: Verify `right_wall.size[1]` equals tunnel height.",
+      "Step 12: Verify tunnel width is `8` and tunnel height is `6` per spec D2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Comprehensive Z-coverage: all corridor planes span from camera to end wall",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For floor (depth axis = size[1]): rear edge = `position[2] + size[1]/2`, front edge = `position[2] - size[1]/2`. Verify rear >= 5, front <= -45.",
+      "Step 3: For ceiling (depth axis = size[1]): rear edge = `position[2] + size[1]/2`, front edge = `position[2] - size[1]/2`. Verify rear >= 5, front <= -45.",
+      "Step 4: For left_wall (depth axis = size[0]): rear edge = `position[2] + size[0]/2`, front edge = `position[2] - size[0]/2`. Verify rear >= 5, front <= -45.",
+      "Step 5: For right_wall (depth axis = size[0]): rear edge = `position[2] + size[0]/2`, front edge = `position[2] - size[0]/2`. Verify rear >= 5, front <= -45.",
+      "Step 6: Verify all 4 corridor planes have identical center Z position (-20).",
+      "Step 7: Verify all 4 corridor planes have the same depth dimension (50 units).",
+      "Step 8: Verify the end wall Z position (-45) coincides exactly with the front edges of all corridor planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Duplicate registration of tunnel geometry throws error",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `tunnelGeometry` and `registerGeometry` from the geometries module.",
+      "Step 3: Manually trigger registration by calling `registerGeometry(tunnelGeometry)` (first registration -- should succeed or may already be done by import).",
+      "Step 4: Call `registerGeometry(tunnelGeometry)` again.",
+      "Step 5: Verify it throws an Error with a message containing `'tunnel'` and indicating duplicate registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Registration after registry lock throws error",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Call `getGeometryNames()` to lock the registry.",
+      "Step 3: Import `tunnelGeometry` and `registerGeometry`.",
+      "Step 4: Attempt to call `registerGeometry(tunnelGeometry)`.",
+      "Step 5: Verify it throws an Error with a message containing 'locked'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "tunnelGeometry conforms to SceneGeometry interface -- all required fields present",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry` has property `name` of type `string`.",
+      "Step 3: Verify `tunnelGeometry` has property `slots` of type `object`.",
+      "Step 4: Verify `tunnelGeometry` has property `compatible_cameras` which is an array.",
+      "Step 5: Verify `tunnelGeometry` has property `default_camera` of type `string`.",
+      "Step 6: Verify `tunnelGeometry` has property `description` of type `string`.",
+      "Step 7: Verify `tunnelGeometry` has property `fog` which is an object with `color`, `near`, `far`.",
+      "Step 8: Verify `tunnelGeometry` has property `preferred_aspect` of type `string`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Each PlaneSlot in tunnelGeometry has all required PlaneSlot fields",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify it has `position` (array of 3 numbers).",
+      "Step 3: For each slot, verify it has `rotation` (array of 3 numbers).",
+      "Step 4: For each slot, verify it has `size` (array of 2 numbers).",
+      "Step 5: For each slot, verify it has `required` (boolean).",
+      "Step 6: For each slot, verify it has `description` (non-empty string).",
+      "Step 7: For each slot, verify it has `renderOrder` (number).",
+      "Step 8: For each slot, verify it has `transparent` (boolean).",
+      "Step 9: For each slot, verify it has `fogImmune` (boolean)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "style",
+    "description": "Tunnel description communicates the right use cases",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.description` mentions the traveling/moving through a space effect.",
+      "Step 3: Verify `tunnelGeometry.description` mentions perspective distortion or vanishing point.",
+      "Step 4: Verify `tunnelGeometry.description` mentions at least one example use case (e.g., corridors, hallways, cave systems, underwater passages, sci-fi tunnels, forest paths)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "style",
+    "description": "Slot descriptions are meaningful and mention their spatial role",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `floor.description` mentions ground or surface.",
+      "Step 3: Verify `ceiling.description` mentions overhead or surface and optionally that it can be omitted.",
+      "Step 4: Verify `left_wall.description` mentions left and boundary or wall.",
+      "Step 5: Verify `right_wall.description` mentions right and boundary or wall.",
+      "Step 6: Verify `end_wall.description` mentions distant or terminus or vanishing point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "integration",
+    "description": "tunnelGeometry uses PLANE_ROTATIONS constants from OBJ-003 spatial module",
+    "steps": [
+      "Step 1: Read the source of `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify the file imports `PLANE_ROTATIONS` from `../../spatial/constants.js` (or equivalent path).",
+      "Step 3: Alternatively, if not importing the constant, verify the rotation values are numerically identical to `PLANE_ROTATIONS.FLOOR`, `PLANE_ROTATIONS.CEILING`, `PLANE_ROTATIONS.LEFT_WALL`, `PLANE_ROTATIONS.RIGHT_WALL`, and `PLANE_ROTATIONS.FACING_CAMERA` respectively."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "No slot position contains NaN or Infinity values",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: For each slot in `tunnelGeometry.slots`, verify every component of `slot.position` is finite (`Number.isFinite`).",
+      "Step 3: For each slot, verify every component of `slot.rotation` is finite.",
+      "Step 4: For each slot, verify every component of `slot.size` is finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "Tunnel geometry has no optional fields set to undefined",
+    "steps": [
+      "Step 1: Import `tunnelGeometry` from `src/scenes/geometries/tunnel.ts`.",
+      "Step 2: Verify `tunnelGeometry.fog` is not `undefined`.",
+      "Step 3: Verify `tunnelGeometry.preferred_aspect` is not `undefined`.",
+      "Step 4: For each slot, verify `slot.renderOrder` is a defined number.",
+      "Step 5: For each slot, verify `slot.transparent` is a defined boolean.",
+      "Step 6: For each slot, verify `slot.fogImmune` is a defined boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "integration",
+    "description": "Tunnel geometry coexists with stage geometry in the registry",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import the barrel `src/scenes/geometries/index.ts` which registers both stage and tunnel.",
+      "Step 3: Call `getGeometry('stage')` and verify it returns a defined value with `name === 'stage'`.",
+      "Step 4: Call `getGeometry('tunnel')` and verify it returns a defined value with `name === 'tunnel'`.",
+      "Step 5: Call `getGeometryNames()` and verify it includes both `'stage'` and `'tunnel'`.",
+      "Step 6: Verify the two geometries have different slot sets (no shared slot keys, or only expected overlaps like `floor`)."
+    ],
+    "passes": true
+  }
+]

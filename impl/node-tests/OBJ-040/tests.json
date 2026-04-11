@@ -1,0 +1,1365 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: plane-sizing.ts exists at src/spatial/plane-sizing.ts",
+    "steps": [
+      "Step 1: Verify the file src/spatial/plane-sizing.ts exists",
+      "Step 2: Verify it is a valid TypeScript file that compiles without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: edge-reveal.ts exists at src/spatial/edge-reveal.ts",
+    "steps": [
+      "Step 1: Verify the file src/spatial/edge-reveal.ts exists",
+      "Step 2: Verify it is a valid TypeScript file that compiles without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Barrel export: plane-sizing exports are re-exported from src/spatial/index.ts",
+    "steps": [
+      "Step 1: Import { TextureSizeMode, TexturePlaneSizeResult, computeTexturePlaneSize, suggestTextureSizeMode } from src/spatial/index.ts",
+      "Step 2: Verify computeTexturePlaneSize is a function",
+      "Step 3: Verify suggestTextureSizeMode is a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Barrel export: edge-reveal exports are re-exported from src/spatial/index.ts",
+    "steps": [
+      "Step 1: Import { PlaneMargins, EdgeRevealCheck, PlaneEdgeRevealResult, GeometryEdgeRevealReport, computeFrustumCenterAtDepth, computeFacingPlaneMargins, validateFacingPlaneEdgeReveal, validateGeometryEdgeReveal, computeMinimumFacingPlaneSize, computeOversizeFactor, isFacingCameraRotation } from src/spatial/index.ts",
+      "Step 2: Verify all function exports are functions",
+      "Step 3: Verify all type exports are usable in TypeScript type positions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "integration",
+    "description": "AC-37: plane-sizing.ts has zero runtime imports outside src/spatial/, src/scenes/geometries/ (types only), and src/camera/ (types only)",
+    "steps": [
+      "Step 1: Read the file src/spatial/plane-sizing.ts",
+      "Step 2: Inspect all import statements",
+      "Step 3: Verify every import comes from src/spatial/, src/scenes/geometries/ (types only), or src/camera/ (types only)",
+      "Step 4: Verify no Node.js-specific APIs (process, fs, Buffer) or browser-specific APIs (window, document) are used"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "integration",
+    "description": "AC-37/38: edge-reveal.ts has zero runtime imports outside allowed modules and no platform-specific APIs",
+    "steps": [
+      "Step 1: Read the file src/spatial/edge-reveal.ts",
+      "Step 2: Inspect all import statements",
+      "Step 3: Verify every import comes from src/spatial/, src/scenes/geometries/ (types only), or src/camera/ (types only)",
+      "Step 4: Verify no Node.js-specific APIs (process, fs, Buffer) or browser-specific APIs (window, document) are used"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-01: computeTexturePlaneSize contain mode matches computeAspectCorrectSize for 16:9 landscape texture",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'contain')",
+      "Step 2: Verify result.size equals [50, 28.125] (same as computeAspectCorrectSize(1920, 1080, 50, 30))",
+      "Step 3: Verify result.mode equals 'contain'",
+      "Step 4: Verify result.areaCoverageRatio <= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-02: computeTexturePlaneSize contain mode for 9:16 portrait texture in landscape slot",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1080, 1920, 50, 30, 'contain')",
+      "Step 2: Verify result.size equals [16.875, 30]",
+      "Step 3: Verify result.areaCoverageRatio <= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-03: computeTexturePlaneSize cover mode for 16:9 texture covering 50x30 slot",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'cover')",
+      "Step 2: Verify result.size[0] is approximately 53.333 (tolerance +/-0.01) -- width exceeds slot to preserve AR while covering both dims",
+      "Step 3: Verify result.size[1] equals 30 -- height matches slot",
+      "Step 4: Verify result.mode equals 'cover'",
+      "Step 5: Verify result.areaCoverageRatio >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-04: computeTexturePlaneSize cover mode for 9:16 portrait texture",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1080, 1920, 50, 30, 'cover')",
+      "Step 2: Verify result.size[0] equals 50 -- width matches slot",
+      "Step 3: Verify result.size[1] is approximately 88.888 (tolerance +/-0.01) -- height exceeds to cover",
+      "Step 4: Verify result.areaCoverageRatio >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-05: computeTexturePlaneSize stretch mode returns slot size unchanged",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'stretch')",
+      "Step 2: Verify result.size equals [50, 30]",
+      "Step 3: Verify result.mode equals 'stretch'",
+      "Step 4: Verify result.areaCoverageRatio equals exactly 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "AC-06: computeTexturePlaneSize throws RangeError for zero/negative dimensions",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(0, 1080, 50, 30) and verify it throws RangeError with message containing 'textureWidth'",
+      "Step 2: Call computeTexturePlaneSize(1920, -1, 50, 30) and verify it throws RangeError with message containing 'textureHeight'",
+      "Step 3: Call computeTexturePlaneSize(1920, 1080, 0, 30) and verify it throws RangeError with message containing 'slotWidth'",
+      "Step 4: Call computeTexturePlaneSize(1920, 1080, 50, -5) and verify it throws RangeError with message containing 'slotHeight'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-07: computeTexturePlaneSize defaults to 'contain' when mode is omitted",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30) without a mode argument",
+      "Step 2: Verify result.mode equals 'contain'",
+      "Step 3: Verify result.size matches the contain-mode result [50, 28.125]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-08: areaCoverageRatio invariants across all three modes",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'contain') and verify areaCoverageRatio <= 1.0",
+      "Step 2: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'cover') and verify areaCoverageRatio >= 1.0",
+      "Step 3: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'stretch') and verify areaCoverageRatio === 1.0",
+      "Step 4: Call computeTexturePlaneSize(1080, 1920, 50, 30, 'contain') and verify areaCoverageRatio <= 1.0",
+      "Step 5: Call computeTexturePlaneSize(1080, 1920, 50, 30, 'cover') and verify areaCoverageRatio >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-09: Equal aspect ratios produce identical results across all three modes",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 28.125, 'contain') -- texture AR 16:9 matches slot AR 50/28.125 ≈ 16:9",
+      "Step 2: Call computeTexturePlaneSize(1920, 1080, 50, 28.125, 'cover')",
+      "Step 3: Call computeTexturePlaneSize(1920, 1080, 50, 28.125, 'stretch')",
+      "Step 4: Verify all three results have size [50, 28.125]",
+      "Step 5: Verify all three have areaCoverageRatio of 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "Square texture in rectangular slot across all modes",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(100, 100, 50, 30, 'contain')",
+      "Step 2: Verify result.size equals [30, 30] -- height-limited, fits inside slot",
+      "Step 3: Call computeTexturePlaneSize(100, 100, 50, 30, 'cover')",
+      "Step 4: Verify result.size equals [50, 50] -- width-limited, covers slot",
+      "Step 5: Call computeTexturePlaneSize(100, 100, 50, 30, 'stretch')",
+      "Step 6: Verify result.size equals [50, 30] -- slot size unchanged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "Very wide texture (extreme aspect ratio) in rectangular slot",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(10000, 1, 50, 30, 'contain')",
+      "Step 2: Verify result.size[0] equals 50 and result.size[1] is approximately 0.005",
+      "Step 3: Call computeTexturePlaneSize(10000, 1, 50, 30, 'cover')",
+      "Step 4: Verify result.size[1] equals 30 and result.size[0] is approximately 300000",
+      "Step 5: Verify no error is thrown -- mathematically valid even if impractical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "All dimensions equal (square texture, square slot) produces identical results in all modes",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(100, 100, 10, 10, 'contain')",
+      "Step 2: Verify result.size equals [10, 10]",
+      "Step 3: Call computeTexturePlaneSize(100, 100, 10, 10, 'cover')",
+      "Step 4: Verify result.size equals [10, 10]",
+      "Step 5: Call computeTexturePlaneSize(100, 100, 10, 10, 'stretch')",
+      "Step 6: Verify result.size equals [10, 10]",
+      "Step 7: Verify all three areaCoverageRatio values equal 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-10: suggestTextureSizeMode returns 'contain' for slot with transparent: true",
+    "steps": [
+      "Step 1: Create a PlaneSlot with transparent: true, rotation: [0, 0, 0], position: [0, 0, -5], size: [10, 10], required: true, description: 'Subject'",
+      "Step 2: Call suggestTextureSizeMode(slot)",
+      "Step 3: Verify the result equals 'contain'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-11: suggestTextureSizeMode returns 'cover' for floor rotation",
+    "steps": [
+      "Step 1: Create a PlaneSlot with rotation: [-Math.PI/2, 0, 0] (PLANE_ROTATIONS.FLOOR), transparent: false, position: [0, -3, -15], size: [8, 40], required: true, description: 'Floor'",
+      "Step 2: Call suggestTextureSizeMode(slot)",
+      "Step 3: Verify the result equals 'cover'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-12: suggestTextureSizeMode returns 'cover' for fogImmune: true slot",
+    "steps": [
+      "Step 1: Create a PlaneSlot with fogImmune: true, transparent: false, rotation: [0, 0, 0], position: [0, 5, -50], size: [120, 70], required: false, description: 'Sky'",
+      "Step 2: Call suggestTextureSizeMode(slot)",
+      "Step 3: Verify the result equals 'cover'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-13: suggestTextureSizeMode returns 'cover' for default facing-camera slot",
+    "steps": [
+      "Step 1: Create a PlaneSlot with rotation: [0, 0, 0], transparent: false (or undefined), fogImmune: false (or undefined), position: [0, 0, -30], size: [75, 45], required: true, description: 'Backdrop'",
+      "Step 2: Call suggestTextureSizeMode(slot)",
+      "Step 3: Verify the result equals 'cover'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "suggestTextureSizeMode for subject slot without transparent: true returns 'cover' (known limitation per D3 note)",
+    "steps": [
+      "Step 1: Create a PlaneSlot with rotation: [0, 0, 0], transparent not set (undefined), position: [0, 0, -5], size: [10, 10], required: true, description: 'Subject'",
+      "Step 2: Call suggestTextureSizeMode(slot)",
+      "Step 3: Verify the result equals 'cover' -- documents the known limitation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "suggestTextureSizeMode returns 'cover' for ceiling, left_wall, and right_wall rotations",
+    "steps": [
+      "Step 1: Create a PlaneSlot with rotation [Math.PI/2, 0, 0] (CEILING) and call suggestTextureSizeMode",
+      "Step 2: Verify it returns 'cover'",
+      "Step 3: Create a PlaneSlot with rotation [0, Math.PI/2, 0] (LEFT_WALL) and call suggestTextureSizeMode",
+      "Step 4: Verify it returns 'cover'",
+      "Step 5: Create a PlaneSlot with rotation [0, -Math.PI/2, 0] (RIGHT_WALL) and call suggestTextureSizeMode",
+      "Step 6: Verify it returns 'cover'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-33: isFacingCameraRotation returns true for [0, 0, 0]",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0, 0, 0])",
+      "Step 2: Verify it returns true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-34: isFacingCameraRotation returns false for FLOOR rotation",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([-Math.PI/2, 0, 0])",
+      "Step 2: Verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-35: isFacingCameraRotation returns false for LEFT_WALL rotation",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0, Math.PI/2, 0])",
+      "Step 2: Verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-36: isFacingCameraRotation returns true for small perturbations within default tolerance",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0.005, -0.003, 0.001])",
+      "Step 2: Verify it returns true (all components within default 0.01 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "isFacingCameraRotation: small perturbation outside tolerance returns false",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0.011, 0, 0])",
+      "Step 2: Verify it returns false (0.011 > default 0.01 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "isFacingCameraRotation with RIGHT_WALL and CEILING rotations returns false",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0, -Math.PI/2, 0]) -- RIGHT_WALL",
+      "Step 2: Verify it returns false",
+      "Step 3: Call isFacingCameraRotation([Math.PI/2, 0, 0]) -- CEILING",
+      "Step 4: Verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "isFacingCameraRotation: facing away from camera [Math.PI, 0, 0] returns false",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([Math.PI, 0, 0])",
+      "Step 2: Verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "isFacingCameraRotation with custom tolerance parameter",
+    "steps": [
+      "Step 1: Call isFacingCameraRotation([0.05, 0, 0], 0.1)",
+      "Step 2: Verify it returns true (0.05 < 0.1 tolerance)",
+      "Step 3: Call isFacingCameraRotation([0.05, 0, 0], 0.01)",
+      "Step 4: Verify it returns false (0.05 > 0.01 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "computeFrustumCenterAtDepth for axis-aligned camera returns camera XY",
+    "steps": [
+      "Step 1: Call computeFrustumCenterAtDepth([0, 0, 5], [0, 0, 0], -25)",
+      "Step 2: Verify the result is approximately [0, 0] -- camera at origin XY looking down -Z",
+      "Step 3: Call computeFrustumCenterAtDepth([3, 2, 5], [3, 2, 0], -25)",
+      "Step 4: Verify the result is approximately [3, 2] -- offset camera looking straight"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "computeFrustumCenterAtDepth for non-axis-aligned camera (ray-plane intersection)",
+    "steps": [
+      "Step 1: Call computeFrustumCenterAtDepth([0, 0, 5], [5, 0, 0], -25) -- camera looking right and forward",
+      "Step 2: Verify the returned [x, y] represents the correct ray-plane intersection point",
+      "Step 3: Verify x > 0 (frustum center is shifted right because camera is looking right)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "computeFrustumCenterAtDepth when forward Z component is zero (camera parallel to plane)",
+    "steps": [
+      "Step 1: Call computeFrustumCenterAtDepth([0, 0, 5], [1, 0, 5], -25) -- camera looking purely along X, forward.z = 0",
+      "Step 2: Verify it returns [0, 0] (camera position XY as fallback per spec)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-14: computeFacingPlaneMargins all positive for oversized plane",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9)",
+      "Step 2: Verify all four margins (left, right, top, bottom) are positive",
+      "Step 3: Verify plane size 50x28 exceeds visible area ~49.74x27.98 at distance 30",
+      "Step 4: Verify worstMargin (min of all margins) is positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-15: computeFacingPlaneMargins with undersized width has negative left/right margins",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, -25], [40, 28], [0, 0, 5], [0, 0, 0], 50, 16/9)",
+      "Step 2: Verify left and right margins are negative (width 40 < visible width ~49.74)",
+      "Step 3: Verify top and bottom margins are positive (height 28 close to visible height ~27.98)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-16: Camera shifted right increases left margin, decreases right margin",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) and save margins as baseline",
+      "Step 2: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [3, 0, 5], [3, 0, 0], 50, 16/9) -- camera shifted right by 3",
+      "Step 3: Verify right margin decreased by approximately 3 units compared to baseline",
+      "Step 4: Verify left margin increased by approximately 3 units compared to baseline"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "AC-17: computeFacingPlaneMargins throws RangeError when plane is behind camera",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, 10], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) -- plane at z=10 is behind camera at z=5 looking toward z=0",
+      "Step 2: Verify it throws a RangeError",
+      "Step 3: Verify the error message contains 'plane is at or behind camera'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "computeFacingPlaneMargins: plane exactly matching frustum size has ~zero margins",
+    "steps": [
+      "Step 1: Compute exact frustum rect at distance 30, FOV 50, aspect 16/9 using computeFrustumRect(30, 50, 16/9)",
+      "Step 2: Call computeFacingPlaneMargins([0, 0, -25], [frustum.visibleWidth, frustum.visibleHeight], [0, 0, 5], [0, 0, 0], 50, 16/9)",
+      "Step 3: Verify all four margins are approximately 0 (within float tolerance, e.g., +/-0.001)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "computeFacingPlaneMargins: closer plane = larger frustum = smaller margins",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, -15], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) -- plane at z=-15, distance=20",
+      "Step 2: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) -- plane at z=-25, distance=30",
+      "Step 3: Verify margins for the closer plane (z=-15) are smaller than margins for the farther plane (z=-25)",
+      "Step 4: The frustum at 20 units is smaller than at 30 units, but the plane is the same size, so closer plane has MORE margin. Wait -- actually the frustum is LARGER relative to the plane at closer distance. Correction: visible area at distance 20 is SMALLER than at distance 30, so plane at z=-15 (closer) with same size should have LARGER margins"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "computeFacingPlaneMargins: wider FOV = larger frustum = smaller margins",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) -- FOV 50",
+      "Step 2: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 70, 16/9) -- FOV 70",
+      "Step 3: Verify margins with FOV 70 are smaller than margins with FOV 50 (wider FOV = larger visible area at same distance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "AC-18: validateFacingPlaneEdgeReveal safe for oversized plane with static camera",
+    "steps": [
+      "Step 1: Import the staticPreset from src/camera/presets/static.ts",
+      "Step 2: Call validateFacingPlaneEdgeReveal('end_wall', [0, 0, -25], [60, 40], staticPreset, undefined, 16/9)",
+      "Step 3: Verify result.safe is true",
+      "Step 4: Verify result.skipped is false",
+      "Step 5: Verify result.worstCheck is not null",
+      "Step 6: Verify all margins in result.worstCheck.margins are positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "AC-19: validateFacingPlaneEdgeReveal unsafe for undersized plane with push-forward path",
+    "steps": [
+      "Step 1: Import the slowPushForward preset from src/camera/presets/push_pull.ts",
+      "Step 2: Call validateFacingPlaneEdgeReveal('backdrop', [0, 0, -25], [30, 20], slowPushForward, undefined, 16/9) -- plane is too small",
+      "Step 3: Verify result.safe is false",
+      "Step 4: Verify result.worstCheck is not null",
+      "Step 5: Verify result.worstCheck.worstMargin is negative",
+      "Step 6: Verify result.worstCheck.t is near 1.0 (closest approach is worst)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "AC-20: validateFacingPlaneEdgeReveal accounts for params.offset",
+    "steps": [
+      "Step 1: Import the staticPreset from src/camera/presets/static.ts",
+      "Step 2: Call validateFacingPlaneEdgeReveal('backdrop', [0, 0, -25], [50, 28], staticPreset, undefined, 16/9) -- no offset, barely safe",
+      "Step 3: Verify result.safe is true",
+      "Step 4: Call validateFacingPlaneEdgeReveal('backdrop', [0, 0, -25], [50, 28], staticPreset, { offset: [10, 0, 0] }, 16/9) -- large X offset",
+      "Step 5: Verify result.safe is false -- offset shifts frustum center past plane edge"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "AC-21: validateFacingPlaneEdgeReveal accounts for speed parameter",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 2: Create a plane at [0, 0, -10] that would fail edge-reveal at speed 1.0 but pass at speed 0.5",
+      "Step 3: Call validateFacingPlaneEdgeReveal with params { speed: 1.0 }",
+      "Step 4: Verify result.safe is false at speed 1.0",
+      "Step 5: Call validateFacingPlaneEdgeReveal with params { speed: 0.5 }",
+      "Step 6: Verify result.safe is true at speed 0.5 (camera covers half the displacement)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "AC-22: validateGeometryEdgeReveal marks rotated planes as skipped",
+    "steps": [
+      "Step 1: Import tunnelGeometry from src/scenes/geometries/tunnel.ts and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal(tunnelGeometry, staticPreset, undefined, 16/9)",
+      "Step 3: Find the result for 'floor' slot",
+      "Step 4: Verify floor result has skipped: true",
+      "Step 5: Verify floor result has a non-empty skipReason string",
+      "Step 6: Find results for 'ceiling', 'left_wall', 'right_wall' and verify all are skipped: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "AC-23: validateGeometryEdgeReveal only evaluates facing-camera planes",
+    "steps": [
+      "Step 1: Import tunnelGeometry from src/scenes/geometries/tunnel.ts and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal(tunnelGeometry, staticPreset, undefined, 16/9)",
+      "Step 3: Find the result for 'end_wall' (rotation [0, 0, 0] -- facing camera)",
+      "Step 4: Verify end_wall has skipped: false",
+      "Step 5: Verify end_wall has worstCheck that is not null",
+      "Step 6: Count total planes: facing-camera planes should have skipped: false, rotated planes should have skipped: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "AC-24: validateGeometryEdgeReveal populates report metadata fields",
+    "steps": [
+      "Step 1: Import tunnelGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal(tunnelGeometry, staticPreset, { speed: 0.5, offset: [1, 0, 0] }, 16/9, 50)",
+      "Step 3: Verify report.geometryName equals 'tunnel'",
+      "Step 4: Verify report.cameraPathName equals 'static'",
+      "Step 5: Verify report.speed equals 0.5",
+      "Step 6: Verify report.offset equals [1, 0, 0]",
+      "Step 7: Verify report.aspectRatio equals 16/9",
+      "Step 8: Verify report.sampleCount equals 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "AC-25: validateGeometryEdgeReveal uses textureSizeOverrides when provided",
+    "steps": [
+      "Step 1: Import stageGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal without overrides -- backdrop at [0, 0, -30] with size [75, 45] should be safe with static camera",
+      "Step 3: Verify the backdrop plane is safe: true",
+      "Step 4: Call validateGeometryEdgeReveal with textureSizeOverrides: { 'backdrop': [16.875, 30] } -- 'contain' mode with tall portrait texture makes a narrow plane",
+      "Step 5: Verify the backdrop plane is now safe: false (16.875 width is much less than visible width at that distance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "AC-26: validateGeometryEdgeReveal without textureSizeOverrides uses slot definition sizes",
+    "steps": [
+      "Step 1: Import stageGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal(stageGeometry, staticPreset, undefined, 16/9) without textureSizeOverrides",
+      "Step 3: Verify it uses the geometry's slot definition sizes (e.g., backdrop size [75, 45])",
+      "Step 4: For the facing-camera backdrop slot, verify the margins are computed against size [75, 45]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "AC-27: computeMinimumFacingPlaneSize for static camera matches frustum rect",
+    "steps": [
+      "Step 1: Import staticPreset",
+      "Step 2: Call computeMinimumFacingPlaneSize([0, 0, -25], staticPreset, undefined, 16/9)",
+      "Step 3: Compute expected frustum rect at distance 30 (camera z=5, plane z=-25), FOV 50, aspect 16/9 using computeFrustumRect(30, 50, 16/9)",
+      "Step 4: Verify result[0] matches frustum.visibleWidth within tolerance +/-0.01",
+      "Step 5: Verify result[1] matches frustum.visibleHeight within tolerance +/-0.01"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "AC-28: computeMinimumFacingPlaneSize for push-forward returns larger than initial frustum",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 2: Call computeMinimumFacingPlaneSize([0, 0, -25], slowPushForward, undefined, 16/9)",
+      "Step 3: Compute frustum at initial distance (camera starts at z=5, plane at z=-25, distance=30)",
+      "Step 4: Verify result[0] > frustum.visibleWidth (camera gets closer, so visible area grows)",
+      "Step 5: Verify result[1] > frustum.visibleHeight"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "AC-29: computeOversizeFactor returns 1.0 for zero-displacement camera path",
+    "steps": [
+      "Step 1: Import staticPreset",
+      "Step 2: Call computeOversizeFactor([0, 0, -25], [0, 0, 5], staticPreset.oversizeRequirements, 1.0, [0, 0, 0], 50, 16/9)",
+      "Step 3: Verify the result equals exactly 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "AC-30: computeOversizeFactor returns > 1.0 for Z-displacement camera path",
+    "steps": [
+      "Step 1: Import slowPushForward",
+      "Step 2: Call computeOversizeFactor([0, 0, -25], [0, 0, 5], slowPushForward.oversizeRequirements, 1.0, [0, 0, 0], 50, 16/9)",
+      "Step 3: Verify the result is strictly greater than 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "AC-31: computeOversizeFactor is always >= 1.0",
+    "steps": [
+      "Step 1: Test with staticPreset oversizeRequirements -- verify >= 1.0",
+      "Step 2: Test with slowPushForward oversizeRequirements -- verify >= 1.0",
+      "Step 3: Test with various speed values (0.1, 0.5, 1.0, 2.0) -- verify all >= 1.0",
+      "Step 4: Test with zero offset and large offset -- verify all >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "AC-32: Analytical oversize factor is a safe upper bound of sampling-based minimum (push-forward path)",
+    "steps": [
+      "Step 1: Import slowPushForward, computeOversizeFactor, computeMinimumFacingPlaneSize, computePlaneSize, computeFrustumRect",
+      "Step 2: Set planePosition = [0, 0, -25], cameraStart = [0, 0, 5], fov = 50, aspect = 16/9",
+      "Step 3: Compute analyticalFactor = computeOversizeFactor(planePosition, cameraStart, slowPushForward.oversizeRequirements, 1.0, [0,0,0], fov, aspect)",
+      "Step 4: Compute analyticalSize = computePlaneSize({ distanceFromCamera: 30, fov, aspectRatio: aspect, oversizeFactor: analyticalFactor })",
+      "Step 5: Compute samplingSize = computeMinimumFacingPlaneSize(planePosition, slowPushForward, undefined, aspect)",
+      "Step 6: Verify analyticalSize.size[0] >= samplingSize[0] - 0.1 (tolerance)",
+      "Step 7: Verify analyticalSize.size[1] >= samplingSize[1] - 0.1 (tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "AC-39: validateFacingPlaneEdgeReveal does NOT throw when camera passes behind plane",
+    "steps": [
+      "Step 1: Create a mock camera path preset where evaluate() moves camera from z=5 through z=-25 (plane position) to z=-35",
+      "Step 2: Place a plane at [0, 0, -25]",
+      "Step 3: Call validateFacingPlaneEdgeReveal('test', [0, 0, -25], [50, 30], mockPath, undefined, 16/9)",
+      "Step 4: Verify it does NOT throw",
+      "Step 5: Verify result.safe is false",
+      "Step 6: Verify result.worstCheck.worstMargin equals -Infinity",
+      "Step 7: Verify result.worstCheck.distanceToPlane <= 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "validateFacingPlaneEdgeReveal: sample distribution includes t=0 and t=1",
+    "steps": [
+      "Step 1: Create a mock camera path preset that records all t values passed to evaluate()",
+      "Step 2: Call validateFacingPlaneEdgeReveal with sampleCount=5 and the mock preset",
+      "Step 3: Verify that evaluate was called with t values [0, 0.25, 0.5, 0.75, 1.0]",
+      "Step 4: Verify the formula t_i = i / (N - 1) for i = 0..N-1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "validateFacingPlaneEdgeReveal with sampleCount=1 only checks t=0",
+    "steps": [
+      "Step 1: Create a mock camera path preset",
+      "Step 2: Call validateFacingPlaneEdgeReveal with sampleCount=1",
+      "Step 3: Verify evaluate was called exactly once with t=0",
+      "Step 4: Verify result has a worstCheck with t=0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "validateFacingPlaneEdgeReveal throws RangeError for sampleCount < 1",
+    "steps": [
+      "Step 1: Call validateFacingPlaneEdgeReveal with sampleCount=0",
+      "Step 2: Verify it throws RangeError with message 'sampleCount must be >= 1'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "validateGeometryEdgeReveal with all rotated planes reports safe: true",
+    "steps": [
+      "Step 1: Create a mock SceneGeometry with only rotated plane slots (floor rotation, wall rotations)",
+      "Step 2: Call validateGeometryEdgeReveal with staticPreset",
+      "Step 3: Verify report.safe is true (no validated planes failed because they were all skipped)",
+      "Step 4: Verify all plane results have skipped: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "validateGeometryEdgeReveal: textureSizeOverrides with slot name not in geometry is ignored",
+    "steps": [
+      "Step 1: Import stageGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal with textureSizeOverrides: { 'nonexistent_slot': [10, 10] }",
+      "Step 3: Verify it does not throw",
+      "Step 4: Verify the result is the same as without the override"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "validateGeometryEdgeReveal: textureSizeOverrides for a rotated plane is stored but plane is still skipped",
+    "steps": [
+      "Step 1: Import tunnelGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal with textureSizeOverrides: { 'floor': [4, 20] }",
+      "Step 3: Find the floor plane result",
+      "Step 4: Verify it is still skipped: true (rotation check takes priority over override)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "computeMinimumFacingPlaneSize throws when camera is behind plane at ALL samples",
+    "steps": [
+      "Step 1: Create a mock camera path where the camera is always behind the plane (camera z always > plane z for a -Z looking camera)",
+      "Step 2: Call computeMinimumFacingPlaneSize([0, 0, 10], mockPath, undefined, 16/9) -- plane at z=10, camera starts at z=5 looking at z=0",
+      "Step 3: Verify it throws RangeError with message 'camera is behind the plane at all sample points'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "computeMinimumFacingPlaneSize skips samples where camera is behind plane",
+    "steps": [
+      "Step 1: Create a mock camera path that passes through a plane -- starts in front, ends behind",
+      "Step 2: Place plane at a Z where roughly half the samples are in front",
+      "Step 3: Call computeMinimumFacingPlaneSize",
+      "Step 4: Verify it does NOT throw (some valid samples exist)",
+      "Step 5: Verify the returned size is based only on the valid (in-front) samples"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "computeOversizeFactor: speed parameter scales effective displacement",
+    "steps": [
+      "Step 1: Import slowPushForward",
+      "Step 2: Call computeOversizeFactor with speed=1.0 and record factor1",
+      "Step 3: Call computeOversizeFactor with speed=0.5 and record factor2",
+      "Step 4: Verify factor2 < factor1 (half displacement -> smaller oversize needed)",
+      "Step 5: Verify factor2 >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "computeOversizeFactor: offset adds to effective displacement",
+    "steps": [
+      "Step 1: Call computeOversizeFactor with offset [0, 0, 0] and record factor1",
+      "Step 2: Call computeOversizeFactor with offset [10, 0, 0] and record factor2",
+      "Step 3: Verify factor2 > factor1 (offset adds lateral displacement requirement)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "computeOversizeFactor: worstDistance clamped to 0.1 when camera passes through plane",
+    "steps": [
+      "Step 1: Create OversizeRequirements with maxDisplacementZ much larger than the base distance to the plane",
+      "Step 2: Call computeOversizeFactor where baseDistance - maxDisplacementZ * speed would be negative",
+      "Step 3: Verify the function does not throw",
+      "Step 4: Verify the returned factor is very large (signals incompatible geometry + camera pairing)",
+      "Step 5: Verify the result is >= 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "computeOversizeFactor formula: Z displacement only",
+    "steps": [
+      "Step 1: Create OversizeRequirements with maxDisplacementX=0, maxDisplacementY=0, maxDisplacementZ=8, fovRange=[50,50], recommendedOversizeFactor=1.5",
+      "Step 2: Set planePosition=[0,0,-25], cameraStart=[0,0,5], speed=1.0, offset=[0,0,0], fov=50, aspect=16/9",
+      "Step 3: Call computeOversizeFactor",
+      "Step 4: Verify result > 1.0",
+      "Step 5: Manually compute expected: baseDistance=30, worstDistance=max(0.1, 30-8)=22, frustumAtWorst = computeFrustumRect(22,50,16/9), frustumAtBase = computeFrustumRect(30,50,16/9), oversizeX = frustumAtWorst.visibleWidth / frustumAtBase.visibleWidth, oversizeY = frustumAtWorst.visibleHeight / frustumAtBase.visibleHeight, factor = max(1, oversizeX, oversizeY)",
+      "Step 6: Verify computed result matches expected within tolerance +/-0.01"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "computeOversizeFactor formula: X displacement adds extra width",
+    "steps": [
+      "Step 1: Create OversizeRequirements with maxDisplacementX=3, maxDisplacementY=0, maxDisplacementZ=0, fovRange=[50,50]",
+      "Step 2: Set planePosition=[0,0,-25], cameraStart=[0,0,5], speed=1.0, offset=[0,0,0], fov=50, aspect=16/9",
+      "Step 3: Call computeOversizeFactor",
+      "Step 4: Verify result > 1.0 (lateral displacement requires wider plane)",
+      "Step 5: Manually compute: extraWidth = 2 * 3 = 6, requiredWidth = frustumAtBase.visibleWidth + 6, oversizeX = requiredWidth / frustumAtBase.visibleWidth",
+      "Step 6: Verify result matches expected"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "computeOversizeFactor formula: FOV range affects oversize",
+    "steps": [
+      "Step 1: Create OversizeRequirements with fovRange=[50, 70] and no displacement",
+      "Step 2: Call computeOversizeFactor with baseFov=50",
+      "Step 3: Verify result > 1.0 (wider FOV at worst case increases visible area beyond what baseFov-sized plane covers)",
+      "Step 4: Create OversizeRequirements with fovRange=[50, 50] and same displacement",
+      "Step 5: Verify the fovRange=[50,50] result equals 1.0 (no FOV animation, no displacement)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "computeMinimumFacingPlaneSize for lateral track returns wider than frustum",
+    "steps": [
+      "Step 1: Create a mock camera path preset that moves laterally (X displacement only)",
+      "Step 2: Call computeMinimumFacingPlaneSize",
+      "Step 3: Verify result[0] (width) > frustum.visibleWidth at the plane's depth",
+      "Step 4: Verify result[1] (height) is approximately equal to frustum.visibleHeight (no vertical movement)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Integration with OBJ-005: suggestTextureSizeMode works with actual stageGeometry slots",
+    "steps": [
+      "Step 1: Import stageGeometry from src/scenes/geometries/stage.ts",
+      "Step 2: Call suggestTextureSizeMode(stageGeometry.slots.sky) -- fogImmune: true",
+      "Step 3: Verify result is 'cover'",
+      "Step 4: Call suggestTextureSizeMode(stageGeometry.slots.backdrop) -- facing camera, not transparent",
+      "Step 5: Verify result is 'cover'",
+      "Step 6: If stageGeometry has a subject slot with transparent: true, call suggestTextureSizeMode and verify 'contain'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Integration with OBJ-005: suggestTextureSizeMode works with actual tunnelGeometry slots",
+    "steps": [
+      "Step 1: Import tunnelGeometry from src/scenes/geometries/tunnel.ts",
+      "Step 2: Call suggestTextureSizeMode(tunnelGeometry.slots.floor) -- FLOOR rotation",
+      "Step 3: Verify result is 'cover'",
+      "Step 4: Call suggestTextureSizeMode(tunnelGeometry.slots.end_wall) -- facing camera",
+      "Step 5: Verify result is 'cover'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "Integration with OBJ-006: validateFacingPlaneEdgeReveal works with real camera preset (static)",
+    "steps": [
+      "Step 1: Import staticPreset from src/camera/presets/static.ts",
+      "Step 2: Place a plane at [0, 0, -25] with size [60, 40]",
+      "Step 3: Call validateFacingPlaneEdgeReveal('test', [0, 0, -25], [60, 40], staticPreset, undefined, 16/9)",
+      "Step 4: Verify result.safe is true",
+      "Step 5: Verify result.worstCheck.cameraPosition matches static camera position [0, 0, 5]",
+      "Step 6: Verify result.worstCheck.fov equals 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Integration with OBJ-006: validateFacingPlaneEdgeReveal works with real push_forward preset",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 2: Place a large plane at [0, 0, -25] with size [100, 60] -- oversized to be safe",
+      "Step 3: Call validateFacingPlaneEdgeReveal('backdrop', [0, 0, -25], [100, 60], slowPushForward, undefined, 16/9)",
+      "Step 4: Verify result.safe is true",
+      "Step 5: Verify result.worstCheck.t is near 1.0 (closest approach is at end of push)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Integration: validateGeometryEdgeReveal with real tunnelGeometry and staticPreset",
+    "steps": [
+      "Step 1: Import tunnelGeometry and staticPreset",
+      "Step 2: Reset geometry registry if needed, register tunnelGeometry",
+      "Step 3: Call validateGeometryEdgeReveal(tunnelGeometry, staticPreset, undefined, 16/9)",
+      "Step 4: Verify report.safe is true (tunnel's end_wall should be large enough for static camera)",
+      "Step 5: Verify rotated planes (floor, ceiling, left_wall, right_wall) all have skipped: true",
+      "Step 6: Verify end_wall has skipped: false and safe: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Integration: computeOversizeFactor with real preset OversizeRequirements",
+    "steps": [
+      "Step 1: Import slowPushForward and its oversizeRequirements",
+      "Step 2: Verify oversizeRequirements has maxDisplacementZ=8, maxDisplacementX=0, maxDisplacementY=0",
+      "Step 3: Call computeOversizeFactor([0, 0, -25], [0, 0, 5], slowPushForward.oversizeRequirements)",
+      "Step 4: Verify the result is > 1.0 and is a reasonable oversize factor (e.g., between 1.1 and 3.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Comprehensive: full texture-sizing workflow -- compute size in all modes, suggest mode, verify coverage ratios",
+    "steps": [
+      "Step 1: Define a PlaneSlot for a subject (transparent: true, rotation: [0,0,0], size: [20, 15])",
+      "Step 2: Call suggestTextureSizeMode(slot) -- expect 'contain'",
+      "Step 3: Simulate a 16:9 texture (1920x1080): computeTexturePlaneSize(1920, 1080, 20, 15, 'contain')",
+      "Step 4: Verify size: texture AR 1.778 > slot AR 1.333, so width-limited -> size = [20, 11.25]",
+      "Step 5: Verify areaCoverageRatio = (20 * 11.25) / (20 * 15) = 0.75 (< 1.0)",
+      "Step 6: Now compute in 'cover' mode: size should be [26.667, 15]",
+      "Step 7: Verify areaCoverageRatio for cover > 1.0",
+      "Step 8: Now compute in 'stretch' mode: size should be [20, 15] with ratio = 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Comprehensive: full edge-reveal validation workflow with a facing-camera plane",
+    "steps": [
+      "Step 1: Import slowPushForward, computeFrustumRect, computeFacingPlaneMargins",
+      "Step 2: Place a plane at [0, 0, -25] with camera starting at [0, 0, 5]",
+      "Step 3: Compute frustum at closest approach (camera at z=-3 at t=1): distance = -3 - (-25) = 22",
+      "Step 4: Compute frustum rect at distance 22, FOV 50, aspect 16/9 -> get required size",
+      "Step 5: Create a plane slightly larger than this required size",
+      "Step 6: Call computeFacingPlaneMargins at the closest approach (camera at [-3, 0, 5 -> no, at z=-3]) -> margins should be positive",
+      "Step 7: Call validateFacingPlaneEdgeReveal with slowPushForward",
+      "Step 8: Verify result.safe is true",
+      "Step 9: Now test with a plane slightly smaller than required size at closest approach",
+      "Step 10: Verify result.safe is false and worstCheck.t is near 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Comprehensive: computeMinimumFacingPlaneSize + validateFacingPlaneEdgeReveal consistency",
+    "steps": [
+      "Step 1: Import slowPushForward",
+      "Step 2: Place plane at [0, 0, -25]",
+      "Step 3: Call computeMinimumFacingPlaneSize([0, 0, -25], slowPushForward, undefined, 16/9)",
+      "Step 4: Call validateFacingPlaneEdgeReveal with the minimum size -> should be barely safe (or very close to boundary)",
+      "Step 5: Call validateFacingPlaneEdgeReveal with minimum size * 1.05 (safety margin) -> should be safe",
+      "Step 6: Call validateFacingPlaneEdgeReveal with minimum size * 0.9 (smaller) -> should be unsafe"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive: full geometry validation with stageGeometry and slow_push_forward",
+    "steps": [
+      "Step 1: Import stageGeometry and slowPushForward",
+      "Step 2: Call validateGeometryEdgeReveal(stageGeometry, slowPushForward, undefined, 16/9)",
+      "Step 3: Verify report.geometryName equals 'stage'",
+      "Step 4: Verify report.cameraPathName equals 'slow_push_forward'",
+      "Step 5: Check each facing-camera plane in the report (sky, backdrop, subject, etc.)",
+      "Step 6: Check each rotated plane is skipped (floor)",
+      "Step 7: Verify report.safe reflects whether all validated planes passed",
+      "Step 8: If any plane is unsafe, examine its worstCheck for diagnostic information"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive: computeOversizeFactor vs computeMinimumFacingPlaneSize cross-validation with multiple plane depths",
+    "steps": [
+      "Step 1: Import slowPushForward, computeOversizeFactor, computeMinimumFacingPlaneSize, computePlaneSize",
+      "Step 2: For plane positions at z=-10, z=-20, z=-30, z=-40:",
+      "Step 3: Compute analyticalFactor = computeOversizeFactor(planePos, [0,0,5], slowPushForward.oversizeRequirements)",
+      "Step 4: Compute analyticalSize via computePlaneSize with the analyticalFactor",
+      "Step 5: Compute samplingSize = computeMinimumFacingPlaneSize(planePos, slowPushForward, undefined, 16/9)",
+      "Step 6: Verify analyticalSize >= samplingSize in both dimensions (within tolerance +/-0.1)",
+      "Step 7: Verify this holds for all four plane depths"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "computeFacingPlaneMargins: plane centered with uniform oversizing has equal margins on all sides",
+    "steps": [
+      "Step 1: Compute frustum rect at distance 30, FOV 50, aspect 16/9",
+      "Step 2: Create a plane at [0, 0, -25] with size = [frustum.visibleWidth * 1.2, frustum.visibleHeight * 1.2] -- 20% oversize",
+      "Step 3: Call computeFacingPlaneMargins with camera at [0, 0, 5] looking at [0, 0, 0]",
+      "Step 4: Verify left ≈ right and top ≈ bottom (symmetric margins)",
+      "Step 5: Verify all margins are positive and approximately equal to 10% of respective frustum dimension"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "computeFacingPlaneMargins: FOV at edge of valid range",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins with FOV=1 (very narrow) -- should work, plane covers easily",
+      "Step 2: Verify all margins are very large (tiny visible area)",
+      "Step 3: Call computeFacingPlaneMargins with FOV=179 (nearly 180) -- should work, enormous visible area",
+      "Step 4: Verify margins are very negative (plane way too small for this FOV)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "validateFacingPlaneEdgeReveal: camera path with FOV animation varies margins",
+    "steps": [
+      "Step 1: Create a mock camera path that animates FOV from 40 to 60 while staying static in position",
+      "Step 2: Place a plane that is barely large enough for FOV=40 but too small for FOV=60",
+      "Step 3: Call validateFacingPlaneEdgeReveal",
+      "Step 4: Verify result.safe is false",
+      "Step 5: Verify the worstCheck occurs when FOV is at its widest (t near 1.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "computeOversizeFactor: default parameter values when optionals omitted",
+    "steps": [
+      "Step 1: Create OversizeRequirements with zero displacement, fovRange=[50,50]",
+      "Step 2: Call computeOversizeFactor([0, 0, -25], [0, 0, 5], oversizeReqs) -- omit speed, offset, fov, aspectRatio",
+      "Step 3: Verify the function uses defaults: speed=1.0, offset=[0,0,0], fov=50, aspectRatio=16/9",
+      "Step 4: Verify result equals 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "computeOversizeFactor: large offset produces large oversize factor",
+    "steps": [
+      "Step 1: Create zero-displacement OversizeRequirements",
+      "Step 2: Call computeOversizeFactor with offset [10, 0, 0]",
+      "Step 3: Verify result > 1.0 (offset adds 20 to required width: 2 * abs(10))",
+      "Step 4: The factor should be significant since 20 extra world units is large relative to typical frustum width"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "computeFrustumCenterAtDepth: camera offset shifts frustum center",
+    "steps": [
+      "Step 1: Call computeFrustumCenterAtDepth([3, 0, 5], [3, 0, 0], -25) -- camera shifted right by 3",
+      "Step 2: Verify result[0] ≈ 3 (frustum center shifts with camera)",
+      "Step 3: Call computeFrustumCenterAtDepth([0, 2, 5], [0, 2, 0], -25) -- camera shifted up by 2",
+      "Step 4: Verify result[1] ≈ 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "validateFacingPlaneEdgeReveal: lateral track camera makes plane unsafe on one side",
+    "steps": [
+      "Step 1: Create a mock lateral track camera path: position goes from [0, 0, 5] to [5, 0, 5], lookAt fixed at [0, 0, -25]",
+      "Step 2: Create a plane at [0, 0, -25] with size just large enough for centered camera",
+      "Step 3: Call validateFacingPlaneEdgeReveal",
+      "Step 4: Verify result.safe is false",
+      "Step 5: Verify the worstCheck occurs at maximum lateral displacement (t near 1.0)",
+      "Step 6: Verify right margin is the most negative (camera moved right, right edge of frustum extends past plane)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Margin formula verification: worked example from spec D7",
+    "steps": [
+      "Step 1: Set plane at x=0, width=50, camera at [0, 0, 5] looking at [0, 0, 0], plane at [0, 0, -25]",
+      "Step 2: Compute frustum center at depth -25: fc = [0, 0]",
+      "Step 3: Compute visible width at distance 30: vw ≈ 49.74",
+      "Step 4: Compute left margin: (fc[0] - vw/2) - (px - pw/2) = (0 - 24.87) - (0 - 25) = -24.87 + 25 = 0.13",
+      "Step 5: Call computeFacingPlaneMargins and verify left margin ≈ 0.13",
+      "Step 6: Compute right margin: (px + pw/2) - (fc[0] + vw/2) = (0 + 25) - (0 + 24.87) = 0.13",
+      "Step 7: Verify right margin ≈ 0.13"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Margin formula verification: camera shifted right by 3 per spec D7",
+    "steps": [
+      "Step 1: Set plane at x=0, w=50, camera at [3, 0, 5] looking at [3, 0, 0], plane at [0, 0, -25]",
+      "Step 2: Frustum center at depth -25: fc = [3, 0]",
+      "Step 3: Left margin = (3 - 24.87) - (0 - 25) = -21.87 + 25 = 3.13",
+      "Step 4: Right margin = (0 + 25) - (3 + 24.87) = 25 - 27.87 = -2.87",
+      "Step 5: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [3, 0, 5], [3, 0, 0], 50, 16/9)",
+      "Step 6: Verify left margin ≈ 3.13 and right margin ≈ -2.87 (negative = edge reveal on right)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Integration with OBJ-003: computeFacingPlaneMargins uses computeFrustumRect and computeViewAxisDistance correctly",
+    "steps": [
+      "Step 1: Set up: camera at [0, 0, 5], lookAt [0, 0, 0], plane at [0, 0, -25]",
+      "Step 2: Manually compute computeViewAxisDistance([0, 0, 5], [0, 0, 0], [0, 0, -25]) = 30",
+      "Step 3: Manually compute computeFrustumRect(30, 50, 16/9) -> visibleWidth ≈ 49.74, visibleHeight ≈ 27.98",
+      "Step 4: Call computeFacingPlaneMargins([0, 0, -25], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9)",
+      "Step 5: Verify the margins are consistent with the manually computed frustum values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "computeFacingPlaneMargins: plane at same position as camera throws RangeError",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins([0, 0, 5], [50, 28], [0, 0, 5], [0, 0, 0], 50, 16/9) -- plane at camera position",
+      "Step 2: Verify it throws RangeError with message containing 'plane is at or behind camera'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "Comprehensive: end-to-end texture sizing + edge reveal validation pipeline",
+    "steps": [
+      "Step 1: Import stageGeometry, slowPushForward, computeTexturePlaneSize, validateGeometryEdgeReveal",
+      "Step 2: For each facing-camera slot in stageGeometry (sky, backdrop, subject, etc.):",
+      "Step 3: Simulate loading a 1920x1080 texture",
+      "Step 4: Call suggestTextureSizeMode to get the recommended mode for each slot",
+      "Step 5: Call computeTexturePlaneSize with the texture dimensions, slot size, and recommended mode",
+      "Step 6: Collect all texture-adjusted sizes into a textureSizeOverrides map",
+      "Step 7: Call validateGeometryEdgeReveal with textureSizeOverrides and slowPushForward",
+      "Step 8: Examine the report to see if any facing-camera planes fail after texture sizing",
+      "Step 9: Verify the report structure is complete with all expected fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "validateGeometryEdgeReveal: 9:16 portrait aspect ratio changes edge-reveal results",
+    "steps": [
+      "Step 1: Import stageGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal with aspectRatio 16/9 (landscape)",
+      "Step 3: Call validateGeometryEdgeReveal with aspectRatio 9/16 (portrait)",
+      "Step 4: Verify the results differ -- portrait aspect has taller, narrower frustum",
+      "Step 5: A plane that is safe in landscape might have different margins in portrait"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "EdgeRevealCheck result structure has all required fields",
+    "steps": [
+      "Step 1: Call validateFacingPlaneEdgeReveal with any valid inputs",
+      "Step 2: Examine result.worstCheck",
+      "Step 3: Verify worstCheck has: safe (boolean), margins (PlaneMargins), worstMargin (number), t (number in [0,1]), cameraPosition (Vec3), fov (number), distanceToPlane (number)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "PlaneEdgeRevealResult structure: non-skipped plane has correct fields",
+    "steps": [
+      "Step 1: Call validateFacingPlaneEdgeReveal with a facing-camera plane",
+      "Step 2: Verify result.slotName matches the input slotName",
+      "Step 3: Verify result.safe is boolean",
+      "Step 4: Verify result.worstCheck is not null",
+      "Step 5: Verify result.skipped is false",
+      "Step 6: Verify result.skipReason is null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "PlaneEdgeRevealResult structure: skipped plane has correct fields",
+    "steps": [
+      "Step 1: Call validateGeometryEdgeReveal on a geometry with a floor slot",
+      "Step 2: Find the floor slot result",
+      "Step 3: Verify result.slotName equals 'floor'",
+      "Step 4: Verify result.safe is true (skipped planes are safe by default)",
+      "Step 5: Verify result.worstCheck is null",
+      "Step 6: Verify result.skipped is true",
+      "Step 7: Verify result.skipReason is a non-empty string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "functional",
+    "description": "GeometryEdgeRevealReport.safe is true only when ALL non-skipped planes are safe",
+    "steps": [
+      "Step 1: Create a mock geometry with two facing-camera planes: one large (safe) and one small (unsafe)",
+      "Step 2: Call validateGeometryEdgeReveal",
+      "Step 3: Verify report.safe is false (one plane is unsafe)",
+      "Step 4: Now make both planes large enough",
+      "Step 5: Verify report.safe is true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "computeTexturePlaneSize areaCoverageRatio formula is correct",
+    "steps": [
+      "Step 1: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'contain') -- returns [50, 28.125]",
+      "Step 2: Verify areaCoverageRatio = (50 * 28.125) / (50 * 30) = 1406.25 / 1500 = 0.9375",
+      "Step 3: Call computeTexturePlaneSize(1920, 1080, 50, 30, 'cover') -- returns [53.333, 30]",
+      "Step 4: Verify areaCoverageRatio = (53.333 * 30) / (50 * 30) = 1600 / 1500 ≈ 1.0667"
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "edge_case",
+    "description": "validateFacingPlaneEdgeReveal: behind-camera sample produces -Infinity margins",
+    "steps": [
+      "Step 1: Create a mock camera path where camera passes behind the plane at some sample",
+      "Step 2: Call validateFacingPlaneEdgeReveal",
+      "Step 3: Find the check for the behind-camera sample",
+      "Step 4: Verify margins are { left: -Infinity, right: -Infinity, top: -Infinity, bottom: -Infinity }",
+      "Step 5: Verify worstMargin is -Infinity",
+      "Step 6: Verify safe is false for that check"
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "functional",
+    "description": "computeTexturePlaneSize cover mode: inverse of contain -- covers both dimensions",
+    "steps": [
+      "Step 1: For a 16:9 texture in a 50x30 slot (slot AR < texture AR):",
+      "Step 2: Contain mode: width matches slot (50), height = 50 / 1.778 = 28.125 (< 30)",
+      "Step 3: Cover mode: height matches slot (30), width = 30 * 1.778 = 53.333 (> 50)",
+      "Step 4: Verify cover mode plane >= slot in BOTH dimensions",
+      "Step 5: For a 9:16 texture in a 50x30 slot (slot AR > texture AR):",
+      "Step 6: Contain mode: height matches slot (30), width = 30 * 0.5625 = 16.875 (< 50)",
+      "Step 7: Cover mode: width matches slot (50), height = 50 / 0.5625 = 88.889 (> 30)",
+      "Step 8: Verify cover mode plane >= slot in BOTH dimensions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "functional",
+    "description": "computeOversizeFactor with speed=0 defaults correctly (speed defaults to 1.0 when omitted)",
+    "steps": [
+      "Step 1: Call computeOversizeFactor with speed parameter omitted (undefined)",
+      "Step 2: Verify it uses default speed=1.0",
+      "Step 3: Call computeOversizeFactor with speed=1.0 explicitly",
+      "Step 4: Verify both calls produce the same result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "edge_case",
+    "description": "computeFacingPlaneMargins: portrait aspect ratio changes margin distribution",
+    "steps": [
+      "Step 1: Call computeFacingPlaneMargins with aspectRatio 16/9 on a 50x50 plane",
+      "Step 2: Call computeFacingPlaneMargins with aspectRatio 9/16 on the same plane",
+      "Step 3: In landscape (16/9), the wider frustum eats into left/right margins more",
+      "Step 4: In portrait (9/16), the taller frustum eats into top/bottom margins more",
+      "Step 5: Verify the margin distribution shifts accordingly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "functional",
+    "description": "validateGeometryEdgeReveal: default sampleCount is 100",
+    "steps": [
+      "Step 1: Import stageGeometry and staticPreset",
+      "Step 2: Call validateGeometryEdgeReveal without specifying sampleCount",
+      "Step 3: Verify report.sampleCount equals 100"
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "functional",
+    "description": "validateFacingPlaneEdgeReveal default sampleCount is 100",
+    "steps": [
+      "Step 1: Create a mock camera path that records call count to evaluate()",
+      "Step 2: Call validateFacingPlaneEdgeReveal without specifying sampleCount",
+      "Step 3: Verify evaluate was called exactly 100 times"
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "functional",
+    "description": "computeMinimumFacingPlaneSize default sampleCount is 100",
+    "steps": [
+      "Step 1: Create a mock camera path that records call count",
+      "Step 2: Call computeMinimumFacingPlaneSize without specifying sampleCount",
+      "Step 3: Verify evaluate was called exactly 100 times"
+    ],
+    "passes": true
+  }
+]

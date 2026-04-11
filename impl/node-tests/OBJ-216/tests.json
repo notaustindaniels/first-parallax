@@ -1,0 +1,1259 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Test asset directory structure exists for OBJ-216 integration test",
+    "steps": [
+      "Step 1: Create the directory `test/fixtures/e2e/obj-216/` if it does not exist",
+      "Step 2: Create the subdirectory `test/fixtures/e2e/obj-216/images/` for test PNGs",
+      "Step 3: Create the subdirectory `test/fixtures/e2e/obj-216/audio/` for test audio",
+      "Step 4: Verify all three directories exist and are writable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Procedural test PNG generation: solid color images for all scene 1 (stage) plane slots",
+    "steps": [
+      "Step 1: Create a test asset generation script at `test/fixtures/e2e/obj-216/create-test-assets.cjs` that generates minimal valid PNGs using the same CRC32/zlib PNG construction pattern as `test/fixtures/create-test-pngs.cjs`",
+      "Step 2: Generate `forest_bg.png` (200x150 pixels, solid green #2d5016) — stage backdrop slot",
+      "Step 3: Generate `forest_floor.png` (200x150 pixels, solid brown #4a3728) — stage floor slot",
+      "Step 4: Generate `ancient_tree.png` (100x150 pixels, dark green #1a3a0a with alpha=200) — stage subject slot, must have alpha channel (RGBA color type 6)",
+      "Step 5: Generate `ferns.png` (150x100 pixels, green #3a6b2a with alpha=180) — stage near_fg slot, must have alpha channel",
+      "Step 6: Run the script with `node test/fixtures/e2e/obj-216/create-test-assets.cjs`",
+      "Step 7: Verify all 4 files exist in `test/fixtures/e2e/obj-216/images/` and are valid PNG files (start with PNG signature bytes 0x89504E47)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Procedural test PNG generation: solid color images for all scene 2 (vertical_shaft) plane slots",
+    "steps": [
+      "Step 1: Extend the asset generation script to create test PNGs for the vertical shaft geometry slots",
+      "Step 2: Generate `ground_with_hole.png` (200x200 pixels, earthy green #5a7a3a with alpha channel) — surface slot with transparency",
+      "Step 3: Generate `soil_cross_section.png` (200x200 pixels, layered brown #6b4423) — shaft_north and shaft_south walls",
+      "Step 4: Generate `rock_layers.png` (200x200 pixels, gray #5a5a5a) — shaft_east and shaft_west walls",
+      "Step 5: Generate `cave_floor.png` (100x100 pixels, dark gray #2a2a2a) — shaft_floor slot",
+      "Step 6: Generate `bones_in_dirt.png` (80x60 pixels, cream #d4c4a0 with alpha=200) — embedded_1 slot with alpha channel",
+      "Step 7: Generate `tree_roots.png` (60x40 pixels, dark brown #3a2a1a with alpha=180) — embedded_2 slot with alpha channel",
+      "Step 8: Run the script and verify all 7 files exist and are valid PNGs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Procedural test PNG generation: solid color images for all scene 3 (cavern) plane slots",
+    "steps": [
+      "Step 1: Extend the asset generation script to create test PNGs for the cavern geometry slots",
+      "Step 2: Generate `cave_ceiling.png` (200x200 pixels, dark brown #1a1410) — ceiling slot",
+      "Step 3: Generate `cave_floor_rubble.png` (200x200 pixels, dark gray #2a2520) — floor slot",
+      "Step 4: Generate `cave_wall_left.png` (200x200 pixels, brown-gray #3a3530) — left_wall slot",
+      "Step 5: Generate `cave_wall_right.png` (200x200 pixels, brown-gray #353025) — right_wall slot",
+      "Step 6: Generate `cave_deep_darkness.png` (200x200 pixels, near-black #0a0a0f) — end_wall slot",
+      "Step 7: Generate `light_beam.png` (80x120 pixels, warm yellow #ffd700 with alpha=150) — light_crack slot with alpha channel",
+      "Step 8: Generate `ancient_artifact.png` (60x80 pixels, gold #c4a040 with alpha=200) — subject slot with alpha channel",
+      "Step 9: Run the script and verify all 7 files exist and are valid PNGs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Generate a 30-second silent audio file for the integration test",
+    "steps": [
+      "Step 1: Use FFmpeg to generate a 30-second silent MP3 file: `ffmpeg -f lavfi -i anullsrc=r=44100:cl=mono -t 30 -q:a 9 test/fixtures/e2e/obj-216/audio/narration_30s.mp3`",
+      "Step 2: Verify the file exists and is non-zero size",
+      "Step 3: Verify the audio duration is 30 seconds using ffprobe: `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 test/fixtures/e2e/obj-216/audio/narration_30s.mp3`",
+      "Step 4: Verify the result is approximately 30.0 seconds (within ±0.1s tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "OBJ-216 test manifest JSON file is created and is valid JSON",
+    "steps": [
+      "Step 1: Create the manifest file at `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: The manifest must contain version '3.0', composition with width=1920, height=1080, fps=30, and audio pointing to `./audio/narration_30s.mp3`",
+      "Step 3: The manifest must contain exactly 3 scenes with ids 'forest_above', 'shaft_descent', 'cavern_exploration'",
+      "Step 4: Verify the file is valid JSON by parsing it with `JSON.parse()`",
+      "Step 5: Verify the top-level keys are 'version', 'composition', and 'scenes'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Scene 1 (forest_above) manifest structure is correct",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Verify scene[0] has id='forest_above', duration=12, start_time=0",
+      "Step 3: Verify scene[0] geometry is 'stage'",
+      "Step 4: Verify scene[0] camera is 'slow_push_forward'",
+      "Step 5: Verify scene[0] has camera_params with speed, easing, and physics block",
+      "Step 6: Verify scene[0].camera_params.physics has profile='fpv_cinematic' (or another valid physics profile)",
+      "Step 7: Verify scene[0] planes object contains keys: 'backdrop', 'floor', 'subject', 'near_fg'",
+      "Step 8: Verify scene[0] planes.subject has an animation block with a scale track",
+      "Step 9: Verify scene[0] planes.near_fg has an animation block with a position track",
+      "Step 10: Verify scene[0] has a transition_out block"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Scene 2 (shaft_descent) manifest structure is correct",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Verify scene[1] has id='shaft_descent', duration=8, start_time >= 9 (overlapping with scene 1 for transition)",
+      "Step 3: Verify scene[1] geometry is 'vertical_shaft'",
+      "Step 4: Verify scene[1] camera is 'spiral_descent' or 'vertical_descent'",
+      "Step 5: Verify scene[1] planes contains the required vertical_shaft slots: 'surface', 'shaft_north', 'shaft_south', 'shaft_east', 'shaft_west', 'shaft_floor'",
+      "Step 6: Verify scene[1] planes contains at least one embedded object slot (embedded_1 or embedded_2)",
+      "Step 7: Verify scene[1] planes.embedded_1 has an animation block with an opacity track that fades in (starts at value 0, ends at value 1)",
+      "Step 8: Verify scene[1] has transition_in and transition_out blocks"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Scene 3 (cavern_exploration) manifest structure is correct",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Verify scene[2] has id='cavern_exploration', duration >= 10",
+      "Step 3: Verify scene[2] geometry is 'cavern'",
+      "Step 4: Verify scene[2] camera is 'slow_push_forward'",
+      "Step 5: Verify scene[2] planes contains the required cavern slots: 'ceiling', 'floor', 'left_wall', 'right_wall', 'end_wall'",
+      "Step 6: Verify scene[2] planes contains a 'light_crack' slot with an animation block containing an opacity track",
+      "Step 7: Verify scene[2] planes contains a 'subject' slot with an animation block containing an opacity track that fades in",
+      "Step 8: Verify scene[2] has a transition_in block with type 'crossfade'",
+      "Step 9: Verify scene[2] camera_params includes physics configuration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Manifest scene timing produces exactly 30 seconds total duration",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Compute total duration as max(start_time + duration) across all scenes",
+      "Step 3: Verify total duration equals 30 seconds (to match the 30-second audio file)",
+      "Step 4: At 30fps, total frames should be exactly 900",
+      "Step 5: Verify scene timings don't leave gaps that would produce black frames (or if gaps exist, they are intentional and documented)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Manifest scene transitions have proper overlap timing",
+    "steps": [
+      "Step 1: Read the manifest scenes and their start_time/duration values",
+      "Step 2: For the transition between scene 1 and scene 2: verify scene 1's end time (start_time + duration) overlaps with scene 2's start_time by the transition duration",
+      "Step 3: For the transition between scene 2 and scene 3: verify scene 2's end time overlaps with scene 3's start_time by the crossfade duration",
+      "Step 4: Verify scene 1's transition_out duration does not exceed the overlap window",
+      "Step 5: Verify scene 2's transition_in duration matches or is less than the overlap with scene 1",
+      "Step 6: Verify scene 2's transition_out duration matches or is less than the overlap with scene 3",
+      "Step 7: Verify scene 3's transition_in duration matches or is less than the overlap with scene 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "All image src paths in the manifest reference files that exist on disk",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Collect all unique `src` values from all plane definitions across all 3 scenes",
+      "Step 3: Resolve each src path relative to the manifest directory (`test/fixtures/e2e/obj-216/`)",
+      "Step 4: Verify each resolved path points to an existing file on disk",
+      "Step 5: Verify the count of unique image files is at least 14 (4 for scene 1 + 7 for scene 2 + 7 for scene 3, minus shared files like cave_floor)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "Manifest passes Phase 1 structural Zod validation (parseManifest)",
+    "steps": [
+      "Step 1: Read the manifest JSON from `test/fixtures/e2e/obj-216/manifest.json` and parse it",
+      "Step 2: Import `parseManifest` from `src/manifest/loader.ts`",
+      "Step 3: Call `parseManifest(manifestData)`",
+      "Step 4: Verify the result has `success: true`",
+      "Step 5: If success is false, log all errors with their path and message for debugging",
+      "Step 6: Verify the returned manifest object has the correct version ('3.0')",
+      "Step 7: Verify the returned manifest has 3 scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "integration",
+    "description": "Manifest passes Phase 2 semantic validation against initialized registries",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the RegistryBundle with manifestRegistry, geometryRegistry, cameraRegistry",
+      "Step 3: Import `loadManifest` from `src/manifest/loader.ts`",
+      "Step 4: Read and parse the manifest JSON from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 5: Call `loadManifest(manifestData, registryBundle.manifestRegistry)`",
+      "Step 6: Verify the result has `success: true`",
+      "Step 7: If success is false, log all errors for debugging — check for UNKNOWN_GEOMETRY, UNKNOWN_CAMERA, INCOMPATIBLE_CAMERA, MISSING_REQUIRED_SLOT, or UNKNOWN_SLOT errors",
+      "Step 8: Verify no errors with severity 'error' exist in the result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "integration",
+    "description": "Geometry 'stage' is registered and accepts the scene 1 plane slot names",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Verify `registryBundle.manifestRegistry.geometries.has('stage')` returns true",
+      "Step 4: Get the stage geometry registration and verify its slots include: 'backdrop' (required), 'floor' (required), 'subject' (required)",
+      "Step 5: Verify the stage geometry also has optional slots: 'near_fg', 'midground', 'sky'",
+      "Step 6: Verify 'slow_push_forward' is in the stage geometry's compatibleCameras list"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "integration",
+    "description": "Geometry 'vertical_shaft' is registered and accepts the scene 2 plane slot names",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Verify `registryBundle.manifestRegistry.geometries.has('vertical_shaft')` returns true",
+      "Step 4: Get the vertical_shaft registration and verify its slots include the required slots: 'surface', 'shaft_north', 'shaft_south', 'shaft_east', 'shaft_west', 'shaft_floor'",
+      "Step 5: Verify the vertical_shaft registration has optional slots including: 'embedded_1', 'embedded_2', 'embedded_3', 'sky_above'",
+      "Step 6: Verify the vertical_shaft's compatibleCameras includes 'vertical_descent' and 'spiral_descent'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "integration",
+    "description": "Geometry 'cavern' is registered and accepts the scene 3 plane slot names",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Verify `registryBundle.manifestRegistry.geometries.has('cavern')` returns true",
+      "Step 4: Get the cavern registration and verify its required slots include: 'ceiling', 'floor', 'left_wall', 'right_wall', 'end_wall'",
+      "Step 5: Verify the cavern registration has optional slots including: 'light_crack', 'subject', 'left_wall_inner', 'right_wall_inner'",
+      "Step 6: Verify the cavern's compatibleCameras includes 'slow_push_forward'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "integration",
+    "description": "Camera presets used by the manifest are all registered",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Verify `registryBundle.cameraRegistry` contains 'slow_push_forward'",
+      "Step 4: Verify `registryBundle.cameraRegistry` contains 'spiral_descent' or 'vertical_descent'",
+      "Step 5: Verify each camera preset has a valid `evaluate(t, params)` method",
+      "Step 6: Call `slowPushForward.evaluate(0.5)` and verify it returns an object with position and lookAt arrays of length 3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "integration",
+    "description": "Physics camera profiles referenced by the manifest exist and are valid",
+    "steps": [
+      "Step 1: Import `getPhysicsProfile`, `isPhysicsProfileName` from `src/scenes/cameras/physics-profiles.ts`",
+      "Step 2: Verify `isPhysicsProfileName('fpv_cinematic')` returns true",
+      "Step 3: Verify `isPhysicsProfileName('fpv_gentle')` returns true",
+      "Step 4: Call `getPhysicsProfile('fpv_cinematic')` and verify it returns an object with mass, stiffness, springMode, drag, lookAtSmoothing, maxSpeed properties",
+      "Step 5: Call `getPhysicsProfile('fpv_gentle')` and verify it returns an object with mass >= 2.0 (high mass for gentle profile)",
+      "Step 6: Verify `fpv_cinematic` has springMode 'critical' (no oscillation)",
+      "Step 7: Verify `fpv_gentle` has springMode 'overdamped' (slow, drifting)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "PlaneAnimator correctly evaluates the scene 1 subject scale animation",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a PlaneAnimator with the scene 1 subject animation: scale track with keyframe at time=0, value=1.0 and keyframe at time=12, value=1.05, easing='ease_in_out'",
+      "Step 3: Call `evaluate(0)` — verify scale is [1.0, 1.0, 1.0] (or uniform 1.0)",
+      "Step 4: Call `evaluate(6)` — verify scale is between 1.0 and 1.05 (midpoint interpolation)",
+      "Step 5: Call `evaluate(12)` — verify scale is [1.05, 1.05, 1.05] (or uniform 1.05)",
+      "Step 6: Verify `hasAnimation()` returns true",
+      "Step 7: Verify `getDuration()` returns 12"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "PlaneAnimator correctly evaluates the scene 1 near_fg position animation",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a PlaneAnimator with the scene 1 near_fg animation: position track with keyframe at time=0, value=[0,0,0] and keyframe at time=12, value=[-0.5,0,0], easing='linear'",
+      "Step 3: Call `evaluate(0)` — verify positionOffset is [0, 0, 0]",
+      "Step 4: Call `evaluate(6)` — verify positionOffset is approximately [-0.25, 0, 0] (linear midpoint)",
+      "Step 5: Call `evaluate(12)` — verify positionOffset is [-0.5, 0, 0]",
+      "Step 6: Verify `getDuration()` returns 12"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "PlaneAnimator correctly evaluates the scene 2 embedded_1 opacity fade-in animation",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a PlaneAnimator with the embedded_1 animation: opacity track with keyframes at time=0 value=0, time=2 value=0, time=3 value=1 (easing 'ease_in'), time=8 value=1",
+      "Step 3: Call `evaluate(0)` — verify opacity is 0",
+      "Step 4: Call `evaluate(1)` — verify opacity is 0 (before fade starts)",
+      "Step 5: Call `evaluate(2)` — verify opacity is 0 (right at fade start)",
+      "Step 6: Call `evaluate(2.5)` — verify opacity is between 0 and 1 (mid-fade, ease_in means slow start)",
+      "Step 7: Call `evaluate(3)` — verify opacity is 1",
+      "Step 8: Call `evaluate(8)` — verify opacity is 1 (held)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "PlaneAnimator correctly evaluates the scene 3 light_crack pulsing opacity animation",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a PlaneAnimator with the light_crack animation: opacity track with keyframes at time=0 value=0.3, time=7 value=0.8 (easing ease_in_out), time=14 value=0.3 (easing ease_in_out)",
+      "Step 3: Call `evaluate(0)` — verify opacity is 0.3",
+      "Step 4: Call `evaluate(3.5)` — verify opacity is between 0.3 and 0.8 (ramping up)",
+      "Step 5: Call `evaluate(7)` — verify opacity is 0.8 (peak)",
+      "Step 6: Call `evaluate(10.5)` — verify opacity is between 0.3 and 0.8 (ramping down)",
+      "Step 7: Call `evaluate(14)` — verify opacity is 0.3 (back to start)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "PlaneAnimator correctly evaluates the scene 3 artifact fade-in animation",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a PlaneAnimator with the subject animation: opacity track with keyframes at time=0 value=0, time=6 value=0, time=9 value=1 (easing ease_in)",
+      "Step 3: Call `evaluate(0)` — verify opacity is 0",
+      "Step 4: Call `evaluate(5)` — verify opacity is 0 (still invisible)",
+      "Step 5: Call `evaluate(6)` — verify opacity is 0 (still invisible, right at boundary)",
+      "Step 6: Call `evaluate(7.5)` — verify opacity is between 0 and 1 (mid-fade)",
+      "Step 7: Call `evaluate(9)` — verify opacity is 1 (fully visible)",
+      "Step 8: Call `evaluate(14)` — verify opacity is 1 (held at end)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "EnvironmentTransition correctly interpolates fog for the descent transition",
+    "steps": [
+      "Step 1: Import `EnvironmentTransition` from `src/scenes/transitions/environment-transition.ts`",
+      "Step 2: Create an EnvironmentTransition with config: type='descent', duration=3, fogFrom={color:'#2d5016', near:15, far:45}, fogTo={color:'#0a0a0f', near:3, far:20}",
+      "Step 3: Call `evaluate(0)` — verify fogColor is '#2d5016' (forest green), fogNear is 15, fogFar is 45",
+      "Step 4: Call `evaluate(0.5)` — verify fogColor is an interpolated hex between green and dark, fogNear is approximately 9, fogFar is approximately 32.5",
+      "Step 5: Call `evaluate(1)` — verify fogColor is '#0a0a0f' (cave dark), fogNear is 3, fogFar is 20",
+      "Step 6: Verify outgoingSceneOpacity at t=0 is 1.0 and at t=1 is 0.0",
+      "Step 7: Verify incomingSceneOpacity at t=0 is 0.0 and at t=1 is 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Scene sequencer correctly plans frames for the 3-scene manifest",
+    "steps": [
+      "Step 1: Import `SceneSequencer` from `src/scenes/scene-sequencer.ts`",
+      "Step 2: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 3: Create a SceneSequencer with the scenes array and fps=30",
+      "Step 4: Verify `sequencer.totalFrames` equals 900 (30 seconds × 30 fps)",
+      "Step 5: Verify `sequencer.totalDuration` equals 30",
+      "Step 6: Call `planFrame(0)` — verify passes contain only scene 'forest_above' with normalizedTime near 0 and opacity 1.0",
+      "Step 7: Verify no warnings with severity 'error' were generated during construction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Scene sequencer correctly handles the transition region between scene 1 and scene 2",
+    "steps": [
+      "Step 1: Create a SceneSequencer with the OBJ-216 manifest scenes and fps=30",
+      "Step 2: Identify the transition overlap frame range between forest_above and shaft_descent based on their start_time and duration",
+      "Step 3: Pick a frame in the middle of the transition overlap",
+      "Step 4: Call `planFrame()` for that frame — verify the passes array contains at least 2 entries",
+      "Step 5: Verify one pass has sceneId 'forest_above' with opacity < 1.0 (fading out)",
+      "Step 6: Verify one pass has sceneId 'shaft_descent' with opacity > 0.0 (fading in)",
+      "Step 7: Verify the sum of opacities is reasonable (approximately 1.0 for crossfade-like transitions)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Scene sequencer correctly handles the crossfade between scene 2 and scene 3",
+    "steps": [
+      "Step 1: Create a SceneSequencer with the OBJ-216 manifest scenes and fps=30",
+      "Step 2: Identify the transition overlap frame range between shaft_descent and cavern_exploration",
+      "Step 3: Pick a frame in the middle of the crossfade",
+      "Step 4: Call `planFrame()` for that frame — verify passes contain both scenes",
+      "Step 5: Verify the outgoing scene (shaft_descent) has decreasing opacity",
+      "Step 6: Verify the incoming scene (cavern_exploration) has increasing opacity"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Scene sequencer plans only scene 3 (cavern) for frames well after all transitions",
+    "steps": [
+      "Step 1: Create a SceneSequencer with the OBJ-216 manifest scenes and fps=30",
+      "Step 2: Calculate a frame number that is deep into scene 3, well past the crossfade (e.g., at t=25s, frame 750)",
+      "Step 3: Call `planFrame(750)`",
+      "Step 4: Verify passes contains exactly 1 entry",
+      "Step 5: Verify the pass has sceneId 'cavern_exploration'",
+      "Step 6: Verify the pass opacity is 1.0",
+      "Step 7: Verify normalizedTime is correctly computed as (25 - scene3.start_time) / scene3.duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Manifest animation keyframes use valid easing values from the schema enum",
+    "steps": [
+      "Step 1: Read the manifest and collect all animation keyframes from all planes across all scenes",
+      "Step 2: Verify every keyframe's easing field is one of: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic', or undefined/omitted",
+      "Step 3: Verify the scene 1 subject scale animation uses 'ease_in_out' easing",
+      "Step 4: Verify the scene 1 near_fg position animation uses 'linear' easing",
+      "Step 5: Verify the scene 2 embedded_1 opacity fade uses 'ease_in' easing for the fade-in keyframe",
+      "Step 6: Verify the scene 3 light_crack opacity animation uses 'ease_in_out' easing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Manifest physics configuration validates correctly per PhysicsCameraSchema",
+    "steps": [
+      "Step 1: Read the manifest and extract camera_params.physics from scene 1",
+      "Step 2: Verify the physics block has a valid profile name from the enum: ['fpv_aggressive', 'fpv_cinematic', 'fpv_gentle', 'drone_whip', 'crane_heavy']",
+      "Step 3: Extract camera_params.physics from scene 3 (cavern)",
+      "Step 4: Verify scene 3's physics profile is also a valid profile name",
+      "Step 5: Verify both physics blocks pass PhysicsCameraSchema.parse() without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Manifest transition types are valid and have required duration > 0",
+    "steps": [
+      "Step 1: Read the manifest and collect all transition_in and transition_out blocks",
+      "Step 2: Verify scene 1's transition_out has type from valid enum: ['cut', 'crossfade', 'dip_to_black', 'descent', 'ascent', 'environment_morph']",
+      "Step 3: Verify scene 1's transition_out has duration > 0",
+      "Step 4: Verify scene 2's transition_in has type and duration > 0",
+      "Step 5: Verify scene 2's transition_out has type 'crossfade' and duration > 0",
+      "Step 6: Verify scene 3's transition_in has type 'crossfade' and duration > 0",
+      "Step 7: If any transition has type 'descent', verify it has fogFrom and fogTo fields with valid hex color strings matching /^#[0-9a-fA-F]{6}$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Manifest plane src paths use relative paths starting with './'",
+    "steps": [
+      "Step 1: Read the manifest and collect all plane src values across all scenes",
+      "Step 2: Verify every src value starts with './' (relative path convention)",
+      "Step 3: Verify no src value is an absolute path (does not start with '/')",
+      "Step 4: Verify no src value contains '..' (no directory traversal)",
+      "Step 5: Verify all src values end with '.png' (PNG image format)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Orchestrator can be instantiated with the OBJ-216 manifest and registries",
+    "steps": [
+      "Step 1: Import `Orchestrator` from `src/engine/orchestrator.ts` and `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Read and parse the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 4: Create an Orchestrator instance with config: { manifest: parsedManifest, registry: registryBundle.manifestRegistry, geometryRegistry: registryBundle.geometryRegistry, cameraRegistry: registryBundle.cameraRegistry, outputPath: '$TMPDIR/obj216-test.mp4', assetsDir: 'test/fixtures/e2e/obj-216' }",
+      "Step 5: Verify the Orchestrator instance is created without throwing an error",
+      "Step 6: Verify no validation errors are reported during construction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Full end-to-end render of the 3-scene narrative video completes without crashes",
+    "steps": [
+      "Step 1: Import `Orchestrator` from `src/engine/orchestrator.ts` and `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Read and parse the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 4: Create an Orchestrator with outputPath set to a temp directory file (e.g., `$TMPDIR/obj216-e2e.mp4`), assetsDir pointing to `test/fixtures/e2e/obj-216`, gpu=true (macOS hardware rendering per CLAUDE.md), encodingPreset='ultrafast' for test speed",
+      "Step 5: Call `orchestrator.render()`",
+      "Step 6: Verify the render() promise resolves successfully (does not reject)",
+      "Step 7: Verify the result object has outputPath, totalFrames, and videoDurationSeconds fields",
+      "Step 8: Verify result.totalFrames is 900 (30s × 30fps)",
+      "Step 9: Verify result.videoDurationSeconds is approximately 30.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Rendered MP4 file exists, is non-zero size, and is a valid video",
+    "steps": [
+      "Step 1: After the render completes (test 35), verify the output MP4 file exists at the outputPath",
+      "Step 2: Verify the file size is greater than 10KB (a 30s video should be much larger)",
+      "Step 3: Run `ffprobe -v error -show_format -show_streams -of json <output.mp4>` on the output file",
+      "Step 4: Parse the ffprobe JSON output",
+      "Step 5: Verify the format name includes 'mov' or 'mp4' (valid container)",
+      "Step 6: Verify there is at least one video stream",
+      "Step 7: Verify the video stream has codec_name 'h264'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Rendered MP4 has correct duration of approximately 30 seconds",
+    "steps": [
+      "Step 1: After the render completes, run `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 <output.mp4>`",
+      "Step 2: Parse the duration as a float",
+      "Step 3: Verify the duration is between 29.5 and 30.5 seconds (within ±0.5s tolerance for encoding overhead)",
+      "Step 4: Verify the video stream's nb_frames or duration_ts corresponds to approximately 900 frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Rendered MP4 has correct video properties: 1920x1080, 30fps, H.264",
+    "steps": [
+      "Step 1: After the render completes, run ffprobe on the output MP4",
+      "Step 2: Verify the video stream width is 1920",
+      "Step 3: Verify the video stream height is 1080",
+      "Step 4: Verify the video stream r_frame_rate or avg_frame_rate is 30/1 or 30fps",
+      "Step 5: Verify the codec_name is 'h264'",
+      "Step 6: Verify the pixel format is 'yuv420p' (standard playback compatibility)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Rendered MP4 has an audio track muxed in",
+    "steps": [
+      "Step 1: After the render completes, run ffprobe on the output MP4",
+      "Step 2: Verify there are at least 2 streams in the output (1 video + 1 audio)",
+      "Step 3: Verify one stream has codec_type 'audio'",
+      "Step 4: Verify the audio stream duration is approximately 30 seconds",
+      "Step 5: Verify the audio stream has a valid codec (aac, mp3, or pcm_*)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "style",
+    "description": "Frame at t=0s (frame 0) shows the forest scene with stage geometry",
+    "steps": [
+      "Step 1: After the render completes, extract frame 0 from the MP4 using ffmpeg: `ffmpeg -i <output.mp4> -vf 'select=eq(n\\,0)' -vframes 1 frame_0.png`",
+      "Step 2: Verify the extracted frame is a valid PNG file with dimensions 1920x1080",
+      "Step 3: Verify the frame is not entirely black (sum of pixel values > 0)",
+      "Step 4: Verify the frame is not entirely a single solid color (the scene has multiple planes at different positions)",
+      "Step 5: The frame should show the forest scene — stage geometry with backdrop, floor, subject, and near_fg planes rendered in perspective"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "style",
+    "description": "Frame at t=5s (frame 150) is fully within scene 1 with no transition artifacts",
+    "steps": [
+      "Step 1: Extract frame 150 from the output MP4",
+      "Step 2: Verify the frame is a valid 1920x1080 PNG",
+      "Step 3: Verify the frame is not black (scene 1 is still fully active at t=5s)",
+      "Step 4: Since the camera is pushing forward (slow_push_forward), the scene should show slight perspective change compared to frame 0 — the subject and backdrop positions should differ",
+      "Step 5: Verify no rendering errors (no NaN-colored pixels, no corrupt regions)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "style",
+    "description": "Frames during the scene 1→2 transition show both scenes blending",
+    "steps": [
+      "Step 1: Determine the transition start frame based on the manifest (when scene 2 starts overlapping with scene 1)",
+      "Step 2: Extract a frame from the middle of the transition window",
+      "Step 3: Verify the frame is not black and not corrupted",
+      "Step 4: The frame should show a visual blend — elements from both the forest (stage) and shaft scenes should be present, or fog should be transitioning",
+      "Step 5: The frame should be visually different from both a pure scene 1 frame and a pure scene 2 frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "style",
+    "description": "Frame at t=15s (frame 450) shows the shaft scene with vertical_shaft geometry",
+    "steps": [
+      "Step 1: Extract frame 450 from the output MP4",
+      "Step 2: Verify the frame is a valid 1920x1080 PNG",
+      "Step 3: Verify the frame is not entirely black",
+      "Step 4: At t=15s, scene 2 (shaft_descent) should be fully active — the frame should show shaft wall planes on sides",
+      "Step 5: The vertical shaft geometry has planes positioned as walls, floor, and surface — verify the rendered output shows content from these planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "style",
+    "description": "Frame at t=20s (frame 600) shows the cavern scene",
+    "steps": [
+      "Step 1: Extract frame 600 from the output MP4",
+      "Step 2: Verify the frame is a valid 1920x1080 PNG",
+      "Step 3: At t=20s, scene 3 (cavern_exploration) should be active — verify the frame has content",
+      "Step 4: The cavern uses dark fog (#1a1828) — the frame should have darker overall tonality compared to the forest scene",
+      "Step 5: Verify the frame is visually distinct from the frame at t=5s (forest) and t=15s (shaft)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Frame at t=27s (frame 810) shows the artifact visible in cavern",
+    "steps": [
+      "Step 1: Extract frame 810 from the output MP4",
+      "Step 2: Verify the frame is a valid 1920x1080 PNG",
+      "Step 3: At t=27s, we are 10 seconds into scene 3 (which starts at ~17s). The artifact animation has opacity keyframes at time=0 value=0, time=6 value=0, time=9 value=1",
+      "Step 4: At scene-local time ~10s (past the time=9 keyframe), the artifact should be fully opaque (opacity=1)",
+      "Step 5: The frame should show content from the cavern scene — verify it is not black"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Last frame (frame 899) renders without errors and is not black",
+    "steps": [
+      "Step 1: Extract frame 899 (the last frame at 30fps for 30 seconds) from the output MP4",
+      "Step 2: Verify the frame is a valid 1920x1080 PNG",
+      "Step 3: Verify the frame is not entirely black (scene 3 is still active)",
+      "Step 4: Verify the frame renders without NaN artifacts or corruption"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "style",
+    "description": "Each scene produces visually distinct frames (different geometries are distinguishable)",
+    "steps": [
+      "Step 1: Extract three representative frames: one from scene 1 (frame 75, t=2.5s), one from scene 2 (frame 420, t=14s), one from scene 3 (frame 720, t=24s)",
+      "Step 2: Verify all three frames are valid 1920x1080 PNGs",
+      "Step 3: Compute the average pixel color for each frame (sum R,G,B values / total pixels)",
+      "Step 4: Verify the three average colors are NOT identical — since the scenes use different colored test images and fog settings, their average colors should differ",
+      "Step 5: The forest scene should have a greenish tone, the shaft scene should have an earthy/gray tone, the cavern should have a very dark tone due to dark fog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "No frame in the rendered video contains NaN camera positions",
+    "steps": [
+      "Step 1: During the render (test 35), attach a progress callback via the onProgress option in OrchestratorConfig",
+      "Step 2: In the callback, record each frame's progress data",
+      "Step 3: After render completes, verify no frame reported NaN in any position/lookAt field",
+      "Step 4: Alternatively, if the orchestrator doesn't expose camera data in progress, verify by checking that no rendered frame is entirely the WebGL clear color (which would indicate a NaN camera producing no visible geometry)",
+      "Step 5: Extract 10 evenly-spaced frames across the 30-second video and verify none are entirely black or entirely a single error color"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Render progress callback is called for each frame during the full render",
+    "steps": [
+      "Step 1: During the render, attach an onProgress callback to the OrchestratorConfig",
+      "Step 2: Track the total number of callback invocations",
+      "Step 3: After render completes, verify the callback was called approximately 900 times (one per frame)",
+      "Step 4: Verify the progress percentage went from near 0 to near 100",
+      "Step 5: Verify no callback received a frame number > 899 or < 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Render result contains valid capture and encoder statistics",
+    "steps": [
+      "Step 1: After the full render completes, examine the OrchestratorResult object",
+      "Step 2: Verify result.totalFrames is 900",
+      "Step 3: Verify result.renderDurationMs is a positive number",
+      "Step 4: Verify result.averageFrameMs is a positive number less than result.renderDurationMs",
+      "Step 5: Verify result.captureStats exists and has framesCaptured equal to 900",
+      "Step 6: Verify result.encoderResult exists and has frameCount equal to 900",
+      "Step 7: Verify result.audioResult is not null (audio was muxed)",
+      "Step 8: Verify result.rendererInfo exists and has a renderer string (e.g., containing 'ANGLE', 'SwiftShader', or 'Apple GPU')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Manifest with invalid geometry name for scene 2 fails validation with clear error",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 2's geometry changed to 'nonexistent_shaft'",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify at least one error has code 'UNKNOWN_GEOMETRY'",
+      "Step 6: Verify the error message mentions 'nonexistent_shaft' and lists available geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Manifest with incompatible camera for cavern geometry fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 3's camera changed to 'tunnel_push_forward' (which is not in cavern's compatibleCameras)",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false or there's an error with code 'INCOMPATIBLE_CAMERA'",
+      "Step 5: Verify the error message mentions 'tunnel_push_forward' and 'cavern'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Manifest with missing required plane slot for cavern fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with the 'ceiling' plane removed from scene 3 (cavern)",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify at least one error has code 'MISSING_REQUIRED_SLOT'",
+      "Step 6: Verify the error message mentions 'ceiling'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Manifest with unknown plane slot name for vertical_shaft fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest adding an invalid plane 'nonexistent_slot' to scene 2 (vertical_shaft)",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify at least one error has code 'UNKNOWN_SLOT'",
+      "Step 6: Verify the error message mentions 'nonexistent_slot'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Manifest with invalid physics profile name fails Zod validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 1's physics.profile changed to 'invalid_profile'",
+      "Step 2: Import `parseManifest` from `src/manifest/loader.ts`",
+      "Step 3: Call `parseManifest(modifiedManifest)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify the error path includes 'camera_params.physics.profile' or similar",
+      "Step 6: Verify the error message references the invalid value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Manifest with negative animation keyframe time fails Zod validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with a scene 3 opacity keyframe having time=-1",
+      "Step 2: Call `parseManifest(modifiedManifest)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify an error references the animation keyframe time field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Manifest with opacity keyframe value > 1 fails Zod validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with a scene 3 opacity animation keyframe having value=1.5",
+      "Step 2: Call `parseManifest(modifiedManifest)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify an error references the opacity value exceeding max of 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Manifest with descent transition but missing duration fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 1's transition_out type='descent' and duration=0",
+      "Step 2: Call `parseManifest(modifiedManifest)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify the error mentions that transition type 'descent' requires duration > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Manifest with invalid fog color format (missing # prefix) fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with transition fogFrom.color changed to '2d5016' (missing # prefix)",
+      "Step 2: Call `parseManifest(modifiedManifest)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify the error message indicates the fog color must be a 6-digit hex string (#RRGGBB)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Manifest with duplicate scene IDs fails validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 3's id changed to 'forest_above' (same as scene 1)",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify at least one error has code 'DUPLICATE_SCENE_ID'",
+      "Step 6: Verify the error message mentions 'forest_above'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Manifest with scenes out of start_time order produces a warning",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scenes reordered so scene 3 appears first in the array (but retains its original start_time)",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify the result has a warning with code 'SCENE_ORDER_MISMATCH'",
+      "Step 5: Verify the warning severity is 'warning' (not 'error')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Manifest with overlapping scenes but no transitions fails validation with SCENE_OVERLAP error",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 1 and scene 2 overlapping in time but with all transition_in/transition_out blocks removed",
+      "Step 2: Import `loadManifest` and `initRegistries`",
+      "Step 3: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify at least one error has code 'SCENE_OVERLAP'",
+      "Step 6: Verify the error message mentions both scene IDs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Geometry registry provides correct SceneGeometry objects for all 3 scene geometries",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Access `registryBundle.geometryRegistry['stage']` — verify it exists and has slots: backdrop, floor, subject",
+      "Step 4: Access `registryBundle.geometryRegistry['vertical_shaft']` — verify it exists and has slots: surface, shaft_north, shaft_south, shaft_east, shaft_west, shaft_floor",
+      "Step 5: Access `registryBundle.geometryRegistry['cavern']` — verify it exists and has slots: ceiling, floor, left_wall, right_wall, end_wall",
+      "Step 6: Verify each geometry has a `name` field matching its key",
+      "Step 7: Verify each geometry has a non-empty `compatible_cameras` array",
+      "Step 8: Verify each geometry has `slots` where each slot has position (3-tuple), rotation (3-tuple), size (2-tuple), required (boolean), and description (string)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Camera presets evaluate correctly for the three cameras used in the manifest",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Get 'slow_push_forward' from cameraRegistry — call evaluate(0) and evaluate(1)",
+      "Step 4: Verify evaluate(0).position and evaluate(1).position differ (camera moves)",
+      "Step 5: Verify the Z component of evaluate(1).position is more negative than evaluate(0).position.z (camera pushes forward)",
+      "Step 6: Get 'spiral_descent' or 'vertical_descent' from cameraRegistry — call evaluate(0) and evaluate(1)",
+      "Step 7: Verify the Y component decreases from evaluate(0) to evaluate(1) (camera descends)",
+      "Step 8: Verify both presets return objects with position, lookAt as 3-element arrays"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "The manifest correctly maps image slots to the right geometry slot names",
+    "steps": [
+      "Step 1: Read the manifest and verify scene 1 (stage) has exactly the slot names that the stage geometry defines as required: 'backdrop', 'floor', 'subject'",
+      "Step 2: Verify scene 1 also provides 'near_fg' (optional stage slot)",
+      "Step 3: Verify scene 2 (vertical_shaft) provides all required shaft slots: 'surface', 'shaft_north', 'shaft_south', 'shaft_east', 'shaft_west', 'shaft_floor'",
+      "Step 4: Verify scene 2 provides optional embedded slots used for the animation",
+      "Step 5: Verify scene 3 (cavern) provides all required cavern slots: 'ceiling', 'floor', 'left_wall', 'right_wall', 'end_wall'",
+      "Step 6: Verify no scene uses slot names that don't exist in its geometry's slot definitions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Animation keyframe times are within scene duration bounds for all animated planes",
+    "steps": [
+      "Step 1: Read the manifest and for each scene, get the scene duration",
+      "Step 2: For scene 1 (duration=12): verify all animation keyframe times for subject and near_fg are in range [0, 12]",
+      "Step 3: For scene 2 (duration=8): verify all animation keyframe times for embedded_1 are in range [0, 8]",
+      "Step 4: For scene 3 (duration=14 or whatever is set): verify all animation keyframe times for light_crack and subject are within the scene's duration",
+      "Step 5: Verify no animation keyframe time exceeds its parent scene's duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Small-scale render test: render first 3 seconds only (90 frames) to verify pipeline works",
+    "steps": [
+      "Step 1: Create a modified manifest with only scene 1, duration=3, no transitions, no audio",
+      "Step 2: Import Orchestrator and initRegistries",
+      "Step 3: Create and run the Orchestrator with the reduced manifest, outputPath in $TMPDIR, gpu=true, encodingPreset='ultrafast'",
+      "Step 4: Verify render completes successfully",
+      "Step 5: Verify the output MP4 exists and has approximately 3 seconds duration",
+      "Step 6: Verify the output has 1920x1080 resolution and H.264 codec",
+      "Step 7: This is a fast smoke test to catch pipeline issues before the full 30-second render"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "Small-scale render test: render scene 2 (vertical_shaft) in isolation",
+    "steps": [
+      "Step 1: Create a manifest with only the shaft_descent scene, duration=3, start_time=0, no transitions, no audio",
+      "Step 2: Use vertical_descent camera (compatible with vertical_shaft geometry)",
+      "Step 3: Include all required shaft slots with the generated test PNGs",
+      "Step 4: Render with the Orchestrator using ultrafast preset",
+      "Step 5: Verify render completes successfully",
+      "Step 6: Verify output MP4 exists with ~3 seconds duration",
+      "Step 7: Extract the first frame and verify it is not black (shaft walls should be visible)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "Small-scale render test: render scene 3 (cavern) in isolation",
+    "steps": [
+      "Step 1: Create a manifest with only the cavern_exploration scene, duration=3, start_time=0, no transitions, no audio",
+      "Step 2: Use slow_push_forward camera (compatible with cavern geometry)",
+      "Step 3: Include all required cavern slots with the generated test PNGs",
+      "Step 4: Render with the Orchestrator using ultrafast preset",
+      "Step 5: Verify render completes successfully",
+      "Step 6: Verify output MP4 exists with ~3 seconds duration",
+      "Step 7: Extract the first frame and verify it is not black"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Small-scale render: 2 scenes with crossfade transition render correctly",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene 1 (stage, 3s, start=0) and scene 2 (cavern, 3s, start=2s), with crossfade transition of duration=1s between them",
+      "Step 2: Render with Orchestrator, outputPath in $TMPDIR, ultrafast preset",
+      "Step 3: Verify render completes, output MP4 exists (total ~5s)",
+      "Step 4: Extract a frame from the middle of the crossfade (t=2.5s, frame 75)",
+      "Step 5: Verify the crossfade frame is not black and not corrupted",
+      "Step 6: This validates that the scene sequencer correctly renders overlapping scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Small-scale render: descent transition type renders without crash",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene 1 (stage, 4s, start=0) and scene 2 (vertical_shaft, 4s, start=2s), with transition_out type='descent' duration=2s and fogFrom/fogTo specified on scene 1",
+      "Step 2: Add corresponding transition_in on scene 2",
+      "Step 3: Render with Orchestrator, outputPath in $TMPDIR, ultrafast preset",
+      "Step 4: Verify render completes without throwing an error",
+      "Step 5: Verify the output MP4 exists and has valid duration",
+      "Step 6: This specifically tests that the descent transition type integrates with the render pipeline"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Render with physics camera profile applied does not crash",
+    "steps": [
+      "Step 1: Create a manifest with 1 scene (stage, 3s) using slow_push_forward camera with camera_params.physics.profile='fpv_cinematic'",
+      "Step 2: Render with Orchestrator",
+      "Step 3: Verify render completes without error",
+      "Step 4: The physics profile should apply momentum/smoothing to the camera — this test only verifies no crash, not visual quality"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "Render with per-plane opacity animation produces changing visibility over time",
+    "steps": [
+      "Step 1: Create a manifest with 1 scene (stage, 3s) where the subject plane has opacity animation: time=0 value=0, time=1.5 value=1, time=3 value=0",
+      "Step 2: Render with Orchestrator, ultrafast preset",
+      "Step 3: Extract frame at t=0s (frame 0) — subject should be invisible (opacity=0)",
+      "Step 4: Extract frame at t=1.5s (frame 45) — subject should be fully visible (opacity=1)",
+      "Step 5: Extract frame at t=3s (frame 89) — subject should be invisible again (opacity=0)",
+      "Step 6: Verify frames at t=0 and t=1.5s have different visual content (the subject appearing changes the frame)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Render with per-plane position animation produces visible movement",
+    "steps": [
+      "Step 1: Create a manifest with 1 scene (stage, 3s) where the near_fg plane has position animation: time=0 value=[0,0,0], time=3 value=[-5,0,0] (large lateral movement)",
+      "Step 2: Render with Orchestrator, ultrafast preset",
+      "Step 3: Extract frame at t=0s and frame at t=2.5s",
+      "Step 4: Verify both frames are valid and non-black",
+      "Step 5: The near_fg plane should have moved laterally between the two frames, producing visually different output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Manifest composition mode is 'standard' (not 'oner')",
+    "steps": [
+      "Step 1: Read the manifest from `test/fixtures/e2e/obj-216/manifest.json`",
+      "Step 2: Verify composition.mode is either 'standard' or not present (defaults to 'standard')",
+      "Step 3: This is NOT an oner test — it uses standard multi-scene sequencing with discrete transitions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Render handles missing image file gracefully without hanging",
+    "steps": [
+      "Step 1: Create a manifest referencing a non-existent image file (e.g., './images/nonexistent.png') in one of the plane slots",
+      "Step 2: Attempt to render with the Orchestrator",
+      "Step 3: Verify the render either: (a) throws/rejects with a clear error message mentioning the missing file, or (b) renders with a fallback (missing texture placeholder), but does NOT hang indefinitely",
+      "Step 4: If an error is thrown, verify it is an OrchestratorError or similar typed error, not an unhandled exception"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Render handles missing audio file gracefully",
+    "steps": [
+      "Step 1: Create a manifest with audio.src pointing to a non-existent file (e.g., './audio/missing.mp3')",
+      "Step 2: Attempt to render with the Orchestrator",
+      "Step 3: Verify the render either: (a) throws/rejects with a clear error about the missing audio, or (b) renders without audio (and the result.audioResult indicates failure)",
+      "Step 4: The render should not produce a corrupt MP4 or hang"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Rendered MP4 can be played without errors (VLC/browser compatibility check via ffprobe)",
+    "steps": [
+      "Step 1: After the full render completes, run `ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 <output.mp4>`",
+      "Step 2: Verify the frame count is approximately 900 (may vary slightly due to encoding)",
+      "Step 3: Run `ffprobe -v error -show_entries stream=codec_name,profile,level <output.mp4>` for the video stream",
+      "Step 4: Verify the H.264 profile is compatible with standard players (e.g., 'High', 'Main', or 'Baseline')",
+      "Step 5: Verify the pixel format is 'yuv420p' which is required for browser/mobile compatibility"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Full render performance completes in under 20 minutes",
+    "steps": [
+      "Step 1: Record the start time before calling orchestrator.render()",
+      "Step 2: After render completes, record the end time",
+      "Step 3: Verify the total wall-clock render time is under 20 minutes (1,200,000 ms)",
+      "Step 4: Also check result.renderDurationMs from the OrchestratorResult — should be under 20 minutes",
+      "Step 5: Report the actual render time and average frame time for diagnostics"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "initRegistries() returns all expected geometry and camera registrations",
+    "steps": [
+      "Step 1: Import and call `initRegistries()`",
+      "Step 2: Verify geometryRegistry contains at least 12 geometries (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up, cylindrical_backdrop, sky_dome, cavern, vertical_shaft)",
+      "Step 3: Verify cameraRegistry contains at least 15 camera presets",
+      "Step 4: Verify manifestRegistry.geometries has at least 12 entries",
+      "Step 5: Verify manifestRegistry.cameras has at least 15 entries",
+      "Step 6: Verify every geometry in the manifest (stage, vertical_shaft, cavern) is present in all three registries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Test asset generation script is idempotent and can be re-run without errors",
+    "steps": [
+      "Step 1: Run the asset generation script: `node test/fixtures/e2e/obj-216/create-test-assets.cjs`",
+      "Step 2: Run it again: `node test/fixtures/e2e/obj-216/create-test-assets.cjs`",
+      "Step 3: Verify the script completes without errors on the second run",
+      "Step 4: Verify all image files still exist and are valid PNGs after the second run",
+      "Step 5: Verify the audio file still exists and is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Test images with alpha channels have correct RGBA color type in PNG header",
+    "steps": [
+      "Step 1: Read the first 30 bytes of `ancient_tree.png` (subject with alpha)",
+      "Step 2: Verify byte at offset 25 (color type in IHDR chunk) is 6 (RGBA)",
+      "Step 3: Read the first 30 bytes of `ferns.png` (near_fg with alpha)",
+      "Step 4: Verify byte at offset 25 is 6 (RGBA)",
+      "Step 5: Read the first 30 bytes of `forest_bg.png` (backdrop without alpha)",
+      "Step 6: Verify byte at offset 25 is 2 (RGB, no alpha) for non-transparent images",
+      "Step 7: This ensures Three.js will correctly handle transparent materials for planes that need alpha"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Manifest can be loaded from file using loadManifestFromFile",
+    "steps": [
+      "Step 1: Import `loadManifestFromFile` from `src/manifest/loader.ts` and `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` to get the registry bundle",
+      "Step 3: Call `loadManifestFromFile('test/fixtures/e2e/obj-216/manifest.json', registryBundle.manifestRegistry)`",
+      "Step 4: Verify the result has `success: true`",
+      "Step 5: Verify the returned manifest has version '3.0' and 3 scenes",
+      "Step 6: Verify all geometry and camera references pass semantic validation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Manifest scene IDs follow the required regex pattern [a-zA-Z0-9_]+",
+    "steps": [
+      "Step 1: Read the manifest and extract all scene IDs",
+      "Step 2: Verify 'forest_above' matches /^[a-zA-Z0-9_]+$/",
+      "Step 3: Verify 'shaft_descent' matches /^[a-zA-Z0-9_]+$/",
+      "Step 4: Verify 'cavern_exploration' matches /^[a-zA-Z0-9_]+$/",
+      "Step 5: No scene ID should contain spaces, hyphens, or special characters"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Manifest with scale animation using both scalar and 3-vector values validates correctly",
+    "steps": [
+      "Step 1: Create a test manifest where one plane has scale animation with a scalar value (e.g., 1.0) and another keyframe with a 3-tuple value (e.g., [1.05, 1.0, 1.0])",
+      "Step 2: Call `parseManifest()` on this manifest",
+      "Step 3: Verify validation passes — the ScaleKeyframeSchema accepts both z.number() and z.tuple([z.number(), z.number(), z.number()])",
+      "Step 4: Verify the parsed keyframes retain their original value types"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Cavern geometry fog configuration enhances depth perception in rendered output",
+    "steps": [
+      "Step 1: Render a 1-second cavern scene with slow_push_forward camera at ultrafast preset",
+      "Step 2: Extract frame 0",
+      "Step 3: The cavern geometry defines fog with color '#1a1828' — the end_wall at z=-45 should be significantly dimmed/darkened by fog compared to the subject at z=-8",
+      "Step 4: Verify the frame is not entirely one color — the fog gradient creates variation between near and far planes",
+      "Step 5: The frame should have dark tones overall due to the near-black fog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "Vertical shaft geometry positions walls correctly for descent visibility",
+    "steps": [
+      "Step 1: Import the vertical shaft geometry from `src/scenes/geometries/vertical_shaft.ts`",
+      "Step 2: Verify the geometry defines shaft walls (shaft_north, shaft_south, shaft_east, shaft_west) positioned at x=±3 and z=±3",
+      "Step 3: Verify walls extend to depth (-7.5 center) covering the descent range",
+      "Step 4: Verify shaft_floor is at y=-15 (bottom of the shaft)",
+      "Step 5: Verify surface is at y=0 (ground level)",
+      "Step 6: The camera at y=0 looking down should see the shaft floor below and walls on sides"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Manifest with zero-duration scene fails Zod validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 2's duration changed to 0",
+      "Step 2: Call `parseManifest(modifiedManifest)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify the error message indicates duration must be positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Manifest with empty planes object fails semantic validation",
+    "steps": [
+      "Step 1: Create a copy of the OBJ-216 manifest with scene 1's planes set to empty object {}",
+      "Step 2: Call `loadManifest(modifiedManifest, registryBundle.manifestRegistry)`",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify at least one error has code 'MISSING_REQUIRED_SLOT' (stage requires backdrop, floor, subject)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "integration",
+    "description": "Complete end-to-end test: all test assets exist, manifest validates, render produces valid MP4 with correct properties",
+    "steps": [
+      "Step 1: Verify all test asset files exist (images + audio) by checking the directory",
+      "Step 2: Import `initRegistries` and `Orchestrator`",
+      "Step 3: Call `initRegistries()` to get the registry bundle",
+      "Step 4: Load manifest using `loadManifestFromFile('test/fixtures/e2e/obj-216/manifest.json', registryBundle.manifestRegistry)`",
+      "Step 5: Verify manifest loads successfully (success=true, no errors)",
+      "Step 6: Create Orchestrator with: outputPath=$TMPDIR/obj216-final.mp4, assetsDir=test/fixtures/e2e/obj-216, gpu=true, encodingPreset='ultrafast'",
+      "Step 7: Call orchestrator.render() and wait for completion",
+      "Step 8: Verify result.totalFrames is 900",
+      "Step 9: Verify output MP4 exists with file size > 10KB",
+      "Step 10: Run ffprobe and verify: duration ~30s, resolution 1920x1080, fps=30, H.264 codec, audio track present",
+      "Step 11: Extract 5 evenly-spaced frames (0, 225, 450, 675, 899) and verify none are entirely black",
+      "Step 12: Verify the render completed in under 20 minutes",
+      "Step 13: This is the comprehensive acid test that exercises the full pipeline end-to-end"
+    ],
+    "passes": true
+  }
+]

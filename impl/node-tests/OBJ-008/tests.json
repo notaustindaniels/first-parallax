@@ -1,0 +1,1001 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: src/transitions/ directory exists with all required files",
+    "steps": [
+      "Step 1: Verify that the directory src/transitions/ exists.",
+      "Step 2: Verify that src/transitions/types.ts exists.",
+      "Step 3: Verify that src/transitions/presets.ts exists.",
+      "Step 4: Verify that src/transitions/compute.ts exists.",
+      "Step 5: Verify that src/transitions/resolve.ts exists.",
+      "Step 6: Verify that src/transitions/index.ts exists (barrel export)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: src/transitions/index.ts re-exports all public types and functions",
+    "steps": [
+      "Step 1: Import from src/transitions/index.ts.",
+      "Step 2: Verify the following types are exported: TransitionTypeName, TransitionSpec, ResolvedTransition, TransitionOpacityResult, TransitionPresetDefinition.",
+      "Step 3: Verify the following values are exported: transitionPresets, isTransitionTypeName, getTransitionPreset, computeTransitionOpacity, resolveTransition.",
+      "Step 4: Verify that all exported functions are callable (typeof === 'function').",
+      "Step 5: Verify that transitionPresets is a non-null object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "AC-05: transitionPresets contains exactly three entries: cut, crossfade, dip_to_black",
+    "steps": [
+      "Step 1: Import transitionPresets from src/transitions/presets.ts.",
+      "Step 2: Verify Object.keys(transitionPresets) has length 3.",
+      "Step 3: Verify the keys are exactly 'cut', 'crossfade', and 'dip_to_black' (in any order).",
+      "Step 4: Verify each value is an object with properties: description (string), defaultEasing (string), requiresOverlap (boolean), requiresDuration (boolean)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Preset definition: 'cut' has correct metadata",
+    "steps": [
+      "Step 1: Import getTransitionPreset from src/transitions/presets.ts.",
+      "Step 2: Call getTransitionPreset('cut').",
+      "Step 3: Verify defaultEasing === 'linear'.",
+      "Step 4: Verify requiresOverlap === false.",
+      "Step 5: Verify requiresDuration === false.",
+      "Step 6: Verify description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AC-03: Preset definition: 'crossfade' has correct metadata",
+    "steps": [
+      "Step 1: Import getTransitionPreset from src/transitions/presets.ts.",
+      "Step 2: Call getTransitionPreset('crossfade').",
+      "Step 3: Verify requiresOverlap === true.",
+      "Step 4: Verify defaultEasing === 'linear'.",
+      "Step 5: Verify requiresDuration === true.",
+      "Step 6: Verify description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Preset definition: 'dip_to_black' has correct metadata",
+    "steps": [
+      "Step 1: Import getTransitionPreset from src/transitions/presets.ts.",
+      "Step 2: Call getTransitionPreset('dip_to_black').",
+      "Step 3: Verify defaultEasing === 'ease_in_out'.",
+      "Step 4: Verify requiresOverlap === false.",
+      "Step 5: Verify requiresDuration === true.",
+      "Step 6: Verify description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-01: isTransitionTypeName returns true for all valid names",
+    "steps": [
+      "Step 1: Import isTransitionTypeName from src/transitions/presets.ts.",
+      "Step 2: Verify isTransitionTypeName('cut') === true.",
+      "Step 3: Verify isTransitionTypeName('crossfade') === true.",
+      "Step 4: Verify isTransitionTypeName('dip_to_black') === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-02: isTransitionTypeName returns false for invalid names",
+    "steps": [
+      "Step 1: Import isTransitionTypeName from src/transitions/presets.ts.",
+      "Step 2: Verify isTransitionTypeName('wipe') === false.",
+      "Step 3: Verify isTransitionTypeName('fade') === false.",
+      "Step 4: Verify isTransitionTypeName('') === false.",
+      "Step 5: Verify isTransitionTypeName('CUT') === false (case-sensitive).",
+      "Step 6: Verify isTransitionTypeName('crossFade') === false (case-sensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-04: getTransitionPreset throws for invalid names with descriptive message",
+    "steps": [
+      "Step 1: Import getTransitionPreset from src/transitions/presets.ts.",
+      "Step 2: Call getTransitionPreset('invalid') and expect it to throw an Error.",
+      "Step 3: Verify the error message includes the string 'invalid'.",
+      "Step 4: Verify the error message includes 'cut', 'crossfade', and 'dip_to_black' (all three valid names)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-06: computeTransitionOpacity for 'cut' returns immediate result, no validation",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('cut', 0, 0, 0, 'linear').",
+      "Step 3: Verify result is { outgoingOpacity: 0, incomingOpacity: 1 }.",
+      "Step 4: Call computeTransitionOpacity('cut', 999, 0, 0, 'linear') — arbitrary frame, degenerate range.",
+      "Step 5: Verify result is still { outgoingOpacity: 0, incomingOpacity: 1 } (no throw, no validation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "cut bypasses all validation: nonsense arguments do not throw",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('cut', -100, 500, 200, 'linear') — frame out of range, inverted overlap.",
+      "Step 3: Verify it does NOT throw and returns { outgoingOpacity: 0, incomingOpacity: 1 }.",
+      "Step 4: Call computeTransitionOpacity('cut', 50, 100, 100, 'nonexistent_easing' as any) — invalid easing.",
+      "Step 5: Verify it does NOT throw and returns { outgoingOpacity: 0, incomingOpacity: 1 }."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-08: crossfade first frame opacity (t=0)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 100, 100, 130, 'linear').",
+      "Step 3: Verify outgoingOpacity === 1.0 exactly.",
+      "Step 4: Verify incomingOpacity === 0.0 exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-09: crossfade last frame opacity (t=29/30)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 129, 100, 130, 'linear').",
+      "Step 3: Verify outgoingOpacity is approximately 1/30 (~0.03333) within +/-1e-10.",
+      "Step 4: Verify incomingOpacity is approximately 29/30 (~0.96667) within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-11: crossfade midpoint opacity (t=0.5)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 115, 100, 130, 'linear').",
+      "Step 3: Verify outgoingOpacity === 0.5 within +/-1e-10.",
+      "Step 4: Verify incomingOpacity === 0.5 within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-10: crossfade complementary opacity invariant across all 30 frames",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each frame f from 100 to 129 (inclusive), call computeTransitionOpacity('crossfade', f, 100, 130, 'linear').",
+      "Step 3: For every frame, verify that Math.abs(outgoingOpacity + incomingOpacity - 1.0) < 1e-10.",
+      "Step 4: Verify that outgoingOpacity is monotonically non-increasing across the 30 frames.",
+      "Step 5: Verify that incomingOpacity is monotonically non-decreasing across the 30 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-12: crossfade with ease_in_out easing produces correct non-linear opacity",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 108, 100, 130, 'ease_in_out').",
+      "Step 3: Compute expected: t = 8/30 ~= 0.2667, ease_in_out(0.2667) = 2*(0.2667)^2 ~= 0.1422.",
+      "Step 4: Verify incomingOpacity is approximately 0.1422 within +/-1e-3.",
+      "Step 5: Verify outgoingOpacity is approximately 1 - 0.1422 = 0.8578 within +/-1e-3.",
+      "Step 6: Verify outgoingOpacity + incomingOpacity === 1.0 within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Crossfade with ease_in_out: complementary invariant holds across all frames",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each frame f from 100 to 129 (inclusive), call computeTransitionOpacity('crossfade', f, 100, 130, 'ease_in_out').",
+      "Step 3: For every frame, verify that Math.abs(outgoingOpacity + incomingOpacity - 1.0) < 1e-10.",
+      "Step 4: Verify values differ from the linear case at non-boundary, non-midpoint frames (e.g., at frame 105, the ease_in_out result should differ from the linear result by more than 0.001)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Crossfade quarter-points with linear easing",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use a 40-frame crossfade window: overlapStart=0, overlapEnd=40.",
+      "Step 3: At frame 10 (t=0.25): verify outgoingOpacity === 0.75 and incomingOpacity === 0.25 within +/-1e-10.",
+      "Step 4: At frame 20 (t=0.5): verify outgoingOpacity === 0.5 and incomingOpacity === 0.5 within +/-1e-10.",
+      "Step 5: At frame 30 (t=0.75): verify outgoingOpacity === 0.25 and incomingOpacity === 0.75 within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-13: dip_to_black first frame (phase 1, t=0)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('dip_to_black', 200, 200, 230, 'ease_in_out').",
+      "Step 3: Verify outgoingOpacity === 1.0.",
+      "Step 4: Verify incomingOpacity === 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-14: dip_to_black midpoint frame (both opacities are 0 - fully black)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('dip_to_black', 215, 200, 230, 'ease_in_out').",
+      "Step 3: midpoint = Math.floor(30/2) = 15. relativeFrame = 215 - 200 = 15 >= midpoint, so Phase 2.",
+      "Step 4: Phase 2: t = (15 - 15) / (30 - 15) = 0. ease_in_out(0) = 0. incomingOpacity = 0.",
+      "Step 5: Verify outgoingOpacity === 0.0.",
+      "Step 6: Verify incomingOpacity === 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-15: dip_to_black last frame (phase 2, near full incoming)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('dip_to_black', 229, 200, 230, 'ease_in_out').",
+      "Step 3: midpoint=15, relativeFrame=29, phase 2. phase2Length=30-15=15. t=(29-15)/15=14/15~=0.9333.",
+      "Step 4: ease_in_out(0.9333) = 1 - (-2*0.9333+2)^2/2 = 1 - (0.1334)^2/2 ~= 0.9911.",
+      "Step 5: Verify outgoingOpacity === 0.0.",
+      "Step 6: Verify incomingOpacity is approximately 0.9911 within +/-1e-3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-16: dip_to_black non-overlap invariant across all 30 frames",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each frame f from 200 to 229 (inclusive), call computeTransitionOpacity('dip_to_black', f, 200, 230, 'ease_in_out').",
+      "Step 3: For every frame, verify that Math.min(outgoingOpacity, incomingOpacity) === 0 (scenes never both visible).",
+      "Step 4: Verify all opacity values are in [0, 1] range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-17: dip_to_black with odd durationFrames (31 frames): phase split",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=200, overlapEnd=231 (31 frames). midpoint = Math.floor(31/2) = 15.",
+      "Step 3: Verify phase 1 has 15 frames (frames 200-214): at each frame, incomingOpacity === 0.",
+      "Step 4: At frame 215 (relativeFrame=15=midpoint): phase 2 with t=0. Verify both opacities are 0.",
+      "Step 5: Verify phase 2 has 16 frames (frames 215-230): at each frame, outgoingOpacity === 0.",
+      "Step 6: Verify non-overlap invariant holds at every frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "dip_to_black phase 1: outgoing opacity decreases monotonically",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=0, overlapEnd=30, easing='ease_in_out'. midpoint=15.",
+      "Step 3: Collect outgoingOpacity for frames 0 through 14 (Phase 1).",
+      "Step 4: Verify outgoingOpacity is monotonically non-increasing across these frames.",
+      "Step 5: Verify outgoingOpacity at frame 0 is 1.0.",
+      "Step 6: Verify incomingOpacity is 0 for all Phase 1 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "dip_to_black phase 2: incoming opacity increases monotonically",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=0, overlapEnd=30, easing='ease_in_out'. midpoint=15.",
+      "Step 3: Collect incomingOpacity for frames 15 through 29 (Phase 2).",
+      "Step 4: Verify incomingOpacity is monotonically non-decreasing across these frames.",
+      "Step 5: Verify outgoingOpacity is 0 for all Phase 2 frames.",
+      "Step 6: Verify incomingOpacity at frame 15 is 0 (fully black midpoint)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "dip_to_black with linear easing: verify linear fade-out and fade-in",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=0, overlapEnd=20, easing='linear'. midpoint=10.",
+      "Step 3: At frame 5 (Phase 1): t=5/10=0.5, outgoing=0.5, incoming=0. Verify within +/-1e-10.",
+      "Step 4: At frame 10 (Phase 2 start): t=0/10=0, outgoing=0, incoming=0. Verify.",
+      "Step 5: At frame 15 (Phase 2): t=5/10=0.5, outgoing=0, incoming=0.5. Verify within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "AC-30: dip_to_black with durationFrames=1 (degenerate, fully black)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('dip_to_black', 100, 100, 101, 'ease_in_out').",
+      "Step 3: midpoint = Math.floor(1/2) = 0. Phase 1 has 0 frames. Phase 2 has 1 frame.",
+      "Step 4: relativeFrame=0 >= midpoint=0, so Phase 2. t = 0/1 = 0.",
+      "Step 5: Verify outgoingOpacity === 0.0.",
+      "Step 6: Verify incomingOpacity === 0.0 (fully black frame)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "dip_to_black with durationFrames=2: minimal two-phase transition",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=50, overlapEnd=52. midpoint = Math.floor(2/2) = 1.",
+      "Step 3: At frame 50 (Phase 1, relativeFrame=0): t=0/1=0, outgoing=1.0, incoming=0.",
+      "Step 4: At frame 51 (Phase 2, relativeFrame=1): t=0/1=0, outgoing=0, incoming=0 (fully black).",
+      "Step 5: Verify both frames satisfy the non-overlap invariant."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Crossfade with durationFrames=1: single frame, effectively a cut",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 50, 50, 51, 'linear').",
+      "Step 3: t = 0/1 = 0. outgoing=1.0, incoming=0.0.",
+      "Step 4: Verify result is { outgoingOpacity: 1.0, incomingOpacity: 0.0 }.",
+      "Step 5: Verify outgoing + incoming === 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-18: resolveTransition crossfade 1.0s at 30fps, direction 'out'",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 300, 'out').",
+      "Step 3: Verify result.type === 'crossfade'.",
+      "Step 4: Verify result.durationFrames === 30.",
+      "Step 5: Verify result.overlapStartFrame === 270.",
+      "Step 6: Verify result.overlapEndFrame === 300.",
+      "Step 7: Verify result.easing === 'linear' (default for crossfade)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-19: resolveTransition crossfade 1.0s at 30fps, direction 'in'",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 300, 'in').",
+      "Step 3: Verify result.type === 'crossfade'.",
+      "Step 4: Verify result.durationFrames === 30.",
+      "Step 5: Verify result.overlapStartFrame === 300.",
+      "Step 6: Verify result.overlapEndFrame === 330.",
+      "Step 7: Verify result.easing === 'linear'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-20: resolveTransition dip_to_black 0.5s at 30fps, direction 'out', default easing",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'dip_to_black', duration: 0.5 }, 30, 100, 'out').",
+      "Step 3: Verify result.type === 'dip_to_black'.",
+      "Step 4: Verify result.durationFrames === 15.",
+      "Step 5: Verify result.overlapStartFrame === 85.",
+      "Step 6: Verify result.overlapEndFrame === 100.",
+      "Step 7: Verify result.easing === 'ease_in_out' (default for dip_to_black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-21: resolveTransition with manifest easing override",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0, easing: 'ease_out' }, 30, 300, 'out').",
+      "Step 3: Verify result.easing === 'ease_out' (manifest override takes precedence over default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-22: resolveTransition with non-integer frame rounding (Math.round)",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 0.7 }, 30, 300, 'out').",
+      "Step 3: Verify result.durationFrames === 21 (Math.round(0.7 * 30) = Math.round(21) = 21).",
+      "Step 4: Call resolveTransition({ type: 'crossfade', duration: 0.33 }, 30, 300, 'out').",
+      "Step 5: Verify result.durationFrames === 10 (Math.round(0.33 * 30) = Math.round(9.9) = 10).",
+      "Step 6: Call resolveTransition({ type: 'crossfade', duration: 0.1 }, 24, 300, 'out').",
+      "Step 7: Verify result.durationFrames === 2 (Math.round(0.1 * 24) = Math.round(2.4) = 2)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-07: resolveTransition cut ignores duration, durationFrames is always 0",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'cut', duration: 5.0 }, 30, 100, 'out').",
+      "Step 3: Verify result.type === 'cut'.",
+      "Step 4: Verify result.durationFrames === 0.",
+      "Step 5: Call resolveTransition({ type: 'cut', duration: 0 }, 30, 100, 'out').",
+      "Step 6: Verify result.durationFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "resolveTransition cut: overlap window is degenerate (start === end)",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'cut', duration: 5.0 }, 30, 100, 'out').",
+      "Step 3: Verify result.overlapStartFrame === 100 (sceneEndFrame - 0).",
+      "Step 4: Verify result.overlapEndFrame === 100 (overlapStartFrame + 0).",
+      "Step 5: Call resolveTransition({ type: 'cut', duration: 0 }, 30, 50, 'in').",
+      "Step 6: Verify result.overlapStartFrame === 50 and result.overlapEndFrame === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "AC-23: resolveTransition throws on negative duration",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: -1 }, 30, 100, 'out').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions negative duration or duration < 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "AC-24: resolveTransition throws when crossfade has duration 0",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 0 }, 30, 100, 'out').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions that crossfade requires duration > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "AC-25: resolveTransition throws when dip_to_black has duration 0",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'dip_to_black', duration: 0 }, 30, 100, 'out').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions that dip_to_black requires duration > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "AC-26: resolveTransition throws on unknown transition type",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'wipe' as any, duration: 1 }, 30, 100, 'out').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message lists the valid transition types (cut, crossfade, dip_to_black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "AC-29: resolveTransition throws on invalid easing name",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1, easing: 'bounce' as any }, 30, 100, 'out').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions the invalid easing name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "resolveTransition throws when fps <= 0",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1 }, 0, 100, 'out').",
+      "Step 3: Verify it throws an Error mentioning fps must be > 0.",
+      "Step 4: Call resolveTransition({ type: 'crossfade', duration: 1 }, -5, 100, 'out').",
+      "Step 5: Verify it throws an Error mentioning fps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "AC-27: computeTransitionOpacity throws when frame < overlapStartFrame (crossfade)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 50, 60, 90, 'linear').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message indicates frame is outside the overlap window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "AC-28: computeTransitionOpacity throws when frame >= overlapEndFrame (crossfade)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 90, 60, 90, 'linear').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message indicates frame is outside the overlap window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "computeTransitionOpacity throws when overlapStartFrame >= overlapEndFrame (crossfade)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 60, 60, 60, 'linear').",
+      "Step 3: Verify it throws an Error mentioning overlap range.",
+      "Step 4: Call computeTransitionOpacity('crossfade', 70, 80, 60, 'linear').",
+      "Step 5: Verify it throws an Error mentioning overlap range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "computeTransitionOpacity throws on invalid easing for crossfade and dip_to_black",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 65, 60, 90, 'nonexistent' as any).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Call computeTransitionOpacity('dip_to_black', 65, 60, 90, 'nonexistent' as any).",
+      "Step 5: Verify it throws an Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "computeTransitionOpacity throws on invalid transition type for non-cut",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('wipe' as any, 65, 60, 90, 'linear').",
+      "Step 3: Verify it throws an Error listing valid transition type names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "dip_to_black frame range validation: throws for frame outside window",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('dip_to_black', 199, 200, 230, 'ease_in_out').",
+      "Step 3: Verify it throws (frame < overlapStartFrame).",
+      "Step 4: Call computeTransitionOpacity('dip_to_black', 230, 200, 230, 'ease_in_out').",
+      "Step 5: Verify it throws (frame >= overlapEndFrame)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "dip_to_black with even durationFrames: symmetric phase split",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use overlapStart=0, overlapEnd=30 (even). midpoint = Math.floor(30/2) = 15.",
+      "Step 3: Verify Phase 1 (frames 0-14) has 15 frames.",
+      "Step 4: Verify Phase 2 (frames 15-29) has 15 frames.",
+      "Step 5: At frame 14 (last Phase 1 frame): outgoing < 1 and > 0, incoming === 0.",
+      "Step 6: At frame 15 (first Phase 2 frame, midpoint): outgoing === 0, incoming === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Crossfade with all six easing names accepted",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call computeTransitionOpacity('crossfade', 115, 100, 130, easingName).",
+      "Step 4: Verify it does NOT throw.",
+      "Step 5: Verify outgoingOpacity + incomingOpacity === 1.0 within +/-1e-10.",
+      "Step 6: Verify both opacity values are in [0, 1] range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "dip_to_black with all six easing names accepted",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call computeTransitionOpacity('dip_to_black', 210, 200, 230, easingName).",
+      "Step 4: Verify it does NOT throw.",
+      "Step 5: Verify Math.min(outgoingOpacity, incomingOpacity) === 0.",
+      "Step 6: Verify both opacity values are in [0, 1] range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "AC-31: Module has no runtime dependencies outside src/interpolation/",
+    "steps": [
+      "Step 1: Read the contents of src/transitions/types.ts, src/transitions/presets.ts, src/transitions/compute.ts, src/transitions/resolve.ts, and src/transitions/index.ts.",
+      "Step 2: For each file, check all import statements.",
+      "Step 3: Verify that every import resolves to either a file within src/transitions/ or src/interpolation/.",
+      "Step 4: Verify there are no imports from node_modules (no third-party runtime dependencies)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "AC-32: Module uses no Node.js-specific or browser-specific APIs (isomorphic)",
+    "steps": [
+      "Step 1: Read all source files in src/transitions/.",
+      "Step 2: Verify no references to Node.js APIs: process, fs, Buffer, path, require, __dirname, __filename.",
+      "Step 3: Verify no references to browser APIs: window, document, requestAnimationFrame, navigator, DOM.",
+      "Step 4: Verify only pure math operations are used (Math.*, arithmetic operators, basic control flow)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Integration with OBJ-002: imports resolve correctly",
+    "steps": [
+      "Step 1: Verify that src/transitions/ files import EasingName type from src/interpolation/easings.",
+      "Step 2: Verify that src/transitions/compute.ts imports or uses getEasing from src/interpolation/.",
+      "Step 3: Import both modules and verify that EasingName from src/interpolation/easings and the easing references in src/transitions are the same type.",
+      "Step 4: Verify that passing a valid EasingName from OBJ-002 to computeTransitionOpacity works correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Integration: getEasing error propagation through computeTransitionOpacity",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Import getEasing from src/interpolation/easings.ts.",
+      "Step 3: Call getEasing('invalid_easing') and capture the error message format.",
+      "Step 4: Call computeTransitionOpacity('crossfade', 65, 60, 90, 'invalid_easing' as any) and capture the error.",
+      "Step 5: Verify that the error from computeTransitionOpacity relates to invalid easing (either the same error from getEasing or a wrapper with similar information)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "AC-33: All functions are pure - identical inputs produce identical outputs",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity and resolveTransition.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 115, 100, 130, 'linear') 100 times.",
+      "Step 3: Verify all 100 results are identical (outgoingOpacity and incomingOpacity exactly equal).",
+      "Step 4: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 300, 'out') 100 times.",
+      "Step 5: Verify all 100 results are identical (all fields exactly equal).",
+      "Step 6: Call computeTransitionOpacity('dip_to_black', 215, 200, 230, 'ease_in_out') 100 times.",
+      "Step 7: Verify all 100 results are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "resolveTransition applies correct default easing per type",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'cut', duration: 0 }, 30, 100, 'out'). Verify easing is 'linear'.",
+      "Step 3: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 100, 'out'). Verify easing is 'linear'.",
+      "Step 4: Call resolveTransition({ type: 'dip_to_black', duration: 1.0 }, 30, 100, 'out'). Verify easing is 'ease_in_out'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "resolveTransition at 24fps produces correct frame counts",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 24, 240, 'out').",
+      "Step 3: Verify durationFrames === 24.",
+      "Step 4: Verify overlapStartFrame === 216.",
+      "Step 5: Verify overlapEndFrame === 240."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "resolveTransition: cut with duration 0 does not throw",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'cut', duration: 0 }, 30, 100, 'out').",
+      "Step 3: Verify it does NOT throw.",
+      "Step 4: Verify durationFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "resolveTransition: cut with negative duration does not throw (duration ignored for cut)",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Consider: the spec says duration must be >= 0, but cut ignores duration. Test resolveTransition({ type: 'cut', duration: -1 }, 30, 100, 'out').",
+      "Step 3: If the implementation validates duration >= 0 before checking type, this should throw with a negative duration error. If it checks type first and short-circuits for cut, it should not throw.",
+      "Step 4: Either behavior is acceptable per the spec. Document which behavior occurs. The key assertion is: if it does NOT throw, result.durationFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "resolveTransition overlap window computation for direction 'in' with dip_to_black",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'dip_to_black', duration: 1.0 }, 30, 200, 'in').",
+      "Step 3: Verify durationFrames === 30.",
+      "Step 4: Verify overlapStartFrame === 200 (sceneEndFrame for 'in').",
+      "Step 5: Verify overlapEndFrame === 230."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "End-to-end: resolve then compute for crossfade",
+    "steps": [
+      "Step 1: Import resolveTransition and computeTransitionOpacity.",
+      "Step 2: Resolve: resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 300, 'out').",
+      "Step 3: Verify resolved result: durationFrames=30, overlapStart=270, overlapEnd=300, easing='linear'.",
+      "Step 4: Compute opacity at first frame: computeTransitionOpacity('crossfade', 270, 270, 300, 'linear').",
+      "Step 5: Verify { outgoingOpacity: 1.0, incomingOpacity: 0.0 }.",
+      "Step 6: Compute opacity at last frame: computeTransitionOpacity('crossfade', 299, 270, 300, 'linear').",
+      "Step 7: Verify outgoingOpacity ~= 1/30, incomingOpacity ~= 29/30.",
+      "Step 8: Compute opacity at midpoint (frame 285): verify both ~= 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "End-to-end: resolve then compute for dip_to_black",
+    "steps": [
+      "Step 1: Import resolveTransition and computeTransitionOpacity.",
+      "Step 2: Resolve: resolveTransition({ type: 'dip_to_black', duration: 0.5 }, 30, 100, 'out').",
+      "Step 3: Verify resolved: durationFrames=15, overlapStart=85, overlapEnd=100, easing='ease_in_out'.",
+      "Step 4: Compute opacity at frame 85 (first): outgoing=1.0, incoming=0.0.",
+      "Step 5: Compute opacity at frame 92 (midpoint, Math.floor(15/2)=7, 85+7=92): outgoing=0, incoming=0 (black).",
+      "Step 6: Compute opacity at frame 99 (last): outgoing=0, incomingOpacity > 0.",
+      "Step 7: Verify non-overlap invariant across all 15 frames (85 to 99)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "End-to-end: resolve then compute for cut",
+    "steps": [
+      "Step 1: Import resolveTransition and computeTransitionOpacity.",
+      "Step 2: Resolve: resolveTransition({ type: 'cut', duration: 0 }, 30, 100, 'out').",
+      "Step 3: Verify resolved: durationFrames=0, overlapStart=100, overlapEnd=100.",
+      "Step 4: Compute: computeTransitionOpacity('cut', 100, 100, 100, 'linear').",
+      "Step 5: Verify { outgoingOpacity: 0, incomingOpacity: 1 } (cut always returns this)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Crossfade with large frame numbers (no precision issues)",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 100000, 100000, 100030, 'linear').",
+      "Step 3: Verify outgoingOpacity === 1.0 and incomingOpacity === 0.0.",
+      "Step 4: Call computeTransitionOpacity('crossfade', 100015, 100000, 100030, 'linear').",
+      "Step 5: Verify outgoingOpacity === 0.5 and incomingOpacity === 0.5 within +/-1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "resolveTransition with very small duration: frames round correctly",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 0.01 }, 30, 100, 'out').",
+      "Step 3: Math.round(0.01 * 30) = Math.round(0.3) = 0. But crossfade requires duration > 0 and the spec says duration must be > 0.",
+      "Step 4: Actually, the spec says resolveTransition throws if crossfade duration <= 0, and duration 0.01 > 0 so it should not throw on the spec. But durationFrames rounds to 0.",
+      "Step 5: Verify the function does not throw (0.01 > 0 satisfies the precondition).",
+      "Step 6: Verify durationFrames === 0 (Math.round(0.3) = 0). Note: this creates a degenerate overlap window but is not this function's responsibility to prevent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "TransitionOpacityResult has exactly two properties",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', 110, 100, 130, 'linear').",
+      "Step 3: Verify the result object has exactly two keys: 'outgoingOpacity' and 'incomingOpacity'.",
+      "Step 4: Verify both values are of type number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "ResolvedTransition has all required properties",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 300, 'out').",
+      "Step 3: Verify result has property 'type' (string).",
+      "Step 4: Verify result has property 'durationFrames' (number, integer).",
+      "Step 5: Verify result has property 'easing' (string, valid EasingName).",
+      "Step 6: Verify result has property 'overlapStartFrame' (number, integer).",
+      "Step 7: Verify result has property 'overlapEndFrame' (number, integer).",
+      "Step 8: Verify overlapEndFrame === overlapStartFrame + durationFrames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Crossfade opacity values are always in [0, 1] range",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: For each frame from 0 to 59 (60-frame window, overlapStart=0, overlapEnd=60):",
+      "Step 4: Verify outgoingOpacity >= 0 && outgoingOpacity <= 1.",
+      "Step 5: Verify incomingOpacity >= 0 && incomingOpacity <= 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "dip_to_black opacity values are always in [0, 1] range",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: For each frame from 0 to 59 (60-frame window, overlapStart=0, overlapEnd=60):",
+      "Step 4: Verify outgoingOpacity >= 0 && outgoingOpacity <= 1.",
+      "Step 5: Verify incomingOpacity >= 0 && incomingOpacity <= 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "resolveTransition with sceneEndFrame of 0: overlap may go negative",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0 }, 30, 0, 'out').",
+      "Step 3: Verify overlapStartFrame === -30 (0 - 30).",
+      "Step 4: Verify overlapEndFrame === 0.",
+      "Step 5: This is valid per the spec — negative overlap frames are allowed (scene sequencer OBJ-036 is responsible for preventing this)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "computeTransitionOpacity with negative frame numbers works if within window",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Call computeTransitionOpacity('crossfade', -20, -30, 0, 'linear').",
+      "Step 3: t = (-20 - (-30)) / (0 - (-30)) = 10/30 = 1/3.",
+      "Step 4: Verify outgoingOpacity ~= 2/3 and incomingOpacity ~= 1/3 within +/-1e-10.",
+      "Step 5: Verify outgoing + incoming === 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "resolveTransition easing override works for all types",
+    "steps": [
+      "Step 1: Import resolveTransition from src/transitions/resolve.ts.",
+      "Step 2: Call resolveTransition({ type: 'crossfade', duration: 1.0, easing: 'ease_out_cubic' }, 30, 300, 'out').",
+      "Step 3: Verify result.easing === 'ease_out_cubic'.",
+      "Step 4: Call resolveTransition({ type: 'dip_to_black', duration: 1.0, easing: 'linear' }, 30, 300, 'out').",
+      "Step 5: Verify result.easing === 'linear' (overrides default 'ease_in_out').",
+      "Step 6: Call resolveTransition({ type: 'cut', duration: 0, easing: 'ease_in' }, 30, 300, 'out').",
+      "Step 7: Verify result.easing === 'ease_in' (even though cut ignores easing, it should still be stored)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "TypeScript compilation: the module compiles without errors",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (tsc) on the project with --noEmit flag.",
+      "Step 2: Verify there are no type errors in src/transitions/*.ts files.",
+      "Step 3: Verify all imports between src/transitions/ and src/interpolation/ resolve correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Crossfade with ease_in easing: start is slower, end is faster than linear",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use a 100-frame crossfade (overlapStart=0, overlapEnd=100).",
+      "Step 3: At frame 25 (t=0.25): with ease_in, t'=0.0625. incomingOpacity ~= 0.0625.",
+      "Step 4: With linear at same frame: incomingOpacity = 0.25.",
+      "Step 5: Verify ease_in incomingOpacity < linear incomingOpacity at frame 25 (start is slower).",
+      "Step 6: At frame 75 (t=0.75): with ease_in, t'=0.5625. With linear: 0.75.",
+      "Step 7: Verify ease_in incomingOpacity < linear incomingOpacity at frame 75 (still catching up)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Crossfade with ease_out easing: start is faster, end is slower than linear",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from src/transitions/compute.ts.",
+      "Step 2: Use a 100-frame crossfade (overlapStart=0, overlapEnd=100).",
+      "Step 3: At frame 25 (t=0.25): with ease_out, t'=1-(1-0.25)^2=1-0.5625=0.4375. incomingOpacity ~= 0.4375.",
+      "Step 4: With linear at same frame: incomingOpacity = 0.25.",
+      "Step 5: Verify ease_out incomingOpacity > linear incomingOpacity at frame 25 (start is faster)."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,784 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Composition module file exists at src/camera/compose.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/camera/compose.ts` exists.",
+      "Step 2: Verify it is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "compose.ts exports a composeCameraPath function",
+    "steps": [
+      "Step 1: Import from `src/camera/compose.ts`.",
+      "Step 2: Verify that `composeCameraPath` is exported and is a function.",
+      "Step 3: Verify the function accepts at least one argument (array of segments)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "compose.ts exports a ComposedSegment interface/type",
+    "steps": [
+      "Step 1: Import `ComposedSegment` from `src/camera/compose.ts`.",
+      "Step 2: Verify it can be used as a type annotation for an object with at minimum: `preset` (CameraPathPreset or string), and optional `weight` (number)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "compose.ts exports a ComposeOptions interface/type",
+    "steps": [
+      "Step 1: Import `ComposeOptions` from `src/camera/compose.ts`.",
+      "Step 2: Verify it can be used as a type annotation for an object with optional fields: `name` (string), `description` (string), `compatibleGeometries` (readonly string[]), `tags` (readonly string[])."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Barrel export in src/camera/index.ts re-exports composition types and function",
+    "steps": [
+      "Step 1: Import `composeCameraPath` from `src/camera/index.ts`.",
+      "Step 2: Import type `ComposedSegment` from `src/camera/index.ts`.",
+      "Step 3: Import type `ComposeOptions` from `src/camera/index.ts`.",
+      "Step 4: Verify all three are defined and usable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "composeCameraPath returns a valid CameraPathPreset",
+    "steps": [
+      "Step 1: Create two mock CameraPathPreset objects — `presetA` (push forward from z=5 to z=-3) and `presetB` (lateral track from x=-3 to x=3).",
+      "Step 2: Call `composeCameraPath([{ preset: presetA }, { preset: presetB }])` with default options.",
+      "Step 3: Verify the result is an object with all CameraPathPreset fields: `name`, `description`, `evaluate`, `defaultStartState`, `defaultEndState`, `defaultEasing`, `compatibleGeometries`, `oversizeRequirements`, `tags`.",
+      "Step 4: Verify `evaluate` is a function that accepts `(t: number, params?: CameraParams)` and returns a `CameraFrameState` with `position`, `lookAt`, and `fov`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Two equal-weight segments each get half the time range",
+    "steps": [
+      "Step 1: Create `presetA` with evaluate that returns position [0, 0, 5 - 8*t] (push forward).",
+      "Step 2: Create `presetB` with evaluate that returns position [-3 + 6*t, 0, 5] (lateral track).",
+      "Step 3: Call `composeCameraPath([{ preset: presetA, weight: 1 }, { preset: presetB, weight: 1 }])`.",
+      "Step 4: Evaluate at t=0. Verify position matches presetA.evaluate(0) — i.e., [0, 0, 5].",
+      "Step 5: Evaluate at t=0.25. This is the midpoint of segment A (local t=0.5 within A). Verify position matches presetA.evaluate(0.5).",
+      "Step 6: Evaluate at t=0.5. This is the boundary — the end of segment A / start of segment B. Verify position matches presetB.evaluate(0).",
+      "Step 7: Evaluate at t=0.75. This is the midpoint of segment B (local t=0.5 within B). Verify position matches presetB.evaluate(0.5).",
+      "Step 8: Evaluate at t=1.0. Verify position matches presetB.evaluate(1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Three equal-weight segments each get one-third of the time range",
+    "steps": [
+      "Step 1: Create three simple mock presets (A, B, C) with distinguishable evaluate outputs (e.g., different constant fov values: A=40, B=50, C=60).",
+      "Step 2: Call `composeCameraPath([{ preset: A }, { preset: B }, { preset: C }])` — default weight is 1.",
+      "Step 3: Evaluate at t=0. Verify fov=40 (start of A).",
+      "Step 4: Evaluate at t=1/6. Verify fov is interpolated within A (A at local t=0.5).",
+      "Step 5: Evaluate at t=1/3. Verify fov=50 (start of B).",
+      "Step 6: Evaluate at t=2/3. Verify fov=60 (start of C).",
+      "Step 7: Evaluate at t=1.0. Verify fov=60 (end of C)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Unequal weights distribute time proportionally",
+    "steps": [
+      "Step 1: Create two mock presets A and B. A returns fov=40 constant, B returns fov=60 constant.",
+      "Step 2: Call `composeCameraPath([{ preset: A, weight: 3 }, { preset: B, weight: 1 }])`.",
+      "Step 3: Total weight is 4. Segment A occupies t=[0, 0.75], segment B occupies t=[0.75, 1.0].",
+      "Step 4: Evaluate at t=0.5. Verify this is within segment A (fov=40).",
+      "Step 5: Evaluate at t=0.74. Verify this is still within segment A (fov=40).",
+      "Step 6: Evaluate at t=0.76. Verify this is within segment B (fov=60).",
+      "Step 7: Evaluate at t=1.0. Verify this is the end of segment B (fov=60)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Default weight is 1.0 when weight is omitted",
+    "steps": [
+      "Step 1: Create two mock presets A (fov=40) and B (fov=60).",
+      "Step 2: Call `composeCameraPath([{ preset: A }, { preset: B }])` — no weight specified.",
+      "Step 3: Evaluate at t=0.25. Verify this is within segment A (local t=0.5).",
+      "Step 4: Evaluate at t=0.75. Verify this is within segment B (local t=0.5).",
+      "Step 5: The split is 50/50 — same as weight: 1 for both."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Local t within each segment maps correctly to [0, 1]",
+    "steps": [
+      "Step 1: Create a mock preset that returns position [t, t, t] for input t (identity mapping).",
+      "Step 2: Use two segments with this same preset, equal weights.",
+      "Step 3: Evaluate composed path at global t=0. First segment, local t=0. Verify position = [0, 0, 0].",
+      "Step 4: Evaluate at global t=0.25. First segment, local t=0.5. Verify position = [0.5, 0.5, 0.5].",
+      "Step 5: Evaluate at global t=0.5. Second segment, local t=0. Verify position = [0, 0, 0].",
+      "Step 6: Evaluate at global t=0.75. Second segment, local t=0.5. Verify position = [0.5, 0.5, 0.5].",
+      "Step 7: Evaluate at global t=1.0. Second segment, local t=1. Verify position = [1, 1, 1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "defaultStartState matches evaluate(0) of the first segment",
+    "steps": [
+      "Step 1: Create presetA with defaultStartState: { position: [0, 0, 5], lookAt: [0, 0, -30], fov: 50 }.",
+      "Step 2: Create presetB with defaultStartState: { position: [-3, 0, 5], lookAt: [0, 0, -10], fov: 50 }.",
+      "Step 3: Call `composeCameraPath([{ preset: presetA }, { preset: presetB }])`.",
+      "Step 4: Verify result.defaultStartState matches presetA.defaultStartState within tolerance 1e-6 per component.",
+      "Step 5: Verify result.defaultStartState matches result.evaluate(0) within tolerance 1e-6 per component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "defaultEndState matches evaluate(1) of the last segment",
+    "steps": [
+      "Step 1: Create presetA with defaultEndState: { position: [0, 0, -3], lookAt: [0, 0, -30], fov: 50 }.",
+      "Step 2: Create presetB with defaultEndState: { position: [3, 0, 5], lookAt: [0, 0, -10], fov: 50 }.",
+      "Step 3: Call `composeCameraPath([{ preset: presetA }, { preset: presetB }])`.",
+      "Step 4: Verify result.defaultEndState matches presetB.defaultEndState within tolerance 1e-6 per component.",
+      "Step 5: Verify result.defaultEndState matches result.evaluate(1) within tolerance 1e-6 per component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Per-segment CameraParams are forwarded to individual preset evaluate calls",
+    "steps": [
+      "Step 1: Create a mock preset that records params.speed in its output (e.g., returns position [0, 0, speed * t]).",
+      "Step 2: Create composed path: [{ preset: mockPreset, weight: 1, params: { speed: 2.0 } }, { preset: mockPreset, weight: 1, params: { speed: 0.5 } }].",
+      "Step 3: Evaluate at t=0.25 (midpoint of segment 1, local t=0.5). Verify the position reflects speed=2.0.",
+      "Step 4: Evaluate at t=0.75 (midpoint of segment 2, local t=0.5). Verify the position reflects speed=0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Per-segment easing override is forwarded correctly",
+    "steps": [
+      "Step 1: Create a mock preset whose evaluate uses resolveCameraParams internally.",
+      "Step 2: Compose two segments, first with params: { easing: 'linear' }, second with params: { easing: 'ease_in' }.",
+      "Step 3: Evaluate at t=0.25 (first segment midpoint). The output should reflect linear easing behavior.",
+      "Step 4: Evaluate at t=0.75 (second segment midpoint). The output should reflect ease_in easing behavior.",
+      "Step 5: Verify the outputs differ (linear vs ease_in produce different values at t=0.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Global CameraParams passed to composed evaluate are forwarded to all segments",
+    "steps": [
+      "Step 1: Create a mock preset that uses resolveCameraParams and scales displacement by speed.",
+      "Step 2: Compose two segments with no per-segment params.",
+      "Step 3: Call composed.evaluate(0.25, { speed: 0.5 }). Verify the output reflects speed=0.5 being applied to segment 1.",
+      "Step 4: Call composed.evaluate(0.75, { speed: 0.5 }). Verify the output reflects speed=0.5 being applied to segment 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Per-segment params take precedence over global params",
+    "steps": [
+      "Step 1: Create a mock preset that scales displacement by speed.",
+      "Step 2: Compose: [{ preset, params: { speed: 3.0 } }, { preset }].",
+      "Step 3: Call composed.evaluate(0.25, { speed: 0.5 }) — inside segment 1. Verify segment 1's per-segment speed=3.0 takes precedence over global speed=0.5.",
+      "Step 4: Call composed.evaluate(0.75, { speed: 0.5 }) — inside segment 2. Verify segment 2 uses the global speed=0.5 since it has no per-segment override."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Composed preset name defaults to 'composed_path' or includes segment names",
+    "steps": [
+      "Step 1: Create presetA (name='slow_push_forward') and presetB (name='lateral_track_left').",
+      "Step 2: Call `composeCameraPath([{ preset: presetA }, { preset: presetB }])` with no options.",
+      "Step 3: Verify result.name is a non-empty string and passes the snake_case regex /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.",
+      "Step 4: Call again with options: { name: 'my_custom_path' }. Verify result.name === 'my_custom_path'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Composed preset description is auto-generated or settable via options",
+    "steps": [
+      "Step 1: Compose two segments from presetA and presetB.",
+      "Step 2: Verify result.description is a non-empty string.",
+      "Step 3: Call again with options: { description: 'Custom description' }. Verify result.description === 'Custom description'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "compatibleGeometries is the intersection of all segment geometries by default",
+    "steps": [
+      "Step 1: Create presetA with compatibleGeometries: ['stage', 'tunnel', 'canyon'].",
+      "Step 2: Create presetB with compatibleGeometries: ['stage', 'canyon', 'diorama'].",
+      "Step 3: Compose [{ preset: presetA }, { preset: presetB }] with no options.",
+      "Step 4: Verify result.compatibleGeometries contains exactly ['canyon', 'stage'] (intersection, sorted alphabetically).",
+      "Step 5: Verify result.compatibleGeometries does NOT contain 'tunnel' or 'diorama'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "compatibleGeometries can be overridden via options",
+    "steps": [
+      "Step 1: Create presetA with compatibleGeometries: ['stage', 'tunnel'].",
+      "Step 2: Create presetB with compatibleGeometries: ['tunnel', 'canyon'].",
+      "Step 3: Compose with options: { compatibleGeometries: ['stage', 'tunnel', 'canyon'] }.",
+      "Step 4: Verify result.compatibleGeometries matches the override: ['stage', 'tunnel', 'canyon']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "oversizeRequirements aggregates displacements from all segments",
+    "steps": [
+      "Step 1: Create presetA with oversizeRequirements: { maxDisplacementX: 0, maxDisplacementY: 0, maxDisplacementZ: 8, fovRange: [50, 50], recommendedOversizeFactor: 1.0 }.",
+      "Step 2: Create presetB with oversizeRequirements: { maxDisplacementX: 6, maxDisplacementY: 0, maxDisplacementZ: 0, fovRange: [50, 50], recommendedOversizeFactor: 1.3 }.",
+      "Step 3: Compose [presetA, presetB].",
+      "Step 4: Verify result.oversizeRequirements.maxDisplacementX >= 6 (at least presetB's X displacement).",
+      "Step 5: Verify result.oversizeRequirements.maxDisplacementZ >= 8 (at least presetA's Z displacement).",
+      "Step 6: Verify result.oversizeRequirements.maxDisplacementY >= 0.",
+      "Step 7: Verify result.oversizeRequirements.recommendedOversizeFactor >= max(1.0, 1.3) = 1.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "oversizeRequirements fovRange spans the union of all segment FOV ranges",
+    "steps": [
+      "Step 1: Create presetA with fovRange: [40, 50].",
+      "Step 2: Create presetB with fovRange: [45, 60].",
+      "Step 3: Compose [presetA, presetB].",
+      "Step 4: Verify result.oversizeRequirements.fovRange[0] <= 40 (min of all mins).",
+      "Step 5: Verify result.oversizeRequirements.fovRange[1] >= 60 (max of all maxes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "defaultEasing is set from the first segment's preset or from options",
+    "steps": [
+      "Step 1: Create presetA with defaultEasing: 'ease_in_out'.",
+      "Step 2: Create presetB with defaultEasing: 'linear'.",
+      "Step 3: Compose with no easing option. Verify result.defaultEasing is 'ease_in_out' (first segment's default) or 'linear' — just verify it's a valid EasingName.",
+      "Step 4: Verify result.defaultEasing is a valid EasingName by calling isEasingName(result.defaultEasing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "tags are the union of all segment tags by default",
+    "steps": [
+      "Step 1: Create presetA with tags: ['push', 'forward', 'z_axis'].",
+      "Step 2: Create presetB with tags: ['track', 'lateral', 'x_axis'].",
+      "Step 3: Compose with no tags option.",
+      "Step 4: Verify result.tags contains 'composed' (or similar composition indicator).",
+      "Step 5: Verify result.tags includes at least the union of input tags.",
+      "Step 6: Compose with options: { tags: ['custom'] }. Verify result.tags matches the override."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Composed path passes validateCameraPathPreset with no errors",
+    "steps": [
+      "Step 1: Import the real `slowPushForward` and `lateralTrackLeft` presets from `src/camera/presets/`.",
+      "Step 2: Compose them: `composeCameraPath([{ preset: slowPushForward }, { preset: lateralTrackLeft }], { name: 'push_then_track', compatibleGeometries: ['stage'] })`.",
+      "Step 3: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 4: Call `validateCameraPathPreset(result)`.",
+      "Step 5: Verify the returned array is empty (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Single-segment composition degenerates to the original preset's behavior",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 2: Compose: `composeCameraPath([{ preset: slowPushForward }])`.",
+      "Step 3: Sample 20 evenly-spaced t values in [0, 1].",
+      "Step 4: For each t, verify composed.evaluate(t) matches slowPushForward.evaluate(t) within tolerance 1e-6 for position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Composed path with real presets: slow_push_forward then lateral_track_left",
+    "steps": [
+      "Step 1: Import `slowPushForward` and `lateralTrackLeft` from their respective modules.",
+      "Step 2: Compose: `composeCameraPath([{ preset: slowPushForward, weight: 1 }, { preset: lateralTrackLeft, weight: 1 }], { name: 'push_then_track', compatibleGeometries: ['stage'] })`.",
+      "Step 3: Evaluate at t=0. Verify position matches slowPushForward.evaluate(0).position (i.e., [0, 0, 5]).",
+      "Step 4: Evaluate at t=0.25. Verify the camera is pushing forward (Z decreasing from start).",
+      "Step 5: Evaluate at t=0.5. This is the boundary — verify we've transitioned to lateral_track_left behavior.",
+      "Step 6: Evaluate at t=0.75. Verify the camera is tracking laterally (X changing).",
+      "Step 7: Evaluate at t=1.0. Verify position matches lateralTrackLeft.evaluate(1).position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Segment lookup by preset name string instead of preset object",
+    "steps": [
+      "Step 1: Verify that ComposedSegment.preset accepts a string type.",
+      "Step 2: If composeCameraPath accepts a registry parameter (or uses a default registry), compose using preset names: [{ preset: 'slow_push_forward' }, { preset: 'lateral_track_left' }].",
+      "Step 3: If string-based lookup is supported, verify the composed path evaluates correctly.",
+      "Step 4: If string-based lookup is NOT supported (only CameraPathPreset objects), verify this is documented and that passing a string throws a clear error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Determinism: same t produces identical results across multiple calls",
+    "steps": [
+      "Step 1: Create a composed path from two real presets.",
+      "Step 2: Call evaluate(0.3) 100 times.",
+      "Step 3: Verify all 100 results have identical position, lookAt, and fov values (exact equality).",
+      "Step 4: Call evaluate(0.7) 100 times.",
+      "Step 5: Verify all 100 results are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "evaluate returns fresh CameraFrameState objects (no shared references)",
+    "steps": [
+      "Step 1: Create a composed path.",
+      "Step 2: Call result1 = evaluate(0.3) and result2 = evaluate(0.3).",
+      "Step 3: Verify result1 !== result2 (different object references).",
+      "Step 4: Verify result1.position !== result2.position (different array references).",
+      "Step 5: Verify the values are equal (same content, different objects)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "FOV is continuous across segment boundaries",
+    "steps": [
+      "Step 1: Create presetA that has fov=50 at t=1. Create presetB that has fov=50 at t=0.",
+      "Step 2: Compose [presetA, presetB] with equal weights. Boundary is at global t=0.5.",
+      "Step 3: Evaluate at t=0.499 and t=0.501.",
+      "Step 4: Verify the fov values are both close to 50 (within 1e-3).",
+      "Step 5: This tests that there is no fov discontinuity at segment boundaries when end/start match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Empty segments array throws an error",
+    "steps": [
+      "Step 1: Call `composeCameraPath([])`.",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message mentions that at least one segment is required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Segment with weight <= 0 throws an error",
+    "steps": [
+      "Step 1: Create a valid mock preset.",
+      "Step 2: Call `composeCameraPath([{ preset, weight: 0 }])`.",
+      "Step 3: Verify it throws an Error whose message mentions weight must be > 0.",
+      "Step 4: Call `composeCameraPath([{ preset, weight: -1 }])`.",
+      "Step 5: Verify it throws an Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Segment with NaN weight throws an error",
+    "steps": [
+      "Step 1: Create a valid mock preset.",
+      "Step 2: Call `composeCameraPath([{ preset, weight: NaN }])`.",
+      "Step 3: Verify it throws an Error whose message mentions invalid weight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Segment with Infinity weight throws an error",
+    "steps": [
+      "Step 1: Create a valid mock preset.",
+      "Step 2: Call `composeCameraPath([{ preset, weight: Infinity }])`.",
+      "Step 3: Verify it throws an Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "evaluate at exact segment boundary t returns the correct segment",
+    "steps": [
+      "Step 1: Create presetA (returns fov=40 everywhere) and presetB (returns fov=60 everywhere).",
+      "Step 2: Compose with equal weights. Boundary at global t=0.5.",
+      "Step 3: Evaluate at t=0.5 exactly. Verify the result is well-defined (either presetB.evaluate(0) or some consistent behavior). The key is no crash, no NaN.",
+      "Step 4: Verify fov is either 40 or 60 (the function picks one segment consistently at the boundary)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "evaluate at t=0 returns first segment's start state",
+    "steps": [
+      "Step 1: Create a composed path from two presets.",
+      "Step 2: Evaluate at t=0.",
+      "Step 3: Verify the result matches the first segment's preset.evaluate(0) within tolerance 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "evaluate at t=1 returns last segment's end state",
+    "steps": [
+      "Step 1: Create a composed path from two presets.",
+      "Step 2: Evaluate at t=1.",
+      "Step 3: Verify the result matches the last segment's preset.evaluate(1) within tolerance 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Many segments (10+) compose correctly",
+    "steps": [
+      "Step 1: Create 10 mock presets, each returning a distinct constant fov (10, 20, 30, ..., 100).",
+      "Step 2: Compose all 10 with equal weights.",
+      "Step 3: Each segment occupies 1/10 of the time range.",
+      "Step 4: Evaluate at t=0.05 (midpoint of segment 1). Verify fov=10.",
+      "Step 5: Evaluate at t=0.55 (midpoint of segment 6). Verify fov=60.",
+      "Step 6: Evaluate at t=0.95 (midpoint of segment 10). Verify fov=100.",
+      "Step 7: Verify no NaN or Infinity in any of 100 evenly-spaced sample points."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Very small weight segment still gets evaluated",
+    "steps": [
+      "Step 1: Create presetA (fov=40) and presetB (fov=60).",
+      "Step 2: Compose: [{ preset: presetA, weight: 0.001 }, { preset: presetB, weight: 1 }].",
+      "Step 3: The first segment occupies approximately t=[0, 0.001/1.001 ≈ 0.000999].",
+      "Step 4: Evaluate at t=0. Verify fov=40 (within segment A).",
+      "Step 5: Evaluate at t=0.01. Verify fov=60 (within segment B).",
+      "Step 6: No crash or NaN at any sampled point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Composed path with segments having incompatible positions at boundaries still works",
+    "steps": [
+      "Step 1: Create presetA ending at position [0, 0, -3] (push forward end state).",
+      "Step 2: Create presetB starting at position [-3, 0, 5] (lateral track start state).",
+      "Step 3: Compose [presetA, presetB]. These have a spatial discontinuity at the boundary.",
+      "Step 4: Evaluate at global t just before the boundary. Verify it returns presetA's near-end position.",
+      "Step 5: Evaluate at global t just after the boundary. Verify it returns presetB's near-start position.",
+      "Step 6: The discontinuity is expected — composition is chaining, not blending. No crash."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "All finite values across 100 sample points for a composed path",
+    "steps": [
+      "Step 1: Compose two real presets (slowPushForward + lateralTrackLeft).",
+      "Step 2: Sample 100 evenly-spaced t values in [0, 1].",
+      "Step 3: For each sample, verify position[0], position[1], position[2] are all finite numbers.",
+      "Step 4: For each sample, verify lookAt[0], lookAt[1], lookAt[2] are all finite numbers.",
+      "Step 5: For each sample, verify fov is a finite number in (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Composed path works with toCameraState bridge function",
+    "steps": [
+      "Step 1: Compose two presets.",
+      "Step 2: Evaluate at t=0.5 to get a CameraFrameState.",
+      "Step 3: Call `toCameraState(frameState, 16/9)` from `src/camera/types.ts`.",
+      "Step 4: Verify the result has all CameraState fields: position, lookAt, fov, aspectRatio (16/9), near (0.1), far (100).",
+      "Step 5: Verify the CameraState position/lookAt/fov match the CameraFrameState values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Composed path can be registered in a CameraPathRegistry",
+    "steps": [
+      "Step 1: Compose a path with name: 'push_then_track'.",
+      "Step 2: Create a CameraPathRegistry: { push_then_track: composedPreset }.",
+      "Step 3: Call `getCameraPath(registry, 'push_then_track')`. Verify it returns the composed preset.",
+      "Step 4: Call `isCameraPathName(registry, 'push_then_track')`. Verify it returns true.",
+      "Step 5: Call `listCameraPathNames(registry)`. Verify 'push_then_track' is in the list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Composed path works with getCameraPathsForGeometry",
+    "steps": [
+      "Step 1: Compose a path with compatibleGeometries: ['stage', 'tunnel'].",
+      "Step 2: Create a registry containing just this composed preset.",
+      "Step 3: Call `getCameraPathsForGeometry(registry, 'stage')`. Verify it returns the composed preset.",
+      "Step 4: Call `getCameraPathsForGeometry(registry, 'canyon')`. Verify it returns an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Composed path imports only from allowed modules (isomorphic)",
+    "steps": [
+      "Step 1: Read the source of `src/camera/compose.ts`.",
+      "Step 2: Verify all imports come from: `src/camera/`, `src/spatial/`, or `src/interpolation/`.",
+      "Step 3: Verify no imports of Node.js-specific modules (fs, path, process, child_process, etc.).",
+      "Step 4: Verify no imports of browser-specific APIs (window, document, etc.).",
+      "Step 5: Verify no imports of Three.js or any rendering library."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Interpolation utilities from OBJ-002 are usable within composed path evaluation",
+    "steps": [
+      "Step 1: Verify that `src/camera/compose.ts` can import from `src/interpolation/` (either directly or transitively through camera types).",
+      "Step 2: Create a composed path that uses two presets with easing overrides.",
+      "Step 3: Verify the easing functions from OBJ-002 are correctly applied within each segment by checking that evaluate(t) with easing='ease_in' produces different output than with easing='linear' at the same t."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Composed path handles offset correctly (offset applied externally, not inside evaluate)",
+    "steps": [
+      "Step 1: Compose two segments with per-segment params that include offset: [1, 0, 0].",
+      "Step 2: The OBJ-006 contract states offset is applied OUTSIDE evaluate() by the renderer.",
+      "Step 3: Verify that composeCameraPath either: (a) strips offset from per-segment params before calling inner evaluate (since offset is renderer-applied), or (b) documents that per-segment offset is passed through to the inner preset's evaluate (which should ignore it per contract).",
+      "Step 4: The key test: verify that the composed path's evaluate output is NOT shifted by the offset — offset is external."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Composed path with blending/crossfade between segments (optional feature)",
+    "steps": [
+      "Step 1: If ComposedSegment or ComposeOptions supports a `blendDuration` or `transitionDuration` field, test it. If not, skip this test.",
+      "Step 2: Create two presets: A ending at position [0, 0, -3], B starting at position [-3, 0, 5].",
+      "Step 3: Compose with a blend duration covering 10% of the boundary region.",
+      "Step 4: Evaluate at the boundary midpoint. Verify the result is an interpolation between A's end state and B's start state.",
+      "Step 5: If blending is not supported, verify this test is marked as N/A with a note that composition is pure chaining without crossfade."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Composed path where all segments use the static preset",
+    "steps": [
+      "Step 1: Import `staticPreset` from `src/camera/presets/static.ts`.",
+      "Step 2: Compose three segments all using staticPreset.",
+      "Step 3: Evaluate at t=0, t=0.5, t=1.0.",
+      "Step 4: Verify all three return identical CameraFrameState values (static preset never moves).",
+      "Step 5: Run `validateCameraPathPreset` on the result. Verify no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Composed path where compatibleGeometries intersection is empty",
+    "steps": [
+      "Step 1: Create presetA with compatibleGeometries: ['tunnel'].",
+      "Step 2: Create presetB with compatibleGeometries: ['panorama'].",
+      "Step 3: Attempt to compose [presetA, presetB] with no geometry override.",
+      "Step 4: Verify it either: (a) throws an error about empty compatible geometries intersection, or (b) returns a preset with empty compatibleGeometries that would then be caught by validateCameraPathPreset.",
+      "Step 5: If (b), call validateCameraPathPreset and verify it reports the empty compatibleGeometries error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Composed path's evaluate handles speed param correctly across segments",
+    "steps": [
+      "Step 1: Import `slowPushForward` (Z push 8 units at speed=1).",
+      "Step 2: Compose a single-segment composed path: [{ preset: slowPushForward }].",
+      "Step 3: Evaluate at t=0.5 with default params. Record the Z position as z_default.",
+      "Step 4: Evaluate at t=0.5 with params: { speed: 0.5 }. Record the Z position as z_half.",
+      "Step 5: Verify z_half is between z_default and the start Z (speed=0.5 means less displacement).",
+      "Step 6: The difference from start position should be roughly half: |z_half - 5| should be approximately 0.5 * |z_default - 5| (within reasonable tolerance for easing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Composed path with three segments and varying weights",
+    "steps": [
+      "Step 1: Create presetA (fov=30), presetB (fov=50), presetC (fov=70) — each returns constant fov.",
+      "Step 2: Compose: [{ preset: A, weight: 1 }, { preset: B, weight: 2 }, { preset: C, weight: 1 }].",
+      "Step 3: Total weight = 4. Segment A: t=[0, 0.25], B: t=[0.25, 0.75], C: t=[0.75, 1.0].",
+      "Step 4: Evaluate at t=0.1 — within A. Verify fov=30.",
+      "Step 5: Evaluate at t=0.5 — within B. Verify fov=50.",
+      "Step 6: Evaluate at t=0.9 — within C. Verify fov=70.",
+      "Step 7: Evaluate at t=0.25 — boundary of A/B. Verify fov is either 30 or 50 (no NaN).",
+      "Step 8: Evaluate at t=0.75 — boundary of B/C. Verify fov is either 50 or 70 (no NaN)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "validateCameraPathPreset catches composed path with mismatched defaultStartState",
+    "steps": [
+      "Step 1: Compose a path but manually override defaultStartState to an incorrect value (if possible via options or mutation).",
+      "Step 2: Alternatively, create a composed path and verify that defaultStartState === evaluate(0) as guaranteed.",
+      "Step 3: Call validateCameraPathPreset(). If defaultStartState matches evaluate(0), verify no errors.",
+      "Step 4: If defaultStartState is wrong, verify the validator catches the mismatch."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Composed path with a preset that has FOV animation",
+    "steps": [
+      "Step 1: Create a mock preset with FOV animation: fov goes from 40 at t=0 to 60 at t=1.",
+      "Step 2: Create a second preset with static fov=50.",
+      "Step 3: Compose [animatedFov, staticFov] with equal weights.",
+      "Step 4: Evaluate at t=0. Verify fov=40.",
+      "Step 5: Evaluate at t=0.25 (midpoint of segment 1). Verify fov≈50 (midway through animation).",
+      "Step 6: Evaluate at t=0.5 (start of segment 2). Verify fov=50.",
+      "Step 7: Evaluate at t=1.0. Verify fov=50.",
+      "Step 8: Verify oversizeRequirements.fovRange spans [40, 60] (covering the animated segment)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Module has no side effects on import",
+    "steps": [
+      "Step 1: Import `src/camera/compose.ts` in a test.",
+      "Step 2: Verify no console output, no file writes, no global state mutations occur on import.",
+      "Step 3: Verify the module exports are all functions or types — no mutable singletons."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Segment with undefined/missing preset throws clear error",
+    "steps": [
+      "Step 1: Call `composeCameraPath([{ preset: undefined as any }])`.",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message mentions invalid or missing preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Segment with preset missing evaluate function throws clear error",
+    "steps": [
+      "Step 1: Create a malformed preset object that has name and description but no evaluate function.",
+      "Step 2: Call `composeCameraPath([{ preset: malformedPreset as any }])`.",
+      "Step 3: Verify it throws an Error whose message mentions the preset is invalid or missing evaluate."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: compose 3 real presets, validate, sample full trajectory",
+    "steps": [
+      "Step 1: Import `slowPushForward`, `staticPreset`, and `gentleFloat` from `src/camera/presets/`.",
+      "Step 2: Compose: [{ preset: slowPushForward, weight: 2 }, { preset: staticPreset, weight: 1 }, { preset: gentleFloat, weight: 2 }] with options { name: 'push_hold_float', compatibleGeometries: ['stage'] }.",
+      "Step 3: Run `validateCameraPathPreset()` on the result. Verify zero errors.",
+      "Step 4: Sample 100 points across [0, 1]. Verify all return finite position, lookAt, fov values.",
+      "Step 5: Verify evaluate(0) matches defaultStartState within 1e-6.",
+      "Step 6: Verify evaluate(1) matches defaultEndState within 1e-6.",
+      "Step 7: Verify the first 40% of the trajectory (slowPushForward) shows decreasing Z.",
+      "Step 8: Verify the middle 20% (static) shows approximately constant position.",
+      "Step 9: Verify the last 40% (gentleFloat) shows subtle position changes.",
+      "Step 10: Verify result.name === 'push_hold_float'.",
+      "Step 11: Verify result.compatibleGeometries includes 'stage'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: determinism across multiple evaluations of composed path",
+    "steps": [
+      "Step 1: Compose two real presets.",
+      "Step 2: Define 20 sample points across [0, 1].",
+      "Step 3: Evaluate all 20 points and store results as run1.",
+      "Step 4: Evaluate all 20 points again and store as run2.",
+      "Step 5: Evaluate all 20 points a third time and store as run3.",
+      "Step 6: For each point, verify run1[i].position === run2[i].position === run3[i].position (exact equality).",
+      "Step 7: For each point, verify run1[i].lookAt === run2[i].lookAt === run3[i].lookAt.",
+      "Step 8: For each point, verify run1[i].fov === run2[i].fov === run3[i].fov."
+    ],
+    "passes": true
+  }
+]

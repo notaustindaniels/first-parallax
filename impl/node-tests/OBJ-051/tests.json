@@ -1,0 +1,1063 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "src/prompts/ directory exists with correct file structure",
+    "steps": [
+      "Step 1: Verify that src/prompts/index.ts exists",
+      "Step 2: Verify that src/prompts/types.ts exists",
+      "Step 3: Verify that src/prompts/slot-prompt-registry.ts exists",
+      "Step 4: Verify no other .ts files exist in src/prompts/ (only these three)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "src/prompts/types.ts exports PerspectiveOrientation type",
+    "steps": [
+      "Step 1: Import PerspectiveOrientation from src/prompts/types",
+      "Step 2: Verify that a variable typed as PerspectiveOrientation accepts 'frontal', 'top_down', 'bottom_up', 'side'",
+      "Step 3: Verify TypeScript compilation succeeds with these assignments"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "src/prompts/types.ts exports SlotCacheCategory type with all 9 categories",
+    "steps": [
+      "Step 1: Import SlotCacheCategory from src/prompts/types",
+      "Step 2: Verify that a variable typed as SlotCacheCategory accepts all 9 values: 'sky', 'backdrop', 'floor', 'ceiling', 'wall', 'midground', 'subject', 'foreground', 'landmark'",
+      "Step 3: Verify TypeScript compilation succeeds with these assignments"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "src/prompts/types.ts exports SlotPromptGuidance interface with all required fields",
+    "steps": [
+      "Step 1: Import SlotPromptGuidance from src/prompts/types",
+      "Step 2: Create an object conforming to SlotPromptGuidance with all fields: slotName, geometryName, perspective, requiresAlpha, alphaSuffix, contentDescription, promptTemplate, themeUsageNote, perspectiveNotes, examplePrompts, avoidList, cacheCategory",
+      "Step 3: Verify TypeScript compilation succeeds",
+      "Step 4: Verify that examplePrompts is typed as readonly string[]",
+      "Step 5: Verify that avoidList is typed as readonly string[]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Barrel export from src/prompts/index.ts exports all types and functions",
+    "steps": [
+      "Step 1: Import { PerspectiveOrientation, SlotPromptGuidance, SlotCacheCategory, SLOT_PROMPT_REGISTRY, resolvePromptGuidance, getGuidanceForSlots, getCacheCategory } from src/prompts/index",
+      "Step 2: Verify SLOT_PROMPT_REGISTRY is defined and is a ReadonlyMap",
+      "Step 3: Verify resolvePromptGuidance is a function",
+      "Step 4: Verify getGuidanceForSlots is a function",
+      "Step 5: Verify getCacheCategory is a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-01: SLOT_PROMPT_REGISTRY contains default geometry with exactly 5 slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve the 'default' entry from the registry",
+      "Step 3: Verify it is defined and is a ReadonlyMap",
+      "Step 4: Verify it has exactly 5 entries",
+      "Step 5: Verify the 5 keys are exactly: 'sky', 'back_wall', 'midground', 'subject', 'near_fg'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-02: SLOT_PROMPT_REGISTRY contains stage geometry with at least backdrop and floor",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve the 'stage' entry from the registry",
+      "Step 3: Verify it is defined",
+      "Step 4: Verify it has at least 2 entries",
+      "Step 5: Verify it contains keys 'backdrop' and 'floor'",
+      "Step 6: Verify each entry has geometryName === 'stage'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-03: SLOT_PROMPT_REGISTRY contains tunnel geometry with exactly 5 slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve the 'tunnel' entry from the registry",
+      "Step 3: Verify it is defined and is a ReadonlyMap",
+      "Step 4: Verify it has exactly 5 entries",
+      "Step 5: Verify the 5 keys are exactly: 'floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-04: SLOT_PROMPT_REGISTRY contains canyon geometry with required slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve the 'canyon' entry from the registry",
+      "Step 3: Verify it is defined",
+      "Step 4: Verify it contains at least keys: 'sky', 'left_wall', 'right_wall', 'floor'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-05: SLOT_PROMPT_REGISTRY contains flyover geometry with required slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve the 'flyover' entry from the registry",
+      "Step 3: Verify it is defined",
+      "Step 4: Verify it contains at least keys: 'ground', 'landmark_far', 'landmark_left', 'landmark_right'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-06: All floor-rotation slots have perspective 'top_down'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve stage 'floor' entry and verify perspective === 'top_down'",
+      "Step 3: Retrieve tunnel 'floor' entry and verify perspective === 'top_down'",
+      "Step 4: Retrieve canyon 'floor' entry and verify perspective === 'top_down'",
+      "Step 5: Retrieve flyover 'ground' entry and verify perspective === 'top_down'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-07: All ceiling-rotation slots have perspective 'bottom_up'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve tunnel 'ceiling' entry and verify perspective === 'bottom_up'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-08: All wall-rotation slots have perspective 'side'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve tunnel 'left_wall' entry and verify perspective === 'side'",
+      "Step 3: Retrieve tunnel 'right_wall' entry and verify perspective === 'side'",
+      "Step 4: Retrieve canyon 'left_wall' entry and verify perspective === 'side'",
+      "Step 5: Retrieve canyon 'right_wall' entry and verify perspective === 'side'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-09: All camera-facing slots have perspective 'frontal'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Verify default 'sky' has perspective === 'frontal'",
+      "Step 3: Verify default 'back_wall' has perspective === 'frontal'",
+      "Step 4: Verify default 'midground' has perspective === 'frontal'",
+      "Step 5: Verify default 'subject' has perspective === 'frontal'",
+      "Step 6: Verify default 'near_fg' has perspective === 'frontal'",
+      "Step 7: Verify tunnel 'end_wall' has perspective === 'frontal'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-10: Canyon sky has perspective 'bottom_up'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Retrieve canyon 'sky' entry",
+      "Step 3: Verify perspective === 'bottom_up'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-11: Every requiresAlpha:true entry has non-empty alphaSuffix containing 'transparent background'",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Iterate over ALL entries across ALL geometries in the registry",
+      "Step 3: For every entry where requiresAlpha === true, verify alphaSuffix is a non-empty string",
+      "Step 4: For every entry where requiresAlpha === true, verify alphaSuffix contains the phrase 'transparent background'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-12: Every requiresAlpha:false entry has alphaSuffix === ''",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts/slot-prompt-registry",
+      "Step 2: Iterate over ALL entries across ALL geometries in the registry",
+      "Step 3: For every entry where requiresAlpha === false, verify alphaSuffix === ''"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-13: requiresAlpha is true for all transparency-expecting slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY and resolvePromptGuidance from src/prompts",
+      "Step 2: Verify default 'subject' has requiresAlpha === true",
+      "Step 3: Verify default 'near_fg' has requiresAlpha === true",
+      "Step 4: Verify flyover 'landmark_far' has requiresAlpha === true",
+      "Step 5: Verify flyover 'landmark_left' has requiresAlpha === true",
+      "Step 6: Verify flyover 'landmark_right' has requiresAlpha === true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-14: requiresAlpha is false for all fill/background slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Verify default 'sky' has requiresAlpha === false",
+      "Step 3: Verify default 'back_wall' has requiresAlpha === false",
+      "Step 4: Verify default 'midground' has requiresAlpha === false",
+      "Step 5: Verify tunnel 'floor' has requiresAlpha === false",
+      "Step 6: Verify tunnel 'ceiling' has requiresAlpha === false",
+      "Step 7: Verify tunnel 'left_wall' has requiresAlpha === false",
+      "Step 8: Verify tunnel 'right_wall' has requiresAlpha === false",
+      "Step 9: Verify tunnel 'end_wall' has requiresAlpha === false",
+      "Step 10: Verify canyon 'floor' has requiresAlpha === false",
+      "Step 11: Verify canyon 'left_wall' has requiresAlpha === false",
+      "Step 12: Verify canyon 'right_wall' has requiresAlpha === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-15: Cache category mappings are correct for all slots",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Verify default 'sky' cacheCategory === 'sky'",
+      "Step 3: Verify default 'back_wall' cacheCategory === 'backdrop'",
+      "Step 4: Verify default 'midground' cacheCategory === 'midground'",
+      "Step 5: Verify default 'subject' cacheCategory === 'subject'",
+      "Step 6: Verify default 'near_fg' cacheCategory === 'foreground'",
+      "Step 7: Verify tunnel 'floor' cacheCategory === 'floor'",
+      "Step 8: Verify tunnel 'ceiling' cacheCategory === 'ceiling'",
+      "Step 9: Verify tunnel 'left_wall' cacheCategory === 'wall'",
+      "Step 10: Verify tunnel 'right_wall' cacheCategory === 'wall'",
+      "Step 11: Verify tunnel 'end_wall' cacheCategory === 'backdrop'",
+      "Step 12: Verify canyon 'left_wall' cacheCategory === 'wall'",
+      "Step 13: Verify canyon 'right_wall' cacheCategory === 'wall'",
+      "Step 14: Verify flyover 'ground' cacheCategory === 'floor'",
+      "Step 15: Verify flyover 'landmark_far' cacheCategory === 'landmark'",
+      "Step 16: Verify flyover 'landmark_left' cacheCategory === 'landmark'",
+      "Step 17: Verify flyover 'landmark_right' cacheCategory === 'landmark'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-16: getCacheCategory returns 'wall' for both tunnel and canyon left_wall",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('tunnel', 'left_wall') and verify result === 'wall'",
+      "Step 3: Call getCacheCategory('canyon', 'left_wall') and verify result === 'wall'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-17: getCacheCategory returns 'floor' for flyover ground",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('flyover', 'ground') and verify result === 'floor'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-18: resolvePromptGuidance returns tunnel-specific for tunnel floor",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('tunnel', 'floor')",
+      "Step 3: Verify result is defined",
+      "Step 4: Verify result.geometryName === 'tunnel'",
+      "Step 5: Verify result.slotName === 'floor'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-19: resolvePromptGuidance falls back to default for stage subject",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('stage', 'subject')",
+      "Step 3: Verify result is defined",
+      "Step 4: Verify result.geometryName === 'default'",
+      "Step 5: Verify result.slotName === 'subject'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-20: resolvePromptGuidance falls back to default for unknown geometry with known slot",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('unknown_geometry', 'sky')",
+      "Step 3: Verify result is defined",
+      "Step 4: Verify result.geometryName === 'default'",
+      "Step 5: Verify result.slotName === 'sky'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-21: resolvePromptGuidance returns undefined for unknown geometry and unknown slot",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('unknown_geometry', 'unknown_slot')",
+      "Step 3: Verify result is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-22: getGuidanceForSlots returns 5 tunnel-specific entries for all tunnel slots",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('tunnel', ['floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall'])",
+      "Step 3: Verify result is a Map with size === 5",
+      "Step 4: Verify all 5 entries have geometryName === 'tunnel'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-23: getGuidanceForSlots returns mixed stage-specific and default entries",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('stage', ['backdrop', 'sky', 'floor', 'midground', 'subject', 'near_fg'])",
+      "Step 3: Verify result is a Map with size === 6",
+      "Step 4: Verify 'backdrop' entry has geometryName === 'stage'",
+      "Step 5: Verify 'floor' entry has geometryName === 'stage'",
+      "Step 6: Verify 'sky' entry has geometryName === 'default'",
+      "Step 7: Verify 'midground' entry has geometryName === 'default'",
+      "Step 8: Verify 'subject' entry has geometryName === 'default'",
+      "Step 9: Verify 'near_fg' entry has geometryName === 'default'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-24: getGuidanceForSlots omits nonexistent slots",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('stage', ['backdrop', 'sky', 'nonexistent_slot'])",
+      "Step 3: Verify result is a Map with size === 2",
+      "Step 4: Verify result has keys 'backdrop' and 'sky'",
+      "Step 5: Verify result does NOT have key 'nonexistent_slot'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-25: Every SlotPromptGuidance entry has a non-empty contentDescription",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry, verify contentDescription is a string with length > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-26: Every entry has a non-empty promptTemplate containing {theme}",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry, verify promptTemplate is a non-empty string",
+      "Step 4: For each entry, verify promptTemplate contains the literal substring '{theme}'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-27: Every entry has a non-empty themeUsageNote",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry, verify themeUsageNote is a string with length > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-28: Every non-frontal entry has non-empty perspectiveNotes",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry where perspective !== 'frontal', verify perspectiveNotes is a non-empty string",
+      "Step 4: Verify at least one entry has perspective !== 'frontal' (sanity check)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-29: Every entry has at least 2 examplePrompts",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry, verify examplePrompts is an array with length >= 2",
+      "Step 4: For each entry, verify every element of examplePrompts is a non-empty string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-30: Every entry has at least 1 avoidList item",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over ALL entries across ALL geometries",
+      "Step 3: For each entry, verify avoidList is an array with length >= 1",
+      "Step 4: For each entry, verify every element of avoidList is a non-empty string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-31: No top_down examplePrompts contain horizon lines, centered compositions, or eye-level viewpoints",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Collect all entries where perspective === 'top_down'",
+      "Step 3: For each such entry, iterate over examplePrompts",
+      "Step 4: Verify none contain the substring 'horizon' (case-insensitive)",
+      "Step 5: Verify none contain the phrase 'centered composition' (case-insensitive)",
+      "Step 6: Verify none contain the phrase 'eye-level' or 'eye level' (case-insensitive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-32: No side perspective examplePrompts contain text, signage, or strongly vertical center compositions",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Collect all entries where perspective === 'side'",
+      "Step 3: For each such entry, iterate over examplePrompts",
+      "Step 4: Verify none contain the word 'signage' (case-insensitive)",
+      "Step 5: Verify none include prompting for text content or readable words on the wall surface"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-33: Canyon wall perspectiveNotes mention towering/vertically dramatic and contrast with corridor-scale",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Retrieve canyon 'left_wall' entry",
+      "Step 3: Verify perspectiveNotes contains 'towering' or 'vertically dramatic' (case-insensitive)",
+      "Step 4: Verify perspectiveNotes contrasts with 'corridor' or 'tunnel' (case-insensitive)",
+      "Step 5: Retrieve canyon 'right_wall' entry",
+      "Step 6: Verify same conditions for right_wall perspectiveNotes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "AC-34: All types and functions accessible via barrel export",
+    "steps": [
+      "Step 1: Import PerspectiveOrientation from src/prompts/index",
+      "Step 2: Import SlotPromptGuidance from src/prompts/index",
+      "Step 3: Import SlotCacheCategory from src/prompts/index",
+      "Step 4: Import SLOT_PROMPT_REGISTRY from src/prompts/index",
+      "Step 5: Import resolvePromptGuidance from src/prompts/index",
+      "Step 6: Import getGuidanceForSlots from src/prompts/index",
+      "Step 7: Import getCacheCategory from src/prompts/index",
+      "Step 8: Verify all imports are defined and usable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "AC-35: Module has zero runtime dependencies beyond standard JavaScript built-ins",
+    "steps": [
+      "Step 1: Read src/prompts/types.ts and verify it has no import statements from external packages",
+      "Step 2: Read src/prompts/slot-prompt-registry.ts and verify its only imports are from within src/prompts/ (the local types file)",
+      "Step 3: Read src/prompts/index.ts and verify its only imports are from within src/prompts/",
+      "Step 4: Verify no imports from 'three', 'zod', 'puppeteer', or any npm package"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "AC-36: Module does NOT import from src/spatial/ or src/scenes/",
+    "steps": [
+      "Step 1: Read all files in src/prompts/ directory",
+      "Step 2: Verify none contain import statements referencing '../spatial', '../scenes', 'src/spatial', or 'src/scenes'",
+      "Step 3: Verify no dynamic imports or require() calls to spatial or scenes modules"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "resolvePromptGuidance geometry-specific entry overrides default for same slot name",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Verify that resolvePromptGuidance('stage', 'backdrop') returns an entry with geometryName === 'stage' (stage-specific override)",
+      "Step 3: Verify that resolvePromptGuidance('default', 'sky') returns the default sky entry",
+      "Step 4: Confirm that if 'stage' has a 'backdrop' entry and 'default' also had a 'backdrop' (hypothetically), the stage-specific one would take precedence"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "resolvePromptGuidance returns undefined for known geometry but unknown slot",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('tunnel', 'nonexistent_slot')",
+      "Step 3: Verify result is undefined (tunnel has no such slot, and default has no such slot)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "getGuidanceForSlots with empty slotNames array returns empty Map",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('tunnel', [])",
+      "Step 3: Verify result is a Map with size === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "getGuidanceForSlots with unknown geometry uses default fallback for matching slots",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('totally_unknown', ['sky', 'subject', 'near_fg'])",
+      "Step 3: Verify result is a Map with size === 3",
+      "Step 4: Verify all entries have geometryName === 'default'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "getGuidanceForSlots with slot names that have no guidance anywhere are omitted",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('tunnel', ['floor', 'totally_fake_slot'])",
+      "Step 3: Verify result is a Map with size === 1",
+      "Step 4: Verify result has key 'floor' only"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "getCacheCategory returns undefined for unknown geometry and unknown slot",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('unknown', 'unknown')",
+      "Step 3: Verify result is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "getCacheCategory falls back to default for unknown geometry with known default slot",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('some_future_geometry', 'sky')",
+      "Step 3: Verify result === 'sky' (resolved via default fallback)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "getCacheCategory returns 'backdrop' for tunnel end_wall",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('tunnel', 'end_wall')",
+      "Step 3: Verify result === 'backdrop'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Default 'sky' guidance content matches reference implementation",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('default', 'sky')",
+      "Step 3: Verify slotName === 'sky'",
+      "Step 4: Verify geometryName === 'default'",
+      "Step 5: Verify perspective === 'frontal'",
+      "Step 6: Verify requiresAlpha === false",
+      "Step 7: Verify alphaSuffix === ''",
+      "Step 8: Verify contentDescription mentions 'sky' or 'space' or 'gradient'",
+      "Step 9: Verify promptTemplate contains '{theme}'",
+      "Step 10: Verify examplePrompts has at least 3 entries (reference has 3)",
+      "Step 11: Verify cacheCategory === 'sky'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Default 'subject' guidance has correct alpha settings and example prompts",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('default', 'subject')",
+      "Step 3: Verify requiresAlpha === true",
+      "Step 4: Verify alphaSuffix contains 'transparent background'",
+      "Step 5: Verify promptTemplate contains 'transparent background'",
+      "Step 6: Verify examplePrompts has at least 3 entries",
+      "Step 7: Verify each examplePrompt contains 'transparent background' (case-insensitive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Tunnel 'floor' guidance has correct perspective notes for top_down orientation",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('tunnel', 'floor')",
+      "Step 3: Verify perspective === 'top_down'",
+      "Step 4: Verify perspectiveNotes is non-empty",
+      "Step 5: Verify perspectiveNotes mentions 'horizontal plane' or 'rotation' or 'perspective' (explains the spatial context)",
+      "Step 6: Verify perspectiveNotes mentions 'seamless' or 'repeating' (texture guidance)",
+      "Step 7: Verify avoidList mentions centered focal compositions or horizon lines"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Tunnel 'left_wall' guidance has correct side perspective notes",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('tunnel', 'left_wall')",
+      "Step 3: Verify perspective === 'side'",
+      "Step 4: Verify perspectiveNotes mentions 'vanishing point' or 'recede'",
+      "Step 5: Verify perspectiveNotes mentions 'seamless' or 'tileable' or 'horizontally'",
+      "Step 6: Verify perspectiveNotes mentions 'corridor' or 'compact' or 'human-scale' (differentiating from canyon)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Tunnel 'end_wall' guidance notes fog visibility requirements",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('tunnel', 'end_wall')",
+      "Step 3: Verify perspective === 'frontal'",
+      "Step 4: Verify contentDescription or promptTemplate mentions 'fog' or 'distant' or 'terminus'",
+      "Step 5: Verify avoidList mentions 'low-contrast' or 'subtle' or 'dark'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Stage 'backdrop' is geometry-specific, not default fallback",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('stage', 'backdrop')",
+      "Step 3: Verify result.geometryName === 'stage'",
+      "Step 4: Verify result.perspective === 'frontal'",
+      "Step 5: Verify result.requiresAlpha === false",
+      "Step 6: Verify result.cacheCategory === 'backdrop'",
+      "Step 7: Verify examplePrompts has at least 2 entries showing stage-appropriate wide backdrops",
+      "Step 8: Verify avoidList mentions avoiding foreground elements"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Stage 'floor' is geometry-specific with top_down perspective",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('stage', 'floor')",
+      "Step 3: Verify result.geometryName === 'stage'",
+      "Step 4: Verify result.perspective === 'top_down'",
+      "Step 5: Verify result.requiresAlpha === false",
+      "Step 6: Verify result.cacheCategory === 'floor'",
+      "Step 7: Verify perspectiveNotes is non-empty and mentions the stage floor is shallower than tunnel floor"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Canyon geometry has correct wall differentiation from tunnel",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Retrieve canyon 'left_wall' guidance",
+      "Step 3: Verify perspectiveNotes mentions towering or cliff or vertically dramatic",
+      "Step 4: Retrieve tunnel 'left_wall' guidance",
+      "Step 5: Verify tunnel perspectiveNotes mentions corridor or compact or human-scale",
+      "Step 6: Confirm the two entries have distinctly different perspectiveNotes content that would drive different image generation prompts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Canyon 'sky' has bottom_up perspective with appropriate notes",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('canyon', 'sky')",
+      "Step 3: Verify geometryName === 'canyon'",
+      "Step 4: Verify perspective === 'bottom_up'",
+      "Step 5: Verify perspectiveNotes mentions 'looking upward' or 'bottom of canyon' or 'gorge'",
+      "Step 6: Verify cacheCategory === 'sky'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Flyover 'ground' has top_down perspective with aerial notes",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('flyover', 'ground')",
+      "Step 3: Verify geometryName === 'flyover'",
+      "Step 4: Verify perspective === 'top_down'",
+      "Step 5: Verify perspectiveNotes mentions elevated camera or overhead view",
+      "Step 6: Verify cacheCategory === 'floor'",
+      "Step 7: Verify promptTemplate contains '{theme}'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Flyover landmarks have frontal perspective and require alpha",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Verify flyover 'landmark_far' has perspective === 'frontal', requiresAlpha === true, cacheCategory === 'landmark'",
+      "Step 3: Verify flyover 'landmark_left' has perspective === 'frontal', requiresAlpha === true, cacheCategory === 'landmark'",
+      "Step 4: Verify flyover 'landmark_right' has perspective === 'frontal', requiresAlpha === true, cacheCategory === 'landmark'",
+      "Step 5: Verify all three have non-empty alphaSuffix containing 'transparent background'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "SLOT_PROMPT_REGISTRY is a ReadonlyMap (immutable at runtime)",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Verify typeof SLOT_PROMPT_REGISTRY.get === 'function'",
+      "Step 3: Verify typeof SLOT_PROMPT_REGISTRY.has === 'function'",
+      "Step 4: Verify typeof SLOT_PROMPT_REGISTRY.size === 'number'",
+      "Step 5: Verify SLOT_PROMPT_REGISTRY has at least 5 geometry entries (default, stage, tunnel, canyon, flyover)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Every entry's slotName field matches its key in the geometry map",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over all geometry maps in the registry",
+      "Step 3: For each entry, verify entry.slotName matches the key used to look it up in the inner map"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Every entry's geometryName field matches the geometry key in the outer map",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Iterate over all geometry keys and their slot maps in the registry",
+      "Step 3: For each entry, verify entry.geometryName matches the outer map key"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "resolvePromptGuidance for default geometry with slot not in default taxonomy returns undefined",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('default', 'floor')",
+      "Step 3: If the default taxonomy does not have 'floor', verify result is undefined",
+      "Step 4: Confirm default taxonomy only has: sky, back_wall, midground, subject, near_fg"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Same slot name in different geometries can have different perspective values",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('default', 'sky') and note perspective is 'frontal'",
+      "Step 3: Call resolvePromptGuidance('canyon', 'sky') and note perspective is 'bottom_up'",
+      "Step 4: Verify these are different values, confirming geometry-specific entries can override perspective"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Stage and tunnel floor share cacheCategory 'floor' despite different depth characteristics",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Call getCacheCategory('stage', 'floor') and verify result === 'floor'",
+      "Step 3: Call getCacheCategory('tunnel', 'floor') and verify result === 'floor'",
+      "Step 4: Verify both share the same cache category for cross-geometry cache reuse"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Canyon wall and tunnel wall share cacheCategory 'wall' with different perspectiveNotes",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Get tunnel 'left_wall' entry and canyon 'left_wall' entry",
+      "Step 3: Verify both have cacheCategory === 'wall'",
+      "Step 4: Verify they have different perspectiveNotes content (tunnel mentions corridor-scale, canyon mentions towering)",
+      "Step 5: This confirms D6: differentiation via prompt engineering, not cache category split"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "All perspective values used across registry are valid PerspectiveOrientation values",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Collect all unique perspective values across all entries",
+      "Step 3: Verify every value is one of: 'frontal', 'top_down', 'bottom_up', 'side'",
+      "Step 4: Verify no other perspective values exist"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "All cacheCategory values used across registry are valid SlotCacheCategory values",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Collect all unique cacheCategory values across all entries",
+      "Step 3: Verify every value is one of: 'sky', 'backdrop', 'floor', 'ceiling', 'wall', 'midground', 'subject', 'foreground', 'landmark'",
+      "Step 4: Verify no other cacheCategory values exist"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Frontal perspective slots may have empty perspectiveNotes",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Get the default 'sky' entry",
+      "Step 3: Verify perspective === 'frontal'",
+      "Step 4: Verify perspectiveNotes is a string (may be empty string)",
+      "Step 5: Confirm this is valid per the spec (perspectiveNotes can be empty for frontal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "resolvePromptGuidance and getCacheCategory are consistent",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance and getCacheCategory from src/prompts",
+      "Step 2: For each of these combos: ('tunnel','floor'), ('canyon','left_wall'), ('flyover','ground'), ('default','subject')",
+      "Step 3: Call resolvePromptGuidance and getCacheCategory for each",
+      "Step 4: Verify getCacheCategory returns the same value as resolvePromptGuidance().cacheCategory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "getGuidanceForSlots and resolvePromptGuidance produce consistent results",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots and resolvePromptGuidance from src/prompts",
+      "Step 2: Call getGuidanceForSlots('tunnel', ['floor', 'ceiling', 'end_wall'])",
+      "Step 3: For each slot in the returned map, also call resolvePromptGuidance('tunnel', slotName)",
+      "Step 4: Verify the objects returned by both functions are identical (same reference or deeply equal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Total entry count: registry has expected number of geometry-specific entries",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Count total entries across all geometries",
+      "Step 3: Verify default has 5 entries",
+      "Step 4: Verify tunnel has 5 entries",
+      "Step 5: Verify stage has at least 2 geometry-specific entries",
+      "Step 6: Verify canyon has at least 4 geometry-specific entries",
+      "Step 7: Verify flyover has at least 4 geometry-specific entries",
+      "Step 8: Verify total is at least 20 entries (5+5+2+4+4)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Flyover near_fg falls back to default when not geometry-specific",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Call resolvePromptGuidance('flyover', 'near_fg')",
+      "Step 3: If flyover has a geometry-specific near_fg, verify geometryName === 'flyover'",
+      "Step 4: If flyover does NOT have a geometry-specific near_fg, verify result falls back to default (geometryName === 'default')",
+      "Step 5: Either outcome is valid per the spec — the key check is that the function resolves to something (not undefined)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Comprehensive: Full tunnel geometry guidance validation",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('tunnel', ['floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall'])",
+      "Step 3: Verify result size is 5",
+      "Step 4: Verify 'floor' entry: perspective='top_down', requiresAlpha=false, cacheCategory='floor', non-empty perspectiveNotes mentioning seamless/repeating",
+      "Step 5: Verify 'ceiling' entry: perspective='bottom_up', requiresAlpha=false, cacheCategory='ceiling', non-empty perspectiveNotes",
+      "Step 6: Verify 'left_wall' entry: perspective='side', requiresAlpha=false, cacheCategory='wall', perspectiveNotes mentioning corridor-scale",
+      "Step 7: Verify 'right_wall' entry: perspective='side', requiresAlpha=false, cacheCategory='wall'",
+      "Step 8: Verify 'end_wall' entry: perspective='frontal', requiresAlpha=false, cacheCategory='backdrop'",
+      "Step 9: Verify all 5 entries have geometryName === 'tunnel'",
+      "Step 10: Verify all 5 entries have non-empty contentDescription, promptTemplate with {theme}, themeUsageNote",
+      "Step 11: Verify all 5 entries have at least 2 examplePrompts and at least 1 avoidList item"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Comprehensive: Full default taxonomy guidance validation",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots from src/prompts",
+      "Step 2: Call getGuidanceForSlots('default', ['sky', 'back_wall', 'midground', 'subject', 'near_fg'])",
+      "Step 3: Verify result size is 5",
+      "Step 4: Verify 'sky': perspective='frontal', requiresAlpha=false, cacheCategory='sky', alphaSuffix=''",
+      "Step 5: Verify 'back_wall': perspective='frontal', requiresAlpha=false, cacheCategory='backdrop', alphaSuffix=''",
+      "Step 6: Verify 'midground': perspective='frontal', requiresAlpha=false, cacheCategory='midground', alphaSuffix=''",
+      "Step 7: Verify 'subject': perspective='frontal', requiresAlpha=true, cacheCategory='subject', alphaSuffix contains 'transparent background'",
+      "Step 8: Verify 'near_fg': perspective='frontal', requiresAlpha=true, cacheCategory='foreground', alphaSuffix contains 'transparent background'",
+      "Step 9: Verify all 5 have at least 3 examplePrompts (reference shows 3 each)",
+      "Step 10: Verify all 5 have at least 1 avoidList item"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Comprehensive: Stage geometry resolution with mixed specific and default slots",
+    "steps": [
+      "Step 1: Import getGuidanceForSlots and resolvePromptGuidance from src/prompts",
+      "Step 2: Call getGuidanceForSlots('stage', ['backdrop', 'sky', 'floor', 'midground', 'subject', 'near_fg'])",
+      "Step 3: Verify result size is 6",
+      "Step 4: Verify 'backdrop' is stage-specific (geometryName='stage'), frontal, no alpha, cacheCategory='backdrop'",
+      "Step 5: Verify 'floor' is stage-specific (geometryName='stage'), top_down, no alpha, cacheCategory='floor'",
+      "Step 6: Verify 'sky' is default fallback (geometryName='default')",
+      "Step 7: Verify 'midground' is default fallback (geometryName='default')",
+      "Step 8: Verify 'subject' is default fallback (geometryName='default'), requiresAlpha=true",
+      "Step 9: Verify 'near_fg' is default fallback (geometryName='default'), requiresAlpha=true",
+      "Step 10: Use resolvePromptGuidance('stage', 'backdrop') and verify same result as the map entry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Comprehensive: Canyon geometry slot validation",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Get canyon geometry entries from registry",
+      "Step 3: Verify 'sky' entry exists with perspective='bottom_up', cacheCategory='sky'",
+      "Step 4: Verify 'left_wall' entry exists with perspective='side', cacheCategory='wall', perspectiveNotes about towering/cliff",
+      "Step 5: Verify 'right_wall' entry exists with perspective='side', cacheCategory='wall'",
+      "Step 6: Verify 'floor' entry exists with perspective='top_down', cacheCategory='floor'",
+      "Step 7: Verify all canyon-specific entries have geometryName === 'canyon'",
+      "Step 8: Verify all entries have non-empty contentDescription, promptTemplate with {theme}, >= 2 examplePrompts, >= 1 avoidList"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Comprehensive: Flyover geometry slot validation",
+    "steps": [
+      "Step 1: Import SLOT_PROMPT_REGISTRY from src/prompts",
+      "Step 2: Get flyover geometry entries from registry",
+      "Step 3: Verify 'ground' entry: perspective='top_down', requiresAlpha=false, cacheCategory='floor'",
+      "Step 4: Verify 'landmark_far' entry: perspective='frontal', requiresAlpha=true, cacheCategory='landmark'",
+      "Step 5: Verify 'landmark_left' entry: perspective='frontal', requiresAlpha=true, cacheCategory='landmark'",
+      "Step 6: Verify 'landmark_right' entry: perspective='frontal', requiresAlpha=true, cacheCategory='landmark'",
+      "Step 7: Verify all flyover-specific entries have geometryName === 'flyover'",
+      "Step 8: Verify all entries have non-empty contentDescription, promptTemplate with {theme}, >= 2 examplePrompts, >= 1 avoidList",
+      "Step 9: Verify 'ground' perspectiveNotes mentions elevated camera or overhead or aerial"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Comprehensive: Cross-geometry cache category consistency",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Verify all floor/ground slots across geometries return 'floor': getCacheCategory('tunnel','floor'), getCacheCategory('stage','floor'), getCacheCategory('canyon','floor'), getCacheCategory('flyover','ground')",
+      "Step 3: Verify all wall slots return 'wall': getCacheCategory('tunnel','left_wall'), getCacheCategory('tunnel','right_wall'), getCacheCategory('canyon','left_wall'), getCacheCategory('canyon','right_wall')",
+      "Step 4: Verify all landmark slots return 'landmark': getCacheCategory('flyover','landmark_far'), getCacheCategory('flyover','landmark_left'), getCacheCategory('flyover','landmark_right')",
+      "Step 5: Verify all backdrop/end_wall/back_wall return 'backdrop': getCacheCategory('default','back_wall'), getCacheCategory('tunnel','end_wall'), getCacheCategory('stage','backdrop')",
+      "Step 6: Verify default 'sky' returns 'sky', tunnel 'ceiling' returns 'ceiling'"
+    ],
+    "passes": true
+  }
+]

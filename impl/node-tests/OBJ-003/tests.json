@@ -1,0 +1,684 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: spatial module files exist at correct paths",
+    "steps": [
+      "Step 1: Verify file exists at `src/spatial/index.ts`",
+      "Step 2: Verify file exists at `src/spatial/types.ts`",
+      "Step 3: Verify file exists at `src/spatial/constants.ts`",
+      "Step 4: Verify file exists at `src/spatial/math.ts`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: all types, constants, and functions accessible via `src/spatial/index.ts`",
+    "steps": [
+      "Step 1: Import from `./src/spatial/index` (or `./src/spatial`)",
+      "Step 2: Verify the following types are exported: Vec3, EulerRotation, Size2D, FrustumRect, PlaneTransform, PlaneSizingInput, PlaneSizingResult, CameraState",
+      "Step 3: Verify the following constants are exported: AXIS, DEFAULT_CAMERA, COMPOSITION_PRESETS, FRAME_RATES, PLANE_ROTATIONS",
+      "Step 4: Verify the following functions are exported: computeFrustumRect, computePlaneSize, computeViewAxisDistance, computeAspectCorrectSize, degToRad, radToDeg, distance3D, normalize, dot, subtract, scale, add"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Constants: AXIS values match Three.js right-handed coordinate system",
+    "steps": [
+      "Step 1: Import AXIS from `src/spatial`",
+      "Step 2: Verify AXIS.RIGHT equals [1, 0, 0]",
+      "Step 3: Verify AXIS.LEFT equals [-1, 0, 0]",
+      "Step 4: Verify AXIS.UP equals [0, 1, 0]",
+      "Step 5: Verify AXIS.DOWN equals [0, -1, 0]",
+      "Step 6: Verify AXIS.TOWARD_VIEWER equals [0, 0, 1]",
+      "Step 7: Verify AXIS.INTO_SCENE equals [0, 0, -1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Constants: DEFAULT_CAMERA matches seed Section 8.2",
+    "steps": [
+      "Step 1: Import DEFAULT_CAMERA from `src/spatial`",
+      "Step 2: Verify DEFAULT_CAMERA.fov equals 50",
+      "Step 3: Verify DEFAULT_CAMERA.near equals 0.1",
+      "Step 4: Verify DEFAULT_CAMERA.far equals 100",
+      "Step 5: Verify DEFAULT_CAMERA.position equals [0, 0, 5]",
+      "Step 6: Verify DEFAULT_CAMERA.lookAt equals [0, 0, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Constants: COMPOSITION_PRESETS have correct dimensions and internally consistent aspect ratios",
+    "steps": [
+      "Step 1: Import COMPOSITION_PRESETS from `src/spatial`",
+      "Step 2: Verify LANDSCAPE_1080P has width=1920, height=1080",
+      "Step 3: Verify LANDSCAPE_1080P.aspectRatio equals 1920/1080 (approximately 1.7778)",
+      "Step 4: Verify PORTRAIT_1080P has width=1080, height=1920",
+      "Step 5: Verify PORTRAIT_1080P.aspectRatio equals 1080/1920 (approximately 0.5625)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Constants: FRAME_RATES contains exactly [24, 30]",
+    "steps": [
+      "Step 1: Import FRAME_RATES from `src/spatial`",
+      "Step 2: Verify FRAME_RATES is an array containing exactly 24 and 30",
+      "Step 3: Verify FRAME_RATES has length 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Constants: PLANE_ROTATIONS match seed Section 8.4 exactly (AC-08)",
+    "steps": [
+      "Step 1: Import PLANE_ROTATIONS from `src/spatial`",
+      "Step 2: Verify PLANE_ROTATIONS.FACING_CAMERA equals [0, 0, 0]",
+      "Step 3: Verify PLANE_ROTATIONS.FLOOR equals [-Math.PI / 2, 0, 0]",
+      "Step 4: Verify PLANE_ROTATIONS.CEILING equals [Math.PI / 2, 0, 0]",
+      "Step 5: Verify PLANE_ROTATIONS.LEFT_WALL equals [0, Math.PI / 2, 0]",
+      "Step 6: Verify PLANE_ROTATIONS.RIGHT_WALL equals [0, -Math.PI / 2, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "computeFrustumRect: seed worked example FOV=50, distance=30, aspect=16/9 (AC-01)",
+    "steps": [
+      "Step 1: Call computeFrustumRect(30, 50, 16/9)",
+      "Step 2: Verify result.visibleHeight is approximately 27.98 (tolerance ±0.1)",
+      "Step 3: Verify result.visibleWidth is approximately 49.74 (tolerance ±0.1)",
+      "Step 4: Verify result.distance equals 30",
+      "Step 5: Verify result.fov equals 50",
+      "Step 6: Verify result.aspectRatio equals 16/9"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "computeFrustumRect: FOV=90 degrees makes visibleHeight = 2 * distance",
+    "steps": [
+      "Step 1: Call computeFrustumRect(10, 90, 1.0)",
+      "Step 2: Verify result.visibleHeight is approximately 20.0 (2 * 10 * tan(45°) = 2 * 10 * 1 = 20)",
+      "Step 3: Verify result.visibleWidth equals result.visibleHeight (aspect ratio 1.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "computeFrustumRect: aspect ratio 1.0 means width equals height",
+    "steps": [
+      "Step 1: Call computeFrustumRect(15, 50, 1.0)",
+      "Step 2: Verify result.visibleWidth equals result.visibleHeight"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "computeFrustumRect: portrait aspect ratio (9/16) makes width < height",
+    "steps": [
+      "Step 1: Call computeFrustumRect(20, 50, 9/16)",
+      "Step 2: Verify result.visibleWidth < result.visibleHeight",
+      "Step 3: Verify result.visibleWidth is approximately result.visibleHeight * (9/16)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "edge_case",
+    "description": "computeFrustumRect: throws RangeError for distance <= 0 (AC-02)",
+    "steps": [
+      "Step 1: Call computeFrustumRect(0, 50, 16/9)",
+      "Step 2: Verify it throws a RangeError",
+      "Step 3: Verify the error message contains 'distance' and 'positive' and the value '0'",
+      "Step 4: Call computeFrustumRect(-5, 50, 16/9)",
+      "Step 5: Verify it throws a RangeError with message containing '-5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "computeFrustumRect: throws RangeError for fov <= 0 or fov >= 180 (AC-02)",
+    "steps": [
+      "Step 1: Call computeFrustumRect(10, 0, 16/9) and verify it throws RangeError with message containing 'fov' and '0'",
+      "Step 2: Call computeFrustumRect(10, -10, 16/9) and verify it throws RangeError",
+      "Step 3: Call computeFrustumRect(10, 180, 16/9) and verify it throws RangeError with message containing '180'",
+      "Step 4: Call computeFrustumRect(10, 200, 16/9) and verify it throws RangeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "computeFrustumRect: throws RangeError for aspectRatio <= 0 (AC-02)",
+    "steps": [
+      "Step 1: Call computeFrustumRect(10, 50, 0) and verify it throws RangeError with message containing 'aspectRatio'",
+      "Step 2: Call computeFrustumRect(10, 50, -1) and verify it throws RangeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "computeFrustumRect: very small FOV (1 degree) is mathematically valid",
+    "steps": [
+      "Step 1: Call computeFrustumRect(10, 1, 16/9)",
+      "Step 2: Verify it does NOT throw",
+      "Step 3: Verify result.visibleHeight is approximately 2 * 10 * tan(0.5°) ≈ 0.1745 (tolerance ±0.01)",
+      "Step 4: Verify result.visibleWidth is approximately 0.1745 * (16/9)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "computeFrustumRect: FOV close to 180 (e.g. 179) produces very large visible area",
+    "steps": [
+      "Step 1: Call computeFrustumRect(10, 179, 1.0)",
+      "Step 2: Verify it does NOT throw",
+      "Step 3: Verify result.visibleHeight is a very large finite number (> 1000)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "computePlaneSize: oversizeFactor 1.0 returns exact frustum dimensions (AC-03 base)",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 30, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.0 })",
+      "Step 2: Verify result.size[0] is approximately 49.74 (tolerance ±0.1)",
+      "Step 3: Verify result.size[1] is approximately 27.98 (tolerance ±0.1)",
+      "Step 4: Verify result.frustum.visibleWidth is approximately 49.74",
+      "Step 5: Verify result.frustum.visibleHeight is approximately 27.98",
+      "Step 6: Verify result.oversizeFactor equals 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "computePlaneSize: oversizeFactor 1.2 returns exactly 1.2x frustum dimensions (AC-03)",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 30, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.2 })",
+      "Step 2: Compute expected: frustumWidth ≈ 49.74, frustumHeight ≈ 27.98",
+      "Step 3: Verify result.size[0] is approximately 49.74 * 1.2 ≈ 59.69 (tolerance ±0.1)",
+      "Step 4: Verify result.size[1] is approximately 27.98 * 1.2 ≈ 33.58 (tolerance ±0.1)",
+      "Step 5: Verify result.oversizeFactor equals 1.2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "computePlaneSize: oversizeFactor defaults to 1.0 when omitted",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 10, fov: 50, aspectRatio: 16/9 }) with no oversizeFactor",
+      "Step 2: Verify result.oversizeFactor equals 1.0",
+      "Step 3: Verify result.size equals the frustum visible dimensions (no oversizing)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "computePlaneSize: oversizeFactor 1.5 returns 1.5x dimensions",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 20, fov: 60, aspectRatio: 1.0, oversizeFactor: 1.5 })",
+      "Step 2: Verify result.size[0] equals result.frustum.visibleWidth * 1.5",
+      "Step 3: Verify result.size[1] equals result.frustum.visibleHeight * 1.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "computePlaneSize: throws RangeError for oversizeFactor < 1.0 (AC-04)",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 10, fov: 50, aspectRatio: 16/9, oversizeFactor: 0.5 })",
+      "Step 2: Verify it throws RangeError with message containing 'oversizeFactor' and '1.0' and '0.5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "computePlaneSize: propagates RangeError from computeFrustumRect for invalid distance/fov/aspect",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 0, fov: 50, aspectRatio: 16/9 }) and verify it throws RangeError",
+      "Step 2: Call computePlaneSize({ distanceFromCamera: 10, fov: 0, aspectRatio: 16/9 }) and verify it throws RangeError",
+      "Step 3: Call computePlaneSize({ distanceFromCamera: 10, fov: 50, aspectRatio: -1 }) and verify it throws RangeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "computeViewAxisDistance: standard case camera [0,0,5] looking at [0,0,0] plane [0,0,-25] returns 30 (AC-05)",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 5], [0, 0, 0], [0, 0, -25])",
+      "Step 2: Verify the result equals 30"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "computeViewAxisDistance: plane behind camera returns negative value (AC-06)",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 5], [0, 0, 0], [0, 0, 10])",
+      "Step 2: Verify the result equals -5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "computeViewAxisDistance: laterally offset plane returns projected distance, not Euclidean (AC-12)",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 0], [0, 0, -1], [10, 0, -5])",
+      "Step 2: Verify the result equals 5 (the Z-axis distance only)",
+      "Step 3: Verify the result is NOT approximately 11.18 (sqrt(125), the Euclidean distance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "computeViewAxisDistance: non-axis-aligned camera with manual dot-product verification (AC-13)",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 5, 0], [0, 0, -10], [3, 2, -7])",
+      "Step 2: Manually compute: forward = [0, -5, -10], normalized forward = [0, -5, -10] / sqrt(125) = [0, -0.4472, -0.8944]",
+      "Step 3: Camera-to-plane vector = [3, -3, -7]",
+      "Step 4: Dot product = 0*3 + (-0.4472)*(-3) + (-0.8944)*(-7) = 1.3416 + 6.2610 = 7.6026",
+      "Step 5: Verify result is approximately 7.60 (tolerance ±0.01)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "computeViewAxisDistance: camera equals lookAt returns 0 (AC-14)",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 5], [0, 0, 5], [0, 0, -25])",
+      "Step 2: Verify the result equals 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "computeViewAxisDistance: plane coplanar with camera returns 0",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 5], [0, 0, 0], [10, 5, 5])",
+      "Step 2: Verify the result equals 0 (plane is at same Z as camera, so perpendicular distance along -Z is 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "computeAspectCorrectSize: landscape image in box, width-limited (AC-07 part 1)",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(1920, 1080, 50, 30)",
+      "Step 2: Verify result equals [50, 28.125] (width fills 50, height = 50 * (1080/1920) = 28.125)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "computeAspectCorrectSize: portrait image in box, height-limited (AC-07 part 2)",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(1080, 1920, 50, 30)",
+      "Step 2: Verify result equals [16.875, 30] (height fills 30, width = 30 * (1080/1920) = 16.875)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "computeAspectCorrectSize: square image in square box returns exact fit",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(500, 500, 10, 10)",
+      "Step 2: Verify result equals [10, 10]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "computeAspectCorrectSize: throws RangeError for zero or negative dimensions",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(0, 1080, 50, 30) and verify it throws RangeError with message containing 'positive'",
+      "Step 2: Call computeAspectCorrectSize(1920, 0, 50, 30) and verify it throws RangeError",
+      "Step 3: Call computeAspectCorrectSize(1920, 1080, 0, 30) and verify it throws RangeError",
+      "Step 4: Call computeAspectCorrectSize(1920, 1080, 50, -1) and verify it throws RangeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "computeAspectCorrectSize: extreme aspect ratio (very thin image) produces valid result",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(1, 10000, 10, 10)",
+      "Step 2: Verify it does NOT throw",
+      "Step 3: Verify result[1] equals 10 (height-limited) and result[0] equals 10 * (1/10000) = 0.001"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "degToRad and radToDeg: basic conversions",
+    "steps": [
+      "Step 1: Verify degToRad(180) equals Math.PI",
+      "Step 2: Verify degToRad(90) equals Math.PI / 2",
+      "Step 3: Verify degToRad(0) equals 0",
+      "Step 4: Verify radToDeg(Math.PI) equals 180",
+      "Step 5: Verify radToDeg(Math.PI / 2) equals 90",
+      "Step 6: Verify radToDeg(0) equals 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "degToRad and radToDeg: roundtrip consistency",
+    "steps": [
+      "Step 1: Verify radToDeg(degToRad(45)) equals 45 (within floating point tolerance)",
+      "Step 2: Verify degToRad(radToDeg(1.0)) equals 1.0 (within floating point tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "distance3D: basic Euclidean distance",
+    "steps": [
+      "Step 1: Verify distance3D([0, 0, 0], [3, 4, 0]) equals 5",
+      "Step 2: Verify distance3D([0, 0, 0], [0, 0, 0]) equals 0",
+      "Step 3: Verify distance3D([1, 2, 3], [4, 6, 3]) equals 5 (sqrt(9 + 16 + 0))"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "normalize: returns unit-length vector",
+    "steps": [
+      "Step 1: Call normalize([3, 4, 0])",
+      "Step 2: Verify result equals [0.6, 0.8, 0] (tolerance ±0.0001)",
+      "Step 3: Verify the length of the result (sqrt(0.36 + 0.64 + 0)) equals 1.0 (tolerance ±0.0001)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "normalize: zero-length vector returns [0, 0, 0]",
+    "steps": [
+      "Step 1: Call normalize([0, 0, 0])",
+      "Step 2: Verify result equals [0, 0, 0] (not NaN or Infinity)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "dot: basic dot product",
+    "steps": [
+      "Step 1: Verify dot([1, 0, 0], [0, 1, 0]) equals 0 (perpendicular)",
+      "Step 2: Verify dot([1, 0, 0], [1, 0, 0]) equals 1 (parallel, unit)",
+      "Step 3: Verify dot([2, 3, 4], [5, 6, 7]) equals 10 + 18 + 28 = 56"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "subtract, add, scale: basic vector arithmetic",
+    "steps": [
+      "Step 1: Verify subtract([5, 3, 1], [2, 1, 0]) equals [3, 2, 1]",
+      "Step 2: Verify add([1, 2, 3], [4, 5, 6]) equals [5, 7, 9]",
+      "Step 3: Verify scale([2, 3, 4], 2) equals [4, 6, 8]",
+      "Step 4: Verify scale([2, 3, 4], 0) equals [0, 0, 0]",
+      "Step 5: Verify scale([2, 3, 4], -1) equals [-2, -3, -4]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Module has zero runtime dependencies beyond standard JavaScript Math",
+    "steps": [
+      "Step 1: Read `src/spatial/math.ts` and verify it has no import statements referencing `three`, `puppeteer`, `ffmpeg`, or any npm package",
+      "Step 2: Read `src/spatial/constants.ts` and verify the same",
+      "Step 3: Read `src/spatial/types.ts` and verify the same",
+      "Step 4: Read `src/spatial/index.ts` and verify it only re-exports from sibling files"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "TypeScript compilation succeeds with no errors for the spatial module",
+    "steps": [
+      "Step 1: Run TypeScript compiler (tsc) on the spatial module files",
+      "Step 2: Verify zero compilation errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Vec3 type is a readonly tuple preventing mutation at compile time (AC-09)",
+    "steps": [
+      "Step 1: Write a TypeScript test file that attempts `const v: Vec3 = [1,2,3]; v[0] = 5;`",
+      "Step 2: Run TypeScript compiler on this file",
+      "Step 3: Verify a compilation error occurs indicating the index signature is readonly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Constants are readonly — PLANE_ROTATIONS mutation attempt causes TypeScript error (AC-09)",
+    "steps": [
+      "Step 1: Write a TypeScript test file that attempts to assign a new value to PLANE_ROTATIONS.FLOOR",
+      "Step 2: Run TypeScript compiler on this file",
+      "Step 3: Verify a compilation error occurs indicating the property is readonly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Comprehensive: computePlaneSize + computeFrustumRect pipeline for tunnel geometry sizing",
+    "steps": [
+      "Step 1: Set up a camera at position [0, 0, 5] looking at [0, 0, 0] with FOV 50, aspect 16/9",
+      "Step 2: The tunnel end wall is at [0, 0, -35]. Compute view axis distance: computeViewAxisDistance([0,0,5], [0,0,0], [0,0,-35]) should return 40",
+      "Step 3: Compute frustum rect at distance 40: computeFrustumRect(40, 50, 16/9). Verify visibleHeight ≈ 37.30 (±0.1) and visibleWidth ≈ 66.32 (±0.1)",
+      "Step 4: Compute plane size with oversizeFactor 1.2: computePlaneSize({ distanceFromCamera: 40, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.2 })",
+      "Step 5: Verify result.size[0] ≈ 66.32 * 1.2 ≈ 79.58 (±0.2)",
+      "Step 6: Verify result.size[1] ≈ 37.30 * 1.2 ≈ 44.76 (±0.2)",
+      "Step 7: Use computeAspectCorrectSize(1920, 1080, result.size[0], result.size[1]) to fit a 16:9 image into the oversized plane",
+      "Step 8: Verify the aspect-correct size preserves the 16:9 ratio and fits within the oversized bounds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Comprehensive: full spatial pipeline for stage geometry backdrop sizing",
+    "steps": [
+      "Step 1: Camera at DEFAULT_CAMERA position [0, 0, 5], looking at [0, 0, 0], FOV 50",
+      "Step 2: Stage backdrop at [0, 0, -30]. Call computeViewAxisDistance([0,0,5], [0,0,0], [0,0,-30]) to get distance = 35",
+      "Step 3: Call computeFrustumRect(35, 50, 16/9). Verify visibleHeight ≈ 32.64 (±0.1)",
+      "Step 4: Call computePlaneSize({ distanceFromCamera: 35, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.3 })",
+      "Step 5: Verify the returned size is 1.3x the frustum dimensions in both axes",
+      "Step 6: Stage subject at [0, 0, -5]. Call computeViewAxisDistance([0,0,5], [0,0,0], [0,0,-5]) to get distance = 10",
+      "Step 7: Call computePlaneSize({ distanceFromCamera: 10, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.0 })",
+      "Step 8: Verify the subject plane is significantly smaller than the backdrop plane (since it's closer)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Comprehensive: portrait vs landscape aspect ratios produce different frustum shapes",
+    "steps": [
+      "Step 1: Call computeFrustumRect(20, 50, 16/9) for landscape",
+      "Step 2: Call computeFrustumRect(20, 50, 9/16) for portrait",
+      "Step 3: Verify both have the same visibleHeight (FOV determines height, not aspect ratio)",
+      "Step 4: Verify landscape visibleWidth > portrait visibleWidth",
+      "Step 5: Verify landscape visibleWidth / landscape visibleHeight ≈ 16/9",
+      "Step 6: Verify portrait visibleWidth / portrait visibleHeight ≈ 9/16",
+      "Step 7: Call computePlaneSize for both with same oversizeFactor 1.2",
+      "Step 8: Verify landscape plane is wider than portrait plane, but both have same height"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Vector utilities work together: verify normalize + dot + scale + add produce expected results",
+    "steps": [
+      "Step 1: Define forward = normalize(subtract([0,0,-10], [0,5,0])) = normalize([0,-5,-10])",
+      "Step 2: Verify the magnitude of forward is 1.0 (tolerance ±0.0001)",
+      "Step 3: Define cameraToPlane = subtract([3,2,-7], [0,5,0]) = [3,-3,-7]",
+      "Step 4: Compute dot(cameraToPlane, forward)",
+      "Step 5: Verify the result matches the AC-13 expected value ≈ 7.60 (tolerance ±0.01)",
+      "Step 6: Verify add(scale(forward, dot(cameraToPlane, forward)), [0,5,0]) projects the plane onto the view axis correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "FrustumRect return object contains all metadata fields",
+    "steps": [
+      "Step 1: Call computeFrustumRect(25, 60, 2.0)",
+      "Step 2: Verify result has property 'visibleHeight' of type number",
+      "Step 3: Verify result has property 'visibleWidth' of type number",
+      "Step 4: Verify result has property 'distance' equal to 25",
+      "Step 5: Verify result has property 'fov' equal to 60",
+      "Step 6: Verify result has property 'aspectRatio' equal to 2.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "PlaneSizingResult return object contains frustum, size, and oversizeFactor",
+    "steps": [
+      "Step 1: Call computePlaneSize({ distanceFromCamera: 15, fov: 50, aspectRatio: 16/9, oversizeFactor: 1.1 })",
+      "Step 2: Verify result has property 'size' that is a 2-element array [width, height]",
+      "Step 3: Verify result has property 'frustum' that is a valid FrustumRect",
+      "Step 4: Verify result has property 'oversizeFactor' equal to 1.1",
+      "Step 5: Verify result.size[0] equals result.frustum.visibleWidth * 1.1",
+      "Step 6: Verify result.size[1] equals result.frustum.visibleHeight * 1.1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "degToRad: negative degrees work correctly",
+    "steps": [
+      "Step 1: Verify degToRad(-90) equals -Math.PI / 2",
+      "Step 2: Verify degToRad(-180) equals -Math.PI"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "distance3D: commutative (order of arguments doesn't matter)",
+    "steps": [
+      "Step 1: Verify distance3D([1, 2, 3], [4, 5, 6]) equals distance3D([4, 5, 6], [1, 2, 3])"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "computeViewAxisDistance: axis-aligned camera looking along -Z, plane directly ahead",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 0], [0, 0, -1], [0, 0, -10])",
+      "Step 2: Verify result equals 10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "computeViewAxisDistance: camera looking along +X axis",
+    "steps": [
+      "Step 1: Call computeViewAxisDistance([0, 0, 0], [1, 0, 0], [5, 3, 2])",
+      "Step 2: Verify result equals 5 (projected distance along +X axis, not Euclidean sqrt(38))"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "normalize: already unit-length vector returns itself",
+    "steps": [
+      "Step 1: Call normalize([1, 0, 0])",
+      "Step 2: Verify result equals [1, 0, 0]",
+      "Step 3: Call normalize([0, 0, -1])",
+      "Step 4: Verify result equals [0, 0, -1]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Vocabulary compliance: module uses 'plane' terminology, not 'layer'",
+    "steps": [
+      "Step 1: Search all files in src/spatial/ for the word 'layer' in identifiers or type names",
+      "Step 2: Verify no exported type, interface, constant, or function uses 'layer' (comments are acceptable if referencing the vocabulary change)",
+      "Step 3: Verify the type is named 'PlaneTransform' not 'LayerTransform'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "All functions are pure: same inputs always produce same outputs",
+    "steps": [
+      "Step 1: Call computeFrustumRect(30, 50, 16/9) three times",
+      "Step 2: Verify all three results are identical",
+      "Step 3: Call computeViewAxisDistance([0,5,0], [0,0,-10], [3,2,-7]) three times",
+      "Step 4: Verify all three results are identical",
+      "Step 5: Call computeAspectCorrectSize(1920, 1080, 50, 30) three times",
+      "Step 6: Verify all three results are identical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "computeAspectCorrectSize: image exactly matching box dimensions returns exact box size",
+    "steps": [
+      "Step 1: Call computeAspectCorrectSize(1920, 1080, 19.2, 10.8) where box ratio equals image ratio",
+      "Step 2: Verify result equals [19.2, 10.8] (exact fit, no shrinking needed)"
+    ],
+    "passes": true
+  }
+]

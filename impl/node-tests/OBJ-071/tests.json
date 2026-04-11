@@ -1,0 +1,1452 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "geometry-reference.md file exists at docs/skill/geometry-reference.md",
+    "steps": [
+      "Step 1: Check that the file docs/skill/geometry-reference.md exists on disk.",
+      "Step 2: Verify the file is non-empty (has content)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "camera-reference.md file exists at docs/skill/camera-reference.md",
+    "steps": [
+      "Step 1: Check that the file docs/skill/camera-reference.md exists on disk.",
+      "Step 2: Verify the file is non-empty (has content)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "SKILL.md file exists at the repository root",
+    "steps": [
+      "Step 1: Check that the file SKILL.md exists at the repository root.",
+      "Step 2: Verify the file is non-empty (has content)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Tunnel geometry has a full section (not a stub) in geometry-reference.md (AC-01)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the `tunnel` section (heading ## `tunnel` or ### `tunnel`).",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains all required subsections per the template: Description, When to use, Required slots table, Optional slots table, Default camera, Compatible cameras, Fog, Transparency, Aspect ratio, Tips."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Tunnel required slots documented as floor, left_wall, right_wall, end_wall (AC-02)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Required slots table.",
+      "Step 3: Verify the table lists exactly these slots: `floor`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 4: Verify no other slots appear in the Required slots table."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Tunnel optional slot documented as ceiling (AC-03)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Optional slots table.",
+      "Step 3: Verify the table lists exactly one slot: `ceiling`.",
+      "Step 4: Verify no other slots appear in the Optional slots table."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Tunnel default camera documented as tunnel_push_forward (AC-04)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Default camera field.",
+      "Step 3: Verify it states `tunnel_push_forward`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Tunnel compatible cameras match OBJ-019 exactly (AC-05)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Compatible cameras list.",
+      "Step 3: Verify the list contains exactly these cameras: `tunnel_push_forward`, `slow_push_forward`, `static`, `gentle_float`.",
+      "Step 4: Verify no other cameras are listed.",
+      "Step 5: Cross-reference with src/scenes/geometries/tunnel.ts compatible_cameras array to confirm match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Tunnel fog documented as color #000000, near 15, far 50 (AC-06)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Fog field.",
+      "Step 3: Verify the fog color is documented as `#000000` (exact hex value).",
+      "Step 4: Verify the fog near value is documented as 15.",
+      "Step 5: Verify the fog far value is documented as 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Tunnel preferred_aspect documented as landscape (AC-07)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Aspect ratio field.",
+      "Step 3: Verify it indicates `landscape` as the preferred aspect ratio."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Tunnel transparency note states all slots use opaque images (AC-08)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the tunnel section's Transparency field.",
+      "Step 3: Verify the documentation states that all slots use opaque images (no slot has transparent: true in OBJ-019).",
+      "Step 4: Verify no slot is documented as requiring transparent background images."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Tunnel image guidance per slot sourced from tunnelSlotGuidance (AC-09)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section.",
+      "Step 2: Read src/scenes/geometries/tunnel.ts and extract the tunnelSlotGuidance export.",
+      "Step 3: For each slot (floor, ceiling, left_wall, right_wall, end_wall), verify that the image guidance in the documentation reflects the promptGuidance content from the tunnelSlotGuidance companion export.",
+      "Step 4: Verify the guidance is not generic filler but contains slot-specific advice (e.g., floor guidance mentions ground/surface textures, end_wall guidance mentions distant terminus/vanishing point)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Canyon geometry has a full section (not a stub) in geometry-reference.md (AC-10)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the `canyon` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains all required subsections: Description, When to use, Required slots table, Optional slots table, Default camera, Compatible cameras, Fog, Transparency, Aspect ratio, Tips."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Canyon required slots documented as sky, left_wall, right_wall, floor (AC-11)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Required slots table.",
+      "Step 3: Verify the table lists exactly these slots: `sky`, `left_wall`, `right_wall`, `floor`.",
+      "Step 4: Verify no other slots appear in the Required slots table.",
+      "Step 5: Cross-reference with src/scenes/geometries/canyon.ts slots to confirm all four have required: true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Canyon optional slots documented as end_wall, subject (AC-12)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Optional slots table.",
+      "Step 3: Verify the table lists exactly these slots: `end_wall`, `subject`.",
+      "Step 4: Verify no other slots appear in the Optional slots table.",
+      "Step 5: Cross-reference with src/scenes/geometries/canyon.ts slots to confirm both have required: false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Canyon default camera documented as slow_push_forward (AC-13)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Default camera field.",
+      "Step 3: Verify it states `slow_push_forward`.",
+      "Step 4: Cross-reference with src/scenes/geometries/canyon.ts default_camera field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Canyon compatible cameras match OBJ-020 exactly (AC-14)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Compatible cameras list.",
+      "Step 3: Verify the list contains exactly these cameras: `slow_push_forward`, `crane_up`, `dramatic_push`, `gentle_float`, `static`.",
+      "Step 4: Verify no other cameras are listed.",
+      "Step 5: Cross-reference with src/scenes/geometries/canyon.ts compatible_cameras array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Canyon fog documented as color #1a1a2e, near 15, far 48 (AC-15)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Fog field.",
+      "Step 3: Verify the fog color is documented as `#1a1a2e` (exact hex value, not described as 'dark blue-gray').",
+      "Step 4: Verify the fog near value is documented as 15.",
+      "Step 5: Verify the fog far value is documented as 48."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Canyon preferred_aspect documented as landscape (AC-16)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Aspect ratio field.",
+      "Step 3: Verify it indicates `landscape` as the preferred aspect ratio."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Canyon transparency note: subject requires transparent background, all others opaque (AC-17)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Transparency field.",
+      "Step 3: Verify the documentation states that the `subject` slot requires a transparent background image.",
+      "Step 4: Verify all other slots (`sky`, `left_wall`, `right_wall`, `floor`, `end_wall`) are documented as opaque.",
+      "Step 5: Cross-reference with src/scenes/geometries/canyon.ts \u2014 only subject has transparent: true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Canyon image guidance per slot sourced from OBJ-020 inline DepthSlot metadata (AC-18)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Read src/scenes/geometries/canyon.ts and extract canyonSlotGuidance export.",
+      "Step 3: For each slot (sky, left_wall, right_wall, floor, end_wall, subject), verify the documentation's image guidance is consistent with the promptGuidance from canyonSlotGuidance.",
+      "Step 4: Verify subject image guidance mentions transparent background requirement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Flyover geometry has a full section (not a stub) in geometry-reference.md (AC-19)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Locate the `flyover` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains all required subsections: Description, When to use, Required slots table, Optional slots table, Default camera, Compatible cameras, Fog, Transparency, Aspect ratio, Tips."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Flyover required slots documented as sky, ground (AC-20)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Required slots table.",
+      "Step 3: Verify the table lists exactly these slots: `sky`, `ground`.",
+      "Step 4: Verify no other slots appear in the Required slots table."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Flyover optional slots documented as landmark_far, landmark_left, landmark_right, near_fg (AC-21)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Optional slots table.",
+      "Step 3: Verify the table lists exactly these slots: `landmark_far`, `landmark_left`, `landmark_right`, `near_fg`.",
+      "Step 4: Verify no other slots appear in the Optional slots table.",
+      "Step 5: Cross-reference with src/scenes/geometries/flyover.ts slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Flyover uses slot name 'ground' not 'floor' (AC-22)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Search the flyover section for the word 'floor' used as a slot name.",
+      "Step 3: Verify the ground plane slot is named `ground`, not `floor`.",
+      "Step 4: If the Tips section exists, verify it warns about the ground/floor naming distinction (e.g., 'the flyover's ground slot is named ground, not floor')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Flyover default camera documented as slow_push_forward with note about flyover_glide (AC-23)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Default camera field.",
+      "Step 3: Verify it states `slow_push_forward` as the current default camera.",
+      "Step 4: Verify there is a note that `flyover_glide` is the intended future default.",
+      "Step 5: Cross-reference with src/scenes/geometries/flyover.ts \u2014 default_camera is 'slow_push_forward' with TODO comment about flyover_glide."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Flyover compatible cameras match OBJ-021 exactly (AC-24)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Compatible cameras list.",
+      "Step 3: Verify the list contains exactly these cameras: `static`, `flyover_glide`, `slow_push_forward`, `slow_pull_back`, `gentle_float`.",
+      "Step 4: Verify no other cameras are listed.",
+      "Step 5: Cross-reference with src/scenes/geometries/flyover.ts compatible_cameras array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Flyover fog documented as color #b8c6d4, near 20, far 55 (AC-25)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Fog field.",
+      "Step 3: Verify the fog color is documented as `#b8c6d4` (exact hex value).",
+      "Step 4: Verify the fog near value is documented as 20.",
+      "Step 5: Verify the fog far value is documented as 55."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Flyover preferred_aspect documented as landscape (AC-26)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Aspect ratio field.",
+      "Step 3: Verify it indicates `landscape` as the preferred aspect ratio."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Flyover transparency: landmark_far, landmark_left, landmark_right, near_fg require transparent BGs; sky and ground opaque (AC-27)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Transparency field.",
+      "Step 3: Verify `landmark_far`, `landmark_left`, `landmark_right`, and `near_fg` are documented as requiring transparent backgrounds.",
+      "Step 4: Verify `sky` and `ground` are documented as opaque.",
+      "Step 5: Cross-reference with src/scenes/geometries/flyover.ts \u2014 only landmark_far, landmark_left, landmark_right, near_fg have transparent: true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Flyover image guidance derived from OBJ-021 slot descriptions (AC-28)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Read src/scenes/geometries/flyover.ts and extract flyoverSlotGuidance export.",
+      "Step 3: For each slot (sky, ground, landmark_far, landmark_left, landmark_right, near_fg), verify the documentation's image guidance is consistent with the promptGuidance from flyoverSlotGuidance.",
+      "Step 4: Verify ground guidance mentions terrain/landscape viewed from above.",
+      "Step 5: Verify landmark slots mention transparent background requirement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Stub sections exist for diorama, portal, panorama, close_up (AC-29)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Verify a section exists for `diorama` with a stub status note.",
+      "Step 3: Verify a section exists for `portal` with a stub status note.",
+      "Step 4: Verify a section exists for `panorama` with a stub status note.",
+      "Step 5: Verify a section exists for `close_up` with a stub status note.",
+      "Step 6: Verify each stub has: heading, status note ('Details pending' or similar), and description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Stub descriptions match seed Section 4.2 for each geometry (AC-30)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Verify the diorama stub mentions 'semicircle of planes' or 'paper theater' or 'varying Z-depths' per seed.",
+      "Step 3: Verify the portal stub mentions 'concentric frames' or 'looking through layers' per seed.",
+      "Step 4: Verify the panorama stub mentions 'wide backdrop' or 'camera rotates/pans' per seed.",
+      "Step 5: Verify the close_up stub mentions 'subject fills most of the view' or 'shallow Z' or 'minimal background' per seed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Lateral track left has a full section (not a stub) in camera-reference.md (AC-31)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the `lateral_track_left` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains: Motion, Feel, When to use, Compatible geometries, Parameters table, Notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Lateral track right has a full section (not a stub) in camera-reference.md (AC-31)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the `lateral_track_right` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains: Motion, Feel, When to use, Compatible geometries, Parameters table, Notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Lateral track compatible geometries documented as stage, canyon, diorama, portal, panorama (AC-32)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Locate the Compatible geometries list.",
+      "Step 3: Verify the list contains exactly: `stage`, `canyon`, `diorama`, `portal`, `panorama`.",
+      "Step 4: Verify the same list appears in the lateral_track_right section.",
+      "Step 5: Verify this matches the OBJ-028 spec's compatibleGeometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Lateral track sections contain canyon compatibility warning per D9 (AC-33)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Verify there is a warning note stating that `canyon` is listed per OBJ-028 but the canyon geometry does NOT list lateral tracks in its compatible_cameras.",
+      "Step 3: Verify the warning states this pairing will fail manifest validation.",
+      "Step 4: Verify the warning advises trusting the geometry-reference for camera selection.",
+      "Step 5: Verify the same warning appears in the lateral_track_right section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Lateral track default easing documented as ease_in_out (AC-34)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Locate the Parameters table.",
+      "Step 3: Verify the `easing` parameter default is documented as `ease_in_out`.",
+      "Step 4: Verify the same default appears in the lateral_track_right section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Lateral track speed scales X-axis displacement, default 1.0 = 6 units (AC-35)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Locate the Parameters table speed row.",
+      "Step 3: Verify it documents speed as scaling X-axis displacement.",
+      "Step 4: Verify the default speed 1.0 corresponds to 6 units of horizontal travel.",
+      "Step 5: Verify the same speed documentation appears in the lateral_track_right section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Lateral track motion description describes horizontal slide with opposite background motion (AC-36)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Verify the Motion or description notes that the camera slides horizontally.",
+      "Step 3: Verify the description mentions that background planes move in the opposite direction or that foreground planes move faster, creating parallax depth.",
+      "Step 4: Verify lateral_track_right describes the mirror motion (translating right instead of left)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Tunnel push forward has a full section (not a stub) in camera-reference.md (AC-37)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the `tunnel_push_forward` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains: Motion, Feel, When to use, Compatible geometries, Parameters table, Notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Tunnel push forward compatible geometries listed as tunnel only (AC-38)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Locate the Compatible geometries list.",
+      "Step 3: Verify the list contains only `tunnel`.",
+      "Step 4: Cross-reference with src/camera/presets/tunnel_push.ts \u2014 compatibleGeometries should be ['tunnel']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Tunnel push forward default easing documented as ease_in_out_cubic (AC-39)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Locate the Parameters table.",
+      "Step 3: Verify the `easing` parameter default is documented as `ease_in_out_cubic`.",
+      "Step 4: Cross-reference with src/camera/presets/tunnel_push.ts \u2014 defaultEasing should be 'ease_in_out_cubic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Tunnel push forward speed scales both Z displacement AND Y-axis rise proportionally (AC-40)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Locate the Parameters table speed row.",
+      "Step 3: Verify it explicitly states speed scales Z displacement AND Y-axis rise amplitude proportionally.",
+      "Step 4: Verify it documents: default 1.0 = 25 units of Z travel, 0.3 units of Y rise.",
+      "Step 5: Verify it documents: speed=0.5 -> 12.5 units Z, 0.15 units Y rise.",
+      "Step 6: Cross-reference with src/camera/presets/tunnel_push.ts \u2014 Z_DISPLACEMENT=25, Y_DRIFT_AMPLITUDE=0.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Tunnel push forward motion description mentions deep Z push, Y rise, and vanishing point (AC-41)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Verify the Motion or description mentions the deep Z-axis push.",
+      "Step 3: Verify it mentions the subtle Y-axis rise.",
+      "Step 4: Verify it mentions wall convergence toward a vanishing point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Flyover glide has a full section (not a stub) in camera-reference.md (AC-42)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the `flyover_glide` section.",
+      "Step 3: Verify the section does NOT contain 'Details pending' or 'Status: Details pending'.",
+      "Step 4: Verify the section contains: Motion, Feel, When to use, Compatible geometries, Parameters table, Notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Flyover glide compatible geometries listed as flyover only (AC-43)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Locate the Compatible geometries list.",
+      "Step 3: Verify the list contains only `flyover`.",
+      "Step 4: Cross-reference with src/camera/presets/flyover-glide.ts \u2014 compatibleGeometries should be ['flyover']."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Flyover glide default easing documented as ease_in_out (AC-44)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Locate the Parameters table.",
+      "Step 3: Verify the `easing` parameter default is documented as `ease_in_out`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Flyover glide speed scales Z displacement only; Y elevation constant. Default 1.0 = 30 units Z (AC-45)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Locate the Parameters table speed row.",
+      "Step 3: Verify it documents speed as scaling Z displacement only.",
+      "Step 4: Verify it explicitly states camera elevation (Y) is constant (not affected by speed).",
+      "Step 5: Verify default 1.0 = 30 units of Z travel.",
+      "Step 6: Cross-reference with src/camera/presets/flyover-glide.ts \u2014 Z_DISPLACEMENT=30, Y is fixed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Flyover glide motion description mentions elevated position, downward viewing angle, and co-moving lookAt (AC-46)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Verify the Motion or description mentions the elevated camera position.",
+      "Step 3: Verify it mentions a constant downward viewing angle (approximately 34 degrees below horizontal).",
+      "Step 4: Verify it mentions the co-moving lookAt that maintains consistent aerial perspective."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Stub sections exist for dramatic_push, crane_up, dolly_zoom in camera-reference.md (AC-47)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Verify a section exists for `dramatic_push` with a stub status note and 1-sentence motion description.",
+      "Step 3: Verify a section exists for `crane_up` with a stub status note and 1-sentence motion description.",
+      "Step 4: Verify a section exists for `dolly_zoom` with a stub status note and 1-sentence motion description.",
+      "Step 5: Verify motion descriptions are consistent with seed Section 4.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "dramatic_push and crane_up stubs note they appear in canyon's compatible_cameras (AC-48)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Locate the dramatic_push stub section.",
+      "Step 3: Verify it notes that dramatic_push appears in the canyon geometry's compatible_cameras list (from OBJ-020).",
+      "Step 4: Locate the crane_up stub section.",
+      "Step 5: Verify it notes that crane_up appears in the canyon geometry's compatible_cameras list (from OBJ-020)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "SKILL.md geometry summary table includes tunnel with accurate data (AC-49, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Geometry Summary table.",
+      "Step 3: Verify the tunnel row lists required slots as: `floor`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 4: Verify the tunnel row lists default camera as `tunnel_push_forward`.",
+      "Step 5: Verify the tunnel row includes a 'When to Use' description mentioning corridors, hallways, or enclosed passages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "SKILL.md geometry summary table includes canyon with accurate data (AC-49, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Geometry Summary table.",
+      "Step 3: Verify the canyon row lists required slots as: `sky`, `left_wall`, `right_wall`, `floor`.",
+      "Step 4: Verify the canyon row lists default camera as `slow_push_forward`.",
+      "Step 5: Verify the canyon row includes a 'When to Use' description mentioning gorges, alleys, or narrow dramatic spaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "SKILL.md geometry summary table includes flyover with accurate data (AC-49, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Geometry Summary table.",
+      "Step 3: Verify the flyover row lists required slots including `ground` (not `floor`) and `sky`.",
+      "Step 4: Verify the flyover row lists default camera.",
+      "Step 5: Verify the flyover row includes a 'When to Use' description mentioning landscapes, aerial views, or travel themes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "SKILL.md camera summary table includes lateral_track_left and lateral_track_right with accurate data (AC-50, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Camera Summary table.",
+      "Step 3: Verify lateral_track_left row exists with motion type mentioning horizontal/lateral movement left.",
+      "Step 4: Verify lateral_track_right row exists with motion type mentioning horizontal/lateral movement right.",
+      "Step 5: Verify both rows include compatible geometries or a reference to details."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "SKILL.md camera summary table includes tunnel_push_forward with accurate data (AC-50, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Camera Summary table.",
+      "Step 3: Verify tunnel_push_forward row exists with motion type mentioning deep Z-axis push or forward push for tunnels.",
+      "Step 4: Verify it lists compatible geometries including `tunnel`.",
+      "Step 5: Verify it includes a 'When to Use' description mentioning traveling through enclosed spaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "SKILL.md camera summary table includes flyover_glide with accurate data (AC-50, partial)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Camera Summary table.",
+      "Step 3: Verify flyover_glide row exists with motion type mentioning elevated/aerial forward glide.",
+      "Step 4: Verify it lists compatible geometries including `flyover`.",
+      "Step 5: Verify it includes a 'When to Use' description mentioning aerial or bird's-eye establishing shots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "SKILL.md camera summary table lateral tracks note canyon compatibility caveat per D9 (AC-51)",
+    "steps": [
+      "Step 1: Read SKILL.md Camera Summary table.",
+      "Step 2: Locate the lateral_track_left and lateral_track_right rows.",
+      "Step 3: Verify the canyon compatibility caveat is noted \u2014 either via asterisk/footnote, or by listing only geometries that reciprocate, or by noting the full claimed list with a warning.",
+      "Step 4: Verify the caveat explains that canyon does not list lateral tracks as compatible, so the pairing will fail validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Complete annotated example in SKILL.md is valid JSON (AC-52)",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Extract the complete annotated example JSON from the code block.",
+      "Step 3: Verify the JSON is valid by parsing it (JSON.parse should not throw).",
+      "Step 4: If the example uses non-stage geometries, verify those geometries' slot names match their verified specs (e.g., tunnel uses floor/ceiling/left_wall/right_wall/end_wall, flyover uses sky/ground, canyon uses sky/left_wall/right_wall/floor).",
+      "Step 5: Verify all camera presets referenced in the example are registered camera names (slow_push_forward, slow_pull_back, gentle_float, static, tunnel_push_forward, flyover_glide, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "All geometry slot names in geometry-reference.md match verified specs exactly (AC-53)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: For tunnel section: verify slot names match src/scenes/geometries/tunnel.ts exactly \u2014 floor, ceiling, left_wall, right_wall, end_wall.",
+      "Step 3: For canyon section: verify slot names match src/scenes/geometries/canyon.ts exactly \u2014 sky, left_wall, right_wall, floor, end_wall, subject.",
+      "Step 4: For flyover section: verify slot names match src/scenes/geometries/flyover.ts exactly \u2014 sky, ground, landmark_far, landmark_left, landmark_right, near_fg.",
+      "Step 5: Specifically verify flyover uses `ground` not `floor`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "All camera preset names in camera-reference.md match registered names (AC-54)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Verify the tunnel push forward section uses the name `tunnel_push_forward` (not `tunnel_push`).",
+      "Step 3: Verify the flyover glide section uses the name `flyover_glide` (not `flyover_push` or `flyover_forward`).",
+      "Step 4: Verify lateral track sections use `lateral_track_left` and `lateral_track_right` (not abbreviated forms).",
+      "Step 5: Verify all other camera section headings use exact preset names from the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "All compatible cameras for each geometry match geometry spec exactly (AC-55)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: For tunnel: verify compatible cameras match src/scenes/geometries/tunnel.ts \u2014 tunnel_push_forward, slow_push_forward, static, gentle_float.",
+      "Step 3: For canyon: verify compatible cameras match src/scenes/geometries/canyon.ts \u2014 slow_push_forward, crane_up, dramatic_push, gentle_float, static.",
+      "Step 4: For flyover: verify compatible cameras match src/scenes/geometries/flyover.ts \u2014 static, flyover_glide, slow_push_forward, slow_pull_back, gentle_float.",
+      "Step 5: For stage: verify compatible cameras are unchanged from OBJ-070's original content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Bidirectional compatibility: canyon one-directional claims documented with warnings per D9 (AC-56)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Verify the section lists canyon in compatible geometries but includes a warning that canyon does not reciprocate.",
+      "Step 3: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 4: Verify the canyon section does NOT list lateral_track_left or lateral_track_right in its compatible cameras.",
+      "Step 5: Optionally verify canyon section mentions that lateral tracks claim compatibility but it doesn't reciprocate."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "All easing names referenced match OBJ-004 enum (AC-57)",
+    "steps": [
+      "Step 1: Search docs/skill/geometry-reference.md for any easing name references.",
+      "Step 2: Search docs/skill/camera-reference.md for easing name references.",
+      "Step 3: Verify all easing names found are from the valid set: `linear`, `ease_in`, `ease_out`, `ease_in_out`, `ease_out_cubic`, `ease_in_out_cubic`.",
+      "Step 4: Specifically verify tunnel_push_forward's default easing is `ease_in_out_cubic` (valid name).",
+      "Step 5: Specifically verify lateral track default easing is `ease_in_out` (valid name).",
+      "Step 6: Specifically verify flyover_glide default easing is `ease_in_out` (valid name)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Vocabulary compliance: 'plane' not 'layer', 'scene geometry' not 'layout template' (AC-58)",
+    "steps": [
+      "Step 1: Search docs/skill/geometry-reference.md for the word 'layer' used to mean a spatial plane. Verify it is not used (or is only used in 'HUD layer' context, not as a synonym for plane).",
+      "Step 2: Search docs/skill/camera-reference.md for the word 'layer' in the same context.",
+      "Step 3: Search both files for 'layout template' \u2014 should not appear (correct term is 'scene geometry').",
+      "Step 4: Search both files for 'z-level' \u2014 should not appear (correct term is 'depth slot' or slot name).",
+      "Step 5: Search SKILL.md for the same vocabulary violations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Fog colors in documentation match exact hex values from geometry specs (AC-59)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section fog entry.",
+      "Step 2: Verify tunnel fog color is stated as `#000000` (exact hex, not 'black').",
+      "Step 3: Verify canyon fog color is stated as `#1a1a2e` (exact hex, not 'dark blue-gray').",
+      "Step 4: Verify flyover fog color is stated as `#b8c6d4` (exact hex, not 'light blue-gray').",
+      "Step 5: Verify stage fog color (if documented) is `#000000`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Combined size of SKILL.md + all sub-files is under 2000 lines / 60KB (AC-60)",
+    "steps": [
+      "Step 1: Count the total number of lines in SKILL.md.",
+      "Step 2: Count the total number of lines in all docs/skill/*.md files.",
+      "Step 3: Sum all line counts.",
+      "Step 4: Verify the total is under 2000 lines.",
+      "Step 5: Measure the total file size in bytes across all files.",
+      "Step 6: Verify the total is under 60KB (61,440 bytes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Existing OBJ-070 stage geometry section preserved unchanged (AC-61, partial)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md stage section.",
+      "Step 2: Verify the stage section's required slots are: `backdrop`, `floor`, `subject`.",
+      "Step 3: Verify the stage section's optional slots are: `sky`, `midground`, `near_fg`.",
+      "Step 4: Verify the stage section's default camera is `slow_push_forward`.",
+      "Step 5: Verify the stage section's fog is documented as `#000000`, near: 20, far: 60.",
+      "Step 6: Verify the stage section's compatible cameras include `static`, `slow_push_forward`, `slow_pull_back`, `lateral_track_left`, `lateral_track_right`, `gentle_float`, `dramatic_push`, `crane_up`.",
+      "Step 7: If any changes were made, verify they are documented in commit messages with rationale."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Existing OBJ-070 camera sections preserved unchanged (AC-61, partial)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Verify the `static` section is present and includes: Motion ('No movement'), Compatible geometries (all 8), Parameters table with speed and easing defaults.",
+      "Step 3: Verify the `slow_push_forward` section is present with compatible geometries matching OBJ-027 spec.",
+      "Step 4: Verify the `slow_pull_back` section is present as the mathematical mirror of slow_push_forward.",
+      "Step 5: Verify the `gentle_float` section is present with description of oscillatory/sinusoidal drift.",
+      "Step 6: If any changes were made to these sections, verify they are documented with rationale."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "LLM using 'floor' slot with flyover geometry would be corrected by documentation",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Verify the slot tables only list `ground` for the ground surface slot, never `floor`.",
+      "Step 3: Verify the Tips section warns about the naming distinction between `ground` and `floor`.",
+      "Step 4: Verify that an LLM reading this section would understand to use `ground` not `floor` for the flyover's ground plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "LLM using tunnel_push_forward with stage geometry would be warned by documentation",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Verify the compatible geometries list is `tunnel` only.",
+      "Step 3: Read docs/skill/geometry-reference.md stage section.",
+      "Step 4: Verify `tunnel_push_forward` is NOT in the stage's compatible cameras list.",
+      "Step 5: An LLM checking either reference would see this pairing is invalid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "LLM using lateral_track_left with canyon geometry would see the validation warning",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Verify the canyon's compatible cameras do NOT include `lateral_track_left` or `lateral_track_right`.",
+      "Step 3: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 4: Verify the warning note about canyon not reciprocating is present.",
+      "Step 5: Verify the documentation directs the LLM to trust the geometry-reference for camera selection."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "LLM wanting canyon with a subject element can find optional subject slot documentation",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Verify the Optional slots table lists `subject`.",
+      "Step 3: Verify the subject slot description mentions it requires transparent background.",
+      "Step 4: Verify the image guidance for the subject slot is present and useful."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "LLM wanting flyover with only required slots (no landmarks) is guided correctly",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Verify the Required slots table lists only `sky` and `ground`.",
+      "Step 3: Verify the Tips section notes that a valid flyover needs only two images \u2014 a ground texture and a sky backdrop.",
+      "Step 4: Verify all landmark and near_fg slots are in the Optional table."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "LLM wanting tunnel without ceiling sees it documented as optional",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section.",
+      "Step 2: Verify `ceiling` is in the Optional slots table, not Required.",
+      "Step 3: Verify the ceiling slot description mentions 'Omit for open-air passages' or similar guidance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "LLM confusion between canyon and tunnel is addressed by When to use sections",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section's 'When to use'.",
+      "Step 2: Read docs/skill/geometry-reference.md canyon section's 'When to use'.",
+      "Step 3: Verify the two sections distinguish the geometries \u2014 canyon mentions open sky above, tunnel mentions enclosed corridor.",
+      "Step 4: Verify the Tips in each section reference the other for comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "LLM using flyover_glide as default camera is guided correctly",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Verify the section notes that `slow_push_forward` is the current default camera.",
+      "Step 3: Verify the section notes that `flyover_glide` is the intended future default.",
+      "Step 4: Verify both cameras are in the compatible cameras list, so either works."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "LLM setting tunnel_push_forward speed=2.0 is warned about proportional Y-axis rise",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Verify the speed parameter documentation explicitly states that speed scales both Z displacement and Y-axis rise proportionally.",
+      "Step 3: Verify a reader would understand that at speed=2.0, Y rises from -0.6 to 0 (not -0.3 to 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "LLM using stub geometry (diorama) sees clear 'details pending' status",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md diorama section.",
+      "Step 2: Verify the section has a clear status note indicating details are pending.",
+      "Step 3: Verify an LLM reading this section would understand that slot names and full documentation are not yet available.",
+      "Step 4: Verify the same pattern holds for portal, panorama, and close_up stubs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Comprehensive cross-check: tunnel geometry-reference matches source code exactly",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/tunnel.ts and extract: name, slots (names, required flags), compatible_cameras, default_camera, fog (color, near, far), preferred_aspect, description.",
+      "Step 2: Read docs/skill/geometry-reference.md tunnel section.",
+      "Step 3: Verify slot names match exactly between source and docs.",
+      "Step 4: Verify required/optional flags match exactly between source and docs.",
+      "Step 5: Verify compatible_cameras list matches exactly between source and docs.",
+      "Step 6: Verify default_camera matches exactly between source and docs.",
+      "Step 7: Verify fog color, near, far match exactly between source and docs.",
+      "Step 8: Verify preferred_aspect matches between source and docs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Comprehensive cross-check: canyon geometry-reference matches source code exactly",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/canyon.ts and extract: name, slots (names, required flags), compatible_cameras, default_camera, fog (color, near, far), preferred_aspect.",
+      "Step 2: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 3: Verify slot names match exactly between source and docs \u2014 sky, left_wall, right_wall, floor (required), end_wall, subject (optional).",
+      "Step 4: Verify compatible_cameras list matches exactly: slow_push_forward, crane_up, dramatic_push, gentle_float, static.",
+      "Step 5: Verify default_camera is slow_push_forward.",
+      "Step 6: Verify fog: color=#1a1a2e, near=15, far=48.",
+      "Step 7: Verify preferred_aspect is landscape."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Comprehensive cross-check: flyover geometry-reference matches source code exactly",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts and extract: name, slots (names, required flags), compatible_cameras, default_camera, fog (color, near, far), preferred_aspect.",
+      "Step 2: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 3: Verify slot names match exactly \u2014 sky, ground (required), landmark_far, landmark_left, landmark_right, near_fg (optional).",
+      "Step 4: Verify compatible_cameras list matches exactly: static, flyover_glide, slow_push_forward, slow_pull_back, gentle_float.",
+      "Step 5: Verify default_camera is slow_push_forward.",
+      "Step 6: Verify fog: color=#b8c6d4, near=20, far=55.",
+      "Step 7: Verify preferred_aspect is landscape."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Comprehensive cross-check: tunnel_push_forward camera-reference matches source code exactly",
+    "steps": [
+      "Step 1: Read src/camera/presets/tunnel_push.ts and extract: name, compatibleGeometries, defaultEasing, Z_DISPLACEMENT, Y_DRIFT_AMPLITUDE, description.",
+      "Step 2: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 3: Verify compatibleGeometries matches: ['tunnel'].",
+      "Step 4: Verify defaultEasing matches: ease_in_out_cubic.",
+      "Step 5: Verify Z displacement documented as 25 units at speed=1.0.",
+      "Step 6: Verify Y rise documented as 0.3 units at speed=1.0.",
+      "Step 7: Verify the description is consistent with the source code description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "Comprehensive cross-check: flyover_glide camera-reference matches source code exactly",
+    "steps": [
+      "Step 1: Read src/camera/presets/flyover-glide.ts and extract: name, compatibleGeometries, defaultEasing, Z_DISPLACEMENT, Y_CAMERA, description.",
+      "Step 2: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 3: Verify compatibleGeometries matches: ['flyover'].",
+      "Step 4: Verify defaultEasing matches: ease_in_out.",
+      "Step 5: Verify Z displacement documented as 30 units at speed=1.0.",
+      "Step 6: Verify Y elevation is documented as constant (not affected by speed).",
+      "Step 7: Verify the description is consistent with the source code description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Bidirectional compatibility verification for all documented geometry-camera pairs",
+    "steps": [
+      "Step 1: For each geometry with a full section (stage, tunnel, canyon, flyover), collect the documented compatible cameras list from geometry-reference.md.",
+      "Step 2: For each camera with a full section (static, slow_push_forward, slow_pull_back, gentle_float, tunnel_push_forward, flyover_glide), collect the documented compatible geometries list from camera-reference.md.",
+      "Step 3: For every camera listed as compatible with a geometry, check if that geometry appears in that camera's compatible geometries list.",
+      "Step 4: For every geometry listed as compatible with a camera, check if that camera appears in that geometry's compatible cameras list.",
+      "Step 5: Identify any one-directional claims and verify each is documented with a warning note per D9.",
+      "Step 6: Verify the known asymmetry: lateral_track_left/right claim canyon compatibility, but canyon does not reciprocate \u2014 this is documented with a warning.",
+      "Step 7: Verify forward references: crane_up and dramatic_push appear in canyon's compatible_cameras but are stub cameras \u2014 both are noted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "SKILL.md geometry summary table has all 8 geometries listed",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Geometry Summary table.",
+      "Step 3: Verify all 8 geometries are listed: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up.",
+      "Step 4: Verify no geometry is missing from the table."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "SKILL.md camera summary table has all documented cameras listed",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Locate the Camera Summary table.",
+      "Step 3: Verify these cameras are listed: slow_push_forward, slow_pull_back, static, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide, dramatic_push, crane_up, dolly_zoom.",
+      "Step 4: Verify no cameras from the full spec are missing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "SKILL.md camera summary table has accurate compatible geometries for newly documented cameras",
+    "steps": [
+      "Step 1: Read SKILL.md Camera Summary table.",
+      "Step 2: Verify tunnel_push_forward row lists compatible geometries including `tunnel`.",
+      "Step 3: Verify flyover_glide row lists compatible geometries including `flyover`.",
+      "Step 4: Verify lateral_track_left/right rows list compatible geometries (may note canyon caveat).",
+      "Step 5: Verify compatible geometry data is accurate per the verified specs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Canyon geometry section does not list lateral tracks in compatible cameras",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Compatible cameras list.",
+      "Step 3: Verify the list does NOT include `lateral_track_left` or `lateral_track_right`.",
+      "Step 4: This matches src/scenes/geometries/canyon.ts which only lists: slow_push_forward, crane_up, dramatic_push, gentle_float, static."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "Canyon section notes crane_up and dramatic_push are stub cameras with details pending",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Verify the compatible cameras list includes crane_up and dramatic_push.",
+      "Step 3: Verify there is a note that these cameras have details pending in the camera reference (they are stub cameras).",
+      "Step 4: This matches OQ-C from the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "All geometry sections use consistent structure (full or stub)",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md.",
+      "Step 2: Verify full sections (stage, tunnel, canyon, flyover) each have: Description, When to use, Required slots table, Optional slots table, Default camera, Compatible cameras, Fog, Transparency, Tips.",
+      "Step 3: Verify stub sections (diorama, portal, panorama, close_up) each have: Status note, Description, Required slots, Optional slots, Default camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "All camera sections use consistent structure (full or stub)",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: Verify full sections (slow_push_forward, slow_pull_back, static, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide) each have: Motion, Feel or description, When to use, Compatible geometries, Parameters table with speed and easing.",
+      "Step 3: Verify stub sections (dramatic_push, crane_up, dolly_zoom) each have: Status note, Motion description, Compatible geometries (may be TBD or partially known)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "SKILL.md version is 3.0",
+    "steps": [
+      "Step 1: Read SKILL.md.",
+      "Step 2: Verify the document header references v3.0.",
+      "Step 3: Verify the quick-start example uses 'version': '3.0'.",
+      "Step 4: Verify the complete annotated example uses 'version': '3.0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "integration",
+    "description": "SKILL.md sub-file loading guide references correct file paths",
+    "steps": [
+      "Step 1: Read SKILL.md Sub-File Loading Guide section.",
+      "Step 2: Verify it references docs/skill/geometry-reference.md.",
+      "Step 3: Verify it references docs/skill/camera-reference.md.",
+      "Step 4: Verify it references docs/skill/prompt-templates.md.",
+      "Step 5: Verify it references docs/skill/manifest-schema-reference.md.",
+      "Step 6: Verify it references docs/skill/patterns.md."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "edge_case",
+    "description": "No vocabulary violations in newly added geometry sections",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel, canyon, and flyover sections.",
+      "Step 2: Search for the word 'layer' used as a synonym for 'plane'. Verify it does not appear in this context.",
+      "Step 3: Search for 'layout template'. Verify it does not appear (should be 'scene geometry').",
+      "Step 4: Search for 'z-level'. Verify it does not appear (should be 'depth slot' or slot name)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "No vocabulary violations in newly added camera sections",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left, lateral_track_right, tunnel_push_forward, and flyover_glide sections.",
+      "Step 2: Search for the word 'layer' used as a synonym for 'plane'. Verify it does not appear in this context.",
+      "Step 3: Search for 'layout template'. Verify it does not appear.",
+      "Step 4: Search for 'z-level'. Verify it does not appear."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "Tunnel section includes image guidance that is slot-specific and actionable",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section slot tables.",
+      "Step 2: Verify the floor slot's image guidance mentions ground/surface textures and perspective (per tunnelSlotGuidance).",
+      "Step 3: Verify the left_wall slot's image guidance mentions wall textures and vanishing point perspective.",
+      "Step 4: Verify the end_wall slot's image guidance mentions distant terminus or vanishing point target.",
+      "Step 5: Verify the ceiling slot's image guidance mentions overhead surface.",
+      "Step 6: Verify each slot's guidance is distinct and not generic filler."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Canyon section includes image guidance that is slot-specific and actionable",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section slot tables.",
+      "Step 2: Verify the sky slot's guidance mentions sky/atmosphere visible between walls.",
+      "Step 3: Verify the left_wall slot's guidance mentions tall wall/rock surface.",
+      "Step 4: Verify the floor slot's guidance mentions ground surface extending into distance.",
+      "Step 5: Verify the subject slot's guidance mentions transparent background and scale relative to walls.",
+      "Step 6: Verify each slot's guidance is distinct and actionable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "Flyover section includes image guidance for all 6 slots",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section slot tables.",
+      "Step 2: Verify the sky slot has image guidance mentioning wide sky/atmosphere.",
+      "Step 3: Verify the ground slot has image guidance mentioning terrain viewed from above.",
+      "Step 4: Verify the landmark_far slot has image guidance mentioning distant landmark on transparent background.",
+      "Step 5: Verify the landmark_left and landmark_right slots have image guidance mentioning terrain features on transparent background.",
+      "Step 6: Verify the near_fg slot has image guidance mentioning atmospheric elements on transparent background."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "functional",
+    "description": "Diorama stub includes known compatible cameras from verified camera specs",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md diorama section.",
+      "Step 2: Per D6, diorama appears in compatibleGeometries of lateral_track_left (OBJ-028), slow_push_forward (OBJ-027), gentle_float (OBJ-031), and static (OBJ-026).",
+      "Step 3: Verify the stub notes some known compatible cameras (from cross-referencing verified camera specs) even though the geometry itself is not verified."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "Tunnel section Tips provide authoring guidance specific to tunnels",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section Tips.",
+      "Step 2: Verify tips include advice specific to tunnel geometry authoring (not generic advice).",
+      "Step 3: Verify tips reference the relationship between left_wall and right_wall textures (e.g., same image creates symmetrical tunnel).",
+      "Step 4: Verify tips mention the fog effect on distant surfaces.",
+      "Step 5: Verify tips mention that all tunnel images are opaque (no transparency needed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "functional",
+    "description": "Canyon section Tips provide authoring guidance distinguishing canyon from tunnel",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section Tips.",
+      "Step 2: Verify tips include canyon-specific advice.",
+      "Step 3: Verify tips reference the open sky distinguishing canyon from tunnel.",
+      "Step 4: Verify tips mention that the subject slot is optional and requires transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "functional",
+    "description": "Flyover section Tips provide authoring guidance specific to flyover",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section Tips.",
+      "Step 2: Verify tips include flyover-specific advice.",
+      "Step 3: Verify tips mention that only sky and ground are required (minimal 2-image scene).",
+      "Step 4: Verify tips mention the ground/floor naming distinction."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "functional",
+    "description": "Lateral track sections describe the 'feel' of the camera motion",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Verify there is a 'Feel' description that conveys the cinematic quality of the motion.",
+      "Step 3: Verify the feel description mentions tracking shots or lateral movement.",
+      "Step 4: Read lateral_track_right section and verify it also has a feel description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "functional",
+    "description": "Tunnel push forward section describes the 'feel' of the camera motion",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Verify there is a 'Feel' description that conveys the cinematic quality.",
+      "Step 3: Verify the feel description captures the dramatic corridor flythrough experience."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "functional",
+    "description": "Flyover glide section describes the 'feel' of the camera motion",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Verify there is a 'Feel' description that conveys the cinematic quality.",
+      "Step 3: Verify the feel description captures the aerial/bird's-eye glide experience."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "functional",
+    "description": "Lateral track sections include 'When to use' guidance",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md lateral_track_left section.",
+      "Step 2: Verify there is a 'When to use' section that guides the LLM on appropriate usage.",
+      "Step 3: Verify the guidance mentions tracking shots or revealing lateral depth.",
+      "Step 4: Verify lateral_track_right also has When to use guidance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "functional",
+    "description": "Tunnel push forward section includes 'When to use' guidance",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md tunnel_push_forward section.",
+      "Step 2: Verify there is a 'When to use' section mentioning enclosed spaces or corridor travel."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "functional",
+    "description": "Flyover glide section includes 'When to use' guidance",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md flyover_glide section.",
+      "Step 2: Verify there is a 'When to use' section mentioning aerial sequences or establishing shots with flyover geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 111,
+    "category": "edge_case",
+    "description": "Canyon required slots include 'sky' (not 'ceiling') per OBJ-020",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Verify the Required slots table includes `sky` as a required slot.",
+      "Step 3: Verify the canyon does NOT have a slot named `ceiling` (canyon has open sky, not an enclosed ceiling).",
+      "Step 4: Cross-reference with src/scenes/geometries/canyon.ts \u2014 sky.required is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 112,
+    "category": "integration",
+    "description": "SKILL.md complete example uses correct slot names for non-stage geometries",
+    "steps": [
+      "Step 1: Read SKILL.md complete annotated example.",
+      "Step 2: If the example uses tunnel geometry, verify planes use tunnel slot names: floor, ceiling, left_wall, right_wall, end_wall.",
+      "Step 3: If the example uses flyover geometry, verify planes use flyover slot names: sky, ground (not floor).",
+      "Step 4: If the example uses canyon geometry, verify planes use canyon slot names: sky, left_wall, right_wall, floor, optionally end_wall and subject.",
+      "Step 5: Verify all cameras used in the example are compatible with their respective geometries per the documented compatible cameras lists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 113,
+    "category": "functional",
+    "description": "All camera parameter tables document both speed and easing parameters",
+    "steps": [
+      "Step 1: Read docs/skill/camera-reference.md.",
+      "Step 2: For lateral_track_left section, verify the Parameters table has rows for both `speed` and `easing` with defaults and effects.",
+      "Step 3: For tunnel_push_forward section, verify the same.",
+      "Step 4: For flyover_glide section, verify the same.",
+      "Step 5: For lateral_track_right section, verify the same."
+    ],
+    "passes": true
+  },
+  {
+    "id": 114,
+    "category": "functional",
+    "description": "Flyover section fog description includes plain-English effect description",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md flyover section.",
+      "Step 2: Locate the Fog field.",
+      "Step 3: Verify it includes the exact hex color (#b8c6d4), near (20), and far (55) values.",
+      "Step 4: Verify it also includes a plain-English description of the fog's visual effect (e.g., light atmospheric haze, distant elements fade)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 115,
+    "category": "functional",
+    "description": "Tunnel section fog description includes plain-English effect description",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md tunnel section.",
+      "Step 2: Locate the Fog field.",
+      "Step 3: Verify it includes the exact hex color (#000000), near (15), and far (50) values.",
+      "Step 4: Verify it also includes a plain-English description of the fog's visual effect (e.g., dark atmospheric fading, distant surfaces fade to black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 116,
+    "category": "functional",
+    "description": "Canyon section fog description includes plain-English effect description",
+    "steps": [
+      "Step 1: Read docs/skill/geometry-reference.md canyon section.",
+      "Step 2: Locate the Fog field.",
+      "Step 3: Verify it includes the exact hex color (#1a1a2e), near (15), and far (48) values.",
+      "Step 4: Verify it also includes a plain-English description of the fog's visual effect."
+    ],
+    "passes": true
+  }
+]

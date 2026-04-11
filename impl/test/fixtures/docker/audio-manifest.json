@@ -1,0 +1,26 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10,
+    "audio": {
+      "src": "./silence.wav",
+      "volume": 1.0
+    }
+  },
+  "scenes": [
+    {
+      "id": "docker_audio_001",
+      "duration": 2.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": { "src": "./images/red.png" },
+        "floor": { "src": "./images/green.png" },
+        "subject": { "src": "./images/blue.png" }
+      }
+    }
+  ]
+}

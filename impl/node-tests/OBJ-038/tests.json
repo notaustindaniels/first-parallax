@@ -1,0 +1,1383 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at correct path per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify that `src/engine/scene-timing.ts` exists.",
+      "Step 2: Verify it is a valid TypeScript file that compiles without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports all required types from the interface contract",
+    "steps": [
+      "Step 1: Import from `src/engine/scene-timing.ts`.",
+      "Step 2: Verify the following types are exported: `TimingMode`, `AudioInfo`, `ResolveTimelineConfig`, `ResolvedTransition`, `ResolvedScene`, `ResolvedTimeline`, `TimingWarning`, `FrameState`, `FrameSceneState`.",
+      "Step 3: Verify the `TimingError` class is exported.",
+      "Step 4: Verify the functions `resolveTimeline`, `resolveFrameState`, and `computeTransitionOverlap` are exported as named exports."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "TimingError class has correct structure",
+    "steps": [
+      "Step 1: Import `TimingError` from `src/engine/scene-timing.ts`.",
+      "Step 2: Create `new TimingError('test message', 'TEST_CODE')`.",
+      "Step 3: Verify `error.message === 'test message'`.",
+      "Step 4: Verify `error.code === 'TEST_CODE'`.",
+      "Step 5: Verify `error.name === 'TimingError'`.",
+      "Step 6: Verify `error instanceof Error` is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module imports FrameClock from OBJ-009 dependency",
+    "steps": [
+      "Step 1: Import `resolveTimeline` from `src/engine/scene-timing.ts`.",
+      "Step 2: Create a minimal valid manifest with 1 scene (id: 'scene_001', duration: 5, start_time: 0, geometry: 'stage', camera: 'static', planes: {}).",
+      "Step 3: Call `resolveTimeline(manifest)` (explicit mode, no audio).",
+      "Step 4: Verify `timeline.clock` is an instance of `FrameClock` (imported from `src/engine/frame-clock.ts`).",
+      "Step 5: Verify `timeline.clock.fps` matches the manifest's `composition.fps`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module imports only types from manifest schema (no code-level import from loader)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/scene-timing.ts`.",
+      "Step 2: Verify it imports `Manifest` and/or `Scene` types from `../manifest/schema.js` (or `../manifest/schema`).",
+      "Step 3: Verify it does NOT import from `../manifest/loader.js` or `../manifest/loader` (per D-21)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module is synchronous — no async functions, no I/O (AC-48, AC-49)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/scene-timing.ts`.",
+      "Step 2: Verify `resolveTimeline` is not declared as `async`.",
+      "Step 3: Verify `resolveFrameState` is not declared as `async`.",
+      "Step 4: Verify `computeTransitionOverlap` is not declared as `async`.",
+      "Step 5: Verify the module does not import `fs`, `path`, `child_process`, or any I/O module.",
+      "Step 6: Verify there is no module-level side effect (no global state mutation on import)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Default mode is 'explicit' when no audioInfo provided (AC-01)",
+    "steps": [
+      "Step 1: Create a valid manifest with 2 scenes: scene_001 (start_time: 0, duration: 5) and scene_002 (start_time: 5, duration: 5). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` with no audioInfo and no config.",
+      "Step 3: Verify `timeline.mode === 'explicit'`.",
+      "Step 4: Verify `timeline.audioDurationSeconds === null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Default mode is 'audio_proportional' when audioInfo provided (D-04)",
+    "steps": [
+      "Step 1: Create a valid manifest with 2 scenes. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 })` with no explicit mode.",
+      "Step 3: Verify `timeline.mode === 'audio_proportional'`.",
+      "Step 4: Verify `timeline.audioDurationSeconds === 30`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Mode override respects explicit config (test strategy case 3)",
+    "steps": [
+      "Step 1: Create a valid manifest with 2 scenes.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'explicit' })`.",
+      "Step 3: Verify `timeline.mode === 'explicit'` (config overrides the audio-presence default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Explicit mode preserves manifest start_time and duration (AC-01)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: scene_001 (start_time: 0, duration: 10), scene_002 (start_time: 10, duration: 8), scene_003 (start_time: 18, duration: 12). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (no audio, explicit mode).",
+      "Step 3: Verify `timeline.scenes[0].startTime === 0` and `timeline.scenes[0].duration === 10`.",
+      "Step 4: Verify `timeline.scenes[1].startTime === 10` and `timeline.scenes[1].duration === 8`.",
+      "Step 5: Verify `timeline.scenes[2].startTime === 18` and `timeline.scenes[2].duration === 12`.",
+      "Step 6: Verify `timeline.totalDuration === 30` (max(0+10, 10+8, 18+12) = 30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Explicit mode sorts scenes by startTime, preserves sceneIndex (AC-04)",
+    "steps": [
+      "Step 1: Create manifest with scenes in non-chronological order: scene_B (start_time: 10, duration: 5), scene_A (start_time: 0, duration: 8).",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Verify `timeline.scenes[0].id === 'scene_A'` and `timeline.scenes[0].sceneIndex === 1` (original index in manifest array).",
+      "Step 4: Verify `timeline.scenes[1].id === 'scene_B'` and `timeline.scenes[1].sceneIndex === 0` (original index in manifest array)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Explicit mode with audio within tolerance emits no warning (AC-03)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10.0. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 10.05 }, { mode: 'explicit' })` (50ms difference, default tolerance 100ms).",
+      "Step 3: Verify `timeline.warnings` is empty (no AUDIO_DURATION_MISMATCH)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Explicit mode with audio mismatch beyond tolerance emits warning (AC-02)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10.0. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 10.2 }, { mode: 'explicit' })` (200ms difference > 100ms default tolerance).",
+      "Step 3: Verify `timeline.warnings` contains exactly one warning with `code === 'AUDIO_DURATION_MISMATCH'`.",
+      "Step 4: Verify the warning `message` is a non-empty string.",
+      "Step 5: Verify `resolveTimeline` does NOT throw — it returns a valid timeline."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Explicit mode with custom tolerance threshold",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10.0. fps: 30.",
+      "Step 2: Call with audio 10.001s and `audioDurationToleranceMs: 0`. Expect AUDIO_DURATION_MISMATCH warning (1ms > 0ms).",
+      "Step 3: Call with audio 10.001s and `audioDurationToleranceMs: 5`. Expect no warning (1ms < 5ms)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Audio-proportional mode: basic proportional scaling (AC-05, AC-06)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: durations [5, 10, 5] (weights), no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 60 })` (audio_proportional by default).",
+      "Step 3: Verify `timeline.totalDuration === 60`.",
+      "Step 4: Verify `timeline.scenes[0].duration === 15` (5/20 * 60).",
+      "Step 5: Verify `timeline.scenes[1].duration === 30` (10/20 * 60).",
+      "Step 6: Verify `timeline.scenes[2].duration === 15` (5/20 * 60).",
+      "Step 7: Verify `timeline.totalFrames === FrameClock.fromDuration(30, 60).totalFrames`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Audio-proportional mode: start_times are recomputed sequentially (AC-08)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: durations [5, 10, 5], no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 60 })`.",
+      "Step 3: Verify `timeline.scenes[0].startTime === 0`.",
+      "Step 4: Verify `timeline.scenes[1].startTime === 15` (0 + 15).",
+      "Step 5: Verify `timeline.scenes[2].startTime === 45` (15 + 30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Audio-proportional mode: transition durations NOT scaled (AC-07, D-06)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: durations [10, 10]. Scene 1 has transition_out: { type: 'crossfade', duration: 1.0 }. Scene 2 has transition_in: { type: 'crossfade', duration: 1.0 }. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 40 })`.",
+      "Step 3: Verify that the transition durations in the resolved timeline are still 1.0s each (not scaled to 2.0).",
+      "Step 4: Verify that scene durations are scaled: each scene gets (10/20) * (40 + 1) = 20.5 seconds (accounting for overlap).",
+      "Step 5: Verify `timeline.totalDuration === 40`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "TC-13 verification: 5-scene manifest + 45s audio = exactly 45s total (AC-09)",
+    "steps": [
+      "Step 1: Create manifest with 5 scenes, each with duration: 10 (equal weights), no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 45 })`.",
+      "Step 3: Verify `timeline.totalDuration` is exactly 45.0 (within 1ms floating-point tolerance: `Math.abs(timeline.totalDuration - 45.0) < 0.001`).",
+      "Step 4: Verify each scene's resolved duration is 9.0 seconds.",
+      "Step 5: Verify `timeline.mode === 'audio_proportional'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Audio-proportional mode: START_TIMES_IGNORED warning when manifest start_times differ (AC-10)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 10), scene_002 (start_time: 100, duration: 10). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 })`.",
+      "Step 3: Verify `timeline.warnings` contains a warning with `code === 'START_TIMES_IGNORED'`.",
+      "Step 4: Verify the warning is emitted exactly ONCE (not once per scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Audio-proportional mode: no START_TIMES_IGNORED when start_times match recomputed (AC-11)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 10), scene_002 (start_time: 0, duration: 10), no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 })`.",
+      "Step 3: Since scene_001 recomputes to start=0 which matches manifest start_time=0, and scene_002 recomputes to start=15 which does not match 0, a warning IS expected. BUT if both had matching values, no warning.",
+      "Step 4: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 10), scene_002 (start_time: 15, duration: 10), no transitions, audio=30s. Verify no START_TIMES_IGNORED warning (recomputed start_times: [0, 15] match manifest)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Audio-proportional mode: scale factor < 1 (audio shorter than manifest)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: durations [10, 10], no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 10 })`.",
+      "Step 3: Verify resolved durations are [5, 5] (scaled down by 0.5).",
+      "Step 4: Verify `timeline.totalDuration === 10`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Audio-cue mode: basic cue gap computation (AC-12, AC-13, AC-14)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: start_times [0, 10, 20], durations [10, 10, 10] (durations are placeholders), no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify `timeline.mode === 'audio_cue'`.",
+      "Step 4: Verify `timeline.scenes[0].startTime === 0` and `timeline.scenes[0].duration === 10`.",
+      "Step 5: Verify `timeline.scenes[1].startTime === 10` and `timeline.scenes[1].duration === 10`.",
+      "Step 6: Verify `timeline.scenes[2].startTime === 20` and `timeline.scenes[2].duration === 10` (30 - 20).",
+      "Step 7: Verify `timeline.totalDuration === 30`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Audio-cue mode: cues with transitions include overlap in duration (EC-09)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes at cues [0, 10, 20]. Scene 0 has transition_out: crossfade 0.5s. Scene 1 has transition_in: crossfade 0.5s, transition_out: crossfade 0.5s. Scene 2 has transition_in: crossfade 0.5s. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Overlap between scenes 0-1 = min(0.5, 0.5) = 0.5s. Duration[0] = (10 - 0) + 0.5 = 10.5s.",
+      "Step 4: Overlap between scenes 1-2 = 0.5s. Duration[1] = (20 - 10) + 0.5 = 10.5s.",
+      "Step 5: Duration[2] = 30 - 20 = 10s.",
+      "Step 6: Verify these computed durations match the resolved scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Audio-cue mode preserves manifest start_times exactly (AC-12)",
+    "steps": [
+      "Step 1: Create manifest with scenes at start_times [2.5, 12.8, 22.3]. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify `timeline.scenes[0].startTime === 2.5`.",
+      "Step 4: Verify `timeline.scenes[1].startTime === 12.8`.",
+      "Step 5: Verify `timeline.scenes[2].startTime === 22.3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Frame range computation: startFrame and endFrame correct (AC-15, AC-16)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Verify `timeline.scenes[0].startFrame === 0`.",
+      "Step 4: Verify `timeline.scenes[0].endFrame === timeline.clock.totalFrames` (since this is the only/last scene).",
+      "Step 5: Verify `timeline.scenes[0].frameCount === timeline.scenes[0].endFrame - timeline.scenes[0].startFrame`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Frame range computation: last scene endFrame equals clock.totalFrames (AC-15)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 5), scene_002 (start_time: 5, duration: 5). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: The last scene by endTime is scene_002 (endTime=10). Verify `timeline.scenes[1].endFrame === timeline.clock.totalFrames`.",
+      "Step 4: Verify `timeline.scenes[0].startFrame === 0`.",
+      "Step 5: Verify `timeline.scenes[0].endFrame === timeline.clock.timestampToFrame(5)`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "FrameClock created via fromDuration matches resolved timeline (AC-17)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes totaling 20 seconds. fps: 24.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Verify `timeline.clock.fps === 24`.",
+      "Step 4: Verify `timeline.clock.totalFrames === FrameClock.fromDuration(24, 20).totalFrames`.",
+      "Step 5: Verify `timeline.fps === 24`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Transition resolution: transitionIn non-cut has correct frame range (AC-18)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, transition_in: { type: 'dip_to_black', duration: 1.0 }. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `timeline.scenes[0].transitionIn` is not null.",
+      "Step 4: Verify `transitionIn.type === 'dip_to_black'`.",
+      "Step 5: Verify `transitionIn.durationSeconds === 1.0`.",
+      "Step 6: Verify `transitionIn.startFrame === timeline.scenes[0].startFrame`.",
+      "Step 7: Verify `transitionIn.endFrame === Math.min(timeline.clock.timestampToFrame(0 + 1.0), timeline.scenes[0].endFrame)`.",
+      "Step 8: Verify `transitionIn.frameCount === transitionIn.endFrame - transitionIn.startFrame`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Transition resolution: transitionOut non-cut has correct frame range (AC-19)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, transition_out: { type: 'crossfade', duration: 0.5 }. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `timeline.scenes[0].transitionOut` is not null.",
+      "Step 4: Verify `transitionOut.type === 'crossfade'`.",
+      "Step 5: Verify `transitionOut.durationSeconds === 0.5`.",
+      "Step 6: Verify `transitionOut.endFrame === timeline.scenes[0].endFrame`.",
+      "Step 7: Verify `transitionOut.startFrame === Math.max(timeline.clock.timestampToFrame(10 - 0.5), timeline.scenes[0].startFrame)`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Transition resolution: cut transitions produce null (AC-20)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: transition_out: { type: 'cut', duration: 0 }. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `timeline.scenes[0].transitionOut === null`.",
+      "Step 4: Create manifest with 1 scene with no transition_in defined. Verify `transitionIn === null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "computeTransitionOverlap: both non-cut returns min of durations (AC-21)",
+    "steps": [
+      "Step 1: Import `computeTransitionOverlap` from `src/engine/scene-timing.ts`.",
+      "Step 2: Call with outgoing: { transition_out: { type: 'crossfade', duration: 1.0 } }, incoming: { transition_in: { type: 'crossfade', duration: 0.5 } }.",
+      "Step 3: Verify result === 0.5 (min of 1.0, 0.5).",
+      "Step 4: Call with durations reversed: out=0.5, in=1.0. Verify result === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "computeTransitionOverlap: cut transition returns 0 (AC-21)",
+    "steps": [
+      "Step 1: Call with outgoing: { transition_out: { type: 'crossfade', duration: 1.0 } }, incoming: { transition_in: { type: 'cut', duration: 0 } }.",
+      "Step 2: Verify result === 0.",
+      "Step 3: Call with outgoing: { transition_out: { type: 'cut', duration: 0 } }, incoming: { transition_in: { type: 'crossfade', duration: 1.0 } }.",
+      "Step 4: Verify result === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "computeTransitionOverlap: both absent returns 0",
+    "steps": [
+      "Step 1: Call with outgoing: {} (no transition_out), incoming: {} (no transition_in).",
+      "Step 2: Verify result === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "computeTransitionOverlap: dip_to_black treated same as crossfade for overlap (D-18)",
+    "steps": [
+      "Step 1: Call with outgoing: { transition_out: { type: 'dip_to_black', duration: 2.0 } }, incoming: { transition_in: { type: 'dip_to_black', duration: 1.0 } }.",
+      "Step 2: Verify result === 1.0 (min of 2.0, 1.0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Transition clamping: transition duration exceeding scene duration is clamped (AC-22)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 1.0, transition_in: { type: 'dip_to_black', duration: 5.0 }. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `transitionIn.endFrame <= timeline.scenes[0].endFrame` (clamped to scene boundary)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "TRANSITION_TRUNCATED warning emitted for crossfade exceeding overlap (AC-23)",
+    "steps": [
+      "Step 1: Create manifest with 2 sequential scenes. Scene 0: duration 10, transition_out: { type: 'crossfade', duration: 2.0 }. Scene 1: start_time: 9, duration: 10, transition_in: { type: 'crossfade', duration: 1.0 }. Overlap = min(2.0, 1.0) = 1.0. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Since scene 0's crossfade transition_out (2.0s) > overlap (1.0s), verify a `TRANSITION_TRUNCATED` warning is emitted for scene 0.",
+      "Step 4: Verify the warning message contains the scene id and mentions the actual vs declared durations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "TRANSITION_TRUNCATED NOT emitted for dip_to_black (AC-24)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. Scene 0: transition_out: { type: 'dip_to_black', duration: 2.0 }. Scene 1: transition_in: { type: 'dip_to_black', duration: 1.0 }. Overlap = 1.0s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Verify no `TRANSITION_TRUNCATED` warning is emitted (dip_to_black renders its full ramp)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "resolveFrameState: single scene, no transitions, returns correct state (AC-25)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`, then `resolveFrameState(150, timeline)` (mid-scene frame).",
+      "Step 3: Verify result `type === 'scene'`.",
+      "Step 4: Verify `primary.opacity === 1.0`.",
+      "Step 5: Verify `secondary === null`.",
+      "Step 6: Verify `transitionType === null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "resolveFrameState: normalizedTime is approximately 0 at first frame and approaches 1 at last (AC-29, AC-30)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, no transitions. fps: 30.",
+      "Step 2: Resolve timeline. Get the scene's startFrame and endFrame.",
+      "Step 3: Call `resolveFrameState(startFrame, timeline)`. Verify `primary.normalizedTime` is approximately 0.0 (within 0.01).",
+      "Step 4: Call `resolveFrameState(endFrame - 1, timeline)`. Verify `primary.normalizedTime` approaches 1.0 (> 0.95)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "resolveFrameState: normalizedTime is clamped to [0, 1] (AC-29)",
+    "steps": [
+      "Step 1: Create manifest with 2 overlapping scenes using crossfade transitions. fps: 30.",
+      "Step 2: Resolve timeline. During the overlap, one scene may be active slightly past its nominal end.",
+      "Step 3: For every frame in the overlap region, call resolveFrameState and verify both `primary.normalizedTime` and (if present) `secondary.normalizedTime` are within [0.0, 1.0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "resolveFrameState: crossfade overlap, opacities sum to 1.0 (AC-26)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. Scene 0: start_time: 0, duration: 10, transition_out: crossfade 1.0s. Scene 1: start_time: 9, duration: 10, transition_in: crossfade 1.0s. fps: 30.",
+      "Step 2: Resolve timeline. Identify the overlap region frames.",
+      "Step 3: For each frame in the overlap region, call `resolveFrameState(frame, timeline)`.",
+      "Step 4: Verify `result.type === 'scene'`, `result.transitionType === 'crossfade'`, and `result.secondary` is not null.",
+      "Step 5: Verify `result.primary.opacity + result.secondary.opacity` is approximately 1.0 for every overlap frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "resolveFrameState: crossfade at overlap start (progress=0), outgoing=1.0, incoming=0.0 (D-14)",
+    "steps": [
+      "Step 1: Create 2-scene manifest with crossfade overlap of 1.0s at 30fps.",
+      "Step 2: Resolve timeline. Find the first frame of the overlap region.",
+      "Step 3: Call `resolveFrameState(overlapStartFrame, timeline)`.",
+      "Step 4: Verify primary (outgoing) opacity is approximately 1.0.",
+      "Step 5: Verify secondary (incoming) opacity is approximately 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "resolveFrameState: crossfade at overlap end (progress~1), outgoing~0.0, incoming~1.0",
+    "steps": [
+      "Step 1: Create 2-scene manifest with crossfade overlap of 1.0s at 30fps.",
+      "Step 2: Resolve timeline. Find the last frame of the overlap region.",
+      "Step 3: Call `resolveFrameState(overlapEndFrame - 1, timeline)`.",
+      "Step 4: Verify primary (outgoing) opacity approaches 0.0.",
+      "Step 5: Verify secondary (incoming) opacity approaches 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "resolveFrameState: symmetric dip_to_black, midpoint both opacities = 0 (AC-27)",
+    "steps": [
+      "Step 1: Create 2 scenes with symmetric dip_to_black: scene 0 transition_out: dip_to_black 1.0s, scene 1 transition_in: dip_to_black 1.0s. Overlap = 1.0s. fps: 30.",
+      "Step 2: Resolve timeline. Find the midpoint frame of the overlap region.",
+      "Step 3: Call `resolveFrameState(midpointFrame, timeline)`.",
+      "Step 4: Verify `transitionType === 'dip_to_black'`.",
+      "Step 5: Verify primary (outgoing) opacity === 0.",
+      "Step 6: Verify secondary (incoming) opacity === 0 (fully black frame at midpoint)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "resolveFrameState: gap between scenes returns type 'gap' (AC-28)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 5), scene_002 (start_time: 8, duration: 5). Gap from 5-8s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Pick a frame in the gap region (e.g., frame at timestamp 6.5s). Call `resolveFrameState(frame, timeline)`.",
+      "Step 4: Verify `result.type === 'gap'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "resolveFrameState: solo dip_to_black transition_in on first scene (AC-32)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, transition_in: { type: 'dip_to_black', duration: 1.0 }. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: At first frame (frame 0, p=0): call resolveFrameState. Verify opacity = max(0, 2*0 - 1) = 0. `transitionType: 'dip_to_black'`. `secondary: null`.",
+      "Step 4: At midpoint of transition (p~0.5): verify opacity = max(0, 2*0.5 - 1) = 0.",
+      "Step 5: At last frame of transition range (p~1): verify opacity approaches 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "resolveFrameState: solo dip_to_black transition_out on last scene (AC-33)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, transition_out: { type: 'dip_to_black', duration: 1.0 }. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: At the start of the transitionOut range (p=0): verify opacity = max(0, 1 - 2*0) = 1.0. `transitionType: 'dip_to_black'`. `secondary: null`.",
+      "Step 4: At midpoint (p=0.5): verify opacity = max(0, 1 - 1) = 0.",
+      "Step 5: At last frame of transitionOut (p~1): verify opacity = max(0, 1 - 2) = 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "resolveFrameState: asymmetric crossfade non-overlap portion renders at full opacity (AC-34)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. Scene 0: duration 10, transition_out: crossfade 2.0s. Scene 1: start_time: 9, duration: 10, transition_in: crossfade 1.0s. Overlap = 1.0s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Scene 0's transitionOut range starts at ~8.0s, ends at 10.0s. Overlap is 9.0s-10.0s.",
+      "Step 4: For a frame in the non-overlap portion of scene 0's transitionOut (e.g., timestamp ~8.5s): verify opacity = 1.0 and `transitionType === null`.",
+      "Step 5: For a frame in the overlap portion (~9.5s): verify crossfade applies with `transitionType === 'crossfade'` and secondary present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "resolveFrameState: asymmetric dip_to_black no discontinuity (AC-35)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. Scene 0: duration 10, transition_out: dip_to_black 2.0s. Scene 1: start_time: 9, duration: 10, transition_in: dip_to_black 1.0s. Overlap = 1.0s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Scene 0's transitionOut range: 8.0s-10.0s. At p=0.5 (9.0s), scene 0 opacity = 0.",
+      "Step 4: During overlap (9.0s-10.0s), scene 0 stays at 0 (p > 0.5, max(0, 1-2p) = 0).",
+      "Step 5: Scene 1's transitionIn range: 9.0s-10.0s. At p=0 (9.0s), scene 1 opacity = 0. At p=0.5 (9.5s), opacity = 0. At p=1 (10.0s), opacity = 1.",
+      "Step 6: Verify no frame produces a sudden jump in opacity — sample multiple frames across the full transition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "resolveFrameState: cut-boundary one-frame overlap assigns to incoming scene (AC-36, D-10)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. Scene A: start_time: 0, duration: 5. Scene B: start_time: 5, duration: 5. Both have cut transitions. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: If `timestampToFrame(5.0)` produces a frame that falls within both scenes' frame ranges (a one-frame overlap), call `resolveFrameState` for that frame.",
+      "Step 4: Verify the result returns scene B as primary, secondary is null, transitionType is null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Geometry and camera fields passed through to ResolvedScene (AC-50)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: geometry: 'tunnel', camera: 'tunnel_push_forward'.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `timeline.scenes[0].geometry === 'tunnel'`.",
+      "Step 4: Verify `timeline.scenes[0].camera === 'tunnel_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Error: NO_AUDIO when audio_proportional mode without audioInfo (AC-37)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call `resolveTimeline(manifest, undefined, { mode: 'audio_proportional' })`.",
+      "Step 3: Verify it throws `TimingError` with `code === 'NO_AUDIO'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Error: NO_AUDIO when audio_cue mode without audioInfo (AC-38)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call `resolveTimeline(manifest, undefined, { mode: 'audio_cue' })`.",
+      "Step 3: Verify it throws `TimingError` with `code === 'NO_AUDIO'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Error: INVALID_AUDIO_DURATION for zero (AC-39)",
+    "steps": [
+      "Step 1: Call `resolveTimeline(manifest, { durationSeconds: 0 })`.",
+      "Step 2: Verify it throws `TimingError` with `code === 'INVALID_AUDIO_DURATION'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Error: INVALID_AUDIO_DURATION for negative (AC-39)",
+    "steps": [
+      "Step 1: Call `resolveTimeline(manifest, { durationSeconds: -1 })`.",
+      "Step 2: Verify it throws `TimingError` with `code === 'INVALID_AUDIO_DURATION'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Error: INVALID_AUDIO_DURATION for NaN and Infinity (AC-40)",
+    "steps": [
+      "Step 1: Call `resolveTimeline(manifest, { durationSeconds: NaN })`. Verify throws TimingError with code 'INVALID_AUDIO_DURATION'.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: Infinity })`. Verify throws TimingError with code 'INVALID_AUDIO_DURATION'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Error: SCENE_TOO_SHORT when scaling makes scene shorter than transitions (AC-41)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: duration: 10, transition_in: dip_to_black 1.0s, transition_out: dip_to_black 1.0s (combined: 2.0s).",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 1.5 })` (audio_proportional).",
+      "Step 3: Verify it throws `TimingError` with `code === 'SCENE_TOO_SHORT'`.",
+      "Step 4: Verify the error message contains the scene ID."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Error: INVALID_CUE_ORDER in audio_cue mode (AC-42)",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes at start_times [0, 20, 10] (non-monotonic). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify it throws `TimingError` with `code === 'INVALID_CUE_ORDER'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Error: CUE_EXCEEDS_AUDIO in audio_cue mode (AC-43)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes at start_times [0, 35]. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify it throws `TimingError` with `code === 'CUE_EXCEEDS_AUDIO'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Error: NO_SCENES for empty scenes array (AC-44)",
+    "steps": [
+      "Step 1: Create a manifest object with an empty scenes array. Note: this normally fails OBJ-004 schema validation (min 1), but OBJ-038 should still guard defensively.",
+      "Step 2: Call `resolveTimeline(manifest)` with the manifest (cast as Manifest if needed to bypass TS type checking).",
+      "Step 3: Verify it throws `TimingError` with `code === 'NO_SCENES'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Error: ZERO_DURATION when resolved total is 0 (AC-45)",
+    "steps": [
+      "Step 1: Create a scenario where the resolved total duration would be 0. E.g., audio duration extremely small (0.001s) with scenes that get dropped per D-22.",
+      "Step 2: Verify it throws `TimingError` with `code === 'ZERO_DURATION'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Error: FRAME_OUT_OF_RANGE for negative frame (AC-31)",
+    "steps": [
+      "Step 1: Create and resolve a valid timeline.",
+      "Step 2: Call `resolveFrameState(-1, timeline)`.",
+      "Step 3: Verify it throws `TimingError` with `code === 'FRAME_OUT_OF_RANGE'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Error: FRAME_OUT_OF_RANGE for frame >= totalFrames (AC-31)",
+    "steps": [
+      "Step 1: Create and resolve a valid timeline.",
+      "Step 2: Call `resolveFrameState(timeline.totalFrames, timeline)` (one past the end).",
+      "Step 3: Verify it throws `TimingError` with `code === 'FRAME_OUT_OF_RANGE'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "EC-01: Single-scene video, explicit mode",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, duration: 10, no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`.",
+      "Step 3: Verify `timeline.scenes.length === 1`.",
+      "Step 4: Verify the scene's startTime, duration, endTime, startFrame, endFrame are all correct.",
+      "Step 5: Verify `timeline.totalDuration === 10`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "EC-01: Single-scene video, audio_proportional mode",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: duration: 10. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 45 })`.",
+      "Step 3: Verify the single scene's duration === 45.",
+      "Step 4: Verify `timeline.totalDuration === 45`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "EC-02: All cut transitions, audio_proportional",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes, all with cut transitions (or no transitions). Durations [5, 10, 5]. Audio = 40s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 40 })`.",
+      "Step 3: Verify all overlaps are 0. Scenes are strictly sequential.",
+      "Step 4: Verify start_times: [0, 10, 30].",
+      "Step 5: Verify `timeline.totalDuration === 40`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "EC-04: Audio duration equals manifest duration — no warning, scale factor = 1",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: durations [10, 10], no transitions. Total = 20s.",
+      "Step 2: Call with audio = 20s, explicit mode. Verify no AUDIO_DURATION_MISMATCH warning.",
+      "Step 3: Call with audio = 20s, audio_proportional mode. Verify scale factor is effectively 1.0 — durations unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "EC-05: Very short audio (sub-second) is valid",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: duration: 1, no transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 0.5 })`.",
+      "Step 3: Verify scene duration is 0.5s. Frame count at 30fps: Math.ceil(0.5 * 30) = 15.",
+      "Step 4: Verify no errors thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "EC-08: Zero-frame scene within composition adjusted to 1 frame (AC-46, D-22)",
+    "steps": [
+      "Step 1: Create a scenario where a scene resolves to very tiny duration causing 0 frames. E.g., in audio_proportional mode with very small weight relative to total.",
+      "Step 2: Call `resolveTimeline(manifest, audioInfo)`.",
+      "Step 3: If a scene resolves to 0 frames (startFrame === endFrame) and startFrame < clock.totalFrames, verify it is adjusted to 1 frame (endFrame = startFrame + 1).",
+      "Step 4: Verify a `SCENE_DURATION_ADJUSTED` warning is emitted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "EC-08: Zero-frame scene past composition end is dropped (AC-47, D-22)",
+    "steps": [
+      "Step 1: Create a manifest where a scene's resolved start_time places it at or beyond the composition end.",
+      "Step 2: Call `resolveTimeline(manifest, audioInfo)`.",
+      "Step 3: Verify the scene is dropped from `timeline.scenes`.",
+      "Step 4: Verify a `SCENE_DURATION_ADJUSTED` warning is emitted mentioning the scene was dropped."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "EC-10: All start_times = 0 in audio_cue mode",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes, all start_time: 0. No transitions. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Duration[0] = (0 - 0) + 0 = 0. Duration[1] = (0 - 0) + 0 = 0. Duration[2] = 30.",
+      "Step 4: Scenes with 0 duration may trigger zero-frame handling or SCENE_TOO_SHORT. Verify behavior is consistent with spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "EC-11: Frame at exact transition boundary (progress p = 0)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene, transition_in: dip_to_black 1.0s. fps: 30.",
+      "Step 2: Resolve timeline. The transition starts at scene's startFrame.",
+      "Step 3: Call `resolveFrameState(startFrame, timeline)`.",
+      "Step 4: At p=0 for dip_to_black transition_in, opacity = max(0, 2*0 - 1) = 0. Verify this."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "EC-14: Transition duration exceeds scene duration (degenerate overlapping transitions)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: duration 2.0s, transition_in: dip_to_black 1.5s, transition_out: dip_to_black 1.5s. Combined = 3.0s > 2.0s. Explicit mode. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)`. In explicit mode this should not throw (SCENE_TOO_SHORT only applies in audio modes per spec).",
+      "Step 3: Verify both transition frame ranges are clamped to the scene's range.",
+      "Step 4: For frames where both transitions overlap, verify the minimum of the two opacities is used (D-15 degenerate row)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "EC-16: Portrait vs landscape does not affect timing",
+    "steps": [
+      "Step 1: Create manifest with composition 1920x1080 (landscape), 2 scenes, audio_proportional 30s.",
+      "Step 2: Create identical manifest but with 1080x1920 (portrait).",
+      "Step 3: Resolve both timelines.",
+      "Step 4: Verify all timing fields (durations, start times, frame ranges) are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Floating-point precision: duration sums don't drift (EC-06)",
+    "steps": [
+      "Step 1: Create manifest with 10 scenes each with duration 1.1s (a value that doesn't represent exactly in IEEE 754). No transitions. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 11 })` (audio_proportional).",
+      "Step 3: Verify `timeline.totalDuration` is 11.0 (within 1ms tolerance).",
+      "Step 4: Verify no scene has negative duration or start_time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "resolveFrameState: complete frame-by-frame sweep with no gaps or missing assignments",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes with crossfade transitions, overlapping properly. fps: 30. Total ~15 seconds.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Iterate ALL frames from 0 to totalFrames - 1. Call `resolveFrameState(frame, timeline)` for each.",
+      "Step 4: Verify every call returns a valid `FrameState` (either `type: 'scene'` or `type: 'gap'`).",
+      "Step 5: Verify no exceptions are thrown for any frame.",
+      "Step 6: For `type: 'scene'` results, verify `primary.opacity` is between 0.0 and 1.0. If `secondary` is non-null, verify its opacity is also between 0.0 and 1.0.",
+      "Step 7: Verify `primary.normalizedTime` is between 0.0 and 1.0 for all frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Integration: resolveTimeline creates FrameClock with correct fps and totalFrames from audio",
+    "steps": [
+      "Step 1: Create manifest with 5 equal-weight scenes. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 45 })`.",
+      "Step 3: Verify `timeline.clock` is a FrameClock instance.",
+      "Step 4: Verify `timeline.clock.fps === 30`.",
+      "Step 5: Verify `timeline.clock.totalFrames === FrameClock.fromDuration(30, 45).totalFrames`.",
+      "Step 6: Verify `timeline.totalFrames === timeline.clock.totalFrames`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Integration: FrameClock.timestampToFrame used for scene frame boundaries",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: scene_001 (start_time: 0, duration: 5), scene_002 (start_time: 5, duration: 5). fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Create an independent FrameClock: `FrameClock.fromDuration(30, 10)`.",
+      "Step 4: Verify `timeline.scenes[0].startFrame === clock.timestampToFrame(0)` (= 0).",
+      "Step 5: Verify `timeline.scenes[0].endFrame === clock.timestampToFrame(5)` (= 150).",
+      "Step 6: Verify `timeline.scenes[1].startFrame === clock.timestampToFrame(5)` (= 150).",
+      "Step 7: Verify `timeline.scenes[1].endFrame === clock.totalFrames` (last scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Integration: Manifest types from schema.ts are compatible with resolveTimeline",
+    "steps": [
+      "Step 1: Import `ManifestSchema` from `src/manifest/schema.ts`.",
+      "Step 2: Create a raw JSON object matching seed Section 4.6 manifest format.",
+      "Step 3: Parse it with `ManifestSchema.parse(raw)` to get a typed `Manifest`.",
+      "Step 4: Pass the parsed manifest to `resolveTimeline(manifest, { durationSeconds: 20 })`.",
+      "Step 5: Verify it returns a valid `ResolvedTimeline` without type errors at runtime."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Integration: full pipeline — load manifest, resolve timeline, iterate all frames",
+    "steps": [
+      "Step 1: Create a valid manifest JSON: 3 scenes, crossfade transitions, fps: 30, total ~20s.",
+      "Step 2: Parse with `ManifestSchema.parse()`.",
+      "Step 3: Create AudioInfo: { durationSeconds: 20 }.",
+      "Step 4: Call `resolveTimeline(manifest, audioInfo)`.",
+      "Step 5: Verify `timeline.totalDuration` equals 20.0 (within 1ms tolerance).",
+      "Step 6: Verify all frame ranges are contiguous (no unintentional gaps between scenes with transitions).",
+      "Step 7: Call `resolveFrameState` for frames 0, totalFrames/4, totalFrames/2, 3*totalFrames/4, and totalFrames-1.",
+      "Step 8: Verify all return valid FrameState objects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Determinism: same inputs always produce identical output (TC-06)",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes and transitions. AudioInfo: 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline` three times with identical inputs.",
+      "Step 3: Verify all three returned timelines have identical `totalDuration`, `totalFrames`, and `mode`.",
+      "Step 4: For each scene index, verify `startTime`, `duration`, `startFrame`, `endFrame` are identical across all three runs.",
+      "Step 5: For a sample of 10 frame numbers, verify `resolveFrameState` returns identical results across all three timelines."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "ResolvedScene has all required fields populated",
+    "steps": [
+      "Step 1: Create manifest with 1 scene with transitions. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify each ResolvedScene has: id (string), sceneIndex (number), geometry (string), camera (string), startTime (number), duration (number), endTime (number), startFrame (number), endFrame (number), frameCount (number).",
+      "Step 4: Verify `endTime === startTime + duration`.",
+      "Step 5: Verify `frameCount === endFrame - startFrame`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "ResolvedTimeline has all required fields populated",
+    "steps": [
+      "Step 1: Resolve a timeline.",
+      "Step 2: Verify `timeline.fps` is a number matching manifest fps.",
+      "Step 3: Verify `timeline.totalFrames` is a positive integer.",
+      "Step 4: Verify `timeline.totalDuration` is a positive number.",
+      "Step 5: Verify `timeline.mode` is one of 'explicit', 'audio_proportional', 'audio_cue'.",
+      "Step 6: Verify `timeline.clock` is a FrameClock instance.",
+      "Step 7: Verify `timeline.scenes` is a non-empty array of ResolvedScene.",
+      "Step 8: Verify `timeline.warnings` is an array (possibly empty).",
+      "Step 9: Verify `timeline.audioDurationSeconds` is either null or a positive number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Audio-proportional scaling with transitions: correct algorithm from D-07",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: durations [10, 20, 10]. Transitions: scene 0->1 crossfade 1s, scene 1->2 crossfade 1s. Audio = 60s. fps: 30.",
+      "Step 2: Total overlaps = 1.0 + 1.0 = 2.0s. Sum of manifest durations = 40. Target sum of resolved durations = 60 + 2.0 = 62.0s.",
+      "Step 3: Scale factor = 62 / 40 = 1.55.",
+      "Step 4: Resolved durations: [15.5, 31.0, 15.5].",
+      "Step 5: Start times: [0, 15.5 - 1.0, 15.5 + 31.0 - 1.0 - 1.0] = [0, 14.5, 44.5].",
+      "Step 6: Last scene end: 44.5 + 15.5 = 60.0. Verify timeline.totalDuration === 60.",
+      "Step 7: Call resolveTimeline and compare with these expected values (within floating-point tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Audio-cue mode: monotonically non-decreasing (equal) start_times are allowed",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: start_times [0, 0] (equal, which is non-decreasing). Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify it does NOT throw INVALID_CUE_ORDER (equal is non-decreasing, so valid).",
+      "Step 4: Duration[0] = (0 - 0) + overlap = overlap. Duration[1] = 30 - 0 = 30s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Audio-cue mode: cue at exactly audio duration boundary",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify duration = 30 - 0 = 30s. No error.",
+      "Step 4: Now try with start_time: 30 (equals audio duration). Verify throws CUE_EXCEEDS_AUDIO."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "EC-12: Two scenes with identical start_times in explicit mode",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes both at start_time: 0, duration: 5. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` (explicit mode).",
+      "Step 3: Verify sort stability: the scene from index 0 in the manifest appears first in timeline.scenes.",
+      "Step 4: Both scenes overlap for the full 5 seconds. Verify resolveFrameState at a mid-frame returns the first scene as primary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "EC-17: Asymmetric crossfade non-overlap portion has TRANSITION_TRUNCATED warning",
+    "steps": [
+      "Step 1: Create 2 scenes. Scene A: transition_out crossfade 2s. Scene B: transition_in crossfade 1s. Overlap = 1s.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify TRANSITION_TRUNCATED warning is emitted for scene A (crossfade 2s > overlap 1s).",
+      "Step 4: Verify no TRANSITION_TRUNCATED for scene B (crossfade 1s = overlap 1s)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "resolveFrameState: dip_to_black transition_in opacity formula correctness",
+    "steps": [
+      "Step 1: Create 1 scene with transition_in dip_to_black 2.0s, duration 10. fps: 30.",
+      "Step 2: Resolve timeline. The transitionIn spans frames 0 to ~60 (2.0s * 30fps).",
+      "Step 3: At p=0 (frame 0): opacity = max(0, 2*0 - 1) = 0.",
+      "Step 4: At p=0.25 (frame 15): opacity = max(0, 0.5 - 1) = 0.",
+      "Step 5: At p=0.5 (frame 30): opacity = max(0, 1 - 1) = 0.",
+      "Step 6: At p=0.75 (frame 45): opacity = max(0, 1.5 - 1) = 0.5.",
+      "Step 7: At p=1.0 (frame ~59): opacity = max(0, 2 - 1) = 1.0.",
+      "Step 8: Verify these opacity values by calling resolveFrameState at the corresponding frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "resolveFrameState: dip_to_black transition_out opacity formula correctness",
+    "steps": [
+      "Step 1: Create 1 scene with transition_out dip_to_black 2.0s, duration 10. fps: 30.",
+      "Step 2: Resolve timeline. The transitionOut spans from ~frame 240 to frame 300 (8s to 10s at 30fps).",
+      "Step 3: At p=0 (start of transitionOut): opacity = max(0, 1 - 0) = 1.0.",
+      "Step 4: At p=0.25: opacity = max(0, 1 - 0.5) = 0.5.",
+      "Step 5: At p=0.5: opacity = max(0, 1 - 1) = 0.",
+      "Step 6: At p=0.75: opacity = max(0, 1 - 1.5) = 0.",
+      "Step 7: At p=1.0: opacity = max(0, 1 - 2) = 0.",
+      "Step 8: Verify these opacity values by calling resolveFrameState at corresponding frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "Solo crossfade defensively treated as dip_to_black (D-14)",
+    "steps": [
+      "Step 1: Create manifest with 1 scene (first and only scene): transition_in: crossfade 1.0s. This is a solo crossfade — no prior scene to blend with.",
+      "Step 2: Note: OBJ-016 should catch this as CROSSFADE_NO_ADJACENT, but OBJ-038 should handle it defensively.",
+      "Step 3: Resolve timeline. If the scene has transition_in crossfade with no adjacent scene, verify it is treated as dip_to_black (per D-14).",
+      "Step 4: At the scene's first frame, verify transitionType is 'dip_to_black' and opacity follows the dip_to_black formula."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Audio-proportional with overlapping start_times that match recomputed values",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: durations [10, 10, 10], no transitions. Audio = 30s. All start_times set to 0.",
+      "Step 2: Scale factor = 30 / 30 = 1.0. Recomputed start_times = [0, 10, 20].",
+      "Step 3: Manifest start_times [0, 0, 0] differ from [0, 10, 20], so START_TIMES_IGNORED warning expected.",
+      "Step 4: Verify warning is emitted exactly once."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "ResolvedScene.endTime equals startTime + duration",
+    "steps": [
+      "Step 1: Resolve a timeline with 3 scenes using any timing mode.",
+      "Step 2: For each ResolvedScene, verify `endTime === startTime + duration` (within floating-point tolerance of 1e-10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "Warnings array structure: each warning has code and message",
+    "steps": [
+      "Step 1: Create a manifest that triggers an AUDIO_DURATION_MISMATCH warning (explicit mode, audio slightly different).",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify each warning in `timeline.warnings` has a string `code` field and a string `message` field.",
+      "Step 4: Verify the code is one of the defined warning codes: 'AUDIO_DURATION_MISMATCH', 'SCENE_DURATION_ADJUSTED', 'TRANSITION_TRUNCATED', 'START_TIMES_IGNORED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "EC-07: Overlapping scenes in explicit mode are preserved",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes that overlap in time: scene_001 (start_time: 0, duration: 10, transition_out: crossfade 2s), scene_002 (start_time: 8, duration: 10, transition_in: crossfade 2s). fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest)` in explicit mode.",
+      "Step 3: Verify both scenes appear in the timeline with their original start_time and duration.",
+      "Step 4: For a frame in the overlap region (8s-10s), verify resolveFrameState returns both scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "edge_case",
+    "description": "Audio-cue mode with start_time: 0 for first scene",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 0, audio = 10s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 10 }, { mode: 'audio_cue' })`.",
+      "Step 3: Verify scene duration = 10 - 0 = 10s. Start time preserved at 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "Audio-cue mode: non-zero first scene start_time creates gap at beginning",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: start_time: 5.0. Audio = 30s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 30 }, { mode: 'audio_cue' })`.",
+      "Step 3: Scene starts at 5.0s, duration = 30 - 5 = 25s.",
+      "Step 4: For a frame at timestamp 2.5s (before scene starts), verify resolveFrameState returns `{ type: 'gap' }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "resolveFrameState linear scan handles multiple scenes correctly",
+    "steps": [
+      "Step 1: Create manifest with 5 sequential scenes (no transitions, no gaps), 2 seconds each. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Call resolveFrameState for frame 0 — verify it returns scene 0.",
+      "Step 4: Call resolveFrameState for frame 75 (2.5s) — verify it returns scene 1.",
+      "Step 5: Call resolveFrameState for frame 150 (5s) — verify it returns scene 2.",
+      "Step 6: Call resolveFrameState for frame 225 (7.5s) — verify it returns scene 3.",
+      "Step 7: Call resolveFrameState for the last frame — verify it returns scene 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "edge_case",
+    "description": "EC-15: Adjacent scenes at cut boundary — no gap, no overlap",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes: each 5 seconds, sequential start_times [0, 5, 10], cut transitions. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify that for every frame from 0 to totalFrames-1, resolveFrameState returns `type: 'scene'` (never 'gap').",
+      "Step 4: Verify each frame belongs to exactly one scene (no overlaps except the cut-boundary tie-breaking)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "EC-13: audioDurationToleranceMs = 0 is strictest possible",
+    "steps": [
+      "Step 1: Create manifest with 1 scene: duration 10.0s. fps: 30.",
+      "Step 2: Call `resolveTimeline(manifest, { durationSeconds: 10.001 }, { mode: 'explicit', audioDurationToleranceMs: 0 })`.",
+      "Step 3: Verify AUDIO_DURATION_MISMATCH warning is emitted (1ms > 0ms tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "functional",
+    "description": "ResolvedTransition.frameCount is consistent",
+    "steps": [
+      "Step 1: Create manifest with 1 scene with both transition_in (dip_to_black 1.5s) and transition_out (crossfade 0.5s). Duration 10s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify transitionIn.frameCount === transitionIn.endFrame - transitionIn.startFrame.",
+      "Step 4: Verify transitionOut.frameCount === transitionOut.endFrame - transitionOut.startFrame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "Comprehensive: 5-scene video with mixed transitions and audio_proportional mode",
+    "steps": [
+      "Step 1: Create manifest with 5 scenes: durations [5, 8, 12, 10, 5]. Transitions: 0->1 crossfade 0.5s, 1->2 dip_to_black 1.0s, 2->3 crossfade 0.5s, 3->4 cut. fps: 30. Audio = 45s.",
+      "Step 2: Resolve timeline in audio_proportional mode.",
+      "Step 3: Verify `timeline.totalDuration === 45`.",
+      "Step 4: Verify transition durations are NOT scaled (remain 0.5s, 1.0s, 0.5s, 0).",
+      "Step 5: Verify scene durations are proportionally scaled and start_times are recomputed.",
+      "Step 6: Iterate every frame from 0 to totalFrames-1, verify resolveFrameState returns valid state.",
+      "Step 7: During crossfade overlap between scenes 0-1, verify opacities sum to 1.0.",
+      "Step 8: During dip_to_black overlap between scenes 1-2, verify midpoint has both opacities at 0.",
+      "Step 9: At the cut boundary between scenes 3-4, verify incoming scene wins the tie-break.",
+      "Step 10: Verify no frame produces `type: 'gap'` (scenes should be contiguous in audio_proportional mode)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "functional",
+    "description": "Comprehensive: audio_cue mode with real-world narration timestamps",
+    "steps": [
+      "Step 1: Create manifest with 4 scenes at cue timestamps [0, 8.5, 22.3, 35.0]. Transitions: crossfade 0.5s between all consecutive scenes. Audio = 45s. fps: 24.",
+      "Step 2: Resolve timeline in audio_cue mode.",
+      "Step 3: Verify start_times match cue timestamps exactly.",
+      "Step 4: Compute expected durations: D[0] = 8.5 + 0.5 = 9.0, D[1] = (22.3 - 8.5) + 0.5 = 14.3, D[2] = (35.0 - 22.3) + 0.5 = 13.2, D[3] = 45 - 35.0 = 10.0.",
+      "Step 5: Verify resolved durations match expected (within 0.01s tolerance).",
+      "Step 6: Verify totalDuration === 45.",
+      "Step 7: Verify all frame ranges are valid and properly ordered.",
+      "Step 8: Verify crossfade transitions are correctly resolved with frame ranges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "functional",
+    "description": "Test file placement: unit test exists at correct path",
+    "steps": [
+      "Step 1: Verify test file should be created at `test/unit/engine/scene-timing.test.ts`.",
+      "Step 2: Verify the test file imports from `../../../src/engine/scene-timing.js` (or .ts via vitest).",
+      "Step 3: Verify the test file uses vitest (`describe`, `it`, `expect`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "functional",
+    "description": "Audio-proportional mode: overlaps correctly subtracted from total (D-07 algorithm verification)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes: durations [10, 10]. Scene 0 transition_out: crossfade 2s. Scene 1 transition_in: crossfade 2s. Overlap = 2s. Audio = 30s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Per D-07: sum(D') = A + sum(O) = 30 + 2 = 32. Scale = 32 / 20 = 1.6. D'[0] = 16, D'[1] = 16.",
+      "Step 4: start[0] = 0. start[1] = 0 + 16 - 2 = 14. End of last scene: 14 + 16 = 30 = audio duration.",
+      "Step 5: Verify these values match the resolved timeline."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "edge_case",
+    "description": "TRANSITION_TRUNCATED not emitted for solo transitions (first/last scene)",
+    "steps": [
+      "Step 1: Create manifest with 2 scenes. First scene has transition_in: crossfade 2.0s (solo — no previous scene). Last scene has transition_out: crossfade 2.0s (solo — no next scene).",
+      "Step 2: Both transitions have overlap 0 with their nonexistent neighbor, so crossfade > overlap.",
+      "Step 3: Resolve timeline. Verify NO TRANSITION_TRUNCATED warning for these solo transitions (per D-20: not emitted for solo transitions)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "edge_case",
+    "description": "EC-18: Asymmetric dip_to_black continuity check across full transition",
+    "steps": [
+      "Step 1: Create 2 scenes. A: transition_out dip_to_black 2s. B: transition_in dip_to_black 1s. Overlap = 1s. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Sample every frame across A's 2s transitionOut range and B's 1s transitionIn range.",
+      "Step 4: Collect opacity values for each scene at each frame.",
+      "Step 5: Verify A's opacity decreases monotonically (or stays at 0) with no jumps > 0.1 between consecutive frames.",
+      "Step 6: Verify B's opacity increases monotonically (or stays at 0) with no jumps > 0.1 between consecutive frames.",
+      "Step 7: Verify there is a ~0.5s window where both opacities are 0 (the 'black' in dip-to-black)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "edge_case",
+    "description": "24fps and 30fps produce different frame counts for same duration",
+    "steps": [
+      "Step 1: Create identical 10s manifest at fps: 24.",
+      "Step 2: Resolve timeline. Verify totalFrames === Math.ceil(10 * 24) = 240.",
+      "Step 3: Create identical manifest at fps: 30.",
+      "Step 4: Resolve timeline. Verify totalFrames === Math.ceil(10 * 30) = 300.",
+      "Step 5: Both should have totalDuration === 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "functional",
+    "description": "ResolvedScene.sceneIndex preserves original manifest array position",
+    "steps": [
+      "Step 1: Create manifest with 3 scenes in array order: [scene_C at start_time 20, scene_A at start_time 0, scene_B at start_time 10].",
+      "Step 2: Resolve timeline.",
+      "Step 3: After sorting by startTime, order is: scene_A, scene_B, scene_C.",
+      "Step 4: Verify scene_A has sceneIndex === 1 (its position in original array).",
+      "Step 5: Verify scene_B has sceneIndex === 2.",
+      "Step 6: Verify scene_C has sceneIndex === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "edge_case",
+    "description": "Very large scene count (50 scenes) does not error",
+    "steps": [
+      "Step 1: Create manifest with 50 scenes, each 1s, sequential start_times. fps: 30.",
+      "Step 2: Resolve timeline.",
+      "Step 3: Verify timeline.scenes.length === 50.",
+      "Step 4: Verify all frame ranges are valid.",
+      "Step 5: Call resolveFrameState on first, middle, and last frames — verify valid results."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,190 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "v20_001",
+      "duration": 0.3,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_0_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_0_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_0_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_002",
+      "duration": 0.3,
+      "start_time": 0.3,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_1_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_1_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_1_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_003",
+      "duration": 0.3,
+      "start_time": 0.6,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_2_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_2_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_2_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_004",
+      "duration": 0.3,
+      "start_time": 0.9,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_3_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_3_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_3_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_005",
+      "duration": 0.3,
+      "start_time": 1.2,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_4_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_4_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_4_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_006",
+      "duration": 0.3,
+      "start_time": 1.5,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_5_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_5_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_5_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_007",
+      "duration": 0.3,
+      "start_time": 1.8,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_6_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_6_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_6_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_008",
+      "duration": 0.3,
+      "start_time": 2.1,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_7_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_7_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_7_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_009",
+      "duration": 0.3,
+      "start_time": 2.4,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_8_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_8_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_8_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v20_010",
+      "duration": 0.3,
+      "start_time": 2.7,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v20_9_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v20_9_floor.png"
+        },
+        "subject": {
+          "src": "./images/v20_9_subject.png"
+        }
+      }
+    }
+  ]
+}

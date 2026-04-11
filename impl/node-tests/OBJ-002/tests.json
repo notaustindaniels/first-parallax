@@ -1,0 +1,921 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: interpolation module files exist at correct paths",
+    "steps": [
+      "Step 1: Verify file exists at `src/interpolation/easings.ts`",
+      "Step 2: Verify file exists at `src/interpolation/interpolate.ts`",
+      "Step 3: Verify file exists at `src/interpolation/spring.ts`",
+      "Step 4: Verify file exists at `src/interpolation/index.ts`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: index.ts re-exports all public symbols",
+    "steps": [
+      "Step 1: Import from `src/interpolation/index.ts`",
+      "Step 2: Verify `interpolate` is exported and is a function",
+      "Step 3: Verify `spring` is exported and is a function",
+      "Step 4: Verify `easings` is exported and is an object",
+      "Step 5: Verify `getEasing` is exported and is a function",
+      "Step 6: Verify `isEasingName` is exported and is a function",
+      "Step 7: Verify `DEFAULT_SPRING_CONFIG` is exported and is an object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Type exports: EasingFn, EasingName, SpringConfig, InterpolateOptions are exported types",
+    "steps": [
+      "Step 1: Write a TypeScript file that imports `EasingFn`, `EasingName`, `SpringConfig`, `InterpolateOptions` from `src/interpolation/index.ts`",
+      "Step 2: Use `EasingFn` to type a variable: `const fn: EasingFn = (t: number) => t`",
+      "Step 3: Use `EasingName` to type a variable: `const name: EasingName = 'linear'`",
+      "Step 4: Use `SpringConfig` to type a variable: `const cfg: SpringConfig = { damping: 10, mass: 1, stiffness: 100 }`",
+      "Step 5: Use `InterpolateOptions` to type a variable: `const opts: InterpolateOptions = { easing: 'linear', extrapolate: 'clamp' }`",
+      "Step 6: Verify the file compiles with `tsc --noEmit` without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Easings registry contains exactly 6 named easing functions",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `Object.keys(easings)` has exactly 6 entries",
+      "Step 3: Verify the keys are exactly: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'",
+      "Step 4: Verify each value is a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AC-01: All six easing functions satisfy f(0) === 0 exactly",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: For each of the 6 easing functions, call `fn(0)`",
+      "Step 3: Verify each returns exactly `0` using strict equality (`=== 0`)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-01: All six easing functions satisfy f(1) === 1 exactly",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: For each of the 6 easing functions, call `fn(1)`",
+      "Step 3: Verify each returns exactly `1` using strict equality (`=== 1`)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-02: All six easing functions are monotonically non-decreasing on [0,1]",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: For each of the 6 easing functions, sample at 1000 evenly-spaced points: t_i = i/1000 for i in [0, 1000]",
+      "Step 3: For each consecutive pair (t_i, t_{i+1}), verify `fn(t_{i+1}) >= fn(t_i)`",
+      "Step 4: If any pair violates monotonicity, record the function name, t_i, and the two values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Easing: linear is identity function",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.linear(0.0) === 0.0`",
+      "Step 3: Verify `easings.linear(0.25) === 0.25`",
+      "Step 4: Verify `easings.linear(0.5) === 0.5`",
+      "Step 5: Verify `easings.linear(0.75) === 0.75`",
+      "Step 6: Verify `easings.linear(1.0) === 1.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Easing: ease_in is quadratic (t^2)",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.ease_in(0.5)` equals `0.25` within +/-1e-10 (0.5^2 = 0.25)",
+      "Step 3: Verify `easings.ease_in(0.25)` equals `0.0625` within +/-1e-10 (0.25^2 = 0.0625)",
+      "Step 4: Verify `easings.ease_in(0.75)` equals `0.5625` within +/-1e-10 (0.75^2 = 0.5625)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Easing: ease_out is quadratic ease-out: 1 - (1-t)^2",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.ease_out(0.5)` equals `0.75` within +/-1e-10 (1 - (0.5)^2 = 0.75)",
+      "Step 3: Verify `easings.ease_out(0.25)` equals `0.4375` within +/-1e-10 (1 - (0.75)^2 = 0.4375)",
+      "Step 4: Verify `easings.ease_out(0.75)` equals `0.9375` within +/-1e-10 (1 - (0.25)^2 = 0.9375)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Easing: ease_in_out is quadratic ease-in-out with midpoint f(0.5) === 0.5",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.ease_in_out(0.5)` equals `0.5` within +/-1e-10",
+      "Step 3: Verify `easings.ease_in_out(0.25)` equals `0.125` within +/-1e-10 (first half: 2*(0.25)^2 = 0.125)",
+      "Step 4: Verify `easings.ease_in_out(0.75)` equals `0.875` within +/-1e-10 (second half: 1 - (-2*0.75+2)^2/2 = 1 - (0.5)^2/2 = 1 - 0.125 = 0.875)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Easing: ease_out_cubic is 1 - (1-t)^3",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.ease_out_cubic(0.5)` equals `0.875` within +/-1e-10 (1 - (0.5)^3 = 0.875)",
+      "Step 3: Verify `easings.ease_out_cubic(0.25)` equals `0.578125` within +/-1e-10 (1 - (0.75)^3 = 1 - 0.421875)",
+      "Step 4: Verify `easings.ease_out_cubic(0.75)` equals `0.984375` within +/-1e-10 (1 - (0.25)^3 = 1 - 0.015625)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Easing: ease_in_out_cubic with midpoint f(0.5) === 0.5",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `easings.ease_in_out_cubic(0.5)` equals `0.5` within +/-1e-10",
+      "Step 3: Verify `easings.ease_in_out_cubic(0.25)` equals `0.0625` within +/-1e-10 (first half: 4*(0.25)^3 = 4*0.015625 = 0.0625)",
+      "Step 4: Verify `easings.ease_in_out_cubic(0.75)` equals `0.9375` within +/-1e-10 (second half: 1 - (-2*0.75+2)^3/2 = 1 - (0.5)^3/2 = 1 - 0.0625 = 0.9375)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-16: getEasing throws on invalid name with descriptive message",
+    "steps": [
+      "Step 1: Import `getEasing` from `src/interpolation/easings.ts`",
+      "Step 2: Call `getEasing('nonexistent')` and verify it throws an `Error`",
+      "Step 3: Verify the error message includes the string 'nonexistent'",
+      "Step 4: Verify the error message includes at least one valid easing name (e.g., 'linear')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-17: isEasingName returns true for valid names, false for invalid",
+    "steps": [
+      "Step 1: Import `isEasingName` from `src/interpolation/easings.ts`",
+      "Step 2: Verify `isEasingName('ease_in')` returns `true`",
+      "Step 3: Verify `isEasingName('linear')` returns `true`",
+      "Step 4: Verify `isEasingName('ease_out')` returns `true`",
+      "Step 5: Verify `isEasingName('ease_in_out')` returns `true`",
+      "Step 6: Verify `isEasingName('ease_out_cubic')` returns `true`",
+      "Step 7: Verify `isEasingName('ease_in_out_cubic')` returns `true`",
+      "Step 8: Verify `isEasingName('bounce')` returns `false`",
+      "Step 9: Verify `isEasingName('')` returns `false`",
+      "Step 10: Verify `isEasingName('LINEAR')` returns `false` (case-sensitive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "getEasing returns the same function as easings registry for all valid names",
+    "steps": [
+      "Step 1: Import `getEasing` and `easings` from `src/interpolation/easings.ts`",
+      "Step 2: For each of the 6 valid easing names, verify `getEasing(name) === easings[name]` (reference equality)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-03: interpolate linear midpoint: interpolate(50, [0,100], [0,10]) === 5.0",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10])`",
+      "Step 3: Verify the result is exactly `5.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-04: interpolate clamps below range: interpolate(-10, [0,100], [0,10]) === 0.0",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(-10, [0, 100], [0, 10])`",
+      "Step 3: Verify the result is exactly `0.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-05: interpolate clamps above range: interpolate(150, [0,100], [0,10]) === 10.0",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(150, [0, 100], [0, 10])`",
+      "Step 3: Verify the result is exactly `10.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-06: interpolate extend mode above range: interpolate(150, [0,100], [0,10], {extrapolate:'extend'}) === 15.0",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(150, [0, 100], [0, 10], { extrapolate: 'extend' })`",
+      "Step 3: Verify the result is exactly `15.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-07: interpolate reverse output range: interpolate(50, [0,100], [10,0]) === 5.0",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [10, 0])`",
+      "Step 3: Verify the result is exactly `5.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-08: interpolate with ease_in easing string: interpolate(50, [0,100], [0,10], {easing:'ease_in'}) ≈ 2.5",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in' })`",
+      "Step 3: Verify the result is `2.5` within +/-1e-10 (quadratic: 0.5^2 = 0.25, mapped to 0.25 * 10 = 2.5)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-22: interpolate with function reference easing: custom t^2 function",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: (t: number) => t * t })`",
+      "Step 3: Verify the result is `2.5` within +/-1e-10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-24: interpolate extend mode with easing above range uses linear extrapolation",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(120, [0, 100], [0, 10], { easing: 'ease_in', extrapolate: 'extend' })`",
+      "Step 3: Verify the result is exactly `12.0`. Derivation: t = 1.2, which is > 1, so linear extrapolation from eased endpoint: 10 + 0.2 * 10 = 12.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-26: interpolate extend mode with easing below range uses linear extrapolation",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(-20, [0, 100], [0, 10], { easing: 'ease_in', extrapolate: 'extend' })`",
+      "Step 3: Verify the result is exactly `-2.0`. Derivation: t = -0.2, which is < 0, so linear extrapolation from start: 0 + (-0.2) * 10 = -2.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "interpolate with each of the 6 named easings at t=0.5",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: 'linear' })` and verify result is `5.0` exactly",
+      "Step 3: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in' })` and verify result is `2.5` within +/-1e-10",
+      "Step 4: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_out' })` and verify result is `7.5` within +/-1e-10",
+      "Step 5: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in_out' })` and verify result is `5.0` within +/-1e-10",
+      "Step 6: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_out_cubic' })` and verify result is `8.75` within +/-1e-10",
+      "Step 7: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in_out_cubic' })` and verify result is `5.0` within +/-1e-10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "interpolate defaults: no options means clamp + linear",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10])` (no options arg at all)",
+      "Step 3: Verify result is `5.0` exactly (default linear easing)",
+      "Step 4: Call `interpolate(-50, [0, 100], [0, 10])` (no options)",
+      "Step 5: Verify result is `0.0` exactly (default clamp)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "interpolate with equal outputRange always returns that value",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(0, [0, 100], [5, 5])` and verify result is `5`",
+      "Step 3: Call `interpolate(50, [0, 100], [5, 5])` and verify result is `5`",
+      "Step 4: Call `interpolate(100, [0, 100], [5, 5])` and verify result is `5`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "interpolate with offset input and output ranges",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(150, [100, 200], [20, 40])` and verify result is `30.0` exactly (midpoint)",
+      "Step 3: Call `interpolate(100, [100, 200], [20, 40])` and verify result is `20.0` exactly (start)",
+      "Step 4: Call `interpolate(200, [100, 200], [20, 40])` and verify result is `40.0` exactly (end)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "interpolate with negative output range values",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [-10, 10])` and verify result is `0.0` exactly",
+      "Step 3: Call `interpolate(0, [0, 100], [-10, 10])` and verify result is `-10.0` exactly",
+      "Step 4: Call `interpolate(100, [0, 100], [-10, 10])` and verify result is `10.0` exactly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "AC-09: interpolate throws on invalid easing string name",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: 'invalid_name' })` and verify it throws an `Error`",
+      "Step 3: Verify the error message includes the string 'invalid_name'",
+      "Step 4: Verify the error message includes at least one valid easing name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "AC-10: interpolate throws when inputRange[0] >= inputRange[1]",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [100, 100], [0, 10])` and verify it throws an `Error`",
+      "Step 3: Verify the error message indicates inputRange start must be less than end",
+      "Step 4: Call `interpolate(50, [200, 100], [0, 10])` and verify it also throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "AC-21: interpolate throws on NaN value",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(NaN, [0, 100], [0, 10])` and verify it throws an `Error`",
+      "Step 3: Verify the error message includes 'NaN' or 'value'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "AC-23: interpolate throws on non-finite range elements (Infinity in inputRange)",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(5, [0, Infinity], [0, 10])` and verify it throws an `Error`",
+      "Step 3: Verify the error message indicates inputRange elements must be finite"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "interpolate throws on NaN in inputRange",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(5, [0, NaN], [0, 10])` and verify it throws an `Error`",
+      "Step 3: Call `interpolate(5, [NaN, 100], [0, 10])` and verify it throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "interpolate throws on NaN in outputRange",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(5, [0, 100], [NaN, 10])` and verify it throws an `Error`",
+      "Step 3: Call `interpolate(5, [0, 100], [0, NaN])` and verify it throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "interpolate throws on Infinity in outputRange",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(5, [0, 100], [0, Infinity])` and verify it throws an `Error`",
+      "Step 3: Call `interpolate(5, [0, 100], [-Infinity, 10])` and verify it throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "interpolate with +/-Infinity value in clamp mode returns boundary",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(Infinity, [0, 100], [0, 10])` and verify result is `10.0` (clamped to max)",
+      "Step 3: Call `interpolate(-Infinity, [0, 100], [0, 10])` and verify result is `0.0` (clamped to min)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "interpolate extend mode below range (linear, no easing applied)",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(-50, [0, 100], [0, 10], { extrapolate: 'extend' })`",
+      "Step 3: Verify result is exactly `-5.0` (t = -0.5, linear: 0 + (-0.5) * 10 = -5.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "interpolate extend mode within range applies easing normally",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in', extrapolate: 'extend' })`",
+      "Step 3: Verify result is `2.5` within +/-1e-10 (same as clamp mode within range)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "AC-11: spring(0, 30) returns 0.0 exactly",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(0, 30)`",
+      "Step 3: Verify the result is exactly `0.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "AC-12: spring(300, 30) with default config returns approximately 1.0",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(300, 30)` (uses default config: damping=200, mass=0.5, stiffness=10)",
+      "Step 3: Verify the result is within +/-0.001 of `1.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "AC-13: default spring config is over-damped (monotonically non-decreasing)",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Compute spring values for frames 0 through 300 at 30 fps with default config",
+      "Step 3: Verify the sequence is monotonically non-decreasing: for each consecutive pair, spring(n+1) >= spring(n)",
+      "Step 4: Also verify that the default config yields zeta >= 1 (over-damped): compute omega = sqrt(10/0.5) = sqrt(20), zeta = 200 / (2 * sqrt(10 * 0.5)) = 200 / (2 * sqrt(5)) ≈ 44.7, which is >> 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "AC-14: under-damped spring overshoots 1.0",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Use under-damped config: `{ damping: 5, mass: 0.5, stiffness: 100 }`",
+      "Step 3: Compute spring values for frames 0 through 300 at 30 fps",
+      "Step 4: Verify that at least one frame produces a value strictly greater than `1.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "DEFAULT_SPRING_CONFIG has correct default values",
+    "steps": [
+      "Step 1: Import `DEFAULT_SPRING_CONFIG` from `src/interpolation/spring.ts`",
+      "Step 2: Verify `DEFAULT_SPRING_CONFIG.damping === 200`",
+      "Step 3: Verify `DEFAULT_SPRING_CONFIG.mass === 0.5`",
+      "Step 4: Verify `DEFAULT_SPRING_CONFIG.stiffness === 10`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "spring accepts partial config and merges with defaults",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(30, 30, { damping: 100 })` — only providing damping",
+      "Step 3: Verify it does not throw and returns a finite number",
+      "Step 4: Call `spring(30, 30, { mass: 1.0, stiffness: 50 })` — omitting damping",
+      "Step 5: Verify it does not throw and returns a finite number",
+      "Step 6: Call `spring(30, 30, {})` — empty partial config, should use all defaults",
+      "Step 7: Verify it returns the same value as `spring(30, 30)` (no config arg)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "spring output is NOT clamped for under-damped configurations",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Use under-damped config: `{ damping: 5, mass: 0.5, stiffness: 100 }`",
+      "Step 3: Find a frame where the spring value exceeds 1.0",
+      "Step 4: Verify the actual value is returned unclamped (e.g., value might be 1.05 or higher, not clamped to 1.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "AC-15: spring throws on invalid inputs",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(-1, 30)` and verify it throws an `Error`",
+      "Step 3: Call `spring(0, 0)` and verify it throws an `Error`",
+      "Step 4: Call `spring(0, 30, { damping: 0 })` and verify it throws an `Error` (damping must be > 0)",
+      "Step 5: Call `spring(0, 30, { mass: -1 })` and verify it throws an `Error` (mass must be > 0)",
+      "Step 6: Call `spring(0, 30, { stiffness: 0 })` and verify it throws an `Error` (stiffness must be > 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "spring throws on negative fps",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(10, -30)` and verify it throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "spring with very high damping still converges (slowly)",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(300, 30, { damping: 10000, mass: 0.5, stiffness: 10 })`",
+      "Step 3: Verify the result is a finite number and does not throw",
+      "Step 4: Verify the result is between 0 and 1 (very slow convergence)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "spring physics formula: critically damped case (zeta exactly 1)",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Compute config for zeta = 1: zeta = damping / (2 * sqrt(stiffness * mass)). With mass=1, stiffness=100, damping = 2 * sqrt(100) = 20. Use `{ damping: 20, mass: 1, stiffness: 100 }`",
+      "Step 3: Call `spring(30, 30, { damping: 20, mass: 1, stiffness: 100 })`",
+      "Step 4: Verify the result is a finite number between 0 and 1",
+      "Step 5: Verify the response is monotonically non-decreasing over frames 0-300 (critically damped is non-oscillatory)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "spring early frames show gradual increase from 0",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(1, 30)` with default config",
+      "Step 3: Verify the result is greater than 0 (spring has started moving)",
+      "Step 4: Call `spring(5, 30)` with default config",
+      "Step 5: Verify the result is greater than `spring(1, 30)` (still increasing)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "AC-20: Determinism — interpolate produces identical results across 1000 calls",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], { easing: 'ease_in_out' })` 1000 times",
+      "Step 3: Verify all 1000 results are identical (bitwise equal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "AC-20: Determinism — spring produces identical results across 1000 calls",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(60, 30, { damping: 5, mass: 0.5, stiffness: 100 })` 1000 times",
+      "Step 3: Verify all 1000 results are identical (bitwise equal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "AC-18: Module has zero runtime dependencies outside src/interpolation/",
+    "steps": [
+      "Step 1: Read the contents of `src/interpolation/easings.ts`",
+      "Step 2: Read the contents of `src/interpolation/interpolate.ts`",
+      "Step 3: Read the contents of `src/interpolation/spring.ts`",
+      "Step 4: Read the contents of `src/interpolation/index.ts`",
+      "Step 5: Verify that no file contains `import` or `require` statements referencing paths outside `src/interpolation/` (e.g., no `import ... from 'fs'`, no `import ... from '../engine/...'`, no `import ... from 'lodash'`). Internal cross-imports within `src/interpolation/` are allowed (e.g., interpolate.ts importing from easings.ts)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "AC-19: No platform-specific APIs used",
+    "steps": [
+      "Step 1: Read all files in `src/interpolation/`",
+      "Step 2: Verify none contain references to Node.js APIs: 'process', 'fs', 'Buffer', 'require', '__dirname', '__filename', 'module.exports'",
+      "Step 3: Verify none contain references to browser APIs: 'window', 'document', 'requestAnimationFrame', 'setTimeout', 'setInterval', 'navigator', 'localStorage'",
+      "Step 4: Verify the module uses only pure JavaScript/TypeScript math operations and standard language features"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Module compiles without errors via TypeScript",
+    "steps": [
+      "Step 1: Run `npx tsc --noEmit` (or equivalent TypeScript check) on the project",
+      "Step 2: Verify there are no compilation errors in `src/interpolation/*.ts`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Comprehensive: interpolate full workflow with all easing functions and both extrapolation modes",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Define inputRange = [0, 1800] (60s at 30fps), outputRange = [5, -20] (camera Z push)",
+      "Step 3: For frame 0 with clamp mode and linear easing, verify result is `5.0` exactly",
+      "Step 4: For frame 1800 with clamp mode and linear easing, verify result is `-20.0` exactly",
+      "Step 5: For frame 900 with 'ease_in_out' easing, verify result is `-7.5` within +/-1e-10 (midpoint of ease_in_out is 0.5, mapped to 5 + 0.5*(-25) = -7.5)",
+      "Step 6: For frame 2000 with clamp mode, verify result is `-20.0` (clamped to end)",
+      "Step 7: For frame 2000 with extend mode and linear easing, verify result is approximately `-22.78` within +/-0.1 (t=2000/1800=1.111, linear extrapolation: -20 + 0.111 * (-25) ≈ -22.78)",
+      "Step 8: For frame -100 with clamp mode, verify result is `5.0` (clamped to start)",
+      "Step 9: For frame 450 with 'ease_in' easing (t=0.25, eased=0.0625), verify result is approximately `5 + 0.0625*(-25) = 3.4375` within +/-1e-10"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Comprehensive: spring lifecycle from 0 to convergence with default config",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Verify `spring(0, 30)` === 0.0 exactly",
+      "Step 3: Compute values for frames 1, 10, 30, 60, 90, 150, 300 at 30fps",
+      "Step 4: Verify the sequence is strictly increasing (each value > previous value)",
+      "Step 5: Verify all values are in the range [0, 1] (over-damped, no overshoot)",
+      "Step 6: Verify `spring(30, 30)` (at 1 second) is noticeably above 0 but below 1",
+      "Step 7: Verify `spring(150, 30)` (at 5 seconds) is close to 1 (within 0.1)",
+      "Step 8: Verify `spring(300, 30)` (at 10 seconds) is within 0.001 of 1.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive: spring + interpolate combined workflow (camera position from spring)",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts` and `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Compute `springValue = spring(60, 30)` (2 seconds into animation)",
+      "Step 3: Verify springValue is a finite number between 0 and 1",
+      "Step 4: Use interpolate to map spring to camera Z: `camZ = interpolate(springValue, [0, 1], [5, -20])` with default (linear, clamp)",
+      "Step 5: Verify camZ is between -20 and 5",
+      "Step 6: Compute springValue at frame 0: should be 0, camZ should be 5",
+      "Step 7: Compute springValue at frame 300: should be ~1, camZ should be ~-20",
+      "Step 8: Verify the combined pipeline produces a smooth progression from 5 to -20"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "interpolate at exact input range boundaries",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(0, [0, 100], [0, 10])` and verify result is exactly `0.0`",
+      "Step 3: Call `interpolate(100, [0, 100], [0, 10])` and verify result is exactly `10.0`",
+      "Step 4: Call `interpolate(0, [0, 100], [0, 10], { easing: 'ease_in' })` and verify result is exactly `0.0`",
+      "Step 5: Call `interpolate(100, [0, 100], [0, 10], { easing: 'ease_in' })` and verify result is exactly `10.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "interpolate with very small inputRange",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(0.5, [0, 1], [0, 100])` and verify result is `50.0`",
+      "Step 3: Call `interpolate(0.001, [0, 0.01], [0, 10])` and verify result is `1.0` exactly (t = 0.1, linear)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "interpolate with negative input range",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(-50, [-100, 0], [0, 10])` and verify result is `5.0` exactly",
+      "Step 3: Call `interpolate(-100, [-100, 0], [0, 10])` and verify result is `0.0` exactly",
+      "Step 4: Call `interpolate(0, [-100, 0], [0, 10])` and verify result is `10.0` exactly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Custom easing function returning values outside [0,1] extends output beyond outputRange",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Define a custom easing that overshoots: `const overshoot: EasingFn = (t) => t < 0.5 ? 2*t : 1.2 - 0.4*t`",
+      "Step 3: Call `interpolate(75, [0, 100], [0, 10], { easing: overshoot })`",
+      "Step 4: The easing at t=0.75 returns 1.2 - 0.3 = 0.9, so output = 9.0. Verify result is approximately 9.0.",
+      "Step 5: Call `interpolate(100, [0, 100], [0, 10], { easing: overshoot })`",
+      "Step 6: The easing at t=1.0 returns 1.2 - 0.4 = 0.8, so output = 8.0. Verify the output extends accordingly and is NOT clamped to outputRange."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Easing boundary special-case: f(0) and f(1) return exact values, not computed",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: For `ease_in_out`, verify `easings.ease_in_out(0) === 0` (exact, not a floating-point approximation)",
+      "Step 3: For `ease_in_out`, verify `easings.ease_in_out(1) === 1` (exact, not a floating-point approximation)",
+      "Step 4: For `ease_in_out_cubic`, verify `easings.ease_in_out_cubic(0) === 0`",
+      "Step 5: For `ease_in_out_cubic`, verify `easings.ease_in_out_cubic(1) === 1`",
+      "Step 6: These must use strict `===` equality (no tolerance), confirming boundary special-casing as required by the spec"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Eased outputs diverge meaningfully from linear (TC-09 partial validation)",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Compute `easings.ease_in(0.25)` and `easings.linear(0.25)`",
+      "Step 3: Verify they differ by more than 0.1 (ease_in(0.25) = 0.0625, linear(0.25) = 0.25, diff = 0.1875)",
+      "Step 4: Compute `easings.ease_out(0.25)` and `easings.linear(0.25)`",
+      "Step 5: Verify they differ by more than 0.1 (ease_out(0.25) = 0.4375, linear(0.25) = 0.25, diff = 0.1875)",
+      "Step 6: This confirms that eased curves produce meaningfully different motion profiles compared to linear interpolation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "spring with frame 0 always returns 0 regardless of config",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(0, 30, { damping: 200, mass: 0.5, stiffness: 10 })` and verify result is exactly `0.0`",
+      "Step 3: Call `spring(0, 30, { damping: 5, mass: 0.5, stiffness: 100 })` and verify result is exactly `0.0`",
+      "Step 4: Call `spring(0, 60, { damping: 50, mass: 2, stiffness: 500 })` and verify result is exactly `0.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "spring with negative config values throws",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Call `spring(10, 30, { damping: -5, mass: 0.5, stiffness: 10 })` and verify it throws an `Error`",
+      "Step 3: Call `spring(10, 30, { damping: 200, mass: -0.5, stiffness: 10 })` and verify it throws an `Error`",
+      "Step 4: Call `spring(10, 30, { damping: 200, mass: 0.5, stiffness: -10 })` and verify it throws an `Error`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "interpolate.ts imports EasingFn and EasingName from easings.ts",
+    "steps": [
+      "Step 1: Read `src/interpolation/interpolate.ts`",
+      "Step 2: Verify it imports from `./easings` (the local easings module)",
+      "Step 3: Verify `interpolate()` correctly resolves string easing names by calling the imported getEasing or using the easings registry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Comprehensive: All 6 easing functions tested at t=0, 0.25, 0.5, 0.75, 1.0 against known values",
+    "steps": [
+      "Step 1: Import `easings` from `src/interpolation/easings.ts`",
+      "Step 2: Verify linear: f(0)=0, f(0.25)=0.25, f(0.5)=0.5, f(0.75)=0.75, f(1)=1 (all exact)",
+      "Step 3: Verify ease_in (t^2): f(0)=0, f(0.25)=0.0625, f(0.5)=0.25, f(0.75)=0.5625, f(1)=1 (within +/-1e-10)",
+      "Step 4: Verify ease_out (1-(1-t)^2): f(0)=0, f(0.25)=0.4375, f(0.5)=0.75, f(0.75)=0.9375, f(1)=1 (within +/-1e-10)",
+      "Step 5: Verify ease_in_out: f(0)=0, f(0.25)=0.125, f(0.5)=0.5, f(0.75)=0.875, f(1)=1 (within +/-1e-10)",
+      "Step 6: Verify ease_out_cubic (1-(1-t)^3): f(0)=0, f(0.25)=0.578125, f(0.5)=0.875, f(0.75)=0.984375, f(1)=1 (within +/-1e-10)",
+      "Step 7: Verify ease_in_out_cubic: f(0)=0, f(0.25)=0.0625, f(0.5)=0.5, f(0.75)=0.9375, f(1)=1 (within +/-1e-10)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "DEFAULT_SPRING_CONFIG is readonly/frozen",
+    "steps": [
+      "Step 1: Import `DEFAULT_SPRING_CONFIG` from `src/interpolation/spring.ts`",
+      "Step 2: Attempt to set `(DEFAULT_SPRING_CONFIG as any).damping = 999`",
+      "Step 3: Verify that `DEFAULT_SPRING_CONFIG.damping` is still `200` (either the assignment threw in strict mode, or the object is frozen and the mutation was silently ignored)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "interpolate with options as empty object uses defaults",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(50, [0, 100], [0, 10], {})` — empty options object",
+      "Step 3: Verify result is `5.0` exactly (default linear easing, default clamp)",
+      "Step 4: Call `interpolate(-10, [0, 100], [0, 10], {})` and verify result is `0.0` (clamp)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "interpolate with only easing option set (extrapolate defaults to clamp)",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(150, [0, 100], [0, 10], { easing: 'ease_in' })`",
+      "Step 3: Verify result is `10.0` exactly (clamped to max, since extrapolate defaults to 'clamp')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "interpolate with only extrapolate option set (easing defaults to linear)",
+    "steps": [
+      "Step 1: Import `interpolate` from `src/interpolation/interpolate.ts`",
+      "Step 2: Call `interpolate(150, [0, 100], [0, 10], { extrapolate: 'extend' })`",
+      "Step 3: Verify result is `15.0` exactly (linear extrapolation with default linear easing)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Comprehensive: under-damped spring oscillation behavior",
+    "steps": [
+      "Step 1: Import `spring` from `src/interpolation/spring.ts`",
+      "Step 2: Use under-damped config: `{ damping: 5, mass: 0.5, stiffness: 100 }`",
+      "Step 3: Compute spring values for frames 0 through 300 at 30 fps",
+      "Step 4: Verify frame 0 returns exactly 0.0",
+      "Step 5: Find the first local maximum (first frame where value(n) > value(n+1))",
+      "Step 6: Verify this maximum exceeds 1.0 (overshoot)",
+      "Step 7: Find the first local minimum after the first maximum",
+      "Step 8: Verify this minimum is less than the first maximum (oscillation is occurring)",
+      "Step 9: Verify that by frame 300, the value has settled close to 1.0 (within 0.1)"
+    ],
+    "passes": true
+  }
+]

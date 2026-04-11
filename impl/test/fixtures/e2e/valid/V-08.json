@@ -1,0 +1,51 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10,
+    "audio": {
+      "src": "./audio/v07.wav",
+      "volume": 1,
+      "duration": 3.0
+    }
+  },
+  "scenes": [
+    {
+      "id": "v08_001",
+      "duration": 2,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v08a_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v08a_floor.png"
+        },
+        "subject": {
+          "src": "./images/v08a_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v08_002",
+      "duration": 2,
+      "start_time": 2,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v08b_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v08b_floor.png"
+        },
+        "subject": {
+          "src": "./images/v08b_subject.png"
+        }
+      }
+    }
+  ]
+}

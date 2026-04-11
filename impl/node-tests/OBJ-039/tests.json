@@ -1,0 +1,1011 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "geometry-library.js file exists at src/page/geometry-library.js and is no longer a stub",
+    "steps": [
+      "Step 1: Verify that `src/page/geometry-library.js` exists.",
+      "Step 2: Read the file contents and verify it is NOT the original OBJ-010 stub (should not contain only `export {};`).",
+      "Step 3: Verify the file contains function definitions for `materializeScene`, `createSlotMesh`, `loadSlotTexture`, `resolveTextureUrl`, and `disposeSceneGroup`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "geometry-library.js exports the five required functions (AC-01)",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify it exports `materializeScene` (either via named export or module-level function declaration that is exported).",
+      "Step 3: Verify it exports `createSlotMesh`.",
+      "Step 4: Verify it exports `loadSlotTexture`.",
+      "Step 5: Verify it exports `resolveTextureUrl`.",
+      "Step 6: Verify it exports `disposeSceneGroup`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Functions are NOT exposed on window.depthkit (AC-25)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, and call `window.depthkit.init({ width: 320, height: 240 })`.",
+      "Step 2: Evaluate `typeof window.depthkit.materializeScene` and verify it is `'undefined'`.",
+      "Step 3: Evaluate `typeof window.depthkit.createSlotMesh` and verify it is `'undefined'`.",
+      "Step 4: Evaluate `typeof window.depthkit.loadSlotTexture` and verify it is `'undefined'`.",
+      "Step 5: Evaluate `typeof window.depthkit.resolveTextureUrl` and verify it is `'undefined'`.",
+      "Step 6: Evaluate `typeof window.depthkit.disposeSceneGroup` and verify it is `'undefined'`.",
+      "Step 7: Verify `window.depthkit.setupScene` IS defined (the protocol handler that delegates to geometry-library internally)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Single slot materialization with valid PNG texture returns correct result (AC-02)",
+    "steps": [
+      "Step 1: Create a small solid-color test PNG image (e.g., 100x75 red) and write it to a temporary file with an absolute POSIX path.",
+      "Step 2: Launch Puppeteer, load the depthkit page, and call `window.depthkit.init({ width: 320, height: 240 })`.",
+      "Step 3: Call `window.depthkit.setupScene({ sceneId: 'scene_001', slots: { floor: { position: [0, -2, -15], rotation: [-1.5708, 0, 0], size: [8, 30], textureSrc: '<absolute_path_to_png>', transparent: false } } })`.",
+      "Step 4: Verify the returned `SceneSetupResult` has `success === true`.",
+      "Step 5: Verify `result.slots.floor.status === 'loaded'`.",
+      "Step 6: Verify `result.slots.floor.naturalWidth > 0` (should be 100).",
+      "Step 7: Verify `result.slots.floor.naturalHeight > 0` (should be 75).",
+      "Step 8: Via `page.evaluate`, inspect `window.depthkit.scene.children` and verify the group contains exactly one child mesh."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Returned group has visible=false and name matches sceneId (AC-03)",
+    "steps": [
+      "Step 1: Create a test PNG and write it to a temp file.",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Call `setupScene({ sceneId: 'scene_001', slots: { backdrop: { position: [0, 0, -30], rotation: [0, 0, 0], size: [50, 28], textureSrc: '<path>' } } })`.",
+      "Step 4: Via `page.evaluate`, find the group in `window.depthkit.scene.children` that has `name === 'scene_001'`.",
+      "Step 5: Verify `group.visible === false`.",
+      "Step 6: Verify `group.name === 'scene_001'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Mesh position, rotation, and renderOrder match SlotSetup values exactly (AC-04)",
+    "steps": [
+      "Step 1: Create a test PNG file.",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot: `{ position: [1.5, -2.3, -15.7], rotation: [-1.5708, 0.1, 0.2], size: [8, 30], textureSrc: '<path>', renderOrder: 5 }`.",
+      "Step 4: Via `page.evaluate`, locate the mesh within the scene group.",
+      "Step 5: Verify `mesh.position.x === 1.5`, `mesh.position.y === -2.3`, `mesh.position.z === -15.7`.",
+      "Step 6: Verify `mesh.rotation.x` is approximately `-1.5708` (within 0.0001 tolerance).",
+      "Step 7: Verify `mesh.rotation.y` is approximately `0.1` and `mesh.rotation.z` is approximately `0.2`.",
+      "Step 8: Verify `mesh.rotation.order === 'XYZ'` (Three.js default Euler order).",
+      "Step 9: Verify `mesh.renderOrder === 5`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Mesh material is MeshBasicMaterial with correct texture, side, and opacity (AC-05)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with one slot using the test PNG.",
+      "Step 3: Via `page.evaluate`, locate the mesh in the scene group.",
+      "Step 4: Verify `mesh.material.type === 'MeshBasicMaterial'`.",
+      "Step 5: Verify `mesh.material.map !== null` (texture is set).",
+      "Step 6: Verify `mesh.material.side === THREE.FrontSide` (value 0).",
+      "Step 7: Verify `mesh.material.opacity === 1.0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Slot with transparent: true produces correct material properties (AC-06)",
+    "steps": [
+      "Step 1: Create a test PNG with transparency (e.g., colored circle on transparent background).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot that has `transparent: true`.",
+      "Step 4: Via `page.evaluate`, locate the mesh and inspect its material.",
+      "Step 5: Verify `mesh.material.transparent === true`.",
+      "Step 6: Verify `mesh.material.alphaTest === 0.01`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Slot with transparent omitted or false produces opaque material (AC-07)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot that has `transparent: false`.",
+      "Step 3: Via `page.evaluate`, verify `mesh.material.transparent === false` and `mesh.material.alphaTest === 0`.",
+      "Step 4: Call `teardownScene` to clean up.",
+      "Step 5: Call `setupScene` again with a slot that omits the `transparent` field entirely.",
+      "Step 6: Via `page.evaluate`, verify `mesh.material.transparent === false` and `mesh.material.alphaTest === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Slot with fogImmune: true produces material with fog=false (AC-08)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot that has `fogImmune: true`.",
+      "Step 3: Via `page.evaluate`, locate the mesh and verify `mesh.material.fog === false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Slot with fogImmune omitted or false produces material with fog=true (AC-09)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot that has `fogImmune: false`.",
+      "Step 3: Via `page.evaluate`, verify `mesh.material.fog === true`.",
+      "Step 4: Teardown, then call `setupScene` with a slot that omits `fogImmune` entirely.",
+      "Step 5: Verify `mesh.material.fog === true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Failed texture produces magenta fallback material with error status (AC-10)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is `/nonexistent/path/to/image.png`.",
+      "Step 3: Verify the returned `SceneSetupResult` has `success === false`.",
+      "Step 4: Verify the failed slot has `status === 'error'` and `error` is a non-empty string.",
+      "Step 5: Via `page.evaluate`, locate the mesh and verify `mesh.material.color.getHex() === 0xff00ff` (magenta).",
+      "Step 6: Verify the mesh still exists at the correct position and rotation (spatial layout preserved for debugging)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Multiple slots with mixed success/failure: partial load succeeds (AC-11)",
+    "steps": [
+      "Step 1: Create two valid test PNG files (e.g., red.png, blue.png).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with 3 slots: slot 'floor' (valid path to red.png), slot 'subject' (valid path to blue.png), slot 'backdrop' (nonexistent path).",
+      "Step 4: Verify `SceneSetupResult.success === false` (one slot failed).",
+      "Step 5: Verify `result.slots.floor.status === 'loaded'` with correct dimensions.",
+      "Step 6: Verify `result.slots.subject.status === 'loaded'` with correct dimensions.",
+      "Step 7: Verify `result.slots.backdrop.status === 'error'` with a non-empty error message.",
+      "Step 8: Via `page.evaluate`, verify the scene group has exactly 3 child meshes (all created regardless of load status)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Loaded textures have correct colorSpace, minFilter, and magFilter (AC-12)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with one slot using the valid texture.",
+      "Step 3: Via `page.evaluate`, locate the mesh and inspect `mesh.material.map`.",
+      "Step 4: Verify `mesh.material.map.colorSpace === THREE.SRGBColorSpace` (the string value 'srgb' or the Three.js constant).",
+      "Step 5: Verify `mesh.material.map.minFilter === THREE.LinearMipmapLinearFilter` (numeric value 1008).",
+      "Step 6: Verify `mesh.material.map.magFilter === THREE.LinearFilter` (numeric value 1006)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "resolveTextureUrl: POSIX absolute path prepends file:// (AC-13)",
+    "steps": [
+      "Step 1: Create a valid test PNG at an absolute path like `/tmp/claude/test_resolve.png`.",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot whose `textureSrc` is the absolute POSIX path (e.g., `/tmp/claude/test_resolve.png`).",
+      "Step 4: Verify the slot loads successfully with `status === 'loaded'`.",
+      "Step 5: This confirms that the internal `resolveTextureUrl` correctly converted the POSIX path to a `file://` URL."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "resolveTextureUrl: file:// URL passes through unchanged (AC-14)",
+    "steps": [
+      "Step 1: Create a valid test PNG at a known absolute path.",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot whose `textureSrc` is `file:///path/to/image.png` (the file:// version of the PNG path).",
+      "Step 4: Verify the slot loads successfully with `status === 'loaded'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "resolveTextureUrl: data: URI passes through and loads (AC-15)",
+    "steps": [
+      "Step 1: Create a small base64-encoded PNG data URI (e.g., a 2x2 red pixel PNG).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot whose `textureSrc` is the data URI string.",
+      "Step 4: Verify `SlotLoadResult.status === 'loaded'`.",
+      "Step 5: Verify `naturalWidth` and `naturalHeight` reflect the data URI image dimensions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "resolveTextureUrl: http:// and https:// URLs pass through (AC-16)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` starts with `http://`. (This may fail to load due to network, but should not throw an 'Unsupported texture source format' error.)",
+      "Step 3: Verify the slot result has either `status === 'loaded'` (if URL resolves) or `status === 'error'` with an error message that does NOT contain 'Unsupported texture source format'.",
+      "Step 4: Repeat with an `https://` URL and verify the same behavior — no format rejection."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "resolveTextureUrl: relative path throws 'Unsupported texture source format' (AC-17)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is `'relative/path.png'` (no leading slash, no protocol).",
+      "Step 3: Verify the slot result has `status === 'error'`.",
+      "Step 4: Verify the `error` message contains `'Unsupported texture source format'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "disposeSceneGroup disposes geometry, material, and textures correctly (AC-18)",
+    "steps": [
+      "Step 1: Create two test PNG files, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with sceneId 'test_dispose' and 2 slots, each with a valid texture.",
+      "Step 3: Verify the scene group has 2 child meshes.",
+      "Step 4: Call `teardownScene('test_dispose')` which internally calls `disposeSceneGroup`.",
+      "Step 5: Verify the returned result has `meshesRemoved === 2` and `texturesDisposed === 2`.",
+      "Step 6: Via `page.evaluate`, verify the group has been removed from the scene (no children with name 'test_dispose' remain)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "disposeSceneGroup with magenta fallback meshes does not throw (AC-19)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 2 slots: one valid texture, one nonexistent path (produces magenta fallback).",
+      "Step 3: Call `teardownScene` on the scene.",
+      "Step 4: Verify it does not throw an error.",
+      "Step 5: Verify `texturesDisposed` is 1 (only the successfully loaded slot has a texture to dispose), not 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Mesh name property equals the slot name string (AC-20)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with slots named 'floor', 'subject', 'backdrop'.",
+      "Step 3: Via `page.evaluate`, iterate through the group's children.",
+      "Step 4: Verify there is a mesh with `name === 'floor'`.",
+      "Step 5: Verify there is a mesh with `name === 'subject'`.",
+      "Step 6: Verify there is a mesh with `name === 'backdrop'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "PlaneGeometry dimensions match slot size (AC-21)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `size: [12.5, 7.3]`.",
+      "Step 3: Via `page.evaluate`, locate the mesh and inspect `mesh.geometry.parameters`.",
+      "Step 4: Verify `mesh.geometry.parameters.width === 12.5`.",
+      "Step 5: Verify `mesh.geometry.parameters.height === 7.3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "Empty slots record produces group with no children and success=true (AC-22)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene({ sceneId: 'empty_scene', slots: {} })`.",
+      "Step 3: Verify `SceneSetupResult.success === true`.",
+      "Step 4: Verify `result.slots` is an empty object `{}`.",
+      "Step 5: Via `page.evaluate`, find the group with `name === 'empty_scene'` and verify it has 0 children."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "After disposeSceneGroup, group has no children and no parent (AC-23)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with one slot.",
+      "Step 3: Via `page.evaluate`, verify the scene group exists as a child of `window.depthkit.scene`.",
+      "Step 4: Call `teardownScene` on the scene.",
+      "Step 5: Via `page.evaluate`, verify the scene graph no longer contains any group with the torn-down sceneId."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Materialized mesh renders a visible frame when group is visible (AC-24)",
+    "steps": [
+      "Step 1: Create a bright red test PNG (100x100).",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Call `setupScene` with a slot placing the plane at position [0, 0, -5], rotation [0, 0, 0], size [10, 10].",
+      "Step 4: Call `renderComposite` with a single pass: sceneId referencing the scene, opacity 1.0, camera at position [0, 0, 5], lookAt [0, 0, 0], fov 50.",
+      "Step 5: Capture the canvas via `page.evaluate(() => document.getElementById('depthkit-canvas').toDataURL())`.",
+      "Step 6: Verify the captured frame is NOT all-black (contains non-zero pixel data)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "loadSlotTexture with empty string rejects with 'Texture source is empty' (AC-26)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is an empty string `''`.",
+      "Step 3: Verify the slot result has `status === 'error'`.",
+      "Step 4: Verify the `error` message contains `'Texture source is empty'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Successfully loaded texture produces white material color (AC-27)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with one slot using the valid texture.",
+      "Step 3: Via `page.evaluate`, locate the mesh and inspect `mesh.material.color.getHex()`.",
+      "Step 4: Verify `mesh.material.color.getHex() === 0xffffff` (white, preserving texture's true colors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Failed texture produces magenta material color 0xff00ff",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is `/nonexistent/file.png`.",
+      "Step 3: Via `page.evaluate`, locate the mesh and verify `mesh.material.color.getHex() === 0xff00ff` (magenta fallback)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Texture exceeding MAX_TEXTURE_SIZE produces error with correct message (AC-28)",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Via `page.evaluate`, read `window.depthkit.renderer.capabilities.maxTextureSize` to get the context's limit.",
+      "Step 3: If feasible, generate a test image whose dimensions exceed the maxTextureSize (e.g., a PNG wider than the limit). If maxTextureSize is very large (e.g., 16384), use a data URI approach or document that this test requires a software renderer with a lower limit.",
+      "Step 4: Call `setupScene` with a slot referencing the oversized image.",
+      "Step 5: Verify the slot result has `status === 'error'`.",
+      "Step 6: Verify the `error` message contains `'exceed WebGL max texture size'`.",
+      "Step 7: Verify the mesh is still created with magenta fallback material."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "renderOrder defaults to 0 when omitted",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot that does NOT include a `renderOrder` field.",
+      "Step 3: Via `page.evaluate`, locate the mesh and verify `mesh.renderOrder === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "renderOrder is applied when provided",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `renderOrder: 7`.",
+      "Step 3: Via `page.evaluate`, verify `mesh.renderOrder === 7`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "renderOrder with very large value is accepted",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `renderOrder: 999999`.",
+      "Step 3: Via `page.evaluate`, verify `mesh.renderOrder === 999999`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Multiple slots materialized concurrently — all textures load in parallel",
+    "steps": [
+      "Step 1: Create 3 distinct test PNG files (e.g., red 100x100, blue 80x60, green 120x90).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with 3 slots, each referencing a different PNG.",
+      "Step 4: Verify `SceneSetupResult.success === true`.",
+      "Step 5: Verify all 3 slots have `status === 'loaded'` with correct naturalWidth/naturalHeight for each.",
+      "Step 6: Via `page.evaluate`, verify the group contains exactly 3 child meshes.",
+      "Step 7: Verify each mesh has a distinct name matching its slot name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "All textures fail to load — all slots get magenta fallback",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 3 slots, all referencing nonexistent file paths.",
+      "Step 3: Verify `SceneSetupResult.success === false`.",
+      "Step 4: Verify all 3 slots have `status === 'error'` with non-empty error strings.",
+      "Step 5: Via `page.evaluate`, verify the group still has 3 child meshes.",
+      "Step 6: Verify all 3 meshes have `material.color.getHex() === 0xff00ff` (magenta)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Windows path is rejected as unsupported format",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is `'C:\\\\images\\\\foo.png'`.",
+      "Step 3: Verify the slot result has `status === 'error'`.",
+      "Step 4: Verify the error message contains `'Unsupported texture source format'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Texture source is null or undefined — treated as empty",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is explicitly set to `null` (or the closest JSON equivalent, which is null).",
+      "Step 3: Verify the slot result has `status === 'error'`.",
+      "Step 4: Verify the error message contains `'Texture source is empty'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Corrupt/truncated image file produces load error",
+    "steps": [
+      "Step 1: Write a file with random non-image bytes to a temporary path (e.g., write `'not an image'` as raw bytes to `/tmp/claude/corrupt.png`).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot pointing to the corrupt file.",
+      "Step 4: Verify the slot result has `status === 'error'` with a non-empty error message.",
+      "Step 5: Verify the mesh exists with magenta fallback material."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Data URI with invalid base64 produces load error",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot whose `textureSrc` is `'data:image/png;base64,NOT_VALID_BASE64!!!'`.",
+      "Step 3: Verify the slot result has `status === 'error'`.",
+      "Step 4: Verify the mesh still exists with magenta fallback."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Data URI with valid image loads correctly",
+    "steps": [
+      "Step 1: Create a valid 2x2 PNG as a base64 data URI.",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot whose `textureSrc` is the data URI.",
+      "Step 4: Verify `status === 'loaded'` and `naturalWidth === 2`, `naturalHeight === 2`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Slot with size [0, 0] creates degenerate mesh but no error",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `size: [0, 0]`.",
+      "Step 3: Verify the setup does not throw an error.",
+      "Step 4: Verify `SceneSetupResult.success === true` (texture loaded, geometry just degenerate).",
+      "Step 5: Via `page.evaluate`, verify the mesh exists with `geometry.parameters.width === 0` and `geometry.parameters.height === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "disposeSceneGroup on group not added to any scene is a no-op for removeFromParent",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with one slot.",
+      "Step 3: Call `teardownScene` to remove the scene.",
+      "Step 4: Verify it returns correct counts and does not throw.",
+      "Step 5: Verify `meshesRemoved > 0` and `texturesDisposed` matches loaded textures."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Double teardown: second call throws SCENE_NOT_FOUND",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with sceneId 'test_double'.",
+      "Step 3: Call `teardownScene('test_double')` — verify it succeeds.",
+      "Step 4: Call `teardownScene('test_double')` again — verify it throws an error with code `SCENE_NOT_FOUND`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Texture naturalWidth/naturalHeight use fallback chain for dimension reading",
+    "steps": [
+      "Step 1: Create a test PNG of known dimensions (e.g., 150x90).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with a slot using the test PNG.",
+      "Step 4: Verify `result.slots.<name>.naturalWidth === 150`.",
+      "Step 5: Verify `result.slots.<name>.naturalHeight === 90`.",
+      "Step 6: This validates the dimension fallback chain: `texture.image.naturalWidth ?? texture.image.width`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Rendering with two different camera positions produces different frames (perspective projection)",
+    "steps": [
+      "Step 1: Create a brightly colored test PNG (100x100 solid red).",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Call `setupScene` with a slot at position [0, 0, -10], size [10, 10].",
+      "Step 4: Render frame with camera at position [0, 0, 5], lookAt [0, 0, 0], fov 50. Capture as dataURL (frame A).",
+      "Step 5: Render frame with camera at position [3, 1, 2], lookAt [0, 0, -10], fov 50. Capture as dataURL (frame B).",
+      "Step 6: Verify frame A and frame B are different strings (different pixel content due to perspective projection)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "scene-renderer.js imports and delegates to geometry-library.js for setupScene",
+    "steps": [
+      "Step 1: Read `src/page/scene-renderer.js`.",
+      "Step 2: Verify it imports from `./geometry-library.js` (or `geometry-library`).",
+      "Step 3: Verify the `setupScene` function body delegates mesh creation to `materializeScene` (or calls the geometry-library functions internally).",
+      "Step 4: Verify the `teardownScene` function body delegates disposal to `disposeSceneGroup`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "materializeScene result maps correctly to OBJ-011 SceneSetupResult",
+    "steps": [
+      "Step 1: Create 2 test PNGs (one valid, one that will fail — use nonexistent path for fail).",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Call `setupScene` with 2 slots: one valid, one invalid.",
+      "Step 4: Verify the returned `SceneSetupResult` has `sceneId` matching the input.",
+      "Step 5: Verify `result.slots` has keys matching the slot names from input.",
+      "Step 6: Verify the valid slot has `status: 'loaded'`, `naturalWidth > 0`, `naturalHeight > 0`.",
+      "Step 7: Verify the invalid slot has `status: 'error'`, `error` containing a descriptive message.",
+      "Step 8: Verify `result.success === false` (because one slot failed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Single TextureLoader instance reused within a materializeScene call",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: In the `materializeScene` function, verify that `new THREE.TextureLoader()` is called once (or at most once per materializeScene invocation), NOT once per slot.",
+      "Step 3: This is a code inspection test verifying design decision D11."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Texture loading uses Promise.allSettled for parallel loading with individual failure handling",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify the `materializeScene` function uses `Promise.allSettled` (not `Promise.all`) for texture loading.",
+      "Step 3: This ensures individual slot failures do not block other slots from loading, per design decision D6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "disposeSceneGroup uses group.traverse() for nested mesh disposal",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: In the `disposeSceneGroup` function, verify it uses `group.traverse()` (not just iterating direct children) to find and dispose meshes.",
+      "Step 3: Verify after traversal, `group.removeFromParent()` is called.",
+      "Step 4: Verify `group.clear()` is called to remove all children."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Comprehensive tunnel geometry materialization with 5 slots",
+    "steps": [
+      "Step 1: Create 5 distinct test PNG files for floor, ceiling, left_wall, right_wall, end_wall.",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Call `setupScene` with tunnel-like slot definitions: floor at [0,-2,-15] rotation [-PI/2,0,0] size [8,40], ceiling at [0,2,-15] rotation [PI/2,0,0] size [8,40], left_wall at [-4,0,-15] rotation [0,PI/2,0] size [40,4], right_wall at [4,0,-15] rotation [0,-PI/2,0] size [40,4], end_wall at [0,0,-35] rotation [0,0,0] size [8,4].",
+      "Step 4: Verify `SceneSetupResult.success === true` and all 5 slots loaded.",
+      "Step 5: Via `page.evaluate`, verify the group has 5 child meshes.",
+      "Step 6: Verify each mesh's position, rotation, and size match the input values.",
+      "Step 7: Render a frame with camera at [0,0,5] looking at [0,0,-30] — capture and verify non-black.",
+      "Step 8: Render with camera pushed forward at [0,0,-5] — capture and verify the frame differs from the first (perspective changed).",
+      "Step 9: Tear down the scene and verify `meshesRemoved === 5`, `texturesDisposed === 5`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Stage geometry materialization with 3 slots (backdrop, floor, subject)",
+    "steps": [
+      "Step 1: Create 3 test PNG files.",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Call `setupScene` with stage-like slots: backdrop at [0,0,-30] rotation [0,0,0] size [50,28], floor at [0,-3,-15] rotation [-PI/2,0,0] size [50,30], subject at [0,0,-5] rotation [0,0,0] size [4,6] transparent true.",
+      "Step 4: Verify all slots loaded successfully.",
+      "Step 5: Via `page.evaluate`, verify the subject mesh has `material.transparent === true` and `material.alphaTest === 0.01`.",
+      "Step 6: Verify the backdrop and floor meshes have `material.transparent === false`.",
+      "Step 7: Render a frame and capture — verify non-black output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Slot position/rotation with NaN values — mesh created but degenerate",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `position: [NaN, 0, -5]`.",
+      "Step 3: Verify the setup does not throw — texture loads normally.",
+      "Step 4: Via `page.evaluate`, verify `mesh.position.x` is `NaN`.",
+      "Step 5: This confirms the page is a dumb renderer that does not validate spatial values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Multiple slots with same renderOrder is valid",
+    "steps": [
+      "Step 1: Create 2 test PNGs, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 2 slots, both having `renderOrder: 3`.",
+      "Step 3: Verify setup succeeds without error.",
+      "Step 4: Via `page.evaluate`, verify both meshes have `renderOrder === 3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Negative size components produce mesh without error",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with a slot having `size: [-5, -3]`.",
+      "Step 3: Verify setup does not throw an error.",
+      "Step 4: Via `page.evaluate`, verify the mesh exists (Three.js may take absolute value or produce degenerate geometry)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "maxTextureSize is read from renderer capabilities and passed to loadSlotTexture",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Via `page.evaluate`, verify `window.depthkit.renderer.capabilities.maxTextureSize` is a number > 0.",
+      "Step 3: This confirms the renderer is initialized and maxTextureSize is available for texture validation in materializeScene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Build produces bundled page code with geometry-library included",
+    "steps": [
+      "Step 1: Run `npm run build`.",
+      "Step 2: Verify `dist/page/scene-renderer.js` exists and is >500KB (Three.js included).",
+      "Step 3: Read the dist bundle and verify it contains strings or identifiers from geometry-library.js (e.g., 'materializeScene', 'createSlotMesh', 'resolveTextureUrl', or their minified equivalents).",
+      "Step 4: This confirms esbuild bundled geometry-library.js into the IIFE."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Fog configuration is stored per-scene and applied during rendering",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with fog config `{ color: '#000000', near: 5, far: 30 }` and a slot at z=-25 (far from camera).",
+      "Step 3: Render a frame with camera at [0,0,5].",
+      "Step 4: Capture the frame. The mesh at z=-25 should be darkened/faded due to fog.",
+      "Step 5: Tear down and set up a new scene without fog, same slot at same position.",
+      "Step 6: Render and capture. The mesh should be fully visible (no fog fading).",
+      "Step 7: Verify the two captured frames differ (fog has a visible effect)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "fogImmune slot is not affected by scene fog",
+    "steps": [
+      "Step 1: Create 2 test PNGs (same color), launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with fog config `{ color: '#000000', near: 1, far: 10 }` and two slots at the same far position (z=-20): one with `fogImmune: true`, one with `fogImmune: false`.",
+      "Step 3: Render a frame with camera at [0,0,5].",
+      "Step 4: The fogImmune slot should render at full brightness while the non-immune slot fades toward black.",
+      "Step 5: Via `page.evaluate`, verify the fogImmune mesh has `material.fog === false` and the other has `material.fog === true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "End-to-end: setup scene, render frame, capture non-black output, teardown",
+    "steps": [
+      "Step 1: Create a 100x100 solid bright green test PNG.",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240 with clearColor '#000000'.",
+      "Step 3: Call `setupScene` with sceneId 'e2e_test' and one slot: position [0,0,-5], rotation [0,0,0], size [10,10], textureSrc pointing to the green PNG.",
+      "Step 4: Verify `success === true` and slot `status === 'loaded'`.",
+      "Step 5: Call `renderComposite` with a single pass: sceneId 'e2e_test', opacity 1.0, camera position [0,0,5], lookAt [0,0,0], fov 50.",
+      "Step 6: Capture `canvas.toDataURL()` and verify it is not the default all-black frame.",
+      "Step 7: Call `teardownScene('e2e_test')` and verify `meshesRemoved === 1`, `texturesDisposed === 1`.",
+      "Step 8: Verify `getActiveSceneIds()` returns empty array.",
+      "Step 9: Dispose depthkit."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Two scenes coexist simultaneously for transition overlap",
+    "steps": [
+      "Step 1: Create a red and blue test PNG.",
+      "Step 2: Launch Puppeteer, init depthkit at 320x240.",
+      "Step 3: Setup scene 'scene_a' with a red plane at [0,0,-5].",
+      "Step 4: Setup scene 'scene_b' with a blue plane at [0,0,-5].",
+      "Step 5: Verify `getActiveSceneIds()` returns `['scene_a', 'scene_b']`.",
+      "Step 6: Render a multi-pass frame: [scene_a at opacity 1.0, scene_b at opacity 0.5].",
+      "Step 7: Capture the frame — should show a blend of both colors.",
+      "Step 8: Tear down both scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Mesh material.map is null for fallback meshes, non-null for loaded textures",
+    "steps": [
+      "Step 1: Create a valid test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 2 slots: one valid texture, one nonexistent path.",
+      "Step 3: Via `page.evaluate`, find the mesh for the valid slot and verify `mesh.material.map !== null`.",
+      "Step 4: Find the mesh for the failed slot and verify `mesh.material.map === null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Mesh material side is always FrontSide",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with multiple slots — one transparent, one opaque, one fogImmune.",
+      "Step 3: Via `page.evaluate`, verify ALL meshes have `mesh.material.side === 0` (THREE.FrontSide)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "setupScene with sceneId that was previously torn down succeeds (ID reuse)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with sceneId 'reusable'.",
+      "Step 3: Call `teardownScene('reusable')`.",
+      "Step 4: Call `setupScene` again with sceneId 'reusable' — verify it succeeds without error.",
+      "Step 5: Verify the new scene group exists with the correct slot meshes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Tunnel geometry produces convincing forward perspective when camera pushes in",
+    "steps": [
+      "Step 1: Create 4 textured PNGs for floor, left_wall, right_wall, end_wall (use simple grid or colored textures).",
+      "Step 2: Launch Puppeteer, init depthkit at 640x480.",
+      "Step 3: Setup a tunnel scene: floor at [0,-2,-15] rotation [-PI/2,0,0] size [8,40], left_wall at [-4,0,-15] rotation [0,PI/2,0] size [40,4], right_wall at [4,0,-15] rotation [0,-PI/2,0] size [40,4], end_wall at [0,0,-35] rotation [0,0,0] size [8,4].",
+      "Step 4: Render frame 0 with camera at [0,0,5] looking at [0,0,-30] fov 50. Capture as frame_start.",
+      "Step 5: Render frame at camera [0,0,-10] looking at [0,0,-30] fov 50. Capture as frame_mid.",
+      "Step 6: Render frame at camera [0,0,-20] looking at [0,0,-30] fov 50. Capture as frame_end.",
+      "Step 7: Verify all 3 frames are distinct (different dataURL strings).",
+      "Step 8: Verify none of the frames are all-black.",
+      "Step 9: This validates TC-05: the tunnel geometry produces visible perspective changes as the camera pushes forward."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Plane rotations produce correct spatial orientations (floor lies flat, walls are vertical)",
+    "steps": [
+      "Step 1: Create distinctly colored test PNGs (red for floor, blue for left wall, green for right wall).",
+      "Step 2: Launch Puppeteer, init depthkit at 640x480.",
+      "Step 3: Setup scene with: floor at [0,-2,-10] rotation [-PI/2,0,0] size [8,20] (red), left_wall at [-4,0,-10] rotation [0,PI/2,0] size [20,4] (blue), right_wall at [4,0,-10] rotation [0,-PI/2,0] size [20,4] (green).",
+      "Step 4: Render with camera at [0,0,5], lookAt [0,0,-15], fov 60.",
+      "Step 5: Capture frame. Verify it is not all-black (planes are visible).",
+      "Step 6: The floor should appear at the bottom, left wall on the left, right wall on the right — this validates that rotation values [-PI/2,0,0], [0,PI/2,0], [0,-PI/2,0] produce the expected spatial arrangement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Deterministic output: same scene + same camera = identical frame (TC-06)",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit at 320x240.",
+      "Step 2: Setup a scene with one textured slot.",
+      "Step 3: Render frame with camera at [0,0,5], lookAt [0,0,0], fov 50. Capture dataURL as frame_1.",
+      "Step 4: Render the exact same frame again. Capture dataURL as frame_2.",
+      "Step 5: Verify frame_1 === frame_2 (byte-identical).",
+      "Step 6: Render again a third time. Capture as frame_3. Verify frame_3 === frame_1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Scene with fog: null or omitted fog does not apply fog",
+    "steps": [
+      "Step 1: Create a test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with `fog: null`.",
+      "Step 3: Via `page.evaluate` after rendering, verify `window.depthkit.scene.fog` is null (or not set).",
+      "Step 4: Tear down, then setup another scene with fog field omitted entirely.",
+      "Step 5: Render and verify fog is still null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "PageProtocol.setupScene delegates to page-side setupScene correctly",
+    "steps": [
+      "Step 1: Create a test PNG.",
+      "Step 2: Create a PuppeteerBridge, launch it, then create a PageProtocol from the bridge.",
+      "Step 3: Call `protocol.initialize({ width: 320, height: 240 })`.",
+      "Step 4: Call `protocol.setupScene({ sceneId: 'proto_test', slots: { subject: { position: [0,0,-5], rotation: [0,0,0], size: [4,6], textureSrc: '<path>', transparent: true } } })`.",
+      "Step 5: Verify the returned `SceneSetupResult` has `success === true` and `slots.subject.status === 'loaded'`.",
+      "Step 6: Call `protocol.getActiveSceneIds()` and verify it includes `'proto_test'`.",
+      "Step 7: Call `protocol.teardownScene('proto_test')` and verify it returns `meshesRemoved === 1`.",
+      "Step 8: Call `protocol.dispose()`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "PageProtocol.renderFrame with scene from geometry-library produces capturable frame",
+    "steps": [
+      "Step 1: Create a bright test PNG.",
+      "Step 2: Create PuppeteerBridge and PageProtocol. Initialize at 320x240.",
+      "Step 3: Setup a scene with a colored plane.",
+      "Step 4: Call `protocol.renderFrame({ passes: [{ sceneId: '<id>', opacity: 1.0, camera: { position: [0,0,5], lookAt: [0,0,0], fov: 50 } }] })`.",
+      "Step 5: Call `bridge.captureFrame()` to get a PNG buffer.",
+      "Step 6: Verify the buffer is non-empty and not all-black.",
+      "Step 7: Dispose everything."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "setupScene before init throws NOT_INITIALIZED",
+    "steps": [
+      "Step 1: Launch Puppeteer and load the depthkit page but do NOT call init().",
+      "Step 2: Call `setupScene(...)` via page.evaluate.",
+      "Step 3: Verify it throws an error.",
+      "Step 4: Verify the error message or code indicates 'NOT_INITIALIZED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "setupScene with duplicate sceneId throws SCENE_EXISTS",
+    "steps": [
+      "Step 1: Create test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with sceneId 'dup_test'.",
+      "Step 3: Call `setupScene` again with the same sceneId 'dup_test'.",
+      "Step 4: Verify the second call throws an error with code 'SCENE_EXISTS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "setupScene with empty sceneId throws INVALID_COMMAND",
+    "steps": [
+      "Step 1: Launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene({ sceneId: '', slots: {} })`.",
+      "Step 3: Verify it throws an error with code 'INVALID_COMMAND' and message containing 'sceneId must be non-empty'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Opacity manipulation during multi-pass render is restored afterward (AC-20 from OBJ-011)",
+    "steps": [
+      "Step 1: Create red and blue test PNGs.",
+      "Step 2: Launch Puppeteer, init depthkit.",
+      "Step 3: Setup scene_a with red plane, scene_b with blue plane.",
+      "Step 4: Render a single-pass frame for scene_a at opacity 1.0. Capture as frame_before.",
+      "Step 5: Render a multi-pass frame: [scene_a at 1.0, scene_b at 0.5].",
+      "Step 6: Render another single-pass frame for scene_a at opacity 1.0. Capture as frame_after.",
+      "Step 7: Verify frame_before === frame_after (opacity was restored, no state leakage)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "disposeSceneGroup returns accurate meshesRemoved and texturesDisposed counts",
+    "steps": [
+      "Step 1: Create 3 test PNGs, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 3 slots, all with valid textures.",
+      "Step 3: Call `teardownScene`.",
+      "Step 4: Verify `meshesRemoved === 3`.",
+      "Step 5: Verify `texturesDisposed === 3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "disposeSceneGroup with mixed valid/fallback textures returns correct texturesDisposed",
+    "steps": [
+      "Step 1: Create 1 valid test PNG, launch Puppeteer, init depthkit.",
+      "Step 2: Call `setupScene` with 3 slots: 1 valid texture, 2 nonexistent paths.",
+      "Step 3: Call `teardownScene`.",
+      "Step 4: Verify `meshesRemoved === 3` (all meshes disposed).",
+      "Step 5: Verify `texturesDisposed === 1` (only the one valid texture had a non-null material.map)."
+    ],
+    "passes": true
+  }
+]

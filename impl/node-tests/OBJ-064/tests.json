@@ -1,0 +1,1004 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Portal geometry is registered and available in the geometry registry",
+    "steps": [
+      "Step 1: Import the portal geometry module (src/scenes/geometries/portal.ts) to trigger self-registration via registerGeometry().",
+      "Step 2: Call getGeometryRegistry() from src/scenes/geometries/registry.ts.",
+      "Step 3: Verify that the registry contains a key 'portal'.",
+      "Step 4: Verify the registered geometry's name is 'portal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Portal geometry is included in shared registry initialization (initRegistries)",
+    "steps": [
+      "Step 1: Ensure src/registry.ts statically imports src/scenes/geometries/portal.ts (or portal.js) for side-effect registration, alongside the existing stage/tunnel/canyon/flyover/diorama imports.",
+      "Step 2: Call initRegistries() from src/registry.ts.",
+      "Step 3: Verify registryBundle.geometryRegistry contains 'portal'.",
+      "Step 4: Verify registryBundle.manifestRegistry has a geometry registration for 'portal' (i.e., the ManifestRegistry can validate manifests referencing geometry 'portal').",
+      "Step 5: Verify registryBundle.cameraRegistry contains 'static', 'slow_push_forward', and 'slow_pull_back' keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Portal geometry slot definitions match the OBJ-023 specification",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Verify portalGeometry.slots has exactly 6 keys: 'frame_outer', 'frame_mid', 'frame_inner', 'frame_deep', 'backdrop', 'near_fg'.",
+      "Step 3: Verify frame_outer: position=[0,0,-3], size=[22,14], required=true, transparent=true, renderOrder=4, fogImmune=true.",
+      "Step 4: Verify frame_mid: position=[0,0,-10], size=[18,11], required=true, transparent=true, renderOrder=3, fogImmune=false.",
+      "Step 5: Verify frame_inner: position=[0,0,-18], size=[14,9], required=true, transparent=true, renderOrder=2, fogImmune=false.",
+      "Step 6: Verify frame_deep: position=[0,0,-25], size=[10,7], required=false, transparent=true, renderOrder=1, fogImmune=false.",
+      "Step 7: Verify backdrop: position=[0,0,-35], size=[70,40], required=true, transparent=false, renderOrder=0, fogImmune=true.",
+      "Step 8: Verify near_fg: position=[0,0,-1], size=[25,16], required=false, transparent=true, renderOrder=5, fogImmune=true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Portal geometry compatible cameras include static, slow_push_forward, and slow_pull_back",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Verify portalGeometry.compatible_cameras contains 'static'.",
+      "Step 3: Verify portalGeometry.compatible_cameras contains 'slow_push_forward'.",
+      "Step 4: Verify portalGeometry.compatible_cameras contains 'slow_pull_back'.",
+      "Step 5: Verify portalGeometry.compatible_cameras contains 'gentle_float'.",
+      "Step 6: Verify portalGeometry.compatible_cameras contains 'dramatic_push'.",
+      "Step 7: Verify portalGeometry.default_camera is 'slow_push_forward'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Portal geometry fog settings are defined correctly",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Verify portalGeometry.fog is defined (not undefined/null).",
+      "Step 3: Verify fog.color is '#0a0a1e' (dark atmospheric).",
+      "Step 4: Verify fog.near is 10.",
+      "Step 5: Verify fog.far is 45."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "All portal frame slots face the camera (rotation matches FACING_CAMERA)",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Import PLANE_ROTATIONS from src/spatial/constants.ts.",
+      "Step 3: For each slot in portalGeometry.slots, verify rotation equals PLANE_ROTATIONS.FACING_CAMERA (which should be [0, 0, 0]).",
+      "Step 4: Confirm all 6 slots (frame_outer, frame_mid, frame_inner, frame_deep, backdrop, near_fg) have identical facing-camera rotation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Portal frame slots are arranged at monotonically decreasing Z-depth (front to back)",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Extract Z positions: near_fg (z=-1), frame_outer (z=-3), frame_mid (z=-10), frame_inner (z=-18), frame_deep (z=-25), backdrop (z=-35).",
+      "Step 3: Verify these Z values are strictly decreasing from near_fg to backdrop: -1 > -3 > -10 > -18 > -25 > -35.",
+      "Step 4: Verify this ordering creates the 'looking through layers' depth effect where each frame is further from the camera than the previous."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Portal frame plane sizes decrease with depth (perspective consistency)",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Extract sizes for frame slots: frame_outer [22,14], frame_mid [18,11], frame_inner [14,9], frame_deep [10,7].",
+      "Step 3: Verify that both width and height decrease monotonically from frame_outer to frame_deep: 22 > 18 > 14 > 10 (width) and 14 > 11 > 9 > 7 (height).",
+      "Step 4: Verify that backdrop size [70,40] is significantly larger than all frame sizes (it fills the background behind all frames)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Portal render order is correct: backdrop behind frames, near_fg in front",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Extract renderOrder values: backdrop=0, frame_deep=1, frame_inner=2, frame_mid=3, frame_outer=4, near_fg=5.",
+      "Step 3: Verify renderOrder increases from back (backdrop=0) to front (near_fg=5).",
+      "Step 4: Verify this order ensures the painter's algorithm draws backdrop first, then deeper frames, then closer frames, then foreground."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Portal slot guidance (portalSlotGuidance) is exported and matches slot keys",
+    "steps": [
+      "Step 1: Import portalSlotGuidance from src/scenes/geometries/portal.ts.",
+      "Step 2: Verify portalSlotGuidance has exactly the same keys as portalGeometry.slots: 'frame_outer', 'frame_mid', 'frame_inner', 'frame_deep', 'backdrop', 'near_fg'.",
+      "Step 3: Verify each entry has 'promptGuidance' (non-empty string) and 'expectsAlpha' (boolean).",
+      "Step 4: Verify expectsAlpha=true for frame_outer, frame_mid, frame_inner, frame_deep, near_fg.",
+      "Step 5: Verify expectsAlpha=false for backdrop."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 6 portal geometry slots",
+    "steps": [
+      "Step 1: Create a test fixtures directory at test/fixtures/portal-tuning/ (or equivalent).",
+      "Step 2: Generate 6 test PNG images for portal slots. For alpha-requiring slots (frame_outer, frame_mid, frame_inner, frame_deep, near_fg), create RGBA images with a transparent center region and colored border. For backdrop, create an opaque RGB image (e.g., solid gradient or vivid color).",
+      "Step 3: Use simple programmatic image generation (e.g., via sharp, canvas, or raw PNG buffer construction). Images should be at least 512x512 pixels.",
+      "Step 4: Verify each image file exists on disk and is a valid PNG (can be read by fs.readFile without error).",
+      "Step 5: Verify the alpha-channel images actually have transparency (pixel sampling shows alpha < 255 in the center region)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Create test manifest for portal geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with version '3.0', composition {width: 1920, height: 1080, fps: 30}, one scene with geometry 'portal', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: Include the 4 required plane slots: frame_outer, frame_mid, frame_inner, backdrop — each with src pointing to a test image file from the fixtures directory.",
+      "Step 3: Import initRegistries() from src/registry.ts (ensuring portal is registered) and call it to get the registry bundle.",
+      "Step 4: Validate the manifest using loadManifest(manifest, registryBundle.manifestRegistry).",
+      "Step 5: Verify validation succeeds (result.success === true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Create test manifest for portal geometry with slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'portal', camera 'slow_push_forward', duration 10 seconds.",
+      "Step 2: Include all 6 plane slots (frame_outer, frame_mid, frame_inner, frame_deep, backdrop, near_fg) with test image sources.",
+      "Step 3: Validate the manifest against the registry. Verify validation succeeds.",
+      "Step 4: Verify 'slow_push_forward' is listed in portalGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Create test manifest for portal geometry with slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'portal', camera 'slow_pull_back', duration 10 seconds.",
+      "Step 2: Include the 4 required plane slots with test image sources.",
+      "Step 3: Validate the manifest against the registry. Verify validation succeeds.",
+      "Step 4: Verify 'slow_pull_back' is listed in portalGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Tuning log initialization: create tuning-log.json for OBJ-064 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-064 node directory with objective_id 'OBJ-064', target 'portal', camera_paths ['static', 'slow_push_forward', 'slow_pull_back'], status 'in_progress', updated_at set to current ISO timestamp.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to 'renders/portal-baseline.mp4', keyframe_paths as 3 PNG paths, quality='review', render_duration_seconds=10.",
+      "Step 3: The round 0 preset_snapshot must contain the full portalGeometry definition: all 6 slots with position, rotation, size, required, renderOrder, transparent, fogImmune values, plus fog settings, default_camera, and compatible_cameras.",
+      "Step 4: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 5: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all portal geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import portalGeometry from src/scenes/geometries/portal.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all 6 slot positions (frame_outer [0,0,-3], frame_mid [0,0,-10], frame_inner [0,0,-18], frame_deep [0,0,-25], backdrop [0,0,-35], near_fg [0,0,-1]), all slot rotations, all slot sizes, fog settings {color:'#0a0a1e', near:10, far:45}, default_camera 'slow_push_forward', compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references) by calling JSON.parse(JSON.stringify(snapshot)) and comparing deep equality.",
+      "Step 5: Verify the snapshot can reconstruct the key spatial parameters of the original geometry definition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Tuning log round 0 validates against TuningRoundSchema with all null feedback fields",
+    "steps": [
+      "Step 1: Import TuningRoundSchema from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a round 0 object with round=0, rendered_at as valid ISO string, render_path as a non-empty string, keyframe_paths as string array, quality='review', render_duration_seconds=10, preset_snapshot as a Record<string, unknown>, and all feedback fields set to null.",
+      "Step 3: Parse the object with TuningRoundSchema.safeParse(). Verify success is true.",
+      "Step 4: Verify that a round 0 object with hitl_disposition set to 'approved' (instead of null) still parses successfully (nullable fields accept non-null values for round 0 per schema, though the workflow protocol says they should be null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "countBudgetRounds excludes round 0 and rejected rounds from convergence budget",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a TuningLog with 4 rounds: round 0 (baseline, all null), round 1 (hitl_disposition='approved'), round 2 (hitl_disposition='rejected'), round 3 (hitl_disposition='modified').",
+      "Step 3: Call countBudgetRounds(log). Verify it returns 2 (rounds 1 and 3 count; round 0 baseline and round 2 rejected do not).",
+      "Step 4: Verify that a round with hitl_disposition='overridden' also counts toward the budget."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "integration",
+    "description": "Portal geometry + static camera: camera evaluate returns constant position for all t",
+    "steps": [
+      "Step 1: Import staticPreset from src/camera/presets/static.ts.",
+      "Step 2: Call staticPreset.evaluate(0), staticPreset.evaluate(0.5), staticPreset.evaluate(1).",
+      "Step 3: Verify all three return position [0, 0, 5], lookAt [0, 0, 0], fov 50.",
+      "Step 4: Verify that from position [0,0,5] looking at [0,0,0], all portal frame slots (z=-3 to z=-35) are in front of the camera (their z < camera z=5) and visible within the frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "Portal geometry + slow_push_forward: camera moves from z=5 toward z=-3",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts.",
+      "Step 2: Call slowPushForward.evaluate(0) and verify position is [0, 0, 5].",
+      "Step 3: Call slowPushForward.evaluate(1) and verify position is [0, 0, -3].",
+      "Step 4: Verify that at t=0 (cam z=5), frame_outer at z=-3 is 8 units away. At t=1 (cam z=-3), frame_outer at z=-3 is 0 units away — the camera reaches the outermost frame.",
+      "Step 5: Verify that the camera pushes THROUGH the frame_outer plane at speed=1.0, which is the defining 'portal push-through' effect.",
+      "Step 6: Verify the mid-frame (z=-10) goes from 15 units away to 7 units away during the push — significant apparent size change."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "Portal geometry + slow_pull_back: camera reveals layers from deep to wide",
+    "steps": [
+      "Step 1: Import slowPullBack from src/camera/presets/push_pull.ts.",
+      "Step 2: Call slowPullBack.evaluate(0) and verify position is [0, 0, -3].",
+      "Step 3: Call slowPullBack.evaluate(1) and verify position is [0, 0, 5].",
+      "Step 4: At t=0 (cam z=-3), frame_outer at z=-3 is at the same Z as the camera — it fills/surpasses the viewport. The visible layers are frame_mid, frame_inner, frame_deep, and backdrop.",
+      "Step 5: At t=1 (cam z=5), all 6 slots are in front of the camera. The full portal layering is visible.",
+      "Step 6: Verify this creates a 'reveal' effect — starting inside the portal, pulling back to see all concentric frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Portal frame_outer plane fills viewport adequately at camera start position (z=5)",
+    "steps": [
+      "Step 1: Compute the visible area at frame_outer's distance from camera start position. Camera at z=5, frame_outer at z=-3, distance = 8 units. FOV = 50 degrees.",
+      "Step 2: visible_height = 2 * 8 * tan(25°) ≈ 7.46 units. visible_width = 7.46 * (16/9) ≈ 13.26 units.",
+      "Step 3: frame_outer size is [22, 14]. Verify 22 > 13.26 (width covers viewport) and 14 > 7.46 (height covers viewport).",
+      "Step 4: Oversize factor: 22/13.26 ≈ 1.66x width, 14/7.46 ≈ 1.88x height. Verify these factors provide adequate margin for the frame to extend beyond viewport edges, creating the 'looking through' effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Portal backdrop plane fills the visible area at camera start and end positions",
+    "steps": [
+      "Step 1: Camera at z=5 (start of push), backdrop at z=-35, distance=40 units. visible_height = 2 * 40 * tan(25°) ≈ 37.30 units. visible_width ≈ 66.31 units.",
+      "Step 2: Backdrop size is [70, 40]. Verify 70 > 66.31 and 40 > 37.30 — backdrop fills viewport at start position.",
+      "Step 3: Camera at z=-3 (end of push), backdrop at z=-35, distance=32 units. visible_height = 2 * 32 * tan(25°) ≈ 29.84 units. visible_width ≈ 53.05 units.",
+      "Step 4: Verify 70 > 53.05 and 40 > 29.84 — backdrop still fills viewport at end position.",
+      "Step 5: Confirm no edge-reveal risk for the backdrop with slow_push_forward at default speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "style",
+    "description": "Portal frame layers create visible parallax separation during camera push",
+    "steps": [
+      "Step 1: With slow_push_forward (z=5 to z=-3), compute apparent size ratio (start/end) for each frame slot.",
+      "Step 2: frame_outer: distance changes 8→0 (reaches camera). frame_mid: 15→7 (ratio ~2.14x). frame_inner: 23→15 (ratio ~1.53x). frame_deep: 30→22 (ratio ~1.36x). backdrop: 40→32 (ratio ~1.25x).",
+      "Step 3: Verify that nearer frames have a LARGER apparent size ratio than farther frames — this differential is what creates the parallax illusion.",
+      "Step 4: Verify the ratios are sufficiently distinct (not bunched together) to produce visible depth separation: frame_mid ~2.14x vs backdrop ~1.25x is a clear differential.",
+      "Step 5: This confirms the Z-spacing between portal layers produces perceptible parallax per the 2.5D projection model."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "Portal fog settings appropriately soften distant layers without hiding near frames",
+    "steps": [
+      "Step 1: Portal fog: color '#0a0a1e', near=10, far=45.",
+      "Step 2: At camera start position z=5: frame_outer (z=-3) is 8 units away — BEFORE fog near boundary (10 units), so fully visible. frame_mid (z=-10) is 15 units away — within fog range, slightly fogged. frame_inner (z=-18) is 23 units away — moderately fogged. frame_deep (z=-25) is 30 units away — heavily fogged. backdrop (z=-35) is 40 units away — near fog far boundary, very fogged.",
+      "Step 3: Verify fogImmune slots: frame_outer (fogImmune=true) always renders at full opacity regardless of distance. backdrop (fogImmune=true) always visible. near_fg (fogImmune=true) always visible.",
+      "Step 4: Verify fog creates atmospheric depth: deeper layers fade into darkness, enhancing the portal tunnel effect.",
+      "Step 5: As camera pushes forward (z=-3), distances decrease: frame_mid is now 7 units — below fog near, fully visible. frame_inner is 15 units — lightly fogged. This progressive reveal as the camera moves forward enhances the 'looking through layers' effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Manifest with only required portal slots (omitting optional frame_deep and near_fg) validates",
+    "steps": [
+      "Step 1: Create a manifest with geometry 'portal' that includes only the 4 required slots: frame_outer, frame_mid, frame_inner, backdrop.",
+      "Step 2: Omit the optional slots frame_deep and near_fg entirely from the planes record.",
+      "Step 3: Validate the manifest. Verify it succeeds without errors.",
+      "Step 4: Verify that omitting optional slots does not produce any validation warnings about missing slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "Manifest with portal geometry and incompatible camera is rejected",
+    "steps": [
+      "Step 1: Create a manifest with geometry 'portal' and camera 'tunnel_push_forward' (which is NOT in portalGeometry.compatible_cameras).",
+      "Step 2: Validate the manifest against a fully-populated registry.",
+      "Step 3: Verify validation fails with an error indicating camera 'tunnel_push_forward' is not compatible with geometry 'portal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "Manifest with portal geometry missing a required slot (e.g., backdrop) is rejected",
+    "steps": [
+      "Step 1: Create a manifest with geometry 'portal' that includes frame_outer, frame_mid, frame_inner but OMITS the required 'backdrop' slot.",
+      "Step 2: Validate the manifest against the registry.",
+      "Step 3: Verify validation fails with an error indicating the required 'backdrop' slot is missing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Manifest with portal geometry and an unknown slot name is rejected",
+    "steps": [
+      "Step 1: Create a manifest with geometry 'portal' that includes all 4 required slots plus an extra slot 'left_wall' (which is a tunnel slot, not a portal slot).",
+      "Step 2: Validate the manifest against the registry.",
+      "Step 3: Verify validation fails (or warns) that 'left_wall' is not a recognized slot for the 'portal' geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Test render utility (renderTestClip) accepts a portal geometry manifest",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a valid portal manifest with all 4 required slots pointing to test fixture images.",
+      "Step 3: Initialize registries via initRegistries() (with portal geometry registered).",
+      "Step 4: Call renderTestClip with quality='draft', maxDuration=3, the portal manifest, outputPath to a temp directory, and the registry bundle.",
+      "Step 5: Verify the call completes without error and produces a TestRenderResult with orchestratorResult containing a valid outputPath to an MP4 file.",
+      "Step 6: Verify the rendered MP4 exists on disk."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Test render with portal + static camera produces correct frame count",
+    "steps": [
+      "Step 1: Create a portal manifest with camera 'static', duration 2 seconds, fps 24 (via quality='draft').",
+      "Step 2: Render using renderTestClip with quality='draft' and maxDuration=2.",
+      "Step 3: Verify orchestratorResult.totalFrames equals 48 (2 seconds * 24 fps).",
+      "Step 4: Verify orchestratorResult.videoDurationSeconds is approximately 2.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Test render with portal + slow_push_forward camera produces valid output",
+    "steps": [
+      "Step 1: Create a portal manifest with camera 'slow_push_forward', duration 5 seconds.",
+      "Step 2: Render using renderTestClip with quality='draft' and maxDuration=5.",
+      "Step 3: Verify the render completes without OrchestratorError.",
+      "Step 4: Verify the output MP4 file exists and is non-empty.",
+      "Step 5: Verify orchestratorResult.encoderResult.frameCount > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Test render with portal + slow_pull_back camera produces valid output",
+    "steps": [
+      "Step 1: Create a portal manifest with camera 'slow_pull_back', duration 5 seconds.",
+      "Step 2: Render using renderTestClip with quality='draft' and maxDuration=5.",
+      "Step 3: Verify the render completes without error.",
+      "Step 4: Verify the output MP4 file exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Test render keyframe extraction produces 3 PNG thumbnails for portal scene",
+    "steps": [
+      "Step 1: Render a portal test clip with extractKeyframes=true, quality='draft', duration 5 seconds.",
+      "Step 2: Verify TestRenderResult.keyframePaths contains exactly 3 entries.",
+      "Step 3: Verify each keyframe PNG file exists on disk at the expected paths (named {basename}_025.png, {basename}_050.png, {basename}_075.png).",
+      "Step 4: Verify each keyframe PNG is a valid image (non-zero file size)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Test render with isolateScene isolates a single portal scene from a multi-scene manifest",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene_001 (portal geometry, 5s) and scene_002 (portal geometry, 5s, start_time=5).",
+      "Step 2: Call renderTestClip with isolateScene='scene_001'.",
+      "Step 3: Verify the output contains only scene_001 content (duration <= 5 seconds).",
+      "Step 4: Verify TestRenderResult.renderedSceneIds contains only 'scene_001'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "style",
+    "description": "Portal static camera: all frame layers are visible from the default camera position",
+    "steps": [
+      "Step 1: Render a portal scene with static camera (position [0,0,5], lookAt [0,0,0], FOV 50) using draft quality for 1 second.",
+      "Step 2: Extract the first frame as a keyframe image.",
+      "Step 3: Verify the frame is not entirely black or a single solid color (confirming that geometry planes are being rendered).",
+      "Step 4: With camera at z=5 and FOV=50, verify that planes at z=-3, z=-10, z=-18, z=-25, z=-35 are all within the view frustum (all z < 5 and all z > near plane -0.1, and all z > far plane -100).",
+      "Step 5: Verify the concentric frame arrangement is spatially valid — no two frames overlap in 3D space (they are at distinct Z positions)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "style",
+    "description": "Portal push_forward: first and last frames show visual progression (depth change)",
+    "steps": [
+      "Step 1: Render a portal scene with slow_push_forward camera for 5 seconds at draft quality.",
+      "Step 2: Extract keyframes at 0% (first frame) and near 100% (last frame).",
+      "Step 3: Verify the first frame shows the outer frame prominent in view (the portal entrance).",
+      "Step 4: Verify the last frame shows the camera has moved significantly forward — the outer frame should have moved past/behind the camera or be at the camera plane, and inner frames should appear much larger.",
+      "Step 5: The visual difference between first and last frames confirms forward camera motion through the portal layers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Tuning round 1 entry structure with Director critique fields",
+    "steps": [
+      "Step 1: Create a round 1 entry in the tuning log with: round=1, rendered_at as ISO timestamp, render_path, keyframe_paths, quality='review', render_duration_seconds.",
+      "Step 2: Set director_critique to a markdown string following the Visual Critique template (including 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL', Overall Impression, Timestamped Observations, Priority Tweaks sections).",
+      "Step 3: Set priority_1_count to the number of P1 issues in the critique (e.g., 2).",
+      "Step 4: Set hitl_disposition to 'approved'.",
+      "Step 5: Set approved_feedback to the same content as director_critique (for 'approved' disposition).",
+      "Step 6: Set changes_made to a description of parameter adjustments.",
+      "Step 7: Validate against TuningRoundSchema. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Tuning round with 'modified' HITL disposition has hitl_notes and modified approved_feedback",
+    "steps": [
+      "Step 1: Create a round entry with hitl_disposition='modified'.",
+      "Step 2: Set hitl_notes to the human's explanation (e.g., 'Removed suggestion about reducing FOV — we want standard 50 degrees').",
+      "Step 3: Set approved_feedback to a modified version of the director_critique (different from director_critique content).",
+      "Step 4: Validate against TuningRoundSchema. Verify success.",
+      "Step 5: Verify that for 'modified' disposition, hitl_notes is non-null and non-empty (workflow protocol requires notes for modified/rejected/overridden)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Tuning round with 'rejected' HITL disposition has null approved_feedback",
+    "steps": [
+      "Step 1: Create a round entry with hitl_disposition='rejected'.",
+      "Step 2: Set hitl_notes to explain the rejection reason.",
+      "Step 3: Set approved_feedback to null (no feedback is passed to Code Agent for rejected rounds).",
+      "Step 4: Set changes_made to null (no changes made on rejected rounds).",
+      "Step 5: Validate against TuningRoundSchema. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Tuning round with 'overridden' HITL disposition has human-written approved_feedback",
+    "steps": [
+      "Step 1: Create a round entry with hitl_disposition='overridden'.",
+      "Step 2: Set hitl_notes to explain why the human is overriding the Director.",
+      "Step 3: Set approved_feedback to the human's own feedback (distinct from director_critique).",
+      "Step 4: Validate against TuningRoundSchema. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Convergence: tuning log status transitions to 'converged' when criteria are met",
+    "steps": [
+      "Step 1: Create a tuning log with status 'in_progress' and rounds: round 0 (baseline), round 1 (approved, priority_1_count=2, changes_made='adjusted frame_mid Z from -10 to -12'), round 2 (approved, priority_1_count=0, changes_made='minor easing tweak').",
+      "Step 2: Verify the most recent round (round 2) has priority_1_count === 0 (convergence criterion 1: zero P1 issues).",
+      "Step 3: Update the tuning log status to 'converged' and updated_at to current timestamp.",
+      "Step 4: Validate the updated log against TuningLogSchema. Verify success.",
+      "Step 5: Verify countBudgetRounds returns 2 (both approved rounds count, round 0 does not)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Convergence budget: escalation triggered when 5 budget rounds exceed without convergence",
+    "steps": [
+      "Step 1: Create a tuning log with rounds 0 through 6: round 0 (baseline), rounds 1-5 all with hitl_disposition='approved' and priority_1_count > 0 (non-zero P1 issues persist).",
+      "Step 2: Call countBudgetRounds(). Verify it returns 5.",
+      "Step 3: Since 5 budget rounds have passed without convergence (all have P1 > 0), the escalation protocol should be triggered.",
+      "Step 4: Verify the tuning log can be updated with status='abandoned' and a note explaining the escalation.",
+      "Step 5: Validate the abandoned-status log against TuningLogSchema. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "meta.json update on convergence: visual_status becomes 'tuned' and tuning_rounds is set",
+    "steps": [
+      "Step 1: Simulate a converged tuning session for OBJ-064: round 0 baseline + 2 approved rounds = convergence after 2 budget rounds.",
+      "Step 2: Create or update the OBJ-064 meta.json with visual_status='tuned' and tuning_rounds=2.",
+      "Step 3: Verify visual_status changed from 'needs_tuning' (initial) to 'tuned'.",
+      "Step 4: Verify tuning_rounds reflects the number of budget-counted rounds (2), not the total rounds including baseline (3)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Portal geometry spatial Z-spacing ensures each frame is visually distinct at camera start",
+    "steps": [
+      "Step 1: From camera position z=5, compute the angular size of each frame slot in the viewport.",
+      "Step 2: frame_outer at z=-3 (distance 8): angular_height = 2*atan(14/(2*8)) ≈ 81.2°. This is larger than FOV (50°) — frame extends beyond viewport, creating a 'looking through' border effect.",
+      "Step 3: frame_mid at z=-10 (distance 15): angular_height = 2*atan(11/(2*15)) ≈ 40.4°. Smaller than viewport — visible as a contained frame within the outer frame.",
+      "Step 4: frame_inner at z=-18 (distance 23): angular_height = 2*atan(9/(2*23)) ≈ 22.1°. Noticeably smaller — creates a clear 'nested' layer.",
+      "Step 5: frame_deep at z=-25 (distance 30): angular_height = 2*atan(7/(2*30)) ≈ 13.3°.",
+      "Step 6: backdrop at z=-35 (distance 40): angular_height = 2*atan(40/(2*40)) ≈ 53.1°. Fills the viewport behind all frames.",
+      "Step 7: Verify the decreasing angular sizes (81° > 40° > 22° > 13°) confirm that each frame reads as a distinct smaller opening within the previous frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Portal near_fg slot is appropriately positioned for foreground framing",
+    "steps": [
+      "Step 1: near_fg is at z=-1, camera starts at z=5. Distance = 6 units.",
+      "Step 2: visible_height at distance 6 = 2 * 6 * tan(25°) ≈ 5.60 units. near_fg size [25, 16] is much larger than the visible area [9.94, 5.60].",
+      "Step 3: Verify near_fg oversizes the viewport by ~2.5x on each dimension — ensuring it fills the frame as a foreground element.",
+      "Step 4: Verify near_fg has renderOrder=5 (highest, rendered last/in front) and fogImmune=true (not affected by depth fog).",
+      "Step 5: During camera push to z=-3, near_fg at z=-1 ends up 2 units ahead of camera. At this distance, it would nearly fill the screen or be partially behind camera. This is acceptable for a foreground framing element."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Portal with slow_push_forward at speed=1.0: camera reaches frame_outer plane at t=1",
+    "steps": [
+      "Step 1: Camera end position at t=1 with speed=1.0 is z=-3. frame_outer is at z=-3.",
+      "Step 2: The camera and frame_outer are at the same Z position at t=1. The plane is essentially at zero distance from the camera.",
+      "Step 3: This means frame_outer passes through/behind the camera during the push — this is the INTENDED 'push through the portal' effect for the portal geometry.",
+      "Step 4: Verify that near_fg at z=-1 ends up behind the camera (z=-1 > z=-3 in terms of being closer to positive Z) — it may clip out of view.",
+      "Step 5: Document that this behavior is expected for portal geometry and should be noted in the SKILL.md: near_fg and frame_outer are transient elements during a full push-through."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Portal with slow_push_forward at speed=0.5: conservative push does not reach frame_outer",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts.",
+      "Step 2: Call slowPushForward.evaluate(1, { speed: 0.5 }). Verify z = 5 - (8 * 0.5) = 1.0.",
+      "Step 3: At camera z=1, frame_outer at z=-3 is 4 units away — still visible and in front of camera.",
+      "Step 4: All portal slots remain in front of the camera at speed=0.5, providing a gentler push that doesn't reach the first frame.",
+      "Step 5: This is the safer option for authors who want parallax without the push-through effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Portal with slow_push_forward at speed=2.0: camera passes through multiple frames",
+    "steps": [
+      "Step 1: Call slowPushForward.evaluate(1, { speed: 2.0 }). Verify z = 5 - (8 * 2.0) = -11.0.",
+      "Step 2: At camera z=-11, frames at z=-3 and z=-10 are BEHIND the camera. frame_inner at z=-18 is 7 units ahead. frame_deep at z=-25 is 14 units ahead. backdrop at z=-35 is 24 units ahead.",
+      "Step 3: The camera has pushed through the outer and mid frames entirely. This is an aggressive push that may produce dramatic but potentially disorienting visuals.",
+      "Step 4: Verify this is a valid (renderable) configuration but should be flagged by edge-reveal validation (OBJ-040) for the passed-through planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Portal with slow_pull_back at speed=1.0: camera starts at frame_outer position",
+    "steps": [
+      "Step 1: Call slowPullBack.evaluate(0). Verify position is [0, 0, -3].",
+      "Step 2: At camera z=-3, frame_outer at z=-3 is at the SAME position as the camera. This means the outermost frame is at/behind the near plane.",
+      "Step 3: As the camera pulls back (z increases toward 5), frame_outer gradually enters the viewport from the edges.",
+      "Step 4: This creates the reverse portal effect — the viewer starts 'inside' the portal and is pulled outward to see the full layered composition.",
+      "Step 5: Verify near_fg at z=-1 is 2 units IN FRONT of camera start position (z=-1 > z=-3) — it would be behind the camera, entering view as pull-back progresses."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "style",
+    "description": "Portal geometry transparency requirements: frame slots require alpha for see-through effect",
+    "steps": [
+      "Step 1: Verify all frame slots (frame_outer, frame_mid, frame_inner, frame_deep) have transparent=true in their PlaneSlot definitions.",
+      "Step 2: Verify backdrop has transparent=false (it's the opaque vista behind everything).",
+      "Step 3: Verify near_fg has transparent=true.",
+      "Step 4: The 'looking through layers' effect requires the frame planes to have transparent centers so the layers behind them are visible. Without alpha transparency, each frame would completely occlude everything behind it.",
+      "Step 5: Verify portalSlotGuidance reinforces this by setting expectsAlpha=true for all frame slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "resolveQualityDimensions handles portal manifests in both landscape and portrait",
+    "steps": [
+      "Step 1: Import resolveQualityDimensions from src/tools/test-render.ts.",
+      "Step 2: For a 1920x1080 landscape manifest with quality='review': verify returns {width:1280, height:720, crf:23, fps:30}.",
+      "Step 3: For a 1080x1920 portrait manifest with quality='review': verify returns {width:720, height:1280, crf:23, fps:30}.",
+      "Step 4: Verify portal geometry's preferred_aspect is 'both', confirming it works in both orientations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Visual Critique template for portal geometry contains all required sections",
+    "steps": [
+      "Step 1: Verify the Visual Critique template (defined in OBJ-058) includes the following sections: Overall Impression, Timestamped Observations, Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks, Things That Work Well, Convergence Assessment.",
+      "Step 2: Verify the template header includes 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL'.",
+      "Step 3: Verify Priority Tweaks use P1/P2 classification where P1 blocks convergence.",
+      "Step 4: Verify the template instructs the Director to use directional deltas, not absolute parameter values.",
+      "Step 5: For portal-specific critique, verify the template can capture observations about the 'looking through layers' effect, frame transparency, and depth separation between concentric frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Director Agent system prompt for portal tuning includes geometry-specific context",
+    "steps": [
+      "Step 1: Prepare a Director Agent system prompt from the OBJ-058 template, filling in: geometry='portal', camera_path='slow_push_forward', round=1.",
+      "Step 2: Verify the prompt includes the portal geometry description (concentric frames at increasing Z-depth).",
+      "Step 3: Verify the prompt reminds the Director about key portal qualities to assess: convincing concentric frame layering, visible parallax between frame layers, no edge reveals on frame planes, frame transparency working correctly.",
+      "Step 4: Verify the prompt states the Director must NOT prescribe coordinate values or code changes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Test render with maxDuration truncates a long portal scene correctly",
+    "steps": [
+      "Step 1: Create a portal manifest with a single scene of duration 30 seconds.",
+      "Step 2: Call renderTestClip with maxDuration=5 and quality='draft'.",
+      "Step 3: Verify the rendered output is approximately 5 seconds (not 30).",
+      "Step 4: Verify TestRenderResult.renderedDurationSeconds is <= 5.",
+      "Step 5: Verify the truncation follows D9 algorithm: scene duration is reduced to maxDuration, transition_out is stripped from the truncated scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Test render strips audio from portal manifest (D11)",
+    "steps": [
+      "Step 1: Create a portal manifest with composition.audio set to {src: './audio/test.mp3', volume: 1.0}.",
+      "Step 2: Call renderTestClip with quality='draft'.",
+      "Step 3: Verify the render succeeds without requiring the audio file to exist (audio is stripped before rendering).",
+      "Step 4: Verify TestRenderResult.orchestratorResult.audioResult is null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "renderTestClip does not mutate the original portal manifest object",
+    "steps": [
+      "Step 1: Create a portal manifest object. Deep-copy it as 'originalCopy'.",
+      "Step 2: Call renderTestClip with the manifest.",
+      "Step 3: After the render completes, compare the manifest to originalCopy via deep equality.",
+      "Step 4: Verify the original manifest object was not mutated — composition dimensions, fps, audio, and scenes should all be unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "style",
+    "description": "Portal geometry with all 6 slots renders without errors (comprehensive integration)",
+    "steps": [
+      "Step 1: Generate 6 test images: 5 RGBA PNGs with transparency (frame_outer, frame_mid, frame_inner, frame_deep, near_fg) and 1 opaque PNG (backdrop).",
+      "Step 2: Create a portal manifest with all 6 slots populated, camera 'slow_push_forward', duration 5 seconds.",
+      "Step 3: Render using renderTestClip with quality='draft'.",
+      "Step 4: Verify render completes without OrchestratorError.",
+      "Step 5: Verify output MP4 exists and is valid (non-zero size).",
+      "Step 6: Extract 3 keyframe thumbnails.",
+      "Step 7: Verify each keyframe PNG is a valid image file.",
+      "Step 8: Verify orchestratorResult.captureStats shows non-zero frames captured.",
+      "Step 9: Verify orchestratorResult.rendererInfo.initialized is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "style",
+    "description": "Portal geometry with only required slots renders without errors",
+    "steps": [
+      "Step 1: Create test images for 4 required slots only: frame_outer, frame_mid, frame_inner, backdrop.",
+      "Step 2: Create a portal manifest with only these 4 slots.",
+      "Step 3: Render using renderTestClip with quality='draft' and camera 'static'.",
+      "Step 4: Verify render completes without error.",
+      "Step 5: Verify output MP4 exists. The scene should show 3 concentric frames with a backdrop — no near_fg or frame_deep."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "TC-15 measurement: convergence round count tracking for portal geometry",
+    "steps": [
+      "Step 1: Create a tuning log simulating a portal tuning session that converges in 3 budget rounds.",
+      "Step 2: Round 0: baseline. Round 1: approved, P1=2. Round 2: approved, P1=1. Round 3: approved, P1=0 (converged).",
+      "Step 3: Call countBudgetRounds(). Verify it returns 3.",
+      "Step 4: Verify 3 <= 5 (TC-15 threshold). Mark the tuning as within the convergence budget.",
+      "Step 5: Update tuning log status to 'converged'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "TC-16 measurement framework: baseline vs tuned comparison for portal geometry",
+    "steps": [
+      "Step 1: Read the round 0 preset_snapshot from tuning-log.json (the blind-authored baseline).",
+      "Step 2: Read the final tuned geometry parameters (current portalGeometry after all tuning rounds).",
+      "Step 3: Render a test clip using the baseline snapshot parameters (by reconstructing a geometry with round 0 values).",
+      "Step 4: Render a test clip using the final tuned parameters.",
+      "Step 5: Both renders use the same camera path (slow_push_forward), same test images, same duration.",
+      "Step 6: The two renders are the TC-16 paired comparison — a human evaluator rates both on a 1-5 cinematic quality scale.",
+      "Step 7: Verify the round 0 preset_snapshot is preserved in tuning-log.json and can reconstruct the baseline geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Tuning log with only round 0 has zero budget rounds",
+    "steps": [
+      "Step 1: Create a tuning log with only round 0 (baseline).",
+      "Step 2: Call countBudgetRounds(). Verify it returns 0.",
+      "Step 3: Verify the log status is 'in_progress' (cannot be 'converged' with no Director review)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Tuning log validation rejects invalid status transitions",
+    "steps": [
+      "Step 1: Create a tuning log with status='converged' but the latest round has priority_1_count=3 (P1 issues remain).",
+      "Step 2: While TuningLogSchema may accept this structurally, verify that the workflow protocol considers this invalid — convergence requires zero P1 issues in the most recent round.",
+      "Step 3: Create a tuning log with status='abandoned'. Verify it validates against the schema.",
+      "Step 4: Create a tuning log with an invalid status value (e.g., 'completed'). Verify TuningLogSchema rejects it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "Portal push_forward: frame_mid and frame_inner show differential parallax",
+    "steps": [
+      "Step 1: With slow_push_forward, compute the apparent size change for frame_mid (z=-10) vs frame_inner (z=-18).",
+      "Step 2: frame_mid: distance from camera goes from 15 (start) to 7 (end). Apparent size ratio = 15/7 ≈ 2.14x growth.",
+      "Step 3: frame_inner: distance goes from 23 to 15. Apparent size ratio = 23/15 ≈ 1.53x growth.",
+      "Step 4: frame_mid grows 2.14x while frame_inner grows only 1.53x. The differential (2.14/1.53 ≈ 1.40) means frame_mid appears to move ~40% faster than frame_inner relative to the viewport.",
+      "Step 5: Verify this differential is perceptible and creates the 2.5D parallax illusion — nearer frames shift more than distant frames, which is the fundamental portal effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Portal geometry description and slot descriptions are informative for SKILL.md",
+    "steps": [
+      "Step 1: Verify portalGeometry.description is a non-empty string that describes the 'looking through layers' effect.",
+      "Step 2: Verify each slot's description field is non-empty and explains the slot's role in the portal composition.",
+      "Step 3: Verify slot descriptions mention key requirements: frame slots mention transparent centers, backdrop mentions it's the focal vista.",
+      "Step 4: These descriptions will be consumed by SKILL.md (OBJ-070/071) to teach LLMs how to author portal scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Portal geometry uses correct vocabulary: 'plane' not 'layer', per seed AP-06",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/portal.ts.",
+      "Step 2: Verify the file uses 'plane' when referring to mesh geometry elements, consistent with seed Section 2 vocabulary.",
+      "Step 3: Verify slot keys follow snake_case naming convention.",
+      "Step 4: Verify the module does not use deprecated terminology ('layer' instead of 'plane', 'z-level' instead of 'depth slot')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Camera presets listing for portal: getCameraPathsForGeometry returns correct list",
+    "steps": [
+      "Step 1: Import getCameraPathsForGeometry from src/camera/registry.ts (or equivalent).",
+      "Step 2: Initialize registries and get the camera registry.",
+      "Step 3: Call getCameraPathsForGeometry(cameraRegistry, 'portal') or equivalent lookup.",
+      "Step 4: Verify the result includes 'static', 'slow_push_forward', 'slow_pull_back'.",
+      "Step 5: Verify the result does NOT include 'tunnel_push_forward' or 'flyover_glide' (those are geometry-specific presets not compatible with portal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Portal manifest with position_override on a frame slot",
+    "steps": [
+      "Step 1: Create a portal manifest where frame_mid has position_override: [0, 0, -12] (moved 2 units deeper from default z=-10).",
+      "Step 2: Validate the manifest. Verify it passes validation (position_override is a valid PlaneRef field per OBJ-004).",
+      "Step 3: The orchestrator (OBJ-035 D5) should apply the override, replacing frame_mid's default position with [0, 0, -12].",
+      "Step 4: Verify this allows tuning sessions to experiment with Z-spacing adjustments via manifest parameters without modifying the geometry source code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Portal manifest with scale override on frame_outer",
+    "steps": [
+      "Step 1: Create a portal manifest where frame_outer has scale: 1.5.",
+      "Step 2: Validate the manifest. Verify it passes.",
+      "Step 3: The orchestrator should multiply frame_outer's default size [22, 14] by 1.5, producing effective size [33, 21].",
+      "Step 4: This larger frame_outer would extend further beyond the viewport edges, creating a more prominent border effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Complete portal tuning workflow end-to-end: baseline through convergence",
+    "steps": [
+      "Step 1: Initialize registries with portal geometry and all camera presets registered.",
+      "Step 2: Create test images for all 6 portal slots.",
+      "Step 3: Create a test manifest for portal + slow_push_forward camera, 10 seconds duration.",
+      "Step 4: Render round 0 baseline clip via renderTestClip with quality='review', maxDuration=10.",
+      "Step 5: Record round 0 in tuning-log.json with preset_snapshot containing all portal geometry parameters.",
+      "Step 6: Validate tuning-log.json against TuningLogSchema.",
+      "Step 7: Simulate round 1: add a round 1 entry with director_critique (following the Visual Critique template), hitl_disposition='approved', approved_feedback, changes_made describing a hypothetical Z-spacing adjustment.",
+      "Step 8: Simulate round 2: add a round 2 entry with priority_1_count=0 (no P1 issues), hitl_disposition='approved'.",
+      "Step 9: Verify countBudgetRounds() returns 2 (within the 5-round budget per TC-15).",
+      "Step 10: Update tuning log status to 'converged'.",
+      "Step 11: Update meta.json with visual_status='tuned', tuning_rounds=2.",
+      "Step 12: Validate the final tuning-log.json against TuningLogSchema. Verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "style",
+    "description": "Portal with static camera: no edge reveals possible (zero camera displacement)",
+    "steps": [
+      "Step 1: Static camera has zero displacement in all axes (oversizeRequirements: maxDisplacementX=0, maxDisplacementY=0, maxDisplacementZ=0).",
+      "Step 2: With camera fixed at [0, 0, 5], compute the visible frustum at each portal slot Z position.",
+      "Step 3: frame_outer at z=-3 (distance 8): visible_width ≈ 13.26 units. Plane width = 22. Margin = (22-13.26)/2 = 4.37 units per side. No edge reveal possible.",
+      "Step 4: backdrop at z=-35 (distance 40): visible_width ≈ 66.31. Plane width = 70. Margin = (70-66.31)/2 = 1.85 units. Tight but sufficient with zero camera motion.",
+      "Step 5: Verify all portal slots have non-negative margins at the static camera position — confirming no edge-reveal risk."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "style",
+    "description": "Portal with push_forward: verify no edge reveals on backdrop during full push",
+    "steps": [
+      "Step 1: Camera pushes from z=5 to z=-3. Backdrop at z=-35.",
+      "Step 2: At camera z=5 (farthest from backdrop, widest frustum at backdrop's position): distance=40, visible_width ≈ 66.31. Backdrop width=70. Margin=1.85 per side.",
+      "Step 3: At camera z=-3 (closest in push range): distance=32, visible_width ≈ 53.05. Backdrop width=70. Margin=8.48 per side.",
+      "Step 4: The critical moment is at camera z=5 (start) where the margin is tightest at 1.85 units.",
+      "Step 5: Verify 1.85 units of margin is sufficient for a pure Z-axis push (no lateral displacement). Since push_forward has maxDisplacementX=0 and maxDisplacementY=0, lateral edge reveals are impossible.",
+      "Step 6: Confirm: no edge reveals on the backdrop for slow_push_forward at default speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Portal with pull_back at speed=1.0: backdrop margin is tightest at camera end position",
+    "steps": [
+      "Step 1: Pull back goes from z=-3 to z=5. The widest frustum at the backdrop is at the END (camera z=5), distance=40.",
+      "Step 2: visible_width at backdrop with camera z=5 = 2 * 40 * tan(25°) * (16/9) ≈ 66.31. Backdrop width=70. Margin=1.85 per side.",
+      "Step 3: Verify this margin is positive (no edge reveal) for the pure Z-axis pull back.",
+      "Step 4: Note that pull_back has recommendedOversizeFactor=1.7 which applies to planes that become farther from the camera. For portal's backdrop (fogImmune, always the deepest plane), the 70-unit width already accounts for the widening frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Multiple camera paths tested per tuning session: static, push_forward, pull_back",
+    "steps": [
+      "Step 1: The tuning-log.json for OBJ-064 lists camera_paths: ['static', 'slow_push_forward', 'slow_pull_back'].",
+      "Step 2: Verify that the tuning session tests all 3 camera paths — render a test clip with each camera to confirm the portal geometry works correctly with all compatible defaults.",
+      "Step 3: Each camera path should produce a distinct visual result: static (no motion, layered portal visible), push_forward (progressive approach through layers), pull_back (progressive reveal of layers).",
+      "Step 4: The convergence criterion requires all tested camera paths to produce no P1 issues before the geometry can be marked 'tuned'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "HITL circuit breaker: Director critique is never passed directly to Code Agent",
+    "steps": [
+      "Step 1: In the tuning workflow, verify that between the Director producing a critique and the Code Agent receiving feedback, there is always a human review step.",
+      "Step 2: For disposition 'approved': approved_feedback equals director_critique (human verified and passed through).",
+      "Step 3: For disposition 'modified': approved_feedback differs from director_critique (human edited it).",
+      "Step 4: For disposition 'rejected': approved_feedback is null (nothing passes to Code Agent).",
+      "Step 5: For disposition 'overridden': approved_feedback is entirely human-written.",
+      "Step 6: Verify that in NO case does the Code Agent receive raw, unreviewed Director output (AP-09 compliance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Portal tuning scope: Director Agent is invoked ONLY for visual tuning objectives",
+    "steps": [
+      "Step 1: Verify OBJ-064 is a tuning objective (category: 'tuning' in metadata).",
+      "Step 2: Per Section 10.6, the Director Agent is invoked only for: tuning scene geometries, tuning camera path presets, validating edge reveals, and final visual sign-off.",
+      "Step 3: Verify that OBJ-064's description matches the portal geometry tuning scope: 'Tune portal geometry with default camera paths'.",
+      "Step 4: Verify the Director Agent is NOT invoked for manifest schema issues, pipeline logic, or production rendering (AP-10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Portal geometry deterministic rendering: same manifest produces same output (C-05)",
+    "steps": [
+      "Step 1: Create a portal manifest with fixed camera 'static', fixed test images, duration 2 seconds.",
+      "Step 2: Render twice using renderTestClip with identical config (quality='draft').",
+      "Step 3: Verify both renders produce the same totalFrames count.",
+      "Step 4: Verify both renders produce the same videoDurationSeconds.",
+      "Step 5: If frame checksums are available, compare frame-level output for visual identity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Portal test render with quality='proof' uses full 1920x1080 resolution",
+    "steps": [
+      "Step 1: Create a portal manifest with composition width=1920, height=1080.",
+      "Step 2: Call renderTestClip with quality='proof'.",
+      "Step 3: Verify TestRenderResult.renderedResolution is {width: 1920, height: 1080}.",
+      "Step 4: Verify orchestratorResult confirms the output is at full resolution.",
+      "Step 5: The 'proof' quality render is used for final Director sign-off before marking 'tuned'."
+    ],
+    "passes": true
+  }
+]

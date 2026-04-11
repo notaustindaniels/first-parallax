@@ -1,0 +1,104 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "scene_cf_a",
+      "duration": 4.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_out": {
+        "type": "crossfade",
+        "duration": 1.0
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./stage/backdrop_blue.png"
+        },
+        "floor": {
+          "src": "./stage/floor_gray.png"
+        },
+        "subject": {
+          "src": "./stage/subject_red.png"
+        }
+      }
+    },
+    {
+      "id": "scene_cf_b",
+      "duration": 4.0,
+      "start_time": 3.0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "crossfade",
+        "duration": 1.0
+      },
+      "transition_out": {
+        "type": "dip_to_black",
+        "duration": 0.75
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./stage/backdrop_red.png"
+        },
+        "floor": {
+          "src": "./stage/floor_brown.png"
+        },
+        "subject": {
+          "src": "./stage/subject_green.png"
+        }
+      }
+    },
+    {
+      "id": "scene_dip_c",
+      "duration": 4.0,
+      "start_time": 7.0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "dip_to_black",
+        "duration": 0.75
+      },
+      "transition_out": {
+        "type": "cut"
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./stage/backdrop_green.png"
+        },
+        "floor": {
+          "src": "./stage/floor_dark.png"
+        },
+        "subject": {
+          "src": "./stage/subject_yellow.png"
+        }
+      }
+    },
+    {
+      "id": "scene_cut_d",
+      "duration": 4.0,
+      "start_time": 11.0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "cut"
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./stage/backdrop_yellow.png"
+        },
+        "floor": {
+          "src": "./stage/floor_yellow.png"
+        },
+        "subject": {
+          "src": "./stage/subject_purple.png"
+        }
+      }
+    }
+  ]
+}

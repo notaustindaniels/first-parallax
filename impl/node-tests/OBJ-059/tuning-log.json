@@ -1,0 +1,173 @@
+{
+  "objective_id": "OBJ-059",
+  "target": "stage",
+  "camera_paths": [
+    "static",
+    "slow_push_forward",
+    "slow_pull_back",
+    "gentle_float"
+  ],
+  "status": "in_progress",
+  "updated_at": "2026-03-28T18:32:53.925Z",
+  "rounds": [
+    {
+      "round": 0,
+      "rendered_at": "2026-03-28T18:32:53.925Z",
+      "render_path": "renders/stage-baseline.mp4",
+      "keyframe_paths": [
+        "renders/stage-baseline_025.png",
+        "renders/stage-baseline_050.png",
+        "renders/stage-baseline_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": {
+        "name": "stage",
+        "slots": {
+          "sky": {
+            "position": [
+              0,
+              5,
+              -50
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              120,
+              70
+            ],
+            "required": false,
+            "renderOrder": -1,
+            "transparent": false,
+            "fogImmune": true
+          },
+          "backdrop": {
+            "position": [
+              0,
+              0,
+              -30
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              75,
+              45
+            ],
+            "required": true,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "floor": {
+            "position": [
+              0,
+              -3,
+              -10
+            ],
+            "rotation": [
+              -1.5707963267948966,
+              0,
+              0
+            ],
+            "size": [
+              20,
+              40
+            ],
+            "required": true,
+            "renderOrder": 1,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "midground": {
+            "position": [
+              0,
+              -1,
+              -15
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              40,
+              25
+            ],
+            "required": false,
+            "renderOrder": 2,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "subject": {
+            "position": [
+              0,
+              -0.5,
+              -5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              12,
+              12
+            ],
+            "required": true,
+            "renderOrder": 3,
+            "transparent": true,
+            "fogImmune": false
+          },
+          "near_fg": {
+            "position": [
+              0,
+              0,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              25,
+              16
+            ],
+            "required": false,
+            "renderOrder": 4,
+            "transparent": true,
+            "fogImmune": true
+          }
+        },
+        "fog": {
+          "color": "#000000",
+          "near": 20,
+          "far": 60
+        },
+        "default_camera": "slow_push_forward",
+        "compatible_cameras": [
+          "static",
+          "slow_push_forward",
+          "slow_pull_back",
+          "lateral_track_left",
+          "lateral_track_right",
+          "gentle_float",
+          "dramatic_push",
+          "crane_up"
+        ]
+      },
+      "director_critique": null,
+      "priority_1_count": null,
+      "hitl_disposition": null,
+      "hitl_notes": null,
+      "approved_feedback": null,
+      "changes_made": null
+    }
+  ]
+}

@@ -1,0 +1,1278 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "schema.ts exports all required Zod schemas",
+    "steps": [
+      "Step 1: Import from 'src/manifest/schema.ts'",
+      "Step 2: Verify AudioSchema is exported and is a ZodType (has .parse method)",
+      "Step 3: Verify CompositionSchema is exported and is a ZodType",
+      "Step 4: Verify TransitionSchema is exported and is a ZodType",
+      "Step 5: Verify CameraParamsSchema is exported and is a ZodType",
+      "Step 6: Verify PlaneRefSchema is exported and is a ZodType",
+      "Step 7: Verify SceneSchema is exported and is a ZodType",
+      "Step 8: Verify ManifestSchema is exported and is a ZodType"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "schema.ts exports all required TypeScript types",
+    "steps": [
+      "Step 1: Import Audio, Composition, Transition, CameraParams, PlaneRef, Scene, Manifest types from 'src/manifest/schema.ts'",
+      "Step 2: Verify each type is usable in TypeScript type annotations (compile-time check via typecheck)",
+      "Step 3: Verify ManifestError interface is exported with fields: path (string), code (string), message (string), severity ('error' | 'warning')",
+      "Step 4: Verify ManifestResult type is exported as a discriminated union with success boolean"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "schema.ts exports registry interfaces and createRegistry factory",
+    "steps": [
+      "Step 1: Import PlaneSlotDef, GeometryRegistration, CameraRegistration, ManifestRegistry from 'src/manifest/schema.ts'",
+      "Step 2: Import createRegistry from 'src/manifest/schema.ts'",
+      "Step 3: Verify createRegistry is a function",
+      "Step 4: Verify PlaneSlotDef has 'required' (boolean) and 'description' (string) fields by creating a conforming object",
+      "Step 5: Verify GeometryRegistration has 'name', 'slots', 'compatibleCameras', 'defaultCamera' fields",
+      "Step 6: Verify CameraRegistration has 'name', 'compatibleGeometries', 'supportsFovAnimation' fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "loader.ts exports all required functions",
+    "steps": [
+      "Step 1: Import parseManifest from 'src/manifest/loader.ts' and verify it is a function",
+      "Step 2: Import validateManifestSemantics from 'src/manifest/loader.ts' and verify it is a function",
+      "Step 3: Import loadManifest from 'src/manifest/loader.ts' and verify it is a function",
+      "Step 4: Import loadManifestFromFile from 'src/manifest/loader.ts' and verify it is a function",
+      "Step 5: Import computeTotalDuration from 'src/manifest/loader.ts' and verify it is a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "createRegistry returns a fresh registry with empty maps",
+    "steps": [
+      "Step 1: Call createRegistry()",
+      "Step 2: Verify the returned object has a 'geometries' property that is a Map with size 0",
+      "Step 3: Verify the returned object has a 'cameras' property that is a Map with size 0",
+      "Step 4: Verify the returned object has a 'registerGeometry' method",
+      "Step 5: Verify the returned object has a 'registerCamera' method"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "registerGeometry adds a geometry retrievable from the registry",
+    "steps": [
+      "Step 1: Call createRegistry()",
+      "Step 2: Call registerGeometry with a GeometryRegistration: { name: 'tunnel', slots: { floor: { required: true, description: 'Ground surface' } }, compatibleCameras: ['tunnel_push_forward'], defaultCamera: 'tunnel_push_forward' }",
+      "Step 3: Verify registry.geometries.get('tunnel') returns the registered geometry",
+      "Step 4: Verify registry.geometries.size is 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "registerCamera adds a camera retrievable from the registry",
+    "steps": [
+      "Step 1: Call createRegistry()",
+      "Step 2: Call registerCamera with a CameraRegistration: { name: 'tunnel_push_forward', compatibleGeometries: ['tunnel'], supportsFovAnimation: false }",
+      "Step 3: Verify registry.cameras.get('tunnel_push_forward') returns the registered camera",
+      "Step 4: Verify registry.cameras.size is 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "edge_case",
+    "description": "Re-registering a geometry with the same name overwrites without error",
+    "steps": [
+      "Step 1: Call createRegistry()",
+      "Step 2: Register geometry 'stage' with slots: { backdrop: { required: true, description: 'Background' } }",
+      "Step 3: Register geometry 'stage' again with slots: { backdrop: { required: true, description: 'Updated' }, floor: { required: false, description: 'Floor' } }",
+      "Step 4: Verify registry.geometries.size is 1 (not 2)",
+      "Step 5: Verify registry.geometries.get('stage').slots has both 'backdrop' and 'floor' (the second registration)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AudioSchema accepts valid audio configuration with defaults",
+    "steps": [
+      "Step 1: Parse { src: './audio/narration.mp3' } with AudioSchema",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify volume defaults to 1.0",
+      "Step 4: Verify duration is undefined (optional field omitted)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AudioSchema accepts full audio configuration",
+    "steps": [
+      "Step 1: Parse { src: './audio/narration.mp3', volume: 1.5, duration: 45.0 } with AudioSchema",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify volume is 1.5",
+      "Step 4: Verify duration is 45.0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "AudioSchema rejects empty src and invalid volume range",
+    "steps": [
+      "Step 1: Parse { src: '' } with AudioSchema — verify it fails (min(1) violation)",
+      "Step 2: Parse { src: 'x.mp3', volume: -0.1 } — verify it fails (below 0)",
+      "Step 3: Parse { src: 'x.mp3', volume: 2.1 } — verify it fails (above 2)",
+      "Step 4: Parse { src: 'x.mp3', volume: 0 } — verify it succeeds (boundary)",
+      "Step 5: Parse { src: 'x.mp3', volume: 2 } — verify it succeeds (boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "CompositionSchema accepts C-04 baseline resolutions and fps",
+    "steps": [
+      "Step 1: Parse { width: 1920, height: 1080, fps: 30 } — verify success",
+      "Step 2: Parse { width: 1080, height: 1920, fps: 24 } — verify success",
+      "Step 3: Parse { width: 1920, height: 1080, fps: 24 } — verify success",
+      "Step 4: Parse { width: 1080, height: 1920, fps: 30 } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "CompositionSchema rejects invalid dimensions and fps",
+    "steps": [
+      "Step 1: Parse { width: 0, height: 1080, fps: 30 } — verify failure (width not positive)",
+      "Step 2: Parse { width: 1920, height: -1, fps: 30 } — verify failure (negative height)",
+      "Step 3: Parse { width: 1920, height: 1080, fps: 0 } — verify failure (fps min is 1)",
+      "Step 4: Parse { width: 1920, height: 1080, fps: 121 } — verify failure (fps max is 120)",
+      "Step 5: Parse { width: 1920, height: 1080, fps: 23.976 } — verify failure (non-integer fps)",
+      "Step 6: Parse { width: 1920.5, height: 1080, fps: 30 } — verify failure (non-integer width)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "CompositionSchema accepts fps boundary values",
+    "steps": [
+      "Step 1: Parse { width: 100, height: 100, fps: 1 } — verify success (min fps)",
+      "Step 2: Parse { width: 100, height: 100, fps: 120 } — verify success (max fps)",
+      "Step 3: Parse { width: 100, height: 100, fps: 60 } — verify success (common fps)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "CompositionSchema is strict — rejects unknown keys",
+    "steps": [
+      "Step 1: Parse { width: 1920, height: 1080, fps: 30, bitrate: '5M' } with CompositionSchema",
+      "Step 2: Verify parsing fails with a Zod error referencing the unknown key 'bitrate'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "TransitionSchema accepts all valid transition types",
+    "steps": [
+      "Step 1: Parse { type: 'cut' } — verify success, duration defaults to 0",
+      "Step 2: Parse { type: 'crossfade', duration: 1.0 } — verify success",
+      "Step 3: Parse { type: 'dip_to_black', duration: 0.5 } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "TransitionSchema rejects invalid transition type",
+    "steps": [
+      "Step 1: Parse { type: 'wipe', duration: 0.5 } with TransitionSchema",
+      "Step 2: Verify parsing fails with a Zod error about invalid enum value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "TransitionSchema superRefine: crossfade requires duration > 0",
+    "steps": [
+      "Step 1: Parse { type: 'crossfade', duration: 0 } — verify failure",
+      "Step 2: Parse { type: 'crossfade', duration: -1 } — verify failure",
+      "Step 3: Parse { type: 'crossfade', duration: 0.5 } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "TransitionSchema superRefine: dip_to_black requires duration > 0",
+    "steps": [
+      "Step 1: Parse { type: 'dip_to_black', duration: 0 } — verify failure",
+      "Step 2: Parse { type: 'dip_to_black', duration: -1 } — verify failure",
+      "Step 3: Parse { type: 'dip_to_black', duration: 0.5 } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "TransitionSchema: cut accepts any duration without error (value ignored)",
+    "steps": [
+      "Step 1: Parse { type: 'cut', duration: 1.0 } — verify success",
+      "Step 2: Parse { type: 'cut', duration: 0 } — verify success",
+      "Step 3: Parse { type: 'cut' } — verify success with duration defaulting to 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "CameraParamsSchema accepts valid params with defaults",
+    "steps": [
+      "Step 1: Parse {} (empty object) with CameraParamsSchema",
+      "Step 2: Verify speed defaults to 1.0",
+      "Step 3: Verify easing defaults to 'ease_in_out'",
+      "Step 4: Verify fov_start is undefined",
+      "Step 5: Verify fov_end is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "CameraParamsSchema accepts full params with FOV animation",
+    "steps": [
+      "Step 1: Parse { speed: 2.0, easing: 'ease_out_cubic', fov_start: 50, fov_end: 35 }",
+      "Step 2: Verify all values are preserved correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "edge_case",
+    "description": "CameraParamsSchema rejects FOV out of range",
+    "steps": [
+      "Step 1: Parse { fov_start: 5 } — verify failure (below 10)",
+      "Step 2: Parse { fov_start: 130 } — verify failure (above 120)",
+      "Step 3: Parse { fov_start: 10 } — verify success (boundary min)",
+      "Step 4: Parse { fov_end: 120 } — verify success (boundary max)",
+      "Step 5: Parse { fov_end: 9 } — verify failure (below 10)",
+      "Step 6: Parse { fov_end: 121 } — verify failure (above 120)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "CameraParamsSchema accepts all valid easing names from seed vocabulary",
+    "steps": [
+      "Step 1: Parse { easing: 'linear' } — verify success",
+      "Step 2: Parse { easing: 'ease_in' } — verify success",
+      "Step 3: Parse { easing: 'ease_out' } — verify success",
+      "Step 4: Parse { easing: 'ease_in_out' } — verify success",
+      "Step 5: Parse { easing: 'ease_out_cubic' } — verify success",
+      "Step 6: Parse { easing: 'ease_in_out_cubic' } — verify success",
+      "Step 7: Parse { easing: 'ease-in-out' } — verify failure (wrong format, uses hyphens)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "PlaneRefSchema accepts valid plane reference with defaults",
+    "steps": [
+      "Step 1: Parse { src: './images/floor.png' } with PlaneRefSchema",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify opacity defaults to 1.0",
+      "Step 4: Verify scale defaults to 1.0",
+      "Step 5: Verify position_override is undefined",
+      "Step 6: Verify rotation_override is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "PlaneRefSchema accepts full plane reference with overrides",
+    "steps": [
+      "Step 1: Parse { src: './images/floor.png', opacity: 0.5, scale: 2.0, position_override: [1, 2, -10], rotation_override: [0, 1.57, 0] }",
+      "Step 2: Verify all values are preserved correctly",
+      "Step 3: Verify position_override is a tuple of three numbers",
+      "Step 4: Verify rotation_override is a tuple of three numbers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "PlaneRefSchema is strict — rejects unknown keys (typo detection)",
+    "steps": [
+      "Step 1: Parse { src: 'x.png', opactiy: 0.5 } with PlaneRefSchema",
+      "Step 2: Verify parsing fails with a Zod error referencing the unrecognized key 'opactiy'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "PlaneRefSchema rejects invalid opacity and scale",
+    "steps": [
+      "Step 1: Parse { src: 'x.png', opacity: -0.1 } — verify failure",
+      "Step 2: Parse { src: 'x.png', opacity: 1.1 } — verify failure",
+      "Step 3: Parse { src: 'x.png', scale: 0 } — verify failure (not positive)",
+      "Step 4: Parse { src: 'x.png', scale: -1 } — verify failure",
+      "Step 5: Parse { src: 'x.png', opacity: 0 } — verify success (boundary)",
+      "Step 6: Parse { src: 'x.png', opacity: 1 } — verify success (boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "SceneSchema accepts a valid scene definition",
+    "steps": [
+      "Step 1: Parse a scene with { id: 'scene_001', duration: 8.5, start_time: 0, geometry: 'tunnel', camera: 'tunnel_push_forward', planes: { floor: { src: './images/floor.png' } } }",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify all field values match input"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "SceneSchema accepts scene with optional fields (camera_params, transitions)",
+    "steps": [
+      "Step 1: Parse a scene with camera_params: { speed: 1.5, easing: 'ease_out' }, transition_in: { type: 'crossfade', duration: 1.0 }, transition_out: { type: 'dip_to_black', duration: 0.5 }",
+      "Step 2: Verify all optional fields are present in the parsed output",
+      "Step 3: Verify camera_params values match input",
+      "Step 4: Verify transition_in and transition_out values match input"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "SceneSchema rejects invalid duration values",
+    "steps": [
+      "Step 1: Parse scene with duration: 0 — verify failure (must be positive)",
+      "Step 2: Parse scene with duration: -5 — verify failure",
+      "Step 3: Parse scene with duration: 0.001 — verify success (very small positive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "SceneSchema rejects invalid start_time",
+    "steps": [
+      "Step 1: Parse scene with start_time: -1 — verify failure (must be nonnegative)",
+      "Step 2: Parse scene with start_time: 0 — verify success (boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "SceneSchema id field validation — regex and non-empty",
+    "steps": [
+      "Step 1: Parse scene with id: '' — verify failure (empty string)",
+      "Step 2: Parse scene with id: 'scene 001' — verify failure (spaces not allowed)",
+      "Step 3: Parse scene with id: 'scene-001' — verify failure (hyphens not in regex /^[a-zA-Z0-9_]+$/)",
+      "Step 4: Parse scene with id: 'scene_001' — verify success",
+      "Step 5: Parse scene with id: 's1' — verify success",
+      "Step 6: Parse scene with id: 'ABC_123' — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "SceneSchema is strict — rejects unknown keys (typo detection)",
+    "steps": [
+      "Step 1: Parse scene with all required fields plus an extra 'durration: 5' key",
+      "Step 2: Verify parsing fails with a Zod error referencing the unrecognized key 'durration'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "ManifestSchema parses seed Section 4.6 example manifest",
+    "steps": [
+      "Step 1: Construct a manifest matching the seed Section 4.6 JSON example with version '3.0', composition { width: 1920, height: 1080, fps: 30, audio: { src: './audio/narration.mp3', volume: 1.0 } }, two scenes (tunnel and stage) with their plane mappings",
+      "Step 2: Parse with ManifestSchema",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify the returned object has version '3.0'",
+      "Step 5: Verify scenes array has length 2",
+      "Step 6: Verify scene[0].geometry is 'tunnel' and scene[1].geometry is 'stage'",
+      "Step 7: Verify scene[0].planes has keys: floor, ceiling, left_wall, right_wall, end_wall",
+      "Step 8: Verify scene[1].planes has keys: backdrop, floor, subject"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "ManifestSchema rejects manifest with missing required top-level fields",
+    "steps": [
+      "Step 1: Parse manifest without 'version' field — verify failure naming 'version'",
+      "Step 2: Parse manifest without 'composition' field — verify failure naming 'composition'",
+      "Step 3: Parse manifest without 'scenes' field — verify failure naming 'scenes'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "ManifestSchema rejects wrong version strings",
+    "steps": [
+      "Step 1: Parse manifest with version: '2.0' — verify failure",
+      "Step 2: Parse manifest with version: '4.0' — verify failure",
+      "Step 3: Parse manifest with version: 3.0 (number, not string) — verify failure",
+      "Step 4: Parse manifest with version: '3.0' — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "ManifestSchema rejects empty scenes array",
+    "steps": [
+      "Step 1: Parse manifest with scenes: [] — verify failure (min 1 required)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "ManifestSchema uses passthrough at top level — allows extra fields",
+    "steps": [
+      "Step 1: Parse a valid manifest with an extra top-level field: { version: '3.0', composition: {...}, scenes: [...], custom_field: 'hello' }",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify the extra field 'custom_field' is preserved in the parsed output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "ManifestSchema accepts optional metadata field",
+    "steps": [
+      "Step 1: Parse manifest with metadata: { job_id: '123', topic: 'deep sea' }",
+      "Step 2: Verify parsing succeeds",
+      "Step 3: Verify metadata values are preserved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "parseManifest returns success with typed Manifest for valid input",
+    "steps": [
+      "Step 1: Call parseManifest() with a valid manifest object (seed 4.6 example)",
+      "Step 2: Verify result.success is true",
+      "Step 3: Verify result.manifest is a typed Manifest object with correct field values",
+      "Step 4: Verify result.warnings is an array (may be empty)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "parseManifest returns failure with ManifestError array for invalid input",
+    "steps": [
+      "Step 1: Call parseManifest() with { version: '2.0', scenes: [] }",
+      "Step 2: Verify result.success is false",
+      "Step 3: Verify result.errors is an array with at least one ManifestError",
+      "Step 4: Verify each error has non-empty path, code, message, and severity fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "validateManifestSemantics returns UNKNOWN_GEOMETRY for unregistered geometry",
+    "steps": [
+      "Step 1: Create a registry with no geometries registered",
+      "Step 2: Create a valid Manifest object with scene geometry: 'tunnel'",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain an error with code 'UNKNOWN_GEOMETRY'",
+      "Step 5: Verify the error message includes the geometry name 'tunnel'",
+      "Step 6: Verify the error severity is 'error'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "validateManifestSemantics returns UNKNOWN_CAMERA for unregistered camera",
+    "steps": [
+      "Step 1: Create a registry with a 'tunnel' geometry registered (compatibleCameras: ['tunnel_push_forward'])",
+      "Step 2: Do NOT register any cameras",
+      "Step 3: Create a manifest with scene camera: 'tunnel_push_forward'",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain an error with code 'UNKNOWN_CAMERA'",
+      "Step 6: Verify the error message includes the camera name 'tunnel_push_forward'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "validateManifestSemantics returns INCOMPATIBLE_CAMERA when camera not in geometry's compatibleCameras",
+    "steps": [
+      "Step 1: Register geometry 'stage' with compatibleCameras: ['slow_push_forward', 'static']",
+      "Step 2: Register camera 'tunnel_push_forward' with compatibleGeometries: ['tunnel']",
+      "Step 3: Create manifest with scene geometry: 'stage', camera: 'tunnel_push_forward'",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain an error with code 'INCOMPATIBLE_CAMERA'",
+      "Step 6: Verify the error message names both 'tunnel_push_forward' and 'stage'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "validateManifestSemantics returns MISSING_REQUIRED_SLOT for absent required planes",
+    "steps": [
+      "Step 1: Register geometry 'tunnel' with slots: { floor: { required: true, description: 'Ground' }, ceiling: { required: false, description: 'Top' }, end_wall: { required: true, description: 'End' } }, compatibleCameras: ['tunnel_push_forward']",
+      "Step 2: Register camera 'tunnel_push_forward'",
+      "Step 3: Create manifest with scene geometry: 'tunnel', planes: { ceiling: { src: 'c.png' } } — missing required 'floor' and 'end_wall'",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain MISSING_REQUIRED_SLOT errors for both 'floor' and 'end_wall'",
+      "Step 6: Verify each error message names the missing slot"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "validateManifestSemantics returns UNKNOWN_SLOT for plane keys not in geometry",
+    "steps": [
+      "Step 1: Register geometry 'stage' with slots: { backdrop: { required: true, description: 'BG' } }, compatibleCameras: ['static']",
+      "Step 2: Register camera 'static'",
+      "Step 3: Create manifest with scene geometry: 'stage', planes: { backdrop: { src: 'bg.png' }, left_wall: { src: 'lw.png' } }",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain an error with code 'UNKNOWN_SLOT'",
+      "Step 6: Verify the error message names the unknown key 'left_wall' and lists valid slots"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "validateManifestSemantics returns DUPLICATE_SCENE_ID for duplicate IDs",
+    "steps": [
+      "Step 1: Register a geometry and camera",
+      "Step 2: Create manifest with two scenes both having id: 'scene_001'",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain an error with code 'DUPLICATE_SCENE_ID'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "validateManifestSemantics returns SCENE_OVERLAP for overlapping scenes without valid transitions",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with scene A: { start_time: 0, duration: 10 } and scene B: { start_time: 8, duration: 10 } — overlap of 2 seconds",
+      "Step 3: Neither scene has transitions set",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain an error with code 'SCENE_OVERLAP'",
+      "Step 6: Verify the error message names both scenes and the overlap duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Overlapping scenes WITH valid transitions pass semantic validation",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create scene A: { start_time: 0, duration: 10, transition_out: { type: 'crossfade', duration: 1.0 } }",
+      "Step 3: Create scene B: { start_time: 9.5, duration: 10, transition_in: { type: 'crossfade', duration: 1.0 } }",
+      "Step 4: Overlap = (0+10) - 9.5 = 0.5. min(A.transition_out.duration, B.transition_in.duration) = 1.0. 0.5 <= 1.0 — valid.",
+      "Step 5: Call validateManifestSemantics(manifest, registry)",
+      "Step 6: Verify no SCENE_OVERLAP errors are returned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Overlapping scenes where overlap exceeds transition duration produces SCENE_OVERLAP",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create scene A: { start_time: 0, duration: 10, transition_out: { type: 'crossfade', duration: 0.5 } }",
+      "Step 3: Create scene B: { start_time: 8, duration: 10, transition_in: { type: 'crossfade', duration: 0.5 } }",
+      "Step 4: Overlap = 2s. min(0.5, 0.5) = 0.5. 2 > 0.5 — invalid.",
+      "Step 5: Call validateManifestSemantics(manifest, registry)",
+      "Step 6: Verify SCENE_OVERLAP error is returned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "validateManifestSemantics returns CROSSFADE_NO_ADJACENT for crossfade on first scene transition_in",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with first scene having transition_in: { type: 'crossfade', duration: 1.0 }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain an error with code 'CROSSFADE_NO_ADJACENT'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "validateManifestSemantics returns CROSSFADE_NO_ADJACENT for crossfade on last scene transition_out",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with two scenes, where the last scene has transition_out: { type: 'crossfade', duration: 1.0 }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain an error with code 'CROSSFADE_NO_ADJACENT'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "dip_to_black is allowed on first scene transition_in and last scene transition_out",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with first scene having transition_in: { type: 'dip_to_black', duration: 0.5 }",
+      "Step 3: Create last scene having transition_out: { type: 'dip_to_black', duration: 0.5 }",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify no CROSSFADE_NO_ADJACENT errors are returned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "validateManifestSemantics returns SCENE_GAP warning for gaps between consecutive scenes",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create scene A: { start_time: 0, duration: 5 } and scene B: { start_time: 8, duration: 5 } — gap of 3 seconds",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain a warning with code 'SCENE_GAP'",
+      "Step 5: Verify the warning severity is 'warning'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "validateManifestSemantics returns SCENE_ORDER_MISMATCH warning when array order disagrees with start_time",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with scenes array where scene[0] has start_time: 10 and scene[1] has start_time: 0",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify returned errors contain a warning with code 'SCENE_ORDER_MISMATCH'",
+      "Step 5: Verify the warning severity is 'warning'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "validateManifestSemantics returns AUDIO_DURATION_MISMATCH warning when audio.duration differs from total",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with audio: { src: 'x.mp3', duration: 30 }, one scene: { start_time: 0, duration: 20 }",
+      "Step 3: computeTotalDuration returns 20, audio.duration is 30 — mismatch",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain a warning with code 'AUDIO_DURATION_MISMATCH'",
+      "Step 6: Verify the warning severity is 'warning'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "No AUDIO_DURATION_MISMATCH when audio.duration is not present",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with audio: { src: 'x.mp3' } (no duration field), scene duration: 20",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify no AUDIO_DURATION_MISMATCH warning in returned errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "validateManifestSemantics returns FOV_WITHOUT_SUPPORT warning",
+    "steps": [
+      "Step 1: Register geometry with compatibleCameras: ['static']",
+      "Step 2: Register camera 'static' with supportsFovAnimation: false",
+      "Step 3: Create manifest with scene camera: 'static', camera_params: { fov_start: 50, fov_end: 35 }",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify returned errors contain a warning with code 'FOV_WITHOUT_SUPPORT'",
+      "Step 6: Verify the warning severity is 'warning'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "No FOV_WITHOUT_SUPPORT when camera supports FOV animation",
+    "steps": [
+      "Step 1: Register camera 'dolly_zoom' with supportsFovAnimation: true",
+      "Step 2: Register geometry with compatibleCameras: ['dolly_zoom']",
+      "Step 3: Create manifest with camera_params: { fov_start: 60, fov_end: 40 }",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify no FOV_WITHOUT_SUPPORT warning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "loadManifest runs both phases and returns single ManifestResult on success",
+    "steps": [
+      "Step 1: Create a registry with a 'tunnel' geometry (slots: floor required, end_wall required; compatibleCameras: ['tunnel_push_forward']) and 'tunnel_push_forward' camera",
+      "Step 2: Create a valid manifest with geometry 'tunnel', camera 'tunnel_push_forward', planes: { floor: {...}, end_wall: {...} }",
+      "Step 3: Call loadManifest(raw, registry)",
+      "Step 4: Verify result.success is true",
+      "Step 5: Verify result.manifest is a typed Manifest object",
+      "Step 6: Verify result.warnings is an array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "loadManifest skips semantic validation when structural validation fails",
+    "steps": [
+      "Step 1: Create a registry with geometries registered",
+      "Step 2: Call loadManifest({ version: 'wrong' }, registry)",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify result.errors contains structural (Zod) errors",
+      "Step 5: Verify no semantic error codes (UNKNOWN_GEOMETRY, etc.) appear in result.errors — semantic phase was skipped"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "loadManifest returns combined structural success + semantic errors",
+    "steps": [
+      "Step 1: Create an EMPTY registry (no geometries, no cameras)",
+      "Step 2: Create a structurally valid manifest (passes Zod) with geometry: 'tunnel'",
+      "Step 3: Call loadManifest(raw, registry)",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify result.errors contain UNKNOWN_GEOMETRY (semantic error) — structural passed, semantic failed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "loadManifest returns success: true with warnings for warning-only semantic issues",
+    "steps": [
+      "Step 1: Register geometry and camera properly",
+      "Step 2: Create manifest with audio.duration that mismatches scene total",
+      "Step 3: Call loadManifest(raw, registry)",
+      "Step 4: Verify result.success is true (warnings don't cause failure)",
+      "Step 5: Verify result.warnings contains AUDIO_DURATION_MISMATCH"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "loadManifestFromFile returns FILE_NOT_FOUND for nonexistent path",
+    "steps": [
+      "Step 1: Create a registry",
+      "Step 2: Call loadManifestFromFile('/nonexistent/path/manifest.json', registry)",
+      "Step 3: Verify result.success is false",
+      "Step 4: Verify result.errors contains an error with code 'FILE_NOT_FOUND'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "loadManifestFromFile returns INVALID_JSON for invalid JSON content",
+    "steps": [
+      "Step 1: Create a temporary file with content 'not valid json {{{' at a known path in test/fixtures/ or a temp dir",
+      "Step 2: Create a registry",
+      "Step 3: Call loadManifestFromFile with the path to that file",
+      "Step 4: Verify result.success is false",
+      "Step 5: Verify result.errors contains an error with code 'INVALID_JSON'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "loadManifestFromFile successfully loads a valid manifest JSON fixture",
+    "steps": [
+      "Step 1: Create a valid manifest JSON file at test/fixtures/valid-manifest.json matching seed Section 4.6",
+      "Step 2: Create registry with 'tunnel' and 'stage' geometries + their cameras registered",
+      "Step 3: Call loadManifestFromFile('test/fixtures/valid-manifest.json', registry)",
+      "Step 4: Verify result.success is true",
+      "Step 5: Verify result.manifest.scenes.length is 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "computeTotalDuration returns max(start_time + duration) across all scenes",
+    "steps": [
+      "Step 1: Create manifest with scenes: [ { start_time: 0, duration: 10 }, { start_time: 8, duration: 15 } ]",
+      "Step 2: Call computeTotalDuration(manifest)",
+      "Step 3: Verify result is 23 (max of 0+10=10 and 8+15=23)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "computeTotalDuration with single scene",
+    "steps": [
+      "Step 1: Create manifest with one scene: { start_time: 5, duration: 10 }",
+      "Step 2: Call computeTotalDuration(manifest)",
+      "Step 3: Verify result is 15"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "computeTotalDuration with overlapping scenes returns correct max",
+    "steps": [
+      "Step 1: Create manifest with scenes: [ { start_time: 0, duration: 20 }, { start_time: 5, duration: 10 }, { start_time: 10, duration: 5 } ]",
+      "Step 2: Call computeTotalDuration(manifest)",
+      "Step 3: Verify result is 20 (max of 20, 15, 15)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Empty planes object passes structural validation but fails semantic (E-01)",
+    "steps": [
+      "Step 1: Parse a scene with planes: {} using SceneSchema — verify structural parsing succeeds",
+      "Step 2: Register geometry 'tunnel' with required slots: floor, end_wall",
+      "Step 3: Call validateManifestSemantics on a manifest using this scene with geometry 'tunnel'",
+      "Step 4: Verify MISSING_REQUIRED_SLOT errors for both 'floor' and 'end_wall'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Empty registry produces UNKNOWN_GEOMETRY with helpful suggestion (E-07)",
+    "steps": [
+      "Step 1: Create empty registry via createRegistry()",
+      "Step 2: Create a structurally valid manifest with geometry: 'tunnel'",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify UNKNOWN_GEOMETRY error is returned",
+      "Step 5: Verify the error message includes a suggestion like 'Did you forget to register geometries?' or 'Ensure geometry modules are imported'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Single-scene manifest: crossfade rejected on both transition_in and transition_out (E-12)",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with exactly one scene having transition_in: { type: 'crossfade', duration: 1.0 } and transition_out: { type: 'crossfade', duration: 1.0 }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify two CROSSFADE_NO_ADJACENT errors — one for transition_in (first scene) and one for transition_out (last scene)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Single-scene manifest: dip_to_black and cut allowed on both sides (E-12)",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with one scene having transition_in: { type: 'dip_to_black', duration: 0.5 }, transition_out: { type: 'cut' }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify no CROSSFADE_NO_ADJACENT errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "position_override and rotation_override accept any finite number triples (E-09)",
+    "steps": [
+      "Step 1: Parse PlaneRef with position_override: [0, 0, 0] — succeeds",
+      "Step 2: Parse PlaneRef with position_override: [-1000, 500, -99.5] — succeeds",
+      "Step 3: Parse PlaneRef with rotation_override: [3.14159, -6.28, 0] — succeeds",
+      "Step 4: Parse PlaneRef with position_override: [1, 2] — fails (not a triple)",
+      "Step 5: Parse PlaneRef with position_override: [1, 2, 3, 4] — fails (not a triple)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "fov_start without fov_end is not an error (E-06)",
+    "steps": [
+      "Step 1: Parse CameraParamsSchema with { fov_start: 50 } (no fov_end) — verify success",
+      "Step 2: Parse CameraParamsSchema with { fov_end: 35 } (no fov_start) — verify success",
+      "Step 3: Verify the missing field is undefined in parsed output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Overlapping scenes with cut transitions produce SCENE_OVERLAP error",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create scene A: { start_time: 0, duration: 10, transition_out: { type: 'cut' } }",
+      "Step 3: Create scene B: { start_time: 9, duration: 5, transition_in: { type: 'cut' } }",
+      "Step 4: Overlap = 1s. But both transitions are 'cut' — E-03 condition 3 requires type is NOT 'cut'",
+      "Step 5: Call validateManifestSemantics(manifest, registry)",
+      "Step 6: Verify SCENE_OVERLAP error is returned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Overlapping scenes with only one side having a valid transition produce SCENE_OVERLAP",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create scene A: { start_time: 0, duration: 10, transition_out: { type: 'crossfade', duration: 2.0 } }",
+      "Step 3: Create scene B: { start_time: 9, duration: 5 } — no transition_in",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify SCENE_OVERLAP error is returned (B has no transition_in)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "All ManifestError objects have required fields (AC-34)",
+    "steps": [
+      "Step 1: Create a manifest that triggers multiple semantic errors: unknown geometry, duplicate scene IDs, scene gap",
+      "Step 2: Call validateManifestSemantics(manifest, registry)",
+      "Step 3: For every error in the returned array, verify: path is a non-empty string, code is a non-empty string, message is a non-empty string, severity is 'error' or 'warning'",
+      "Step 4: Verify no error has a generic message — each message should reference specific field values or names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Zod errors from parseManifest are mapped to ManifestError format",
+    "steps": [
+      "Step 1: Call parseManifest with { version: '3.0', composition: { width: -1, height: 0, fps: 200 }, scenes: [] }",
+      "Step 2: Verify result.success is false",
+      "Step 3: Verify each item in result.errors conforms to ManifestError interface: has path, code, message, severity",
+      "Step 4: Verify at least one error's path references 'composition.width' or similar dot-notation path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Full roundtrip: loadManifestFromFile with valid fixture succeeds end-to-end",
+    "steps": [
+      "Step 1: Create/verify test/fixtures/valid-manifest.json exists with seed Section 4.6 content",
+      "Step 2: Create registry, register 'tunnel' geometry with slots: { floor: required, ceiling: not required, left_wall: required, right_wall: required, end_wall: required }, compatibleCameras: ['tunnel_push_forward']",
+      "Step 3: Register 'stage' geometry with slots: { backdrop: required, floor: not required, subject: not required }, compatibleCameras: ['slow_push_forward']",
+      "Step 4: Register cameras 'tunnel_push_forward' and 'slow_push_forward'",
+      "Step 5: Call loadManifestFromFile with the fixture path and registry",
+      "Step 6: Verify result.success is true",
+      "Step 7: Verify result.manifest.version is '3.0'",
+      "Step 8: Verify result.manifest.composition.width is 1920",
+      "Step 9: Verify result.manifest.scenes has 2 scenes",
+      "Step 10: Verify scene[0].id is 'scene_001' and scene[1].id is 'scene_002'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Manifest types are importable by downstream objectives",
+    "steps": [
+      "Step 1: In a test file, import { Manifest, Scene, Composition, Audio, Transition, CameraParams, PlaneRef, ManifestError, ManifestResult, ManifestRegistry, GeometryRegistration, CameraRegistration, PlaneSlotDef } from the schema module",
+      "Step 2: Verify all imports resolve without error (compile-time check)",
+      "Step 3: Create an object conforming to each type and verify TypeScript accepts it"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Downstream consumers can register geometries and validate against them",
+    "steps": [
+      "Step 1: Import createRegistry, GeometryRegistration, CameraRegistration from schema.ts",
+      "Step 2: Import loadManifest from loader.ts",
+      "Step 3: Create a registry, register a 'diorama' geometry with 3 slots, register compatible camera",
+      "Step 4: Create a manifest using geometry: 'diorama' with correct plane mappings",
+      "Step 5: Call loadManifest(raw, registry)",
+      "Step 6: Verify success: true — demonstrating the extensibility pattern works"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "CameraParamsSchema is strict — rejects unknown keys",
+    "steps": [
+      "Step 1: Parse { speed: 1.0, zoom: 2.0 } with CameraParamsSchema",
+      "Step 2: Verify parsing fails with Zod error referencing unknown key 'zoom'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "TransitionSchema is strict — rejects unknown keys",
+    "steps": [
+      "Step 1: Parse { type: 'crossfade', duration: 1.0, color: 'black' } with TransitionSchema",
+      "Step 2: Verify parsing fails with Zod error referencing unknown key 'color'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "CameraParamsSchema rejects non-positive speed",
+    "steps": [
+      "Step 1: Parse { speed: 0 } — verify failure (must be positive)",
+      "Step 2: Parse { speed: -1 } — verify failure",
+      "Step 3: Parse { speed: 0.001 } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "PlaneRefSchema rejects empty src",
+    "steps": [
+      "Step 1: Parse { src: '' } with PlaneRefSchema — verify failure (min(1))",
+      "Step 2: Parse { src: 'x' } — verify success"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "ManifestSchema rejects wrong types for core fields",
+    "steps": [
+      "Step 1: Parse manifest with duration: 'eight' on a scene — verify failure (expected number)",
+      "Step 2: Parse manifest with fps: '30' (string instead of number) in composition — verify failure",
+      "Step 3: Parse manifest with planes: 'not an object' on a scene — verify failure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Semantic validation handles multiple scenes with various issues simultaneously",
+    "steps": [
+      "Step 1: Register geometry 'stage' with required slot 'backdrop', compatibleCameras: ['static']",
+      "Step 2: Register camera 'static' with supportsFovAnimation: false",
+      "Step 3: Create manifest with 3 scenes: scene A (valid), scene B (unknown geometry 'canyon'), scene C (missing required slot, plus FOV set with non-supporting camera)",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify errors include UNKNOWN_GEOMETRY for scene B",
+      "Step 6: Verify errors include MISSING_REQUIRED_SLOT for scene C",
+      "Step 7: Verify warnings include FOV_WITHOUT_SUPPORT for scene C",
+      "Step 8: Verify the path field in each error correctly identifies which scene (e.g., 'scenes[1].geometry', 'scenes[2].planes')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Scenes sorted by start_time for overlap/gap analysis regardless of array order",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with scenes in reverse order: scene B (start_time: 10, duration: 5) then scene A (start_time: 0, duration: 5)",
+      "Step 3: There's a gap between scene A (ends at 5) and scene B (starts at 10)",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify SCENE_ORDER_MISMATCH warning is emitted",
+      "Step 6: Verify SCENE_GAP warning is emitted (gap detected after sorting by start_time)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "No SCENE_GAP or SCENE_OVERLAP for perfectly sequential scenes",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with scene A: { start_time: 0, duration: 10 } and scene B: { start_time: 10, duration: 5 }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify no SCENE_OVERLAP or SCENE_GAP errors/warnings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "AUDIO_DURATION_MISMATCH check is skipped when audio has no duration field",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with audio: { src: 'narration.mp3' } (no duration) and scene total = 30s",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify no AUDIO_DURATION_MISMATCH warning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "AUDIO_DURATION_MISMATCH not emitted when duration matches",
+    "steps": [
+      "Step 1: Register geometry and camera",
+      "Step 2: Create manifest with audio: { src: 'x.mp3', duration: 20 }, single scene: { start_time: 0, duration: 20 }",
+      "Step 3: Call validateManifestSemantics(manifest, registry)",
+      "Step 4: Verify no AUDIO_DURATION_MISMATCH warning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "CompositionSchema accepts optional audio field",
+    "steps": [
+      "Step 1: Parse { width: 1920, height: 1080, fps: 30 } without audio — verify success",
+      "Step 2: Verify audio field is undefined in parsed output",
+      "Step 3: Parse { width: 1920, height: 1080, fps: 30, audio: { src: 'x.mp3' } } — verify success with audio present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "Scenes with non-required optional slots missing pass semantic validation",
+    "steps": [
+      "Step 1: Register geometry 'tunnel' with slots: { floor: required, ceiling: NOT required, left_wall: required, right_wall: required, end_wall: required }",
+      "Step 2: Register camera",
+      "Step 3: Create manifest scene with planes: { floor: {...}, left_wall: {...}, right_wall: {...}, end_wall: {...} } — missing optional 'ceiling'",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify no MISSING_REQUIRED_SLOT error for 'ceiling'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "TransitionSchema nonnegative duration constraint",
+    "steps": [
+      "Step 1: Parse { type: 'cut', duration: -0.5 } — verify failure (duration nonnegative)",
+      "Step 2: Parse { type: 'cut', duration: 0 } — verify success (nonnegative boundary)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "integration",
+    "description": "File placement: schema.ts and loader.ts are at correct paths",
+    "steps": [
+      "Step 1: Verify src/manifest/schema.ts exists",
+      "Step 2: Verify src/manifest/loader.ts exists",
+      "Step 3: Verify both files compile without errors via npm run typecheck"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "Manifest with all optional fields omitted parses with correct defaults",
+    "steps": [
+      "Step 1: Create minimal manifest: { version: '3.0', composition: { width: 1920, height: 1080, fps: 30 }, scenes: [{ id: 's1', duration: 5, start_time: 0, geometry: 'stage', camera: 'static', planes: { backdrop: { src: 'bg.png' } } }] }",
+      "Step 2: Parse with ManifestSchema",
+      "Step 3: Verify success",
+      "Step 4: Verify scene[0].camera_params is undefined (optional, not provided)",
+      "Step 5: Verify scene[0].transition_in is undefined",
+      "Step 6: Verify scene[0].transition_out is undefined",
+      "Step 7: Verify composition.audio is undefined",
+      "Step 8: Verify scene[0].planes.backdrop.opacity is 1.0 (default)",
+      "Step 9: Verify scene[0].planes.backdrop.scale is 1.0 (default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "edge_case",
+    "description": "Semantic validation with geometry whose compatible camera list includes the scene camera succeeds",
+    "steps": [
+      "Step 1: Register geometry 'stage' with compatibleCameras: ['slow_push_forward', 'static', 'gentle_float']",
+      "Step 2: Register cameras 'slow_push_forward', 'static', 'gentle_float'",
+      "Step 3: Create three scenes each using one of the compatible cameras",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify no INCOMPATIBLE_CAMERA errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "Camera's compatibleGeometries is NOT used for validation (D-03)",
+    "steps": [
+      "Step 1: Register geometry 'stage' with compatibleCameras: ['my_camera']",
+      "Step 2: Register camera 'my_camera' with compatibleGeometries: [] (empty — would fail if checked)",
+      "Step 3: Create manifest with geometry: 'stage', camera: 'my_camera'",
+      "Step 4: Call validateManifestSemantics(manifest, registry)",
+      "Step 5: Verify NO INCOMPATIBLE_CAMERA error — geometry's compatibleCameras is authoritative, not camera's compatibleGeometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "edge_case",
+    "description": "TransitionSchema with nonnegative duration default of 0",
+    "steps": [
+      "Step 1: Parse { type: 'cut' } with TransitionSchema",
+      "Step 2: Verify parsed output has duration: 0 (the default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "edge_case",
+    "description": "Scene with many planes — no hardcoded limit",
+    "steps": [
+      "Step 1: Create a scene with planes containing 20 different slot keys, each with valid PlaneRef",
+      "Step 2: Parse with SceneSchema — verify structural parsing succeeds",
+      "Step 3: The semantic validator may flag unknown slots, but structurally any number of planes is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "edge_case",
+    "description": "Manifest with very large scene count has no hardcoded limit (E-08)",
+    "steps": [
+      "Step 1: Create a manifest with 100 scenes, each structurally valid with unique IDs",
+      "Step 2: Parse with ManifestSchema — verify success",
+      "Step 3: Verify scenes array length is 100"
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1214 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at src/engine/determinism.ts",
+    "steps": [
+      "Step 1: Check that the file src/engine/determinism.ts exists on disk.",
+      "Step 2: Verify it is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports all required types and interfaces",
+    "steps": [
+      "Step 1: Import from src/engine/determinism.ts.",
+      "Step 2: Verify the module exports the following types/interfaces: VerifyDeterminismConfig, FrameComparisonResult, NonDeterminismSource, VerifyDeterminismReport, VerifyDeterminismError (type alias).",
+      "Step 3: Verify the module exports the following classes: DeterminismError, DeterministicRng.",
+      "Step 4: Verify the module exports the following functions: verifyDeterminism, extractFrameMd5s, compareFrameMd5s, computePerFramePsnr, formatSummary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "DeterminismError class has correct structure",
+    "steps": [
+      "Step 1: Import DeterminismError from src/engine/determinism.ts.",
+      "Step 2: Create an instance: new DeterminismError('ALL_RUNS_FAILED', 'test message').",
+      "Step 3: Verify instance is instanceof Error.",
+      "Step 4: Verify instance is instanceof DeterminismError.",
+      "Step 5: Verify instance.code === 'ALL_RUNS_FAILED'.",
+      "Step 6: Verify instance.message === 'test message'.",
+      "Step 7: Verify instance.cause is undefined when not provided."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "DeterminismError preserves cause error",
+    "steps": [
+      "Step 1: Create a cause error: const cause = new Error('root cause').",
+      "Step 2: Create a DeterminismError: new DeterminismError('FFMPEG_ANALYSIS_FAILED', 'analysis failed', cause).",
+      "Step 3: Verify instance.cause === cause.",
+      "Step 4: Verify instance.code === 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "DeterminismError accepts all valid error codes",
+    "steps": [
+      "Step 1: Create DeterminismError with code 'ALL_RUNS_FAILED'. Verify code property matches.",
+      "Step 2: Create DeterminismError with code 'INSUFFICIENT_RUNS'. Verify code property matches.",
+      "Step 3: Create DeterminismError with code 'FRAME_COUNT_MISMATCH'. Verify code property matches.",
+      "Step 4: Create DeterminismError with code 'FFMPEG_ANALYSIS_FAILED'. Verify code property matches."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "DeterministicRng.fromSeed creates an instance from a string seed",
+    "steps": [
+      "Step 1: Import DeterministicRng from src/engine/determinism.ts.",
+      "Step 2: Call DeterministicRng.fromSeed('test-seed-123').",
+      "Step 3: Verify the return value is an instance of DeterministicRng.",
+      "Step 4: Call .next() on the instance and verify it returns a number.",
+      "Step 5: Verify the returned number is >= 0 and < 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "DeterministicRng same seed produces identical sequence",
+    "steps": [
+      "Step 1: Create rng1 = DeterministicRng.fromSeed('deterministic-seed').",
+      "Step 2: Create rng2 = DeterministicRng.fromSeed('deterministic-seed').",
+      "Step 3: Generate 1000 values from rng1 into array seq1.",
+      "Step 4: Generate 1000 values from rng2 into array seq2.",
+      "Step 5: Verify seq1 and seq2 are identical (every element matches exactly)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "DeterministicRng different seeds produce different sequences",
+    "steps": [
+      "Step 1: Create rng1 = DeterministicRng.fromSeed('seed-alpha').",
+      "Step 2: Create rng2 = DeterministicRng.fromSeed('seed-beta').",
+      "Step 3: Generate 10 values from each into arrays seq1 and seq2.",
+      "Step 4: Verify seq1 and seq2 are NOT identical (at least one element differs in the first 10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "DeterministicRng produces values uniformly in [0, 1)",
+    "steps": [
+      "Step 1: Create rng = DeterministicRng.fromSeed('uniform-test').",
+      "Step 2: Generate 10000 values.",
+      "Step 3: Verify all values are >= 0.",
+      "Step 4: Verify all values are < 1.",
+      "Step 5: Verify the mean is approximately 0.5 (within 0.05)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "compareFrameMd5s with all identical MD5 arrays returns byte-identical verdict",
+    "steps": [
+      "Step 1: Create 3 identical MD5 arrays, each with 10 entries: ['aabbccdd...', 'eeff0011...', ...] (use realistic 32-char hex strings).",
+      "Step 2: Call compareFrameMd5s([run1, run2, run3]).",
+      "Step 3: Verify result.verdict === 'byte-identical'.",
+      "Step 4: Verify result.totalFrames === 10.",
+      "Step 5: Verify result.identicalFrames === 10.",
+      "Step 6: Verify result.divergentFrames === 0.",
+      "Step 7: Verify result.divergentFrameIndices is an empty array.",
+      "Step 8: Verify result.worstCasePsnrDb is undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "compareFrameMd5s with one frame differing in one run detects the divergence",
+    "steps": [
+      "Step 1: Create 3 MD5 arrays with 10 entries each. All identical except frame index 5 differs in run index 1.",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify result.divergentFrames === 1.",
+      "Step 4: Verify result.divergentFrameIndices deep-equals [5].",
+      "Step 5: Verify result.identicalFrames === 9.",
+      "Step 6: Verify result.verdict is NOT 'byte-identical' (should be pending PSNR, so 'visually-indistinguishable' without PSNR data or verdict based on MD5 alone)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "compareFrameMd5s with multiple divergent frames reports all indices",
+    "steps": [
+      "Step 1: Create 3 MD5 arrays with 10 entries. Frames 0, 3, 7 differ across runs.",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify result.divergentFrames === 3.",
+      "Step 4: Verify result.divergentFrameIndices deep-equals [0, 3, 7].",
+      "Step 5: Verify result.identicalFrames === 7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "compareFrameMd5s with exactly 2 runs works correctly",
+    "steps": [
+      "Step 1: Create 2 identical MD5 arrays with 5 entries.",
+      "Step 2: Call compareFrameMd5s([run0, run1]).",
+      "Step 3: Verify result.verdict === 'byte-identical'.",
+      "Step 4: Verify result.totalFrames === 5.",
+      "Step 5: Verify result.identicalFrames === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "compareFrameMd5s with 1 run throws INSUFFICIENT_RUNS",
+    "steps": [
+      "Step 1: Create 1 MD5 array with 5 entries.",
+      "Step 2: Call compareFrameMd5s([run0]).",
+      "Step 3: Verify it throws DeterminismError.",
+      "Step 4: Verify the error code is 'INSUFFICIENT_RUNS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "compareFrameMd5s with 0 runs throws INSUFFICIENT_RUNS",
+    "steps": [
+      "Step 1: Call compareFrameMd5s([]).",
+      "Step 2: Verify it throws DeterminismError with code 'INSUFFICIENT_RUNS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "compareFrameMd5s with arrays of different lengths throws FRAME_COUNT_MISMATCH",
+    "steps": [
+      "Step 1: Create run0 with 10 MD5 entries and run1 with 12 MD5 entries.",
+      "Step 2: Call compareFrameMd5s([run0, run1]).",
+      "Step 3: Verify it throws DeterminismError.",
+      "Step 4: Verify the error code is 'FRAME_COUNT_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "compareFrameMd5s with 3 runs where only 2 match length throws FRAME_COUNT_MISMATCH",
+    "steps": [
+      "Step 1: Create run0 (10 entries), run1 (10 entries), run2 (8 entries).",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify it throws DeterminismError with code 'FRAME_COUNT_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "compareFrameMd5s performs all-pairs comparison for 3 runs",
+    "steps": [
+      "Step 1: Create 3 runs with 5 frames. Run0 and Run1 are identical. Run2 differs at frame 2 from both Run0 and Run1.",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify result.divergentFrames === 1.",
+      "Step 4: Verify result.divergentFrameIndices deep-equals [2].",
+      "Step 5: This confirms the function compares all pairs (0,1), (0,2), (1,2) — frame 2 is flagged because pairs (0,2) and (1,2) differ."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "compareFrameMd5s detects divergence only present in one specific pair",
+    "steps": [
+      "Step 1: Create 3 runs with 5 frames. Run0 and Run2 are identical. Run1 differs at frame 3.",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify result.divergentFrameIndices includes 3.",
+      "Step 4: Verify result.divergentFrames === 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "extractFrameMd5s parses standard framemd5 output format",
+    "steps": [
+      "Step 1: Create a short test MP4 file (e.g., using FFmpeg to generate a 5-frame solid-color video at a small resolution like 64x64).",
+      "Step 2: Call extractFrameMd5s(mp4Path).",
+      "Step 3: Verify the result is an array.",
+      "Step 4: Verify the array length equals the number of frames in the video (5).",
+      "Step 5: Verify each element is a lowercase hex string of exactly 32 characters.",
+      "Step 6: Verify each element matches the regex /^[0-9a-f]{32}$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "extractFrameMd5s throws FFMPEG_ANALYSIS_FAILED for non-existent file",
+    "steps": [
+      "Step 1: Call extractFrameMd5s('/nonexistent/path/video.mp4').",
+      "Step 2: Verify it throws (or rejects with) DeterminismError.",
+      "Step 3: Verify the error code is 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "extractFrameMd5s throws FFMPEG_ANALYSIS_FAILED for non-video file",
+    "steps": [
+      "Step 1: Create a text file at a temporary path with contents 'not a video'.",
+      "Step 2: Call extractFrameMd5s(textFilePath).",
+      "Step 3: Verify it throws DeterminismError with code 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "extractFrameMd5s skips comment lines starting with #",
+    "steps": [
+      "Step 1: Create a valid test MP4 with at least 3 frames.",
+      "Step 2: Call extractFrameMd5s on the MP4.",
+      "Step 3: Verify the returned array contains only data entries (no entries that look like comments).",
+      "Step 4: Verify the count matches the actual video frame count, not the total line count of framemd5 output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "extractFrameMd5s accepts optional ffmpegPath parameter",
+    "steps": [
+      "Step 1: Create a valid test MP4.",
+      "Step 2: Resolve the FFmpeg path using resolveFFmpegPath() from ffmpeg-encoder.ts.",
+      "Step 3: Call extractFrameMd5s(mp4Path, resolvedFfmpegPath).",
+      "Step 4: Verify it succeeds and returns a valid array of MD5 strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "extractFrameMd5s returns consistent results for the same file called twice",
+    "steps": [
+      "Step 1: Create a valid test MP4 with 5 frames.",
+      "Step 2: Call extractFrameMd5s(mp4Path) twice.",
+      "Step 3: Verify both calls return identical arrays (same length, same MD5 at each index)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "computePerFramePsnr returns Infinity for identical MP4 files",
+    "steps": [
+      "Step 1: Create a valid test MP4 with at least 3 frames.",
+      "Step 2: Call computePerFramePsnr(mp4Path, mp4Path).",
+      "Step 3: Verify the result is an array of numbers.",
+      "Step 4: Verify every element is Infinity.",
+      "Step 5: Verify the array length matches the frame count of the video."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "computePerFramePsnr returns finite values for visually different MP4 files",
+    "steps": [
+      "Step 1: Create two test MP4 files with the same resolution and frame count but different content (e.g., one solid red, one solid blue).",
+      "Step 2: Call computePerFramePsnr(mp4Path1, mp4Path2).",
+      "Step 3: Verify the result is an array of numbers.",
+      "Step 4: Verify every element is a finite number (not Infinity).",
+      "Step 5: Verify every element is > 0 (positive dB values)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "computePerFramePsnr throws FFMPEG_ANALYSIS_FAILED for non-existent file",
+    "steps": [
+      "Step 1: Create a valid test MP4.",
+      "Step 2: Call computePerFramePsnr(validMp4, '/nonexistent/video.mp4').",
+      "Step 3: Verify it throws DeterminismError with code 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "computePerFramePsnr accepts optional ffmpegPath parameter",
+    "steps": [
+      "Step 1: Create a valid test MP4.",
+      "Step 2: Resolve FFmpeg path using resolveFFmpegPath().",
+      "Step 3: Call computePerFramePsnr(mp4Path, mp4Path, resolvedFfmpegPath).",
+      "Step 4: Verify it succeeds and returns an array of Infinity values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "formatSummary produces correct string for byte-identical report",
+    "steps": [
+      "Step 1: Create a VerifyDeterminismReport with encodedComparison.verdict = 'byte-identical', totalFrames = 60, runsCompleted = 3, passed = true.",
+      "Step 2: Call formatSummary(report).",
+      "Step 3: Verify the returned string contains 'PASSED'.",
+      "Step 4: Verify the string contains 'byte-identical'.",
+      "Step 5: Verify the string contains '60' (frame count).",
+      "Step 6: Verify the string contains '3' (run count)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "formatSummary produces correct string for visually-indistinguishable report",
+    "steps": [
+      "Step 1: Create a report with verdict 'visually-indistinguishable', divergentFrames = 2, totalFrames = 60, worstCasePsnrDb = 72.3, runsCompleted = 3, passed = true.",
+      "Step 2: Call formatSummary(report).",
+      "Step 3: Verify the string contains 'PASSED'.",
+      "Step 4: Verify the string contains '2' (divergent frame count).",
+      "Step 5: Verify the string contains '72.3' (PSNR value).",
+      "Step 6: Verify the string contains 'visually indistinguishable' or similar phrasing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "formatSummary produces correct string for failed report",
+    "steps": [
+      "Step 1: Create a report with verdict 'failed', divergentFrames = 5, totalFrames = 60, worstCasePsnrDb = 42.1, runsCompleted = 3, passed = false.",
+      "Step 2: Call formatSummary(report).",
+      "Step 3: Verify the string contains 'FAILED'.",
+      "Step 4: Verify the string contains '5' (divergent frame count).",
+      "Step 5: Verify the string contains '42.1' (PSNR value).",
+      "Step 6: Verify the string contains '3' (run count)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws RangeError for runs = 1",
+    "steps": [
+      "Step 1: Call verifyDeterminism({ createConfig: () => ({} as any), runs: 1 }).",
+      "Step 2: Verify it throws synchronously (or rejects immediately) with a RangeError.",
+      "Step 3: Verify no render is attempted (createConfig should not be called)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws RangeError for runs = 0",
+    "steps": [
+      "Step 1: Call verifyDeterminism({ createConfig: () => ({} as any), runs: 0 }).",
+      "Step 2: Verify it throws RangeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws RangeError for runs = 11",
+    "steps": [
+      "Step 1: Call verifyDeterminism({ createConfig: () => ({} as any), runs: 11 }).",
+      "Step 2: Verify it throws RangeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws RangeError for runs = -1",
+    "steps": [
+      "Step 1: Call verifyDeterminism({ createConfig: () => ({} as any), runs: -1 }).",
+      "Step 2: Verify it throws RangeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "verifyDeterminism accepts runs = 2 (minimum valid)",
+    "steps": [
+      "Step 1: Create a mock createConfig factory that returns valid OrchestratorConfig objects with unique output paths.",
+      "Step 2: Call verifyDeterminism with runs = 2 (mocking Orchestrator to succeed).",
+      "Step 3: Verify no RangeError is thrown.",
+      "Step 4: Verify createConfig is called exactly 2 times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "verifyDeterminism accepts runs = 10 (maximum valid)",
+    "steps": [
+      "Step 1: Create a mock createConfig factory that returns valid configs.",
+      "Step 2: Call verifyDeterminism with runs = 10 (mocking Orchestrator).",
+      "Step 3: Verify no RangeError is thrown.",
+      "Step 4: Verify createConfig is called exactly 10 times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "verifyDeterminism defaults to 3 runs when runs is not specified",
+    "steps": [
+      "Step 1: Create a mock createConfig factory with a call counter.",
+      "Step 2: Call verifyDeterminism with no runs parameter (mocking Orchestrator).",
+      "Step 3: Verify createConfig is called exactly 3 times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws ALL_RUNS_FAILED when all renders fail",
+    "steps": [
+      "Step 1: Create a mock createConfig factory.",
+      "Step 2: Mock Orchestrator.render() to always throw an error.",
+      "Step 3: Call verifyDeterminism with runs = 3.",
+      "Step 4: Verify it rejects with DeterminismError.",
+      "Step 5: Verify error code is 'ALL_RUNS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws INSUFFICIENT_RUNS when only 1 of 3 runs succeeds",
+    "steps": [
+      "Step 1: Create a mock createConfig factory for 3 runs.",
+      "Step 2: Mock Orchestrator so that run 0 succeeds but runs 1 and 2 fail.",
+      "Step 3: Call verifyDeterminism with runs = 3.",
+      "Step 4: Verify it rejects with DeterminismError.",
+      "Step 5: Verify error code is 'INSUFFICIENT_RUNS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "verifyDeterminism compares 2 successful runs when 1 of 3 fails",
+    "steps": [
+      "Step 1: Create a mock createConfig factory for 3 runs with unique output paths.",
+      "Step 2: Mock Orchestrator so runs 0 and 2 succeed (producing identical short MP4s) and run 1 fails.",
+      "Step 3: Call verifyDeterminism with runs = 3.",
+      "Step 4: Verify the returned report has runsCompleted = 2 and runsRequested = 3.",
+      "Step 5: Verify the report has a valid encodedComparison with the comparison of the 2 successful runs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "verifyDeterminism throws FRAME_COUNT_MISMATCH when successful runs produce different frame counts",
+    "steps": [
+      "Step 1: Create a mock createConfig for 2 runs.",
+      "Step 2: Mock Orchestrator so run 0 produces result with totalFrames = 10 and run 1 produces totalFrames = 12.",
+      "Step 3: Call verifyDeterminism with runs = 2.",
+      "Step 4: Verify it rejects with DeterminismError.",
+      "Step 5: Verify error code is 'FRAME_COUNT_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "verifyDeterminism calls onRunComplete callback for successful runs",
+    "steps": [
+      "Step 1: Create a mock createConfig and mock Orchestrator to succeed for all 3 runs.",
+      "Step 2: Provide an onRunComplete callback that records its arguments.",
+      "Step 3: Call verifyDeterminism with runs = 3.",
+      "Step 4: Verify onRunComplete was called 3 times.",
+      "Step 5: Verify the first call received (0, 3, result), the second (1, 3, result), the third (2, 3, result)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "verifyDeterminism writes report JSON to reportDir",
+    "steps": [
+      "Step 1: Create a temporary directory for reportDir.",
+      "Step 2: Mock Orchestrator to succeed for 3 runs with identical output.",
+      "Step 3: Call verifyDeterminism with reportDir set to the temp directory.",
+      "Step 4: Verify the file determinism-report.json exists in reportDir.",
+      "Step 5: Read and parse the file as JSON.",
+      "Step 6: Verify it contains all VerifyDeterminismReport fields: timestamp, runsCompleted, runsRequested, config, encodedComparison, renderDurationsMs, outputPaths, identifiedSources, passed, summary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "verifyDeterminism creates reportDir recursively if it does not exist",
+    "steps": [
+      "Step 1: Define a reportDir path with nested non-existent directories (e.g., $TMPDIR/a/b/c/reports).",
+      "Step 2: Mock Orchestrator to succeed for 2 runs.",
+      "Step 3: Call verifyDeterminism with the nested reportDir.",
+      "Step 4: Verify the file determinism-report.json exists at the nested path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "verifyDeterminism report contains correct config flags",
+    "steps": [
+      "Step 1: Mock Orchestrator to succeed for 3 runs.",
+      "Step 2: Call verifyDeterminism with deterministicEncoding = true.",
+      "Step 3: Verify report.config.deterministicEncoding === true.",
+      "Step 4: Call again with deterministicEncoding = false.",
+      "Step 5: Verify report.config.deterministicEncoding === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "verifyDeterminism report defaults deterministicEncoding to true",
+    "steps": [
+      "Step 1: Mock Orchestrator to succeed for 2 runs.",
+      "Step 2: Call verifyDeterminism without specifying deterministicEncoding.",
+      "Step 3: Verify report.config.deterministicEncoding === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "verifyDeterminism report contains render durations array",
+    "steps": [
+      "Step 1: Mock Orchestrator to succeed for 3 runs, each taking a measurable duration.",
+      "Step 2: Call verifyDeterminism with runs = 3.",
+      "Step 3: Verify report.renderDurationsMs is an array of length 3 (matching successful runs).",
+      "Step 4: Verify each element is a positive number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "verifyDeterminism report contains output paths for successful runs",
+    "steps": [
+      "Step 1: Create configs with output paths: ['/tmp/run0.mp4', '/tmp/run1.mp4', '/tmp/run2.mp4'].",
+      "Step 2: Mock Orchestrator to succeed for all 3.",
+      "Step 3: Verify report.outputPaths contains the 3 output paths."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "verifyDeterminism report has correct timestamp in ISO format",
+    "steps": [
+      "Step 1: Mock Orchestrator for 2 runs.",
+      "Step 2: Call verifyDeterminism.",
+      "Step 3: Verify report.timestamp is a valid ISO 8601 date string.",
+      "Step 4: Verify the date parses correctly via new Date(report.timestamp) and is within the last few minutes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "verifyDeterminism report verdict byte-identical when all MD5s match",
+    "steps": [
+      "Step 1: Mock Orchestrator for 3 runs producing identical MP4 outputs.",
+      "Step 2: Call verifyDeterminism.",
+      "Step 3: Verify report.encodedComparison.verdict === 'byte-identical'.",
+      "Step 4: Verify report.passed === true.",
+      "Step 5: Verify report.identifiedSources is an empty array.",
+      "Step 6: Verify report.summary contains 'byte-identical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "verifyDeterminism report verdict visually-indistinguishable when MD5s differ but PSNR >= 60dB",
+    "steps": [
+      "Step 1: Create two slightly different MP4 files (e.g., differing by sub-pixel noise but PSNR > 60dB).",
+      "Step 2: Mock Orchestrator for 2 runs outputting these files.",
+      "Step 3: Call verifyDeterminism.",
+      "Step 4: If MD5s differ but PSNR >= 60dB, verify report.encodedComparison.verdict === 'visually-indistinguishable'.",
+      "Step 5: Verify report.passed === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "verifyDeterminism report verdict failed when PSNR < 60dB",
+    "steps": [
+      "Step 1: Create two visually very different MP4 files (e.g., one red, one blue) with same frame count and resolution.",
+      "Step 2: Mock Orchestrator for 2 runs outputting these different files.",
+      "Step 3: Call verifyDeterminism.",
+      "Step 4: Verify report.encodedComparison.verdict === 'failed'.",
+      "Step 5: Verify report.passed === false.",
+      "Step 6: Verify report.encodedComparison.worstCasePsnrDb is a finite number < 60."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "verifyDeterminism identifies non-determinism sources when frames diverge",
+    "steps": [
+      "Step 1: Create two different MP4 files.",
+      "Step 2: Mock Orchestrator for 2 runs outputting these files.",
+      "Step 3: Call verifyDeterminism.",
+      "Step 4: Verify report.identifiedSources is a non-empty array.",
+      "Step 5: Verify each entry has layer (one of 'rendering', 'encoding', 'container-metadata'), description (non-empty string), and severity (one of 'blocking', 'cosmetic')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "FrameComparisonResult verdict logic: byte-identical when divergentFrames = 0",
+    "steps": [
+      "Step 1: Call compareFrameMd5s with 3 identical MD5 arrays.",
+      "Step 2: Verify result.verdict === 'byte-identical'.",
+      "Step 3: Verify result.divergentFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "FrameComparisonResult contains undefined worstCasePsnrDb when MD5s match",
+    "steps": [
+      "Step 1: Call compareFrameMd5s with identical runs.",
+      "Step 2: Verify result.worstCasePsnrDb is undefined.",
+      "Step 3: This confirms PSNR is not computed when frames are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "NonDeterminismSource interface has correct shape",
+    "steps": [
+      "Step 1: Verify that NonDeterminismSource type allows layer values: 'rendering', 'encoding', 'container-metadata'.",
+      "Step 2: Verify severity allows values: 'blocking', 'cosmetic'.",
+      "Step 3: Create a test object conforming to NonDeterminismSource: { layer: 'encoding', description: 'multi-threaded encoding', severity: 'blocking' }.",
+      "Step 4: Verify it compiles without TypeScript errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "extractFrameMd5s works with real FFmpeg on a generated test video",
+    "steps": [
+      "Step 1: Use FFmpeg to generate a 10-frame test video at 64x64 resolution: ffmpeg -f lavfi -i color=c=red:s=64x64:d=0.33 -r 30 -c:v libx264 -pix_fmt yuv420p output.mp4.",
+      "Step 2: Call extractFrameMd5s on the generated MP4.",
+      "Step 3: Verify it returns an array of 10 MD5 strings.",
+      "Step 4: Verify each string is 32 lowercase hex characters."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "computePerFramePsnr works with real FFmpeg on identical test videos",
+    "steps": [
+      "Step 1: Generate a 5-frame test video at 64x64.",
+      "Step 2: Call computePerFramePsnr(video, video).",
+      "Step 3: Verify the result array has 5 elements, all Infinity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "computePerFramePsnr works with real FFmpeg on different test videos",
+    "steps": [
+      "Step 1: Generate video A: 5 frames of solid red at 64x64.",
+      "Step 2: Generate video B: 5 frames of solid blue at 64x64.",
+      "Step 3: Call computePerFramePsnr(videoA, videoB).",
+      "Step 4: Verify the result array has 5 elements, all finite positive numbers.",
+      "Step 5: Verify the PSNR values are relatively low (the videos are completely different colors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Full pipeline: extractFrameMd5s + compareFrameMd5s on identical videos",
+    "steps": [
+      "Step 1: Generate a 5-frame test video.",
+      "Step 2: Copy the video to a second path.",
+      "Step 3: Call extractFrameMd5s on both copies.",
+      "Step 4: Call compareFrameMd5s with the two MD5 arrays.",
+      "Step 5: Verify verdict is 'byte-identical'.",
+      "Step 6: Verify divergentFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Full pipeline: extractFrameMd5s + compareFrameMd5s on different videos",
+    "steps": [
+      "Step 1: Generate video A (5 frames red) and video B (5 frames blue) at same resolution/fps.",
+      "Step 2: Call extractFrameMd5s on both.",
+      "Step 3: Call compareFrameMd5s with the two MD5 arrays.",
+      "Step 4: Verify divergentFrames > 0.",
+      "Step 5: Verify verdict is NOT 'byte-identical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "verifyDeterminism overwrites existing report file",
+    "steps": [
+      "Step 1: Create a reportDir and write an existing determinism-report.json with dummy content.",
+      "Step 2: Mock Orchestrator to succeed for 2 runs.",
+      "Step 3: Call verifyDeterminism with the same reportDir.",
+      "Step 4: Read determinism-report.json.",
+      "Step 5: Verify its contents are the new report (not the dummy content)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "verifyDeterminism uses resolveFFmpegPath() as default when ffmpegPath not specified",
+    "steps": [
+      "Step 1: Call verifyDeterminism without specifying ffmpegPath (mocking Orchestrator).",
+      "Step 2: Verify the analysis functions (extractFrameMd5s, computePerFramePsnr) use the default FFmpeg path.",
+      "Step 3: This can be verified by the functions completing successfully when no ffmpegPath is passed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "verifyDeterminism uses process.cwd() as default reportDir",
+    "steps": [
+      "Step 1: Mock Orchestrator to succeed for 2 runs.",
+      "Step 2: Call verifyDeterminism without specifying reportDir.",
+      "Step 3: Verify the report JSON file is written to process.cwd()/determinism-report.json."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Module imports OrchestratorConfig and OrchestratorResult types from orchestrator.ts",
+    "steps": [
+      "Step 1: Verify that determinism.ts imports types from './orchestrator.js' (or equivalent).",
+      "Step 2: Verify the VerifyDeterminismConfig.createConfig function signature returns OrchestratorConfig.",
+      "Step 3: Verify the module can be compiled by TypeScript without import errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "Module can use resolveFFmpegPath from ffmpeg-encoder.ts",
+    "steps": [
+      "Step 1: Verify that extractFrameMd5s can resolve FFmpeg path when no explicit path is given.",
+      "Step 2: This tests the transitive dependency on OBJ-013's resolveFFmpegPath."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "verifyDeterminism handles createConfig throwing an error",
+    "steps": [
+      "Step 1: Create a createConfig factory that throws an Error on the second call.",
+      "Step 2: Call verifyDeterminism with runs = 3.",
+      "Step 3: Verify the function handles the createConfig failure gracefully (either treats it as a failed run or propagates the error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "computePerFramePsnr cleans up temporary stats file",
+    "steps": [
+      "Step 1: Generate a test MP4.",
+      "Step 2: List files in os.tmpdir() before calling computePerFramePsnr.",
+      "Step 3: Call computePerFramePsnr(mp4, mp4).",
+      "Step 4: List files in os.tmpdir() after the call.",
+      "Step 5: Verify no new psnr stats files remain (the temp file was deleted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "VerifyDeterminismReport passed field is true for byte-identical verdict",
+    "steps": [
+      "Step 1: Construct or obtain a report where encodedComparison.verdict = 'byte-identical'.",
+      "Step 2: Verify report.passed === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "VerifyDeterminismReport passed field is true for visually-indistinguishable verdict",
+    "steps": [
+      "Step 1: Construct or obtain a report where encodedComparison.verdict = 'visually-indistinguishable'.",
+      "Step 2: Verify report.passed === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "VerifyDeterminismReport passed field is false for failed verdict",
+    "steps": [
+      "Step 1: Construct or obtain a report where encodedComparison.verdict = 'failed'.",
+      "Step 2: Verify report.passed === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "verifyDeterminism report summary matches formatSummary output",
+    "steps": [
+      "Step 1: Mock Orchestrator for 3 successful identical runs.",
+      "Step 2: Call verifyDeterminism and get the report.",
+      "Step 3: Call formatSummary(report) independently.",
+      "Step 4: Verify report.summary equals the output of formatSummary(report)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "verifyDeterminism report identifiedSources is empty when byte-identical",
+    "steps": [
+      "Step 1: Mock Orchestrator for 3 successful identical runs.",
+      "Step 2: Call verifyDeterminism.",
+      "Step 3: Verify report.identifiedSources is an empty array.",
+      "Step 4: Verify report.encodedComparison.verdict === 'byte-identical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "End-to-end determinism verification with real Orchestrator (single scene, static camera)",
+    "steps": [
+      "Step 1: Register a test 'stage' geometry with one slot in the geometry registry.",
+      "Step 2: Register a 'static' camera preset in the camera registry.",
+      "Step 3: Create a solid-color test PNG image (e.g., 320x240 red rectangle).",
+      "Step 4: Create a manifest with: width=320, height=240, fps=10, one scene of 0.5s duration using the test geometry and static camera, one plane slot pointing to the test image.",
+      "Step 5: Create a createConfig factory that returns OrchestratorConfig for each run with unique output paths, software WebGL (gpu=false), and deterministic encoding.",
+      "Step 6: Call verifyDeterminism with runs=3 and the factory.",
+      "Step 7: Verify the report has runsCompleted=3, runsRequested=3.",
+      "Step 8: Verify report.encodedComparison.verdict === 'byte-identical'.",
+      "Step 9: Verify report.passed === true.",
+      "Step 10: Verify report.encodedComparison.totalFrames === 5 (0.5s * 10fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "End-to-end determinism verification with multi-scene crossfade",
+    "steps": [
+      "Step 1: Register test geometry and camera presets.",
+      "Step 2: Create test images for both scenes.",
+      "Step 3: Create a manifest with 2 scenes, total ~1s, with a crossfade transition, at 320x240, 10fps.",
+      "Step 4: Create a createConfig factory for 3 runs with unique output paths.",
+      "Step 5: Call verifyDeterminism with runs=3.",
+      "Step 6: Verify report.passed === true.",
+      "Step 7: Verify report.encodedComparison.verdict === 'byte-identical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "extractFrameMd5s returns correct count for Orchestrator-rendered MP4",
+    "steps": [
+      "Step 1: Create a test manifest for a 5-frame render (0.5s at 10fps).",
+      "Step 2: Render via Orchestrator to produce an MP4.",
+      "Step 3: Call extractFrameMd5s on the output MP4.",
+      "Step 4: Verify the returned array has exactly 5 entries.",
+      "Step 5: Verify each entry is a valid 32-char hex MD5 string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "computePerFramePsnr returns all Infinity for two identical Orchestrator renders",
+    "steps": [
+      "Step 1: Render the same manifest twice with the Orchestrator (software WebGL, deterministic encoding).",
+      "Step 2: Call computePerFramePsnr on the two output MP4s.",
+      "Step 3: Verify every PSNR value is Infinity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Static analysis: no Math.random in render path source files",
+    "steps": [
+      "Step 1: Search (grep) all .ts and .js files under src/engine/, src/page/, src/scenes/, src/camera/ for the pattern 'Math.random'.",
+      "Step 2: Exclude src/engine/determinism.ts from the results.",
+      "Step 3: Verify zero matches in the remaining render-path files.",
+      "Step 4: This verifies AC-01 from the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Static analysis: no Date.now() in render-affecting code paths",
+    "steps": [
+      "Step 1: Search all .ts and .js files under src/engine/, src/page/, src/scenes/, src/camera/ for the pattern 'Date.now()'.",
+      "Step 2: For each match, verify it is used only in diagnostic/logging code (e.g., computing elapsedMs for RenderProgress) and does NOT affect rendered pixel output.",
+      "Step 3: This verifies AC-02 from the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Static analysis: no crypto.getRandomValues or crypto.randomUUID in render path",
+    "steps": [
+      "Step 1: Search all .ts and .js files under src/engine/, src/page/, src/scenes/, src/camera/ for patterns 'crypto.getRandomValues' and 'crypto.randomUUID'.",
+      "Step 2: Verify zero matches.",
+      "Step 3: This verifies AC-03 from the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Static analysis: no requestAnimationFrame in production render path of src/page/",
+    "steps": [
+      "Step 1: Search all .ts and .js files under src/page/ for 'requestAnimationFrame'.",
+      "Step 2: Verify zero matches in production render code (preview-only usage is acceptable if clearly gated).",
+      "Step 3: This verifies the non-determinism audit checklist for AP-02 compliance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "DeterministicRng.fromSeed hashes the seed string via SHA-256",
+    "steps": [
+      "Step 1: Create rng1 = DeterministicRng.fromSeed('hello world').",
+      "Step 2: Verify .next() returns a valid number in [0, 1).",
+      "Step 3: Create rng2 = DeterministicRng.fromSeed('hello world').",
+      "Step 4: Verify rng1 and rng2 produce identical sequences, confirming the seed was hashed consistently."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "DeterministicRng uses xorshift128 algorithm",
+    "steps": [
+      "Step 1: Create an RNG instance with a known seed.",
+      "Step 2: Generate the first 5 values.",
+      "Step 3: Verify the values are deterministic by comparing against a second instance with the same seed.",
+      "Step 4: Verify that the values are not trivially periodic (all 5 values are distinct)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "DeterministicRng.fromSeed with empty string seed works",
+    "steps": [
+      "Step 1: Call DeterministicRng.fromSeed('').",
+      "Step 2: Verify it does not throw.",
+      "Step 3: Verify .next() returns a valid number in [0, 1).",
+      "Step 4: Verify two instances from '' produce identical sequences."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "DeterministicRng.fromSeed with very long string seed works",
+    "steps": [
+      "Step 1: Create a seed string of 10000 characters.",
+      "Step 2: Call DeterministicRng.fromSeed(longSeed).",
+      "Step 3: Verify .next() returns a valid number.",
+      "Step 4: Two instances produce identical sequences."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "compareFrameMd5s with all frames divergent across all pairs",
+    "steps": [
+      "Step 1: Create 3 runs, each with 5 frames, where every frame's MD5 is unique across all runs.",
+      "Step 2: Call compareFrameMd5s([run0, run1, run2]).",
+      "Step 3: Verify divergentFrames === 5.",
+      "Step 4: Verify divergentFrameIndices deep-equals [0, 1, 2, 3, 4].",
+      "Step 5: Verify identicalFrames === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "compareFrameMd5s with empty frame arrays (0 frames)",
+    "steps": [
+      "Step 1: Create 2 runs, each with 0 frames (empty arrays).",
+      "Step 2: Call compareFrameMd5s([[], []]).",
+      "Step 3: Verify result.totalFrames === 0.",
+      "Step 4: Verify result.divergentFrames === 0.",
+      "Step 5: Verify result.verdict === 'byte-identical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "verifyDeterminism report contains correct runsCompleted and runsRequested",
+    "steps": [
+      "Step 1: Mock Orchestrator for 3 successful runs.",
+      "Step 2: Call verifyDeterminism with runs=3.",
+      "Step 3: Verify report.runsCompleted === 3.",
+      "Step 4: Verify report.runsRequested === 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "verifyDeterminism report contains runsCompleted < runsRequested when some fail",
+    "steps": [
+      "Step 1: Mock Orchestrator where run 0 and run 2 succeed, run 1 fails.",
+      "Step 2: Call verifyDeterminism with runs=3.",
+      "Step 3: Verify report.runsCompleted === 2.",
+      "Step 4: Verify report.runsRequested === 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "verifyDeterminism creates fresh Orchestrator per run",
+    "steps": [
+      "Step 1: Track Orchestrator constructor calls (via mocking or spy).",
+      "Step 2: Call verifyDeterminism with runs=3.",
+      "Step 3: Verify exactly 3 Orchestrator instances were created.",
+      "Step 4: Verify render() was called once on each instance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "verifyDeterminism calls createConfig with correct run indices",
+    "steps": [
+      "Step 1: Create a createConfig factory that records its arguments.",
+      "Step 2: Call verifyDeterminism with runs=3.",
+      "Step 3: Verify createConfig was called with arguments 0, 1, 2 in order."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "extractFrameMd5s with FFmpeg producing empty output throws FFMPEG_ANALYSIS_FAILED",
+    "steps": [
+      "Step 1: Create a scenario where FFmpeg produces empty stdout (e.g., pass an audio-only file with no video stream).",
+      "Step 2: Call extractFrameMd5s on that file.",
+      "Step 3: Verify it throws DeterminismError with code 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "extractFrameMd5s returns MD5s in decode order (frame 0 first)",
+    "steps": [
+      "Step 1: Generate a test video with distinct frames (e.g., frame 0 is red, frame 1 is blue, etc.).",
+      "Step 2: Call extractFrameMd5s.",
+      "Step 3: Verify the first element corresponds to frame 0 (the red frame).",
+      "Step 4: Verify the MD5s are in sequential decode order by comparing with a second call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "extractFrameMd5s returns lowercase hex strings",
+    "steps": [
+      "Step 1: Generate a test MP4.",
+      "Step 2: Call extractFrameMd5s.",
+      "Step 3: Verify every MD5 string matches /^[0-9a-f]{32}$/ (no uppercase, exactly 32 chars)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "computePerFramePsnr parses 'inf' as Infinity",
+    "steps": [
+      "Step 1: Generate a test MP4.",
+      "Step 2: Call computePerFramePsnr(mp4, mp4) (identical files).",
+      "Step 3: Verify each element in the returned array is strictly === Infinity (not a string, not a large number)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "verifyDeterminism with ffmpegPath pointing to invalid binary",
+    "steps": [
+      "Step 1: Call verifyDeterminism with ffmpegPath='/nonexistent/ffmpeg' and mocked Orchestrator that succeeds.",
+      "Step 2: Verify the function fails during the analysis phase (extractFrameMd5s).",
+      "Step 3: Verify the error is DeterminismError with code 'FFMPEG_ANALYSIS_FAILED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "File is placed at correct path per spec: src/engine/determinism.ts",
+    "steps": [
+      "Step 1: Verify src/engine/determinism.ts exists.",
+      "Step 2: Verify it does NOT exist at any other location (e.g., not src/determinism.ts, not src/engine/deterministic.ts).",
+      "Step 3: Verify the module can be imported via the path 'src/engine/determinism.ts' (or the .js extension equivalent for ESM)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "Module uses correct vocabulary: no 'layer' where 'plane' is meant",
+    "steps": [
+      "Step 1: Read the source of src/engine/determinism.ts.",
+      "Step 2: Search for references to 'layer' in user-facing strings (error messages, report fields).",
+      "Step 3: Verify 'layer' is only used in the NonDeterminismSource.layer field (which is part of the spec) and not as a synonym for 'plane'."
+    ],
+    "passes": true
+  }
+]

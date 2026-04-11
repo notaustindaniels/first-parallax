@@ -1,0 +1,28 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 240,
+    "height": 320,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "v09_001",
+      "duration": 1,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v09_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v09_floor.png"
+        },
+        "subject": {
+          "src": "./images/v09_subject.png"
+        }
+      }
+    }
+  ]
+}

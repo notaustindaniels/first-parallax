@@ -1,0 +1,7 @@
+node_modules/
+dist/
+assets/
+*.tsbuildinfo
+test/fixtures/e2e/*/output/
+test/fixtures/e2e/sc01-04/
+*.mp4

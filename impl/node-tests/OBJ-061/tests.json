@@ -1,0 +1,1302 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Canyon geometry is registered and retrievable from the geometry registry",
+    "steps": [
+      "Step 1: Import `getGeometry` from `src/scenes/geometries/index.ts`",
+      "Step 2: Call `getGeometry('canyon')`",
+      "Step 3: Verify the result is defined and has `name: 'canyon'`",
+      "Step 4: Verify it has exactly 6 slots: `sky`, `left_wall`, `right_wall`, `floor`, `end_wall`, `subject`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Canyon compatible cameras include all camera paths needed for tuning",
+    "steps": [
+      "Step 1: Import `getGeometry` and `isCameraCompatible` from `src/scenes/geometries/index.ts`",
+      "Step 2: Retrieve the canyon geometry via `getGeometry('canyon')`",
+      "Step 3: Verify `isCameraCompatible(canyon, 'static')` returns true",
+      "Step 4: Verify `isCameraCompatible(canyon, 'slow_push_forward')` returns true",
+      "Step 5: Verify `isCameraCompatible(canyon, 'slow_pull_back')` returns true (pull_back should be compatible since it uses the same Z-axis motion as push_forward)",
+      "Step 6: Verify `isCameraCompatible(canyon, 'gentle_float')` returns true",
+      "Step 7: Verify `canyon.default_camera` is `'slow_push_forward'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "All camera presets needed for canyon tuning are importable and valid",
+    "steps": [
+      "Step 1: Import `staticPreset` from `src/camera/presets/static.ts`",
+      "Step 2: Import `slowPushForward`, `slowPullBack` from `src/camera/presets/push_pull.ts`",
+      "Step 3: Import `gentleFloat` from `src/camera/presets/gentle_float.ts`",
+      "Step 4: Verify each preset has a `name` field matching its expected name: 'static', 'slow_push_forward', 'slow_pull_back', 'gentle_float'",
+      "Step 5: Verify each preset has an `evaluate` function that is callable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Test render utility (renderTestClip) is importable and exports expected interface",
+    "steps": [
+      "Step 1: Import `renderTestClip`, `resolveQualityDimensions`, `QUALITY_PRESETS` from `src/tools/test-render.ts`",
+      "Step 2: Verify `renderTestClip` is a function",
+      "Step 3: Verify `resolveQualityDimensions` is a function",
+      "Step 4: Verify `QUALITY_PRESETS` has keys 'draft', 'review', 'proof'",
+      "Step 5: Verify QUALITY_PRESETS.review equals `{ width: 1280, height: 720, crf: 23, fps: 30 }`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Tuning log schema is importable and validates correct log structure",
+    "steps": [
+      "Step 1: Import `TuningLogSchema`, `TuningRoundSchema`, `countBudgetRounds` from `src/tools/tuning-log-schema.ts`",
+      "Step 2: Create a valid TuningLog object with objective_id 'OBJ-061', target 'canyon', camera_paths ['static', 'slow_push_forward', 'gentle_float'], status 'in_progress', an empty rounds array, and updated_at as an ISO timestamp",
+      "Step 3: Verify `TuningLogSchema.parse(validLog)` succeeds without throwing",
+      "Step 4: Create an invalid log missing required fields (e.g., no objective_id)",
+      "Step 5: Verify `TuningLogSchema.safeParse(invalidLog)` returns `{ success: false }`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Tuning log round 0 (baseline) validates with all feedback fields null",
+    "steps": [
+      "Step 1: Import `TuningRoundSchema` from `src/tools/tuning-log-schema.ts`",
+      "Step 2: Create a baseline round object: round=0, rendered_at as ISO timestamp, render_path='./renders/round-0.mp4', keyframe_paths=[], quality='review', render_duration_seconds=10, preset_snapshot with canyon geometry slot positions, director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null",
+      "Step 3: Verify `TuningRoundSchema.parse(baselineRound)` succeeds",
+      "Step 4: Verify the parsed round has `round === 0` and `director_critique === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "countBudgetRounds correctly excludes round 0 and rejected rounds",
+    "steps": [
+      "Step 1: Import `countBudgetRounds` from `src/tools/tuning-log-schema.ts`",
+      "Step 2: Create an array of TuningRound objects: round 0 (baseline, all nulls), round 1 (hitl_disposition='approved'), round 2 (hitl_disposition='rejected'), round 3 (hitl_disposition='modified')",
+      "Step 3: Call `countBudgetRounds(rounds)`",
+      "Step 4: Verify result is 2 (round 1 approved + round 3 modified; round 0 baseline and round 2 rejected are excluded)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Create a valid canyon test manifest with all required slots",
+    "steps": [
+      "Step 1: Create a test manifest JSON object with version '3.0', composition { width: 1280, height: 720, fps: 30 }, and a single scene with id 'canyon_test', duration 5, start_time 0, geometry 'canyon', camera 'static'",
+      "Step 2: In the scene's planes object, include all 4 required canyon slots: sky, left_wall, right_wall, floor — each with a src pointing to a test image path",
+      "Step 3: Import `loadManifest` from the manifest loader module",
+      "Step 4: Import geometry and camera registries and create a ManifestRegistry with canyon registered",
+      "Step 5: Validate the manifest against the registry",
+      "Step 6: Verify validation succeeds with no errors (warnings are acceptable)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Canyon test manifest with optional end_wall and subject slots validates successfully",
+    "steps": [
+      "Step 1: Create a test manifest with a canyon scene that includes all 6 slots: sky, left_wall, right_wall, floor, end_wall, subject",
+      "Step 2: Each plane src should point to a test image path",
+      "Step 3: Validate the manifest against the registry with canyon geometry registered",
+      "Step 4: Verify validation succeeds",
+      "Step 5: Verify the manifest's scene has exactly 6 plane entries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Canyon test manifest with only required slots (no end_wall or subject) validates",
+    "steps": [
+      "Step 1: Create a manifest with a canyon scene containing only 4 required planes: sky, left_wall, right_wall, floor",
+      "Step 2: Validate the manifest against the registry",
+      "Step 3: Verify validation succeeds — optional slots (end_wall, subject) can be omitted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Generate solid-color test fixture images for canyon slots",
+    "steps": [
+      "Step 1: Import `generateTestImage` from `test/helpers/generate-fixtures.ts`",
+      "Step 2: Generate 6 test images in a temporary directory: sky (blue, #4488CC), left_wall (brown, #8B6914), right_wall (brown, #8B6914), floor (gray, #666666), end_wall (light blue, #AACCEE), subject (green on transparent or green, #00AA44)",
+      "Step 3: Use dimensions appropriate for each slot — e.g., 512x512 or 256x256 for fast rendering",
+      "Step 4: Verify all 6 image files exist on disk and are readable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "integration",
+    "description": "Canyon + static camera: test render produces a valid MP4",
+    "steps": [
+      "Step 1: Generate test fixture images for all 4 required canyon slots (sky, left_wall, right_wall, floor)",
+      "Step 2: Create a manifest with a single canyon scene, duration 2 seconds, camera 'static'",
+      "Step 3: Set up the full registry (ManifestRegistry, GeometryRegistry, CameraPathRegistry) with canyon geometry and static camera preset registered",
+      "Step 4: Call `renderTestClip()` with quality 'draft' (640x360, 24fps), maxDuration 2, outputPath in a temp directory",
+      "Step 5: Verify the result contains a valid `orchestratorResult` with `totalFrames === 48` (2s * 24fps)",
+      "Step 6: Verify the output MP4 file exists at the specified path",
+      "Step 7: Run `ffprobe` on the output and verify it reports H.264 video, approximately 640x360 resolution, approximately 2 seconds duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "integration",
+    "description": "Canyon + slow_push_forward camera: test render produces a valid MP4",
+    "steps": [
+      "Step 1: Generate test fixture images for all 4 required canyon slots",
+      "Step 2: Create a manifest with a single canyon scene, duration 3 seconds, camera 'slow_push_forward'",
+      "Step 3: Set up full registries with canyon + slow_push_forward registered",
+      "Step 4: Call `renderTestClip()` with quality 'draft', maxDuration 3",
+      "Step 5: Verify the output MP4 exists and ffprobe reports valid H.264 video",
+      "Step 6: Verify `orchestratorResult.totalFrames === 72` (3s * 24fps at draft quality)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "integration",
+    "description": "Canyon + slow_pull_back camera: test render produces a valid MP4",
+    "steps": [
+      "Step 1: Generate test fixture images for all 4 required canyon slots",
+      "Step 2: Create a manifest with a single canyon scene, duration 3 seconds, camera 'slow_pull_back'",
+      "Step 3: Set up full registries",
+      "Step 4: Call `renderTestClip()` with quality 'draft', maxDuration 3",
+      "Step 5: Verify the output MP4 exists and is valid H.264"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "integration",
+    "description": "Canyon + gentle_float camera: test render produces a valid MP4",
+    "steps": [
+      "Step 1: Generate test fixture images for all 4 required canyon slots",
+      "Step 2: Create a manifest with a single canyon scene, duration 3 seconds, camera 'gentle_float'",
+      "Step 3: Set up full registries with canyon + gentle_float registered",
+      "Step 4: Call `renderTestClip()` with quality 'draft', maxDuration 3",
+      "Step 5: Verify the output MP4 exists and ffprobe reports valid video"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "integration",
+    "description": "Canyon + all 6 slots (including optional end_wall and subject): test render succeeds",
+    "steps": [
+      "Step 1: Generate test fixture images for all 6 canyon slots including end_wall and subject",
+      "Step 2: Create a manifest with a canyon scene using all 6 slots, camera 'slow_push_forward', duration 3 seconds",
+      "Step 3: Render with quality 'draft'",
+      "Step 4: Verify the render completes without errors",
+      "Step 5: Verify the output MP4 is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "style",
+    "description": "Canyon + static camera: keyframe extraction produces 3 PNGs at expected timestamps",
+    "steps": [
+      "Step 1: Generate canyon test images and create a 4-second manifest with static camera",
+      "Step 2: Call `renderTestClip()` with quality 'draft', extractKeyframes true",
+      "Step 3: Verify `result.keyframePaths` contains 3 entries",
+      "Step 4: Verify each keyframe PNG file exists on disk",
+      "Step 5: Verify filenames follow the pattern `{basename}_025.png`, `{basename}_050.png`, `{basename}_075.png`",
+      "Step 6: Verify each PNG is a valid image (non-zero file size)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "style",
+    "description": "Canyon + static camera: rendered frames show correct spatial structure (walls on sides, floor below, sky above)",
+    "steps": [
+      "Step 1: Generate canyon test images with distinct colors: sky=blue (#4488FF), left_wall=red (#FF0000), right_wall=green (#00FF00), floor=brown (#885522)",
+      "Step 2: Create a 2-second canyon scene manifest with static camera, quality 'draft'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Examine the 50% keyframe (mid-point, static camera so all frames are identical)",
+      "Step 5: Verify the keyframe is not a solid single color — multiple distinct colors should be visible, indicating the canyon's 3D structure is rendered (walls on left/right, floor below, sky visible above)",
+      "Step 6: Verify the image has non-trivial visual content (not all black, not all one color)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "style",
+    "description": "Canyon + slow_push_forward: first and last keyframes show progressive forward movement",
+    "steps": [
+      "Step 1: Generate canyon test images with distinct colors for each slot",
+      "Step 2: Create a 5-second canyon scene with slow_push_forward camera, quality 'draft'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Extract the 25% keyframe (early in the push) and the 75% keyframe (late in the push)",
+      "Step 5: Compare the two keyframes — they should be visually different (the later keyframe shows the camera deeper into the canyon, with walls appearing to converge more toward the vanishing point)",
+      "Step 6: Verify neither keyframe is identical to the other (byte comparison of the PNG files should differ)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Canyon + slow_pull_back: first and last keyframes show the camera retreating",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a 5-second canyon scene with slow_pull_back camera, quality 'draft'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Verify the 25% keyframe (early, camera is close/deep in canyon) differs from the 75% keyframe (late, camera has pulled back, wider view)",
+      "Step 5: Verify all 3 keyframes are distinct from each other"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Canyon + gentle_float: keyframes show subtle variation (not identical frames)",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a 5-second canyon scene with gentle_float camera, quality 'draft'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Compare the 3 keyframe PNGs — at least 2 should differ from each other (gentle_float has subtle motion so frames near midpoint have displacement)",
+      "Step 5: Verify the differences are subtle (files differ but the overall structure is similar — canyon walls, floor, sky are all still visible)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Canyon + slow_push_forward at speed 1.0: no edge reveals in any keyframe",
+    "steps": [
+      "Step 1: Generate canyon test images at adequate resolution (256x256+)",
+      "Step 2: Create a 5-second canyon scene with slow_push_forward camera at default speed (1.0), quality 'review' (1280x720) for better visual fidelity",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Examine each keyframe PNG — verify no black or clear-colored rectangular edges are visible at the boundaries where canyon walls, floor, or sky should extend",
+      "Step 5: The canyon walls extend to Z=8 (3 units behind camera start at Z=5) and the camera only moves forward, so no near-edge reveals should occur",
+      "Step 6: Verify the keyframes show continuous canyon imagery without visible plane boundaries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Canyon + gentle_float: no edge reveals despite multi-axis drift",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a 5-second canyon scene with gentle_float camera, quality 'review'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Examine keyframes for edge reveals — gentle_float has max displacement of +-0.3 X, +-0.2 Y, +-0.4 Z. Canyon walls are at X=+-4, so 0.3 units of X drift should not reveal wall edges",
+      "Step 5: Verify keyframes show continuous canyon visuals without plane boundary artifacts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Canyon fog settings are correctly defined in the geometry",
+    "steps": [
+      "Step 1: Import canyon geometry from the registry",
+      "Step 2: Verify `canyon.fog` is defined",
+      "Step 3: Verify `canyon.fog.color` is '#1a1a2e'",
+      "Step 4: Verify `canyon.fog.near` is 15",
+      "Step 5: Verify `canyon.fog.far` is 48",
+      "Step 6: Verify `fog.near < fog.far`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "Canyon fog produces visible depth attenuation in push_forward render",
+    "steps": [
+      "Step 1: Generate canyon test images with bright, saturated colors (e.g., bright red walls, bright green floor)",
+      "Step 2: Create a 5-second canyon scene with slow_push_forward camera, quality 'review'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Examine the 25% keyframe (early, camera further back) — distant portions of the canyon should show some fog blending toward the fog color (#1a1a2e, dark blue-gray)",
+      "Step 5: The fog effect should make the far end of the canyon appear darker/hazier than the near portions, creating atmospheric perspective"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Canyon wall spatial symmetry: left_wall and right_wall are symmetric about X=0",
+    "steps": [
+      "Step 1: Retrieve canyon geometry from the registry",
+      "Step 2: Get left_wall position: verify X is negative (should be -4)",
+      "Step 3: Get right_wall position: verify X is positive (should be 4)",
+      "Step 4: Verify Math.abs(left_wall.position[0]) === Math.abs(right_wall.position[0])",
+      "Step 5: Verify left_wall and right_wall have the same size dimensions",
+      "Step 6: Verify left_wall.position[1] === right_wall.position[1] (same Y center)",
+      "Step 7: Verify left_wall.position[2] === right_wall.position[2] (same Z center)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Canyon spatial consistency: wall gap equals floor width equals end_wall width",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Compute wall gap: right_wall.position[0] - left_wall.position[0] (should be 8)",
+      "Step 3: Verify floor.size[0] equals the wall gap (8)",
+      "Step 4: Verify end_wall.size[0] equals the wall gap (8)",
+      "Step 5: This ensures the floor fits exactly between the walls and the end wall fills the canyon opening"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Canyon wall Z-extent provides safety margin beyond camera start position",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Compute left_wall near edge Z: left_wall.position[2] + left_wall.size[0]/2 (wall size[0] maps to Z after rotation). After rotation [0, PI/2, 0], the wall's width (56) extends along Z. Center at Z=-20, so near edge = -20 + 28 = 8",
+      "Step 3: Verify the near edge Z (8) exceeds the default camera start Z (5) by at least 2 units: 8 - 5 = 3 >= 2",
+      "Step 4: Compute far edge Z: -20 - 28 = -48. Verify far edge <= -45",
+      "Step 5: Repeat for right_wall (should be identical due to symmetry)",
+      "Step 6: Verify floor and sky have matching Z-extent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Canyon slot rotations match expected orientations",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify sky rotation is [Math.PI/2, 0, 0] (facing down, horizontal overhead)",
+      "Step 3: Verify left_wall rotation is [0, Math.PI/2, 0] (facing right)",
+      "Step 4: Verify right_wall rotation is [0, -Math.PI/2, 0] (facing left)",
+      "Step 5: Verify floor rotation is [-Math.PI/2, 0, 0] (facing up, horizontal)",
+      "Step 6: Verify end_wall rotation is [0, 0, 0] (facing camera)",
+      "Step 7: Verify subject rotation is [0, 0, 0] (facing camera)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Canyon sky slot is fogImmune, subject is transparent, others are not",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify sky.fogImmune is true",
+      "Step 3: Verify left_wall.fogImmune is false (or undefined/falsy)",
+      "Step 4: Verify right_wall.fogImmune is false",
+      "Step 5: Verify floor.fogImmune is false",
+      "Step 6: Verify end_wall.fogImmune is false",
+      "Step 7: Verify subject.transparent is true",
+      "Step 8: Verify all structural slots (sky, left_wall, right_wall, floor, end_wall) have transparent as false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Canyon renderOrder values ensure correct draw ordering",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify sky.renderOrder is 0",
+      "Step 3: Verify left_wall.renderOrder is 1",
+      "Step 4: Verify right_wall.renderOrder is 1",
+      "Step 5: Verify floor.renderOrder is 2",
+      "Step 6: Verify end_wall.renderOrder is 3",
+      "Step 7: Verify subject.renderOrder is 4",
+      "Step 8: Verify the ordering is: sky(0) < walls(1) < floor(2) < end_wall(3) < subject(4)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Canyon required vs optional slots are correctly flagged",
+    "steps": [
+      "Step 1: Import `getRequiredSlotNames` and `getOptionalSlotNames` from geometries index",
+      "Step 2: Retrieve canyon geometry",
+      "Step 3: Call `getRequiredSlotNames(canyon)` and verify it returns exactly ['floor', 'left_wall', 'right_wall', 'sky'] (alphabetical)",
+      "Step 4: Call `getOptionalSlotNames(canyon)` and verify it returns exactly ['end_wall', 'subject'] (alphabetical)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "resolveQualityDimensions handles landscape and portrait correctly for canyon renders",
+    "steps": [
+      "Step 1: Import `resolveQualityDimensions` from `src/tools/test-render.ts`",
+      "Step 2: Call `resolveQualityDimensions('review', 1920, 1080)` — landscape manifest",
+      "Step 3: Verify result is { width: 1280, height: 720, crf: 23, fps: 30 }",
+      "Step 4: Call `resolveQualityDimensions('review', 1080, 1920)` — portrait manifest",
+      "Step 5: Verify result swaps dimensions: { width: 720, height: 1280, crf: 23, fps: 30 }",
+      "Step 6: Call `resolveQualityDimensions('draft', 1920, 1080)`",
+      "Step 7: Verify result is { width: 640, height: 360, crf: 28, fps: 24 }"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Canyon multi-camera test: render same scene with static and push_forward, outputs differ",
+    "steps": [
+      "Step 1: Generate canyon test fixture images",
+      "Step 2: Create two manifests: one with static camera, one with slow_push_forward camera — both using the same canyon scene with the same images, same 3-second duration",
+      "Step 3: Render both with quality 'draft', extractKeyframes true",
+      "Step 4: Compare the 75% keyframes from each render",
+      "Step 5: Verify the keyframes are different — static should show the same view throughout, while push_forward should show the camera deeper into the canyon at the 75% mark",
+      "Step 6: Verify both renders completed without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Canyon scene with camera_params speed override renders successfully",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene, camera 'slow_push_forward', camera_params { speed: 0.5, easing: 'ease_in_out' }",
+      "Step 3: Render with quality 'draft', duration 3 seconds",
+      "Step 4: Verify the render completes without errors",
+      "Step 5: At speed 0.5, the camera moves 4 units instead of 8, so the motion should be more conservative. The output MP4 should be valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Canyon scene with camera_params easing override renders successfully",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene, camera 'slow_push_forward', camera_params { easing: 'ease_out_cubic' }",
+      "Step 3: Render with quality 'draft', duration 3 seconds",
+      "Step 4: Verify the render completes without errors and produces a valid MP4"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Canyon manifest missing a required slot (floor) fails validation",
+    "steps": [
+      "Step 1: Create a manifest with canyon geometry but only 3 planes: sky, left_wall, right_wall (missing required floor)",
+      "Step 2: Validate the manifest against a registry with canyon registered",
+      "Step 3: Verify validation fails",
+      "Step 4: Verify the validation errors include a message about the missing 'floor' slot"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Canyon manifest with an unknown plane slot fails validation",
+    "steps": [
+      "Step 1: Create a manifest with canyon geometry including all 4 required slots plus an extra slot 'ceiling' that doesn't exist in canyon's slot definition",
+      "Step 2: Validate against the registry",
+      "Step 3: Verify validation fails or produces a warning about the unknown slot 'ceiling'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Canyon with incompatible camera (tunnel_push_forward) fails validation",
+    "steps": [
+      "Step 1: Create a manifest with canyon geometry and camera 'tunnel_push_forward'",
+      "Step 2: Validate against the registry with both canyon geometry and tunnel_push_forward camera registered",
+      "Step 3: Verify validation fails or produces an error because tunnel_push_forward is not in canyon's compatible_cameras list"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Canyon with incompatible camera (lateral_track_left) fails validation",
+    "steps": [
+      "Step 1: Create a manifest with canyon geometry and camera 'lateral_track_left'",
+      "Step 2: Validate against the registry",
+      "Step 3: Verify validation fails because lateral_track_left is not in canyon's compatible_cameras (excluded per spec D8 — lateral movement risks revealing wall edges)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Canyon render with very short duration (0.5 seconds) succeeds",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene, duration 0.5 seconds, camera 'static'",
+      "Step 3: Render with quality 'draft' (24fps = 12 frames)",
+      "Step 4: Verify render succeeds and output has approximately 12 frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Canyon render with maxDuration truncation works correctly",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene duration 30 seconds, camera 'slow_push_forward'",
+      "Step 3: Call renderTestClip with maxDuration 5 seconds",
+      "Step 4: Verify `result.renderedDurationSeconds` is approximately 5 (not 30)",
+      "Step 5: Verify the output MP4 is approximately 5 seconds long via ffprobe"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Canyon scene isolation works with renderTestClip",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with 2 scenes: scene 'canyon_main' (canyon geometry, 5 seconds) and scene 'other_scene' (stage geometry, 5 seconds if stage is available, or another canyon scene)",
+      "Step 3: Call renderTestClip with isolateScene 'canyon_main'",
+      "Step 4: Verify `result.renderedSceneIds` contains only 'canyon_main'",
+      "Step 5: Verify the rendered duration matches only the isolated scene's duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "renderTestClip with non-existent isolateScene ID throws error",
+    "steps": [
+      "Step 1: Create a valid canyon manifest with scene ID 'canyon_test'",
+      "Step 2: Call renderTestClip with isolateScene 'nonexistent_scene'",
+      "Step 3: Verify it throws an OrchestratorError with code 'MANIFEST_INVALID'",
+      "Step 4: Verify the error message references the unknown scene ID"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "renderTestClip strips audio from manifest",
+    "steps": [
+      "Step 1: Create a canyon manifest that includes composition.audio with a src path",
+      "Step 2: Call renderTestClip (it should strip audio per D11)",
+      "Step 3: Verify the render succeeds even if the audio file doesn't exist (because audio was stripped)",
+      "Step 4: Verify the output MP4 has no audio stream (verify via ffprobe that there are 0 audio streams)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "renderTestClip does not mutate the original manifest object",
+    "steps": [
+      "Step 1: Create a canyon manifest object with composition.width=1920, height=1080",
+      "Step 2: Deep-copy the manifest for comparison",
+      "Step 3: Call renderTestClip with quality 'draft' (which overrides to 640x360)",
+      "Step 4: After render completes, verify the original manifest still has width=1920 and height=1080",
+      "Step 5: Verify the original manifest is deeply equal to the copy made in step 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "renderTestClip with maxDuration <= 0 throws Error",
+    "steps": [
+      "Step 1: Create a valid canyon manifest",
+      "Step 2: Call renderTestClip with maxDuration: 0",
+      "Step 3: Verify it throws an Error with message containing 'maxDuration must be positive'",
+      "Step 4: Call renderTestClip with maxDuration: -5",
+      "Step 5: Verify it throws the same type of error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Tuning log with round 0 baseline and round 1 approved validates correctly",
+    "steps": [
+      "Step 1: Create a TuningLog for OBJ-061 with target 'canyon', camera_paths ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float'], status 'in_progress'",
+      "Step 2: Add round 0 (baseline): preset_snapshot capturing canyon geometry slot positions, all feedback fields null",
+      "Step 3: Add round 1: director_critique with a sample Visual Critique markdown string, hitl_disposition 'approved', approved_feedback matching the critique, priority_1_count 2, changes_made describing adjustments",
+      "Step 4: Validate the entire log with TuningLogSchema.parse()",
+      "Step 5: Verify parse succeeds without errors",
+      "Step 6: Verify countBudgetRounds(log.rounds) returns 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Tuning log convergence status transitions correctly",
+    "steps": [
+      "Step 1: Create a TuningLog with status 'in_progress'",
+      "Step 2: Validate it succeeds",
+      "Step 3: Change status to 'converged', validate again — should succeed",
+      "Step 4: Change status to 'abandoned', validate again — should succeed",
+      "Step 5: Change status to 'invalid_status', verify validation fails"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Tuning log correctly counts budget rounds with mixed dispositions",
+    "steps": [
+      "Step 1: Create a TuningLog with 6 rounds: round 0 (baseline), round 1 (approved), round 2 (rejected), round 3 (modified), round 4 (overridden), round 5 (hitl_disposition null — not yet reviewed)",
+      "Step 2: Call countBudgetRounds(log.rounds)",
+      "Step 3: Verify result is 3 (rounds 1=approved, 3=modified, 4=overridden count; round 0=baseline, 2=rejected, 5=unreviewed are excluded)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Canyon geometry passes validateGeometryDefinition",
+    "steps": [
+      "Step 1: Import `validateGeometryDefinition` from `src/scenes/geometries/index.ts`",
+      "Step 2: Retrieve canyon geometry via `getGeometry('canyon')`",
+      "Step 3: Call `validateGeometryDefinition(canyon)`",
+      "Step 4: Verify the result is an empty array (no validation errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Canyon slot names match their record keys and follow naming pattern",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: For each slot key in the slots record (sky, left_wall, right_wall, floor, end_wall, subject), verify the slot object's `name` field matches the key",
+      "Step 3: Verify each slot name matches the pattern /^[a-z][a-z0-9_]*$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Canyon slot descriptions are non-empty strings",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: For each slot in the slots record, verify slot.description is a string with length > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Canyon preferred_aspect is 'landscape'",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify canyon.preferred_aspect equals 'landscape' (or equivalent field name used in the implementation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Canyon description is non-empty and describes the canyon concept",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify canyon.description is a non-empty string",
+      "Step 3: Verify the description mentions walls, canyon, or dramatic/narrow space concepts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Canyon sky plane width covers the wall gap to prevent sky-edge visibility",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Get the wall gap: right_wall.position[0] - left_wall.position[0] = 8",
+      "Step 3: Get sky.size[0] (width of sky plane)",
+      "Step 4: Verify sky.size[0] >= wall gap (12 >= 8 per spec AC-23)",
+      "Step 5: The sky is 50% wider than the gap, providing margin against angled views"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Canyon end_wall Z-position is more negative than subject Z-position",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify end_wall.position[2] < subject.position[2] (end_wall at Z=-48 is further than subject at Z=-10)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Canyon floor Y-position is below default camera Y (negative Y)",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Verify floor.position[1] < 0 (floor at Y=-3 is below camera default at Y=0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Canyon sky Y-position is at or above wall tops",
+    "steps": [
+      "Step 1: Retrieve canyon geometry",
+      "Step 2: Compute wall top: left_wall.position[1] + left_wall.size[1]/2 = 3 + 9 = 12",
+      "Step 3: Verify sky.position[1] >= wall top (sky at Y=12 >= 12)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Canyon + slow_push_forward: camera evaluate returns valid states at t=0 and t=1",
+    "steps": [
+      "Step 1: Import slowPushForward from camera presets",
+      "Step 2: Call slowPushForward.evaluate(0) — verify position is [0, 0, 5], lookAt is [0, 0, -30], fov is 50",
+      "Step 3: Call slowPushForward.evaluate(1) — verify position is [0, 0, -3], lookAt is [0, 0, -30], fov is 50",
+      "Step 4: Verify the camera at t=0 (z=5) is within the canyon's wall Z-extent (near edge at Z=8), so the camera is inside the canyon",
+      "Step 5: Verify the camera at t=1 (z=-3) is well within the canyon (walls extend to Z=-48)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Canyon + gentle_float: camera drift stays within canyon wall bounds",
+    "steps": [
+      "Step 1: Import gentleFloat from camera presets",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced values of t in [0, 1]",
+      "Step 3: For each sample, verify position.x is within [-4, 4] (canyon wall gap is from X=-4 to X=4). With max X drift of +-0.3, position.x should be within [-0.3, 0.3]",
+      "Step 4: Verify the camera never approaches wall boundaries (X drift of 0.3 is far from wall at X=4)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Canyon + static camera: evaluate returns constant state for all t",
+    "steps": [
+      "Step 1: Import staticPreset from camera presets",
+      "Step 2: Call evaluate(0), evaluate(0.5), evaluate(1) and collect all three results",
+      "Step 3: Verify all three return identical position [0, 0, 5], lookAt [0, 0, 0], fov 50",
+      "Step 4: Verify the static camera position (z=5) is inside the canyon's spatial envelope"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Orchestrator can be instantiated with canyon configuration",
+    "steps": [
+      "Step 1: Import Orchestrator and OrchestratorConfig from src/engine/orchestrator.ts",
+      "Step 2: Generate canyon test fixture images",
+      "Step 3: Create a valid canyon manifest (1 scene, static camera, 1 second)",
+      "Step 4: Set up ManifestRegistry, GeometryRegistry (with canyon), CameraPathRegistry (with static)",
+      "Step 5: Instantiate Orchestrator with the config",
+      "Step 6: Verify the Orchestrator instance is created without errors (do not call render yet)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Full end-to-end: Orchestrator renders canyon scene to valid MP4",
+    "steps": [
+      "Step 1: Generate canyon test images for all 4 required slots",
+      "Step 2: Create a manifest with 1 canyon scene, 2 seconds, static camera, 640x360, 24fps",
+      "Step 3: Set up all three registries (Manifest, Geometry, Camera)",
+      "Step 4: Instantiate Orchestrator with outputPath in temp directory, gpu: false",
+      "Step 5: Call orchestrator.render()",
+      "Step 6: Verify result.totalFrames === 48 (2s * 24fps)",
+      "Step 7: Verify result.outputPath file exists",
+      "Step 8: Verify ffprobe reports valid H.264 MP4"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Canyon with transition: two canyon scenes with crossfade transition renders",
+    "steps": [
+      "Step 1: Generate test images for two sets of canyon slots (different colors for visual distinction)",
+      "Step 2: Create a manifest with 2 canyon scenes: scene_1 (3 seconds, static camera, transition_out crossfade 1.0s) and scene_2 (3 seconds, slow_push_forward, transition_in crossfade 1.0s, start_time 2.0s)",
+      "Step 3: Render with quality 'draft'",
+      "Step 4: Verify the render succeeds",
+      "Step 5: Verify the output has the correct total duration accounting for the crossfade overlap"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Canyon perspective distortion: walls visibly converge toward vanishing point during push_forward",
+    "steps": [
+      "Step 1: Generate canyon test images with very distinct wall colors (left_wall=solid red, right_wall=solid green, floor=solid brown, sky=solid blue)",
+      "Step 2: Create a 5-second canyon scene with slow_push_forward, quality 'review' (1280x720)",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: The 25% keyframe should show more wall area visible (camera is further back)",
+      "Step 5: The 75% keyframe should show the walls converging more toward center (camera has pushed forward into the canyon, perspective distortion increases)",
+      "Step 6: Both keyframes should show the characteristic 'converging walls' perspective effect of a 2.5D canyon"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Canyon floor shows perspective foreshortening during push_forward",
+    "steps": [
+      "Step 1: Generate canyon test images with a distinctly colored floor (e.g., checkerboard pattern or solid bright color)",
+      "Step 2: Create a 5-second canyon scene with slow_push_forward, quality 'review'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: The floor plane (rotation [-PI/2, 0, 0]) should exhibit perspective foreshortening — appearing to recede into the distance in a trapezoidal shape",
+      "Step 5: Verify the floor is visible in the keyframes (the camera at default Y=0 looks toward the floor at Y=-3)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Canyon promptGuidance exists for all slots and provides meaningful guidance",
+    "steps": [
+      "Step 1: Import canyonSlotGuidance from `src/scenes/geometries/canyon.ts` (or access via the geometry object)",
+      "Step 2: Verify guidance exists for all 6 slots: sky, left_wall, right_wall, floor, end_wall, subject",
+      "Step 3: Verify each guidance is a non-empty string",
+      "Step 4: Verify sky guidance mentions 'sky' or 'atmosphere'",
+      "Step 5: Verify left_wall and right_wall guidance mention 'wall', 'rock', 'cliff', 'surface', or 'vertical'",
+      "Step 6: Verify floor guidance mentions 'ground', 'floor', 'surface', or 'path'",
+      "Step 7: Verify subject guidance mentions 'transparent' or 'isolated'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Canyon expectsAlpha metadata: true for subject, false for all others",
+    "steps": [
+      "Step 1: Access canyon geometry slot metadata (via canyonSlotGuidance or the slot objects)",
+      "Step 2: Verify subject has expectsAlpha true",
+      "Step 3: Verify sky, left_wall, right_wall, floor, end_wall all have expectsAlpha false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Canyon render with onProgress callback receives correct frame progression",
+    "steps": [
+      "Step 1: Generate canyon test images and create a 1-second manifest at 24fps (24 frames)",
+      "Step 2: Create an Orchestrator with an onProgress callback that collects all RenderProgress objects",
+      "Step 3: Call render()",
+      "Step 4: Verify onProgress was called exactly 24 times",
+      "Step 5: Verify frame values increment from 0 to 23",
+      "Step 6: Verify ratio reaches 1.0 on the last callback",
+      "Step 7: Verify activeSceneIds contains the canyon scene ID for each frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Canyon render with slow_push_forward at high speed (2.0) still renders without crashing",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene, camera 'slow_push_forward', camera_params { speed: 2.0 }",
+      "Step 3: At speed 2.0, camera moves 16 units (z=5 to z=-11), potentially past subject at z=-10",
+      "Step 4: Render with quality 'draft'",
+      "Step 5: Verify the render completes — even if the camera passes through planes, the engine should not crash (planes render from behind with double-sided materials)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Canyon render with gentle_float at high speed (3.0) still renders without crashing",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with canyon scene, camera 'gentle_float', camera_params { speed: 3.0 }",
+      "Step 3: At speed 3.0, position amplitudes scale to +-0.9 X, +-0.6 Y, +-1.2 Z — still well within canyon bounds (walls at +-4 X)",
+      "Step 4: Render with quality 'draft'",
+      "Step 5: Verify the render completes without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Canyon render with missing test image file fails with SCENE_SETUP_FAILED",
+    "steps": [
+      "Step 1: Create a canyon manifest referencing an image file that does not exist: './images/nonexistent.png'",
+      "Step 2: Attempt to render via renderTestClip or Orchestrator",
+      "Step 3: Verify the error is an OrchestratorError with code 'SCENE_SETUP_FAILED'",
+      "Step 4: Verify the error message lists the missing file path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Create a baseline (round 0) tuning log entry for canyon geometry",
+    "steps": [
+      "Step 1: Retrieve canyon geometry from the registry",
+      "Step 2: Create a preset_snapshot object capturing all slot positions, rotations, sizes, fog settings, compatible_cameras, and default_camera",
+      "Step 3: Create a TuningRound for round 0 with the snapshot, all feedback fields null",
+      "Step 4: Create a TuningLog with objective_id 'OBJ-061', target 'canyon', camera_paths from canyon.compatible_cameras, status 'in_progress', rounds [round0]",
+      "Step 5: Validate with TuningLogSchema.parse() — verify it succeeds",
+      "Step 6: Verify countBudgetRounds returns 0 (baseline doesn't count)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Tuning log tracks complete HITL workflow for a single round",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 (baseline) already recorded",
+      "Step 2: Add round 1: rendered_at set, render_path set, quality 'review', director_critique set to a Visual Critique markdown following the template (including 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL' header), priority_1_count 1",
+      "Step 3: Set hitl_disposition to 'approved', approved_feedback to the same critique text",
+      "Step 4: Set changes_made to a description like 'Moved left_wall X from -4 to -4.5 to increase canyon width per Director feedback'",
+      "Step 5: Validate the complete log with TuningLogSchema.parse()",
+      "Step 6: Verify countBudgetRounds returns 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Tuning log with 'modified' HITL disposition stores modified feedback correctly",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 baseline",
+      "Step 2: Add round 1 with director_critique containing 'P1: Walls too close', hitl_disposition 'modified', hitl_notes 'Agreed on wall spacing but Director was wrong about floor height'",
+      "Step 3: Set approved_feedback to a modified version of the critique (different from director_critique)",
+      "Step 4: Validate with TuningLogSchema.parse()",
+      "Step 5: Verify round.director_critique !== round.approved_feedback (human modified the feedback)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Tuning log with 'rejected' HITL disposition has null approved_feedback",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 baseline",
+      "Step 2: Add round 1 with director_critique set, hitl_disposition 'rejected', hitl_notes 'Director hallucinated — described edge reveals that do not exist', approved_feedback null",
+      "Step 3: Validate with TuningLogSchema.parse()",
+      "Step 4: Verify countBudgetRounds returns 0 (rejected round doesn't count)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Tuning log convergence: status changes to 'converged' when criteria met",
+    "steps": [
+      "Step 1: Create a TuningLog with rounds 0 (baseline), 1 (approved, P1 count 2), 2 (approved, P1 count 0)",
+      "Step 2: Set status to 'converged' (simulating human sign-off after round 2 had zero P1 issues)",
+      "Step 3: Validate with TuningLogSchema.parse()",
+      "Step 4: Verify status is 'converged'",
+      "Step 5: Verify countBudgetRounds returns 2 (both approved rounds counted)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Convergence budget: 5 rounds with approved feedback tracked correctly",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 (baseline) plus 5 active rounds (rounds 1-5), all with hitl_disposition 'approved'",
+      "Step 2: Verify countBudgetRounds returns 5",
+      "Step 3: Per TC-15, if round 5 still has P1 issues, escalation is needed",
+      "Step 4: Add a 6th round with hitl_disposition 'approved'",
+      "Step 5: Verify countBudgetRounds returns 6 (exceeds budget — escalation should have been triggered)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Canyon render determinism: same manifest + images produces identical frame count",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a canyon manifest (static camera, 2 seconds, 24fps)",
+      "Step 3: Render twice with identical configuration",
+      "Step 4: Verify both results have totalFrames === 48",
+      "Step 5: Verify both results have identical videoDurationSeconds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "style",
+    "description": "Canyon with all 6 slots: subject is visible in front of environmental planes",
+    "steps": [
+      "Step 1: Generate test images — use a bright distinct color for subject (e.g., bright magenta #FF00FF) and muted colors for walls/floor/sky",
+      "Step 2: Create a canyon scene with all 6 slots, static camera, 2 seconds, quality 'review'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Examine the 50% keyframe — the subject should be visible as a distinct colored region in the scene",
+      "Step 5: The subject (at Z=-10, closer to camera at Z=5) should appear in front of the walls (at Z=-20) and floor, not hidden behind them"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "style",
+    "description": "Canyon with end_wall: end wall appears at the far end of the canyon",
+    "steps": [
+      "Step 1: Generate test images with a bright end_wall color (e.g., bright white #FFFFFF) and dark wall colors",
+      "Step 2: Create a canyon scene with required slots plus end_wall (no subject), static camera, quality 'review'",
+      "Step 3: Render with extractKeyframes true",
+      "Step 4: Note: per OBJ-020 OQ-D, with default fog (far=48), end_wall at Z=-48 is at distance 53 from camera (z=5), past full fog density. The end wall may be fully or partially obscured by fog.",
+      "Step 5: Verify the render completes without errors. The end wall may not be visible with default fog — this is expected behavior documented in the spec."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Canyon combined test: render with each compatible camera path sequentially",
+    "steps": [
+      "Step 1: Generate canyon test images for all 4 required slots",
+      "Step 2: Create a list of compatible camera paths: ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float']",
+      "Step 3: For each camera path, create a manifest and render a 2-second clip with quality 'draft'",
+      "Step 4: Verify all 4 renders complete without errors",
+      "Step 5: Verify all 4 output MP4s exist and are valid",
+      "Step 6: Collect totalFrames from each — all should be 48 (2s * 24fps at draft quality)",
+      "Step 7: This confirms the canyon geometry works with all its compatible cameras"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Canyon render at proof quality (1920x1080) with slow_push_forward",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a 2-second canyon manifest with slow_push_forward camera",
+      "Step 3: Render with quality 'proof' (1920x1080, 30fps = 60 frames)",
+      "Step 4: Verify render completes (may take longer due to higher resolution)",
+      "Step 5: Verify ffprobe reports 1920x1080 resolution",
+      "Step 6: Verify output is approximately 2 seconds duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Visual Critique template contains all required sections",
+    "steps": [
+      "Step 1: Define the expected sections per OBJ-058 spec: 'Overall Impression', 'Timestamped Observations', 'Edge Reveals', 'Depth and Separation', 'Motion Feel', 'Priority Tweaks', 'Things That Work Well', 'Convergence Assessment'",
+      "Step 2: Create a sample Visual Critique string following the template for a canyon + slow_push_forward review",
+      "Step 3: Verify the critique includes the header 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL'",
+      "Step 4: Verify the critique includes Objective, Round, Geometry, and Camera Path metadata fields",
+      "Step 5: Verify priority tweaks use P1/P2 labels",
+      "Step 6: This test verifies the template format is understood and can be instantiated for canyon tuning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Director Agent system prompt template can be populated for canyon tuning",
+    "steps": [
+      "Step 1: Define the Director Agent system prompt template per OBJ-058 spec",
+      "Step 2: Populate it with canyon-specific values: geometry_name='canyon', camera_path_name='slow_push_forward', round_number=1",
+      "Step 3: Verify the populated prompt contains instructions about directional deltas, timestamp requirements, and HITL constraints",
+      "Step 4: Verify it mentions the geometry name 'canyon' and camera path 'slow_push_forward'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Canyon render handles portrait aspect ratio (9:16) with quality resolution swapping",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a portrait canyon manifest (1080x1920) with static camera, 2 seconds",
+      "Step 3: Call renderTestClip with quality 'draft'",
+      "Step 4: Verify resolveQualityDimensions swaps to 360x640 for portrait",
+      "Step 5: Verify the render completes and ffprobe reports approximately 360x640 resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "integration",
+    "description": "Canyon render with camera_params offset shifts the camera position",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create two manifests: one with static camera and no offset, one with static camera and camera_params { offset: [1, 0, 0] } (shift 1 unit right)",
+      "Step 3: Render both with quality 'draft', extractKeyframes true",
+      "Step 4: Compare the 50% keyframes — the offset version should show a different perspective (shifted right, left wall more visible, right wall less visible)",
+      "Step 5: Verify both renders complete without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Canyon geometry is immutable in the registry",
+    "steps": [
+      "Step 1: Retrieve canyon geometry via getGeometry('canyon')",
+      "Step 2: Attempt to modify a slot position: `canyon.slots.floor.position[0] = 999`",
+      "Step 3: Verify this either throws a TypeError (if frozen) or the modification does not persist in the registry (subsequent getGeometry calls return the original value)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "integration",
+    "description": "Complete tuning workflow simulation: baseline capture through round 1",
+    "steps": [
+      "Step 1: Generate canyon test fixture images for all 4 required slots",
+      "Step 2: Create a canyon manifest with slow_push_forward camera, 5 seconds",
+      "Step 3: Render the round 0 baseline with quality 'review', extractKeyframes true",
+      "Step 4: Verify the render succeeds and keyframes are extracted",
+      "Step 5: Create a TuningLog with the round 0 entry including preset_snapshot of current canyon geometry values",
+      "Step 6: Simulate a round 1: create a Director critique string following the Visual Critique template, with at least one P1 issue",
+      "Step 7: Set hitl_disposition to 'approved', approved_feedback to the critique",
+      "Step 8: Document simulated changes_made (e.g., 'Widened floor from 8 to 9 units based on feedback')",
+      "Step 9: Validate the complete tuning log with TuningLogSchema.parse()",
+      "Step 10: Verify countBudgetRounds returns 1",
+      "Step 11: Verify the log status is 'in_progress' (not yet converged because P1 issues remain)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "integration",
+    "description": "Complete tuning workflow simulation: convergence after round 2 with zero P1 issues",
+    "steps": [
+      "Step 1: Create a TuningLog with rounds 0 (baseline), 1 (approved, P1 count=2, changes_made='adjusted wall spacing')",
+      "Step 2: Add round 2: render a new test clip, set director_critique to a critique with P1 count=0 and only P2 suggestions",
+      "Step 3: Set hitl_disposition to 'approved', approved_feedback to the critique",
+      "Step 4: Human signs off — set log status to 'converged'",
+      "Step 5: Validate with TuningLogSchema.parse()",
+      "Step 6: Verify status is 'converged'",
+      "Step 7: Verify countBudgetRounds returns 2 (within the 5-round TC-15 budget)",
+      "Step 8: This simulates the meta.json update: visual_status='tuned', tuning_rounds=2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Tuning log abandoned after exceeding budget",
+    "steps": [
+      "Step 1: Create a TuningLog with round 0 plus 5 budget-counted rounds (all approved, all with P1 count > 0)",
+      "Step 2: Verify countBudgetRounds returns 5 (at budget limit)",
+      "Step 3: Since P1 issues remain at round 5, set status to 'abandoned'",
+      "Step 4: Add a note explaining why convergence failed",
+      "Step 5: Validate with TuningLogSchema.parse()",
+      "Step 6: Verify status is 'abandoned'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Tuning round preset_snapshot captures all canyon spatial parameters",
+    "steps": [
+      "Step 1: Retrieve canyon geometry from the registry",
+      "Step 2: Build a preset_snapshot object that captures: all slot positions, rotations, sizes (for each of the 6 slots), fog settings (color, near, far), compatible_cameras list, default_camera",
+      "Step 3: Verify the snapshot is JSON-serializable (JSON.stringify does not throw)",
+      "Step 4: Verify the snapshot can be stored in a TuningRound's preset_snapshot field",
+      "Step 5: Validate a TuningRound containing this snapshot passes TuningRoundSchema.parse()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "Canyon render with extractKeyframes false produces no PNG files",
+    "steps": [
+      "Step 1: Generate canyon test images and create a 2-second manifest",
+      "Step 2: Call renderTestClip with extractKeyframes false",
+      "Step 3: Verify result.keyframePaths is an empty array",
+      "Step 4: Verify no PNG files were created alongside the output MP4"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "Canyon render with 1-frame duration produces a single keyframe",
+    "steps": [
+      "Step 1: Generate canyon test images",
+      "Step 2: Create a manifest with duration just enough for 1 frame (e.g., 1/24 seconds at 24fps for draft)",
+      "Step 3: Call renderTestClip with extractKeyframes true",
+      "Step 4: Verify at least 1 keyframe PNG is extracted (the spec says for a single frame, extract at frame 0 as {basename}_000.png)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "Canyon + slow_push_forward camera: Z-axis motion is monotonically decreasing",
+    "steps": [
+      "Step 1: Import slowPushForward from camera presets",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced t values from 0 to 1 with default params",
+      "Step 3: For each consecutive pair of samples, verify position[2] (Z) is non-increasing (camera moves forward = Z decreases)",
+      "Step 4: Verify position[0] (X) is exactly 0 for all samples (pure Z-axis motion)",
+      "Step 5: Verify position[1] (Y) is exactly 0 for all samples"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "Canyon + slow_pull_back camera: Z-axis motion is monotonically increasing",
+    "steps": [
+      "Step 1: Import slowPullBack from camera presets",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced t values from 0 to 1 with default params",
+      "Step 3: For each consecutive pair of samples, verify position[2] (Z) is non-decreasing (camera moves backward = Z increases)",
+      "Step 4: Verify X and Y are exactly 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "All canyon-compatible camera presets include 'canyon' in their compatibleGeometries",
+    "steps": [
+      "Step 1: Import staticPreset, slowPushForward, slowPullBack, gentleFloat from camera presets",
+      "Step 2: Verify staticPreset.compatibleGeometries includes 'canyon'",
+      "Step 3: Verify slowPushForward.compatibleGeometries includes 'canyon'",
+      "Step 4: Verify slowPullBack.compatibleGeometries includes 'canyon'",
+      "Step 5: Verify gentleFloat.compatibleGeometries includes 'canyon'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "integration",
+    "description": "Canyon render result contains valid rendererInfo and captureStats",
+    "steps": [
+      "Step 1: Generate canyon test images and create a 1-second manifest at draft quality",
+      "Step 2: Render via renderTestClip or Orchestrator",
+      "Step 3: Verify result.orchestratorResult.rendererInfo.initialized is true",
+      "Step 4: Verify result.orchestratorResult.rendererInfo.webglVersion is a non-empty string",
+      "Step 5: Verify result.orchestratorResult.captureStats is defined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "style",
+    "description": "Canyon renders are not all-black (actual 3D content is rendered)",
+    "steps": [
+      "Step 1: Generate bright-colored canyon test images (sky=cyan, walls=yellow, floor=magenta)",
+      "Step 2: Render a 2-second canyon scene with static camera, quality 'draft', extractKeyframes true",
+      "Step 3: Read the 50% keyframe PNG file",
+      "Step 4: Verify the image contains non-black pixels (the 3D scene was actually rendered with textures, not just cleared to black)",
+      "Step 5: Verify the image contains multiple distinct color regions (indicating walls, floor, and sky are all contributing to the render)"
+    ],
+    "passes": true
+  }
+]

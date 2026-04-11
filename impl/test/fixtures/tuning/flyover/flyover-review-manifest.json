@@ -1,0 +1,67 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "flyover_flyover_glide",
+      "duration": 8.0,
+      "start_time": 0.0,
+      "geometry": "flyover",
+      "camera": "flyover_glide",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "ground": {
+          "src": "./ground.png"
+        },
+        "landmark_far": {
+          "src": "./landmark_far.png"
+        },
+        "landmark_left": {
+          "src": "./landmark_left.png"
+        },
+        "landmark_right": {
+          "src": "./landmark_right.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      }
+    },
+    {
+      "id": "flyover_gentle_float",
+      "duration": 8.0,
+      "start_time": 8.0,
+      "geometry": "flyover",
+      "camera": "gentle_float",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "ground": {
+          "src": "./ground.png"
+        },
+        "landmark_far": {
+          "src": "./landmark_far.png"
+        },
+        "landmark_left": {
+          "src": "./landmark_left.png"
+        },
+        "landmark_right": {
+          "src": "./landmark_right.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    }
+  ]
+}

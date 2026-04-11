@@ -1,0 +1,1176 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: scene geometry module files exist at correct paths",
+    "steps": [
+      "Step 1: Verify file exists at `depthkit/src/scenes/geometries/index.ts`",
+      "Step 2: Verify file exists at `depthkit/src/scenes/geometries/types.ts`",
+      "Step 3: Verify file exists at `depthkit/src/scenes/geometries/registry.ts`",
+      "Step 4: Verify file exists at `depthkit/src/scenes/geometries/validate.ts`",
+      "Step 5: Verify file exists at `depthkit/src/scenes/geometries/slot-utils.ts`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: all types accessible via scenes/geometries/index.ts",
+    "steps": [
+      "Step 1: Import from `depthkit/src/scenes/geometries/index`",
+      "Step 2: Verify the following types are re-exported (TypeScript compilation check): PlaneSlot, SceneGeometry, FogConfig, GeometryRegistry, GeometryValidationError",
+      "Step 3: Verify the following functions are exported: getGeometryRegistry, getGeometry, registerGeometry, getGeometryNames",
+      "Step 4: Verify the following functions are exported: validateGeometryDefinition",
+      "Step 5: Verify the following functions are exported: getRequiredSlotNames, getOptionalSlotNames, getAllSlotNames, isCameraCompatible"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Zero runtime dependencies: module imports only OBJ-003 spatial types and standard JS",
+    "steps": [
+      "Step 1: Read `depthkit/src/scenes/geometries/types.ts`",
+      "Step 2: Verify it imports only from the spatial module (e.g., `../../spatial` or `../../spatial/types`) and no other external packages",
+      "Step 3: Read `depthkit/src/scenes/geometries/registry.ts`",
+      "Step 4: Verify it imports only from `./types`, `./validate`, and standard JavaScript — no `three`, `puppeteer`, or other external packages",
+      "Step 5: Read `depthkit/src/scenes/geometries/validate.ts` and `slot-utils.ts` and verify the same constraint — no external package imports beyond the spatial module"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "FogConfig interface has correct shape with color, near, and far fields",
+    "steps": [
+      "Step 1: Import FogConfig type from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a valid FogConfig object: `{ color: '#000000', near: 10, far: 40 }`",
+      "Step 3: Verify TypeScript compilation succeeds for this object",
+      "Step 4: Verify that an object missing `color` field does NOT satisfy FogConfig (TypeScript error)",
+      "Step 5: Verify that an object missing `near` field does NOT satisfy FogConfig (TypeScript error)",
+      "Step 6: Verify that an object missing `far` field does NOT satisfy FogConfig (TypeScript error)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "PlaneSlot extends PlaneTransform — structural subtyping works",
+    "steps": [
+      "Step 1: Import PlaneSlot from `depthkit/src/scenes/geometries` and PlaneTransform from `depthkit/src/spatial`",
+      "Step 2: Create a PlaneSlot object with all required fields: position `[0, -2, -15]`, rotation `[-Math.PI/2, 0, 0]`, size `[8, 40]`, required `true`, description `'Ground surface'`",
+      "Step 3: Verify the PlaneSlot object is assignable to a variable typed as PlaneTransform (TypeScript compilation succeeds)",
+      "Step 4: Verify the PlaneSlot object has `position`, `rotation`, and `size` fields matching PlaneTransform's shape"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "PlaneSlot required fields: required and description are mandatory",
+    "steps": [
+      "Step 1: Import PlaneSlot from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a PlaneSlot with `position`, `rotation`, `size`, `required: true`, `description: 'Test'` — verify TypeScript compiles",
+      "Step 3: Verify that omitting `required` from a PlaneSlot causes a TypeScript compilation error",
+      "Step 4: Verify that omitting `description` from a PlaneSlot causes a TypeScript compilation error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "PlaneSlot optional fields: renderOrder, transparent, fogImmune are optional (AC-15)",
+    "steps": [
+      "Step 1: Create a PlaneSlot without `renderOrder`, `transparent`, or `fogImmune` — verify TypeScript compiles successfully",
+      "Step 2: Create a PlaneSlot with `renderOrder: 5` — verify TypeScript compiles",
+      "Step 3: Create a PlaneSlot with `transparent: true` — verify TypeScript compiles",
+      "Step 4: Create a PlaneSlot with `fogImmune: true` — verify TypeScript compiles",
+      "Step 5: Create a PlaneSlot with all three optional fields present — verify TypeScript compiles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "SceneGeometry interface has all required fields (AC-02)",
+    "steps": [
+      "Step 1: Import SceneGeometry from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a minimal SceneGeometry: `{ name: 'test', slots: { subject: <valid PlaneSlot with required:true> }, compatible_cameras: ['static'] as const, default_camera: 'static', description: 'A test geometry' }`",
+      "Step 3: Verify TypeScript compilation succeeds",
+      "Step 4: Verify that omitting `name` causes a TypeScript error",
+      "Step 5: Verify that omitting `slots` causes a TypeScript error",
+      "Step 6: Verify that omitting `compatible_cameras` causes a TypeScript error",
+      "Step 7: Verify that omitting `default_camera` causes a TypeScript error",
+      "Step 8: Verify that omitting `description` causes a TypeScript error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "SceneGeometry optional fields: fog and preferred_aspect are optional (AC-16)",
+    "steps": [
+      "Step 1: Create a SceneGeometry without `fog` or `preferred_aspect` — verify TypeScript compiles",
+      "Step 2: Create a SceneGeometry with `fog: { color: '#000000', near: 10, far: 40 }` — verify compiles",
+      "Step 3: Create a SceneGeometry with `preferred_aspect: 'landscape'` — verify compiles",
+      "Step 4: Create a SceneGeometry with `preferred_aspect: 'portrait'` — verify compiles",
+      "Step 5: Create a SceneGeometry with `preferred_aspect: 'both'` — verify compiles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "SceneGeometry.compatible_cameras is readonly string array",
+    "steps": [
+      "Step 1: Create a SceneGeometry with `compatible_cameras: ['static', 'slow_push_forward'] as const`",
+      "Step 2: Verify TypeScript compiles successfully",
+      "Step 3: Verify that the type of `compatible_cameras` is `readonly string[]` (TypeScript accepts both `readonly string[]` and `as const` tuple)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "GeometryRegistry type is Record<string, SceneGeometry>",
+    "steps": [
+      "Step 1: Import GeometryRegistry from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a GeometryRegistry with two entries keyed by geometry name — verify TypeScript compiles",
+      "Step 3: Verify that accessing `registry['tunnel']` returns `SceneGeometry` type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Seed tunnel geometry conforms to interfaces (AC-11)",
+    "steps": [
+      "Step 1: Import SceneGeometry, PlaneSlot from `depthkit/src/scenes/geometries`",
+      "Step 2: Create the seed tunnel geometry from Section 8.6: name 'tunnel', slots: floor (position [0,-2,-15], rotation [-Math.PI/2,0,0], size [8,40], required true), ceiling (position [0,2,-15], rotation [Math.PI/2,0,0], size [8,40], required false), left_wall (position [-4,0,-15], rotation [0,Math.PI/2,0], size [40,4], required true), right_wall (position [4,0,-15], rotation [0,-Math.PI/2,0], size [40,4], required true), end_wall (position [0,0,-35], rotation [0,0,0], size [8,4], required true). compatible_cameras: ['tunnel_push_forward','static','gentle_float'], default_camera: 'tunnel_push_forward', fog: {color:'#000000', near:10, far:40}, description: 'A corridor...'",
+      "Step 3: Verify TypeScript compilation succeeds — the seed geometry example is expressible without interface modification",
+      "Step 4: Call `validateGeometryDefinition()` on this geometry and verify it returns an empty error array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "validateGeometryDefinition: valid minimal geometry returns empty errors",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a minimal valid geometry: name 'stage', one slot 'subject' with required:true, valid position/rotation/size, description 'Primary subject', compatible_cameras ['static'], default_camera 'static', description 'A stage geometry'",
+      "Step 3: Call validateGeometryDefinition with this geometry",
+      "Step 4: Verify the returned array is empty (zero errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 1: name must be non-empty and match regex",
+    "steps": [
+      "Step 1: Create a geometry with empty name `''`",
+      "Step 2: Call validateGeometryDefinition and verify it returns an error with path 'name' and message matching 'must be non-empty and match /^[a-z][a-z0-9_]*$/'",
+      "Step 3: Create a geometry with name `'Tunnel'` (uppercase T)",
+      "Step 4: Call validateGeometryDefinition and verify error for name containing `got 'Tunnel'`",
+      "Step 5: Create a geometry with name `'3d_stage'` (starts with number)",
+      "Step 6: Call validateGeometryDefinition and verify error for name containing `got '3d_stage'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 2: slots must contain at least one entry",
+    "steps": [
+      "Step 1: Create a geometry with `slots: {}` (empty object)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an error with path 'slots' and message 'must contain at least one entry'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 3: slot keys must match regex",
+    "steps": [
+      "Step 1: Create a geometry with a slot keyed as `'LeftWall'` (camelCase)",
+      "Step 2: Call validateGeometryDefinition and verify error with path `'slots.LeftWall'` and message matching `got 'LeftWall'`",
+      "Step 3: Create a geometry with a slot keyed as `'left-wall'` (hyphenated)",
+      "Step 4: Call validateGeometryDefinition and verify error for the slot key",
+      "Step 5: Create a geometry with a slot keyed as `'_floor'` (starts with underscore)",
+      "Step 6: Call validateGeometryDefinition and verify error for the slot key"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 4: at least one slot must be required",
+    "steps": [
+      "Step 1: Create a geometry with two slots, both with `required: false`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an error with path 'slots' and message 'at least one slot must be required'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 5: compatible_cameras must be non-empty",
+    "steps": [
+      "Step 1: Create a geometry with `compatible_cameras: []`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an error with path 'compatible_cameras' and message 'must contain at least one entry'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 6: camera names must match regex",
+    "steps": [
+      "Step 1: Create a geometry with `compatible_cameras: ['TunnelPush']`",
+      "Step 2: Call validateGeometryDefinition and verify error with path `'compatible_cameras[0]'` and message containing `got 'TunnelPush'`",
+      "Step 3: Create a geometry with `compatible_cameras: ['tunnel-push']` (hyphenated)",
+      "Step 4: Call validateGeometryDefinition and verify error for the camera name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 7: default_camera must be in compatible_cameras",
+    "steps": [
+      "Step 1: Create a geometry with `compatible_cameras: ['static', 'slow_push']` and `default_camera: 'slow_push'`",
+      "Step 2: Call validateGeometryDefinition and verify no error for default_camera",
+      "Step 3: Create a geometry with `compatible_cameras: ['static']` and `default_camera: 'slow_push'`",
+      "Step 4: Call validateGeometryDefinition and verify error with path 'default_camera' and message `\"default_camera 'slow_push' must be in compatible_cameras\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 8: fog validation (near >= 0, far > near, color hex)",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#000000', near: 10, far: 40 }` — verify no fog-related errors",
+      "Step 2: Create a geometry with `fog: { color: '#000000', near: -5, far: 40 }` — verify error with path 'fog.near' and message 'must be >= 0, got -5'",
+      "Step 3: Create a geometry with `fog: { color: '#000000', near: 10, far: 5 }` — verify error with path 'fog.far' and message 'must be > fog.near (got near=10, far=5)'",
+      "Step 4: Create a geometry with `fog: { color: '#000000', near: 10, far: 10 }` — verify error (far must be strictly greater)",
+      "Step 5: Create a geometry with `fog: { color: 'black', near: 10, far: 40 }` — verify error with path 'fog.color' and message matching 'must be a hex color (#RRGGBB), got \\'black\\''"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 9: description must be non-empty",
+    "steps": [
+      "Step 1: Create a geometry with `description: ''` (empty string)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an error with path 'description' and message 'must be non-empty'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 10: slot size components must be > 0",
+    "steps": [
+      "Step 1: Create a geometry with a slot whose size is `[0, 30]`",
+      "Step 2: Call validateGeometryDefinition and verify error with path `'slots.floor.size'` and message matching `'must be > 0, got [0, 30]'`",
+      "Step 3: Create a geometry with a slot whose size is `[10, -5]`",
+      "Step 4: Call validateGeometryDefinition and verify error for negative size component",
+      "Step 5: Create a geometry with a slot whose size is `[10, 30]` — verify no size-related error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "validateGeometryDefinition rule 11: slot descriptions must be non-empty",
+    "steps": [
+      "Step 1: Create a geometry with a slot whose description is `''` (empty string)",
+      "Step 2: Call validateGeometryDefinition and verify error with path like `'slots.floor.description'` and message `'slot \\'floor\\' description must be non-empty'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "validateGeometryDefinition returns ALL errors, not just the first",
+    "steps": [
+      "Step 1: Create a geometry with multiple errors: empty name, empty slots, empty compatible_cameras, empty description",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify the returned array contains at least 4 errors (one for each issue)",
+      "Step 4: Verify errors cover: name, slots (empty), compatible_cameras, description"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "GeometryValidationError interface has path and message fields",
+    "steps": [
+      "Step 1: Import GeometryValidationError from `depthkit/src/scenes/geometries`",
+      "Step 2: Create an object `{ path: 'name', message: 'must be non-empty' }` and verify it satisfies GeometryValidationError",
+      "Step 3: Verify that `path` is a string field and `message` is a string field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "registerGeometry succeeds with a valid geometry",
+    "steps": [
+      "Step 1: Import registerGeometry and getGeometry from `depthkit/src/scenes/geometries`",
+      "Step 2: Create a valid geometry with name 'test_stage', one required slot, compatible_cameras ['static'], default_camera 'static', description 'Test'",
+      "Step 3: Call registerGeometry with this geometry — verify it does not throw",
+      "Step 4: Call getGeometry('test_stage') and verify it returns the registered geometry with matching name, slots, and description"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "registerGeometry throws on duplicate name (AC-03)",
+    "steps": [
+      "Step 1: Reset or isolate the registry (use jest.isolateModules or a _resetRegistry function if available)",
+      "Step 2: Create a valid geometry with name 'duplicate_test'",
+      "Step 3: Call registerGeometry — should succeed",
+      "Step 4: Call registerGeometry again with a different geometry but the same name 'duplicate_test'",
+      "Step 5: Verify it throws an Error with message containing `\"Geometry 'duplicate_test' is already registered\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "registerGeometry throws on invalid geometry definition (AC-04)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create a geometry with name '' (empty) and empty description — two validation errors",
+      "Step 3: Call registerGeometry and verify it throws an Error",
+      "Step 4: Verify the error message matches pattern: `\"Cannot register geometry '': {error1}; {error2}; ...\"`",
+      "Step 5: Verify the error message contains both validation errors separated by semicolons"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "registerGeometry throws after registry is locked by getGeometryRegistry (AC-05)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register one valid geometry 'lock_test'",
+      "Step 3: Call getGeometryRegistry() to lock the registry",
+      "Step 4: Attempt to register another valid geometry 'late_registration'",
+      "Step 5: Verify it throws an Error with message: `\"Cannot register geometry 'late_registration': registry is locked. All registrations must occur before the first read.\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Registry locks on getGeometry call (even for nonexistent name)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Call getGeometry('nonexistent') — should return undefined",
+      "Step 3: Attempt to call registerGeometry with a valid geometry",
+      "Step 4: Verify it throws an Error with message containing 'registry is locked'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Registry locks on getGeometryNames call",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register one valid geometry 'names_lock_test'",
+      "Step 3: Call getGeometryNames() — returns array with 'names_lock_test'",
+      "Step 4: Attempt to call registerGeometry with another valid geometry",
+      "Step 5: Verify it throws an Error with message containing 'registry is locked'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "getGeometry returns undefined for nonexistent name (AC-10)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register one geometry 'existing_geo'",
+      "Step 3: Call getGeometry('nonexistent') and verify it returns undefined",
+      "Step 4: Verify it does NOT throw"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "getGeometry with empty string returns undefined",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Call getGeometry('') and verify it returns undefined, not an error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "getGeometryNames returns all registered geometry names",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register three geometries: 'alpha', 'beta', 'gamma'",
+      "Step 3: Call getGeometryNames()",
+      "Step 4: Verify the result contains exactly 'alpha', 'beta', 'gamma' (order doesn't matter)",
+      "Step 5: Verify the returned array is readonly (frozen)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "getGeometryRegistry returns all registered geometries",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register two geometries: 'geo_a' and 'geo_b'",
+      "Step 3: Call getGeometryRegistry()",
+      "Step 4: Verify the result has keys 'geo_a' and 'geo_b'",
+      "Step 5: Verify `result.geo_a.name` equals 'geo_a'",
+      "Step 6: Verify `result.geo_b.name` equals 'geo_b'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Deep freeze: returned registry is deeply frozen (AC-14)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry 'freeze_test' with a slot 'floor' at position [0, -2, -15]",
+      "Step 3: Call getGeometryRegistry()",
+      "Step 4: Attempt `registry.freeze_test.description = 'hacked'` — verify it throws TypeError",
+      "Step 5: Attempt `registry.freeze_test.slots.floor.description = 'hacked'` — verify it throws TypeError",
+      "Step 6: Attempt `registry.freeze_test.slots.floor.position[0] = 99` — verify it throws TypeError",
+      "Step 7: Attempt `registry.freeze_test.compatible_cameras[0] = 'hacked'` — verify it throws TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Deep freeze: getGeometry returns frozen geometry (AC-14)",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry 'freeze_single' with a slot 'subject' at position [0, 0, -5]",
+      "Step 3: Call getGeometry('freeze_single')",
+      "Step 4: Attempt to mutate `geo.slots.subject.position[0] = 99` — verify it throws TypeError",
+      "Step 5: Attempt to mutate `geo.name = 'different'` — verify it throws TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Multiple getGeometryRegistry calls return the same frozen object",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry 'cache_test'",
+      "Step 3: Call getGeometryRegistry() twice",
+      "Step 4: Verify both calls return the exact same object reference (=== equality)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "getGeometryRegistry before any registrations returns empty frozen object",
+    "steps": [
+      "Step 1: Reset or isolate the registry (ensure no geometries are registered)",
+      "Step 2: Call getGeometryRegistry()",
+      "Step 3: Verify the returned object has no keys (Object.keys().length === 0)",
+      "Step 4: Verify the object is frozen (Object.isFrozen() returns true)",
+      "Step 5: Verify the registry is now locked — registerGeometry throws"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "getRequiredSlotNames returns only required slots (AC-07)",
+    "steps": [
+      "Step 1: Create a geometry with 5 slots: 'floor' (required: true), 'ceiling' (required: false), 'left_wall' (required: true), 'right_wall' (required: true), 'end_wall' (required: true)",
+      "Step 2: Call getRequiredSlotNames with this geometry",
+      "Step 3: Verify the result contains exactly: 'floor', 'left_wall', 'right_wall', 'end_wall' (4 items)",
+      "Step 4: Verify 'ceiling' is NOT in the result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "getOptionalSlotNames returns only optional slots",
+    "steps": [
+      "Step 1: Create a geometry with slots: 'floor' (required: true), 'ceiling' (required: false), 'near_fg' (required: false)",
+      "Step 2: Call getOptionalSlotNames with this geometry",
+      "Step 3: Verify the result contains exactly: 'ceiling', 'near_fg' (2 items)",
+      "Step 4: Verify 'floor' is NOT in the result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "getAllSlotNames returns every slot key (AC-08)",
+    "steps": [
+      "Step 1: Create a geometry with slots: 'floor' (required), 'ceiling' (optional), 'end_wall' (required)",
+      "Step 2: Call getAllSlotNames with this geometry",
+      "Step 3: Verify the result contains exactly: 'floor', 'ceiling', 'end_wall' (3 items)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "isCameraCompatible returns true for listed cameras, false otherwise (AC-09)",
+    "steps": [
+      "Step 1: Create a geometry with compatible_cameras: ['tunnel_push_forward', 'static', 'gentle_float']",
+      "Step 2: Call isCameraCompatible(geometry, 'tunnel_push_forward') — verify returns true",
+      "Step 3: Call isCameraCompatible(geometry, 'static') — verify returns true",
+      "Step 4: Call isCameraCompatible(geometry, 'gentle_float') — verify returns true",
+      "Step 5: Call isCameraCompatible(geometry, 'lateral_track_left') — verify returns false",
+      "Step 6: Call isCameraCompatible(geometry, '') — verify returns false",
+      "Step 7: Call isCameraCompatible(geometry, 'STATIC') — verify returns false (case-sensitive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Geometry with only one required slot is valid",
+    "steps": [
+      "Step 1: Create a geometry with exactly one slot: 'subject' with required: true",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an empty error array — single required slot is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Geometry with many slots (>10) is valid",
+    "steps": [
+      "Step 1: Create a geometry with 12 slots (at least one required), all with valid names and sizes",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify it returns an empty error array — no upper limit on slot count"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Slot with renderOrder: 0 is valid",
+    "steps": [
+      "Step 1: Create a geometry with a slot that has `renderOrder: 0`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no renderOrder-related errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Fog with near: 0 is valid",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#ffffff', near: 0, far: 50 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no fog-related errors — near: 0 means fog starts at camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "compatible_cameras with exactly one entry is valid",
+    "steps": [
+      "Step 1: Create a geometry with `compatible_cameras: ['static']` and `default_camera: 'static'`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no camera-related errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Slot key with numbers is valid (e.g., 'layer2', 'bg3')",
+    "steps": [
+      "Step 1: Create a geometry with slot keys 'layer2' and 'bg3'",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no slot key errors — numbers after the first character are allowed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Slot key that is only one character is valid (e.g., 'a')",
+    "steps": [
+      "Step 1: Create a geometry with a single slot key 'a' (required: true)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no slot key errors — single lowercase letter matches the regex"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Fog color with uppercase hex digits is valid",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#FF00AA', near: 5, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no fog.color error — the spec regex is /^#[0-9a-fA-F]{6}$/, so uppercase is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Fog color with 3-digit hex is rejected",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#000', near: 5, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path 'fog.color' — 3-digit hex shorthand is not #RRGGBB format"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Fog color with 8-digit hex (alpha) is rejected",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#000000FF', near: 5, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path 'fog.color' — 8-digit RGBA hex is not valid #RRGGBB"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Geometry name with trailing underscore is valid",
+    "steps": [
+      "Step 1: Create a geometry with name 'test_geo_'",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no name errors — trailing underscore matches /^[a-z][a-z0-9_]*$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Geometry name with spaces is rejected",
+    "steps": [
+      "Step 1: Create a geometry with name 'my stage'",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error for name — spaces don't match /^[a-z][a-z0-9_]*$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Slot key starting with number is rejected",
+    "steps": [
+      "Step 1: Create a geometry with a slot keyed as '3d_floor'",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path referencing the slot key — starts with digit, not lowercase letter"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Geometry without fog field validates successfully",
+    "steps": [
+      "Step 1: Create a valid geometry with no `fog` property",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no fog-related errors — fog is optional"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Geometry without preferred_aspect validates successfully",
+    "steps": [
+      "Step 1: Create a valid geometry with no `preferred_aspect` property",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no preferred_aspect-related errors — it's optional"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "PlaneSlot imports Vec3, EulerRotation, Size2D from OBJ-003 spatial module",
+    "steps": [
+      "Step 1: Read `depthkit/src/scenes/geometries/types.ts`",
+      "Step 2: Verify it contains an import statement referencing the spatial module (e.g., `import type { Vec3, EulerRotation, Size2D, PlaneTransform } from '../../spatial'`)",
+      "Step 3: Verify PlaneSlot's position field uses Vec3 type, rotation uses EulerRotation, size uses Size2D"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "PlaneSlot extends PlaneTransform interface from OBJ-003 (AC-01, D11)",
+    "steps": [
+      "Step 1: Import PlaneSlot from `depthkit/src/scenes/geometries` and PlaneTransform from `depthkit/src/spatial`",
+      "Step 2: Create a PlaneSlot object with position [0,0,-5], rotation [0,0,0], size [10,10], required: true, description: 'Test'",
+      "Step 3: Assign this PlaneSlot to a variable typed PlaneTransform — verify TypeScript compiles (structural subtyping)",
+      "Step 4: Create a function that accepts PlaneTransform parameter and pass a PlaneSlot — verify TypeScript compiles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Registered geometry retrievable by downstream consumer pattern",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register the seed tunnel geometry (name 'tunnel', 5 slots, compatible_cameras, fog)",
+      "Step 3: Simulate a downstream consumer (like manifest validation): call getGeometry('tunnel')",
+      "Step 4: Verify the returned geometry has slots 'floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall'",
+      "Step 5: Call getRequiredSlotNames(geometry) and verify it returns the 4 required slots",
+      "Step 6: Call getAllSlotNames(geometry) and verify it returns all 5 slot names",
+      "Step 7: Call isCameraCompatible(geometry, 'tunnel_push_forward') and verify it returns true",
+      "Step 8: Call isCameraCompatible(geometry, 'unsupported_camera') and verify it returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Multiple geometries can be registered and retrieved independently",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a 'stage' geometry with slots: backdrop (required), floor (required), subject (required)",
+      "Step 3: Register a 'tunnel' geometry with slots: floor, ceiling, left_wall, right_wall, end_wall",
+      "Step 4: Call getGeometry('stage') — verify it returns the stage geometry with 3 slots",
+      "Step 5: Call getGeometry('tunnel') — verify it returns the tunnel geometry with 5 slots",
+      "Step 6: Verify getGeometryNames() contains both 'stage' and 'tunnel'",
+      "Step 7: Verify the registry contains exactly 2 entries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Geometry slot positions use OBJ-003 Vec3 readonly tuples",
+    "steps": [
+      "Step 1: Register a geometry with slot position [0, -2, -15]",
+      "Step 2: Retrieve the geometry via getGeometry",
+      "Step 3: Verify the slot's position is a 3-element tuple with values [0, -2, -15]",
+      "Step 4: Verify the position is readonly — mutation attempt throws TypeError after registry read"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Comprehensive: seed tunnel geometry end-to-end lifecycle",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create the full seed tunnel geometry per Section 8.6: name 'tunnel', floor at [0,-2,-15] rotated [-PI/2,0,0] size [8,40] required, ceiling at [0,2,-15] rotated [PI/2,0,0] size [8,40] optional, left_wall at [-4,0,-15] rotated [0,PI/2,0] size [40,4] required, right_wall at [4,0,-15] rotated [0,-PI/2,0] size [40,4] required, end_wall at [0,0,-35] rotated [0,0,0] size [8,4] required. compatible_cameras: ['tunnel_push_forward','static','gentle_float'], default_camera: 'tunnel_push_forward', fog: {color:'#000000',near:10,far:40}, description: 'A corridor with floor, ceiling, and walls'",
+      "Step 3: Call validateGeometryDefinition — verify empty error array",
+      "Step 4: Call registerGeometry — verify no throw",
+      "Step 5: Call getGeometry('tunnel') — verify returned geometry matches",
+      "Step 6: Call getRequiredSlotNames — verify returns ['floor','left_wall','right_wall','end_wall'] (4 names, ceiling excluded)",
+      "Step 7: Call getOptionalSlotNames — verify returns ['ceiling']",
+      "Step 8: Call getAllSlotNames — verify returns all 5 names",
+      "Step 9: Call isCameraCompatible with 'tunnel_push_forward' — verify true",
+      "Step 10: Call isCameraCompatible with 'dramatic_push' — verify false",
+      "Step 11: Verify the returned geometry is deeply frozen — attempt to mutate floor position throws TypeError",
+      "Step 12: Verify getGeometryNames() includes 'tunnel'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Comprehensive: registration-lock-read lifecycle",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register geometry 'alpha' — succeeds",
+      "Step 3: Register geometry 'beta' — succeeds",
+      "Step 4: Register geometry 'alpha' again — throws duplicate error",
+      "Step 5: Call getGeometryNames() — returns ['alpha', 'beta']",
+      "Step 6: Verify registry is now locked",
+      "Step 7: Attempt registerGeometry with 'gamma' — throws 'registry is locked'",
+      "Step 8: Call getGeometry('alpha') — returns the alpha geometry",
+      "Step 9: Call getGeometry('nonexistent') — returns undefined",
+      "Step 10: Call getGeometryRegistry() — returns frozen object with keys 'alpha' and 'beta'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Comprehensive: validation error accumulation and message formatting",
+    "steps": [
+      "Step 1: Create a maximally invalid geometry: name 'Invalid!' (bad regex), slots with key 'Bad-Key' (bad regex) whose size is [0, -1] and description is '', all slots optional (no required), compatible_cameras with ['Bad-Cam'] (bad regex) and empty, default_camera 'nonexistent' (not in list), fog with color 'red' (bad format), near -1 (negative), far 0 (<=near), geometry description '' (empty)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify at least 8 errors are returned",
+      "Step 4: Verify each error has a non-empty path and message",
+      "Step 5: Verify errors cover: name regex, slot key regex, no required slot, slot size, slot description, compatible_cameras format, default_camera not in list, fog.near, fog.far, fog.color, geometry description"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Comprehensive: slot utility functions with mixed required/optional slots",
+    "steps": [
+      "Step 1: Create a geometry with 6 slots: 'sky' (optional, fogImmune: true), 'backdrop' (required), 'floor' (required, renderOrder: 0), 'subject' (required, transparent: true, renderOrder: 5), 'near_fg' (optional, transparent: true, renderOrder: 10), 'midground' (required)",
+      "Step 2: Call getRequiredSlotNames — verify exactly ['backdrop', 'floor', 'subject', 'midground'] (4 items)",
+      "Step 3: Call getOptionalSlotNames — verify exactly ['sky', 'near_fg'] (2 items)",
+      "Step 4: Call getAllSlotNames — verify all 6 names present",
+      "Step 5: Verify getRequiredSlotNames and getOptionalSlotNames are disjoint sets",
+      "Step 6: Verify the union of getRequiredSlotNames and getOptionalSlotNames equals getAllSlotNames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Fog color without # prefix is rejected",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '000000', near: 5, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path 'fog.color' — missing # prefix"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Fog color with non-hex characters is rejected",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#GGHHII', near: 5, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path 'fog.color' — G, H, I are not valid hex digits"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Slot with both size components zero is rejected",
+    "steps": [
+      "Step 1: Create a geometry with a slot whose size is `[0, 0]`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error mentioning size components must be > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "default_camera that is empty string fails if not in compatible_cameras",
+    "steps": [
+      "Step 1: Create a geometry with `default_camera: ''` and `compatible_cameras: ['static']`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error for default_camera not being in compatible_cameras"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "registerGeometry validates before checking for duplicates",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a valid geometry named 'conflict'",
+      "Step 3: Attempt to register an INVALID geometry also named 'conflict' (e.g., empty description)",
+      "Step 4: Verify it throws an Error — the error could be either a validation error or a duplicate error. The key point is it throws (implementation may check either first)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Deep freeze: nested arrays in compatible_cameras are frozen",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry with compatible_cameras: ['static', 'slow_push_forward']",
+      "Step 3: Call getGeometryRegistry()",
+      "Step 4: Attempt to push to the compatible_cameras array — verify it throws TypeError",
+      "Step 5: Attempt `registry.geo.compatible_cameras[0] = 'hacked'` — verify TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Deep freeze: slot rotation tuple is frozen",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry with a slot having rotation [-Math.PI/2, 0, 0]",
+      "Step 3: Retrieve via getGeometry",
+      "Step 4: Attempt `geo.slots.floor.rotation[0] = 0` — verify it throws TypeError",
+      "Step 5: Attempt `geo.slots.floor.rotation[1] = 99` — verify it throws TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Deep freeze: slot size tuple is frozen",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a geometry with a slot having size [8, 40]",
+      "Step 3: Retrieve via getGeometry",
+      "Step 4: Attempt `geo.slots.floor.size[0] = 100` — verify it throws TypeError",
+      "Step 5: Attempt `geo.slots.floor.size[1] = 100` — verify it throws TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Deep freeze: adding new properties to frozen geometry throws",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register and read a geometry",
+      "Step 3: Attempt `(registry.geo as any).newProp = 'value'` — verify it throws TypeError",
+      "Step 4: Attempt `(registry.geo.slots as any).new_slot = {}` — verify it throws TypeError"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Comprehensive: all 11 validation rules triggered simultaneously",
+    "steps": [
+      "Step 1: Create a geometry designed to trigger all 11 validation rules at once: name '99Invalid' (rule 1), slots with key 'BAD-KEY' (rule 3) having size [0, -1] (rule 10) and empty description (rule 11), all slots optional (rule 4), also include an empty slots object would cover rule 2 but that conflicts with having slots — instead ensure the combination triggers rules 1, 3, 4, 6, 7, 8 (fog), 9, 10, 11. Some rules like 2 (empty slots) and 3 (bad slot keys) are mutually exclusive with rule 4 (all optional), so test with valid slot count but all optional",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify the result contains errors for at least 7+ distinct rules",
+      "Step 4: Verify each error has both a path and message field filled in"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Slot naming: valid names from the spec's reserved slot table",
+    "steps": [
+      "Step 1: Create a geometry with slot names from the reserved table: 'sky', 'backdrop', 'back_wall', 'floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall', 'midground', 'subject', 'near_fg'",
+      "Step 2: Mark at least one as required: true",
+      "Step 3: Call validateGeometryDefinition",
+      "Step 4: Verify no slot naming errors — all names match the regex"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Slot naming: custom geometry-specific names are valid",
+    "steps": [
+      "Step 1: Create a geometry with non-reserved slot names: 'ground', 'frame_inner', 'frame_outer', 'layer2'",
+      "Step 2: Mark at least one as required",
+      "Step 3: Call validateGeometryDefinition",
+      "Step 4: Verify no slot naming errors — custom names matching the regex are allowed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "Slot name with consecutive underscores is valid",
+    "steps": [
+      "Step 1: Create a geometry with slot name 'back__wall' (double underscore)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no slot naming error — /^[a-z][a-z0-9_]*$/ allows consecutive underscores"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Camera name with consecutive underscores is valid",
+    "steps": [
+      "Step 1: Create a geometry with compatible_cameras: ['slow__push'] and default_camera: 'slow__push'",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no camera naming error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "registerGeometry error message includes geometry name even for invalid geometries",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create an invalid geometry with name 'bad_geo' and empty description",
+      "Step 3: Call registerGeometry and catch the error",
+      "Step 4: Verify the error message starts with or contains `\"Cannot register geometry 'bad_geo':\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "registerGeometry error for locked registry includes the attempted geometry name",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Lock the registry by calling getGeometryRegistry()",
+      "Step 3: Attempt to register a geometry named 'late_arrival'",
+      "Step 4: Verify the error message contains 'late_arrival' and 'registry is locked'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "Comprehensive: simulated manifest validation workflow",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Register a 'stage' geometry with required slots: 'backdrop', 'subject'; optional: 'floor', 'near_fg'",
+      "Step 3: Simulate a manifest specifying geometry 'stage' with planes: { backdrop: ..., subject: ... }",
+      "Step 4: Call getGeometry('stage') to look up the geometry — verify it exists",
+      "Step 5: Call getRequiredSlotNames and verify 'backdrop' and 'subject' are required",
+      "Step 6: Verify the manifest provides all required slots (both present)",
+      "Step 7: Call getAllSlotNames and verify the manifest doesn't include any unrecognized keys",
+      "Step 8: Check camera compatibility: isCameraCompatible(geometry, manifestCamera) returns true",
+      "Step 9: This workflow demonstrates the pattern OBJ-017 will use"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Registry supports the 8 proposed scene geometry names from seed",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create 8 minimal valid geometries with names: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama', 'close_up'",
+      "Step 3: Register all 8 geometries — verify none throw",
+      "Step 4: Call getGeometryNames() and verify all 8 names are present",
+      "Step 5: Call getGeometry for each name and verify it returns the correct geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "PlaneSlot with transparent: true and fogImmune: true validates",
+    "steps": [
+      "Step 1: Create a geometry where slot 'sky' has fogImmune: true and slot 'subject' has transparent: true",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no errors — these optional fields don't trigger validation issues"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "SceneGeometry.fog field is correctly typed with FogConfig",
+    "steps": [
+      "Step 1: Create a SceneGeometry with fog set to a valid FogConfig { color: '#112233', near: 5, far: 50 }",
+      "Step 2: Verify TypeScript compiles",
+      "Step 3: Create a SceneGeometry with fog set to { color: 123, near: 5, far: 50 } (wrong type for color)",
+      "Step 4: Verify TypeScript rejects it — color should be string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Geometry with fog.near equal to fog.far is rejected",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#000000', near: 20, far: 20 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify error with path 'fog.far' — far must be strictly greater than near"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Very large fog.far value is valid",
+    "steps": [
+      "Step 1: Create a geometry with `fog: { color: '#000000', near: 0, far: 10000 }`",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no fog-related errors — no upper bound on far"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "Slot with negative position values is valid (no position validation)",
+    "steps": [
+      "Step 1: Create a geometry with a slot at position [0, 0, -50] (deep negative Z)",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no position-related errors — OBJ-005 validates size > 0 but does not constrain position values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Slot with arbitrary rotation values is valid (no rotation range validation)",
+    "steps": [
+      "Step 1: Create a geometry with a slot having rotation [Math.PI * 4, -Math.PI * 2, 0]",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no rotation-related errors — rotation values are not range-checked by OBJ-005"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "Slot with very large size values is valid",
+    "steps": [
+      "Step 1: Create a geometry with a slot having size [1000, 500]",
+      "Step 2: Call validateGeometryDefinition",
+      "Step 3: Verify no errors — no upper bound on size"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "Comprehensive: close_up geometry with single slot works end-to-end",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create a close_up geometry: name 'close_up', single slot 'subject' (required: true, transparent: true, position [0,0,-3], rotation [0,0,0], size [6,4], description 'Primary subject, close to camera'), compatible_cameras: ['static', 'gentle_float'], default_camera: 'static', description: 'Subject fills most of the view', preferred_aspect: 'both'",
+      "Step 3: Call validateGeometryDefinition — verify no errors",
+      "Step 4: Call registerGeometry — verify no throw",
+      "Step 5: Call getGeometry('close_up') — verify returned",
+      "Step 6: Call getRequiredSlotNames — verify returns ['subject']",
+      "Step 7: Call getOptionalSlotNames — verify returns empty array",
+      "Step 8: Call getAllSlotNames — verify returns ['subject']",
+      "Step 9: Verify preferred_aspect is 'both' on the retrieved geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "Comprehensive: flyover geometry with preferred_aspect landscape",
+    "steps": [
+      "Step 1: Reset or isolate the registry",
+      "Step 2: Create a flyover geometry: name 'flyover', slots: 'ground' (required, rotation FLOOR, size [100,100]), 'sky' (optional, fogImmune: true, position [0,20,-30], size [80,40]), 'landmark' (optional, transparent: true). compatible_cameras: ['flyover_glide', 'static'], default_camera: 'flyover_glide', description: 'Aerial view', preferred_aspect: 'landscape'",
+      "Step 3: Validate and register — verify success",
+      "Step 4: Verify getRequiredSlotNames returns ['ground']",
+      "Step 5: Verify getOptionalSlotNames returns ['sky', 'landmark']",
+      "Step 6: Verify isCameraCompatible(geo, 'flyover_glide') is true",
+      "Step 7: Verify isCameraCompatible(geo, 'tunnel_push_forward') is false",
+      "Step 8: Verify geo.preferred_aspect is 'landscape'"
+    ],
+    "passes": true
+  }
+]

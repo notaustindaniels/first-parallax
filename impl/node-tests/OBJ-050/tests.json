@@ -1,0 +1,769 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Dockerfile exists at project root (impl/Dockerfile)",
+    "steps": [
+      "Step 1: Verify that a file named 'Dockerfile' exists at the project root (/Users/austin/first-parallax/impl/Dockerfile).",
+      "Step 2: Verify the file is non-empty and contains at least one FROM instruction."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": ".dockerignore file exists and excludes unnecessary files",
+    "steps": [
+      "Step 1: Verify that a file named '.dockerignore' exists at the project root.",
+      "Step 2: Verify it contains entries for 'node_modules', 'dist', '.git', '*.tsbuildinfo'.",
+      "Step 3: Verify it contains entries for 'test/' or 'test' to exclude test files from the production image.",
+      "Step 4: Verify it contains entries for 'assets/' to exclude local assets."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Dockerfile uses multi-stage build for layer optimization",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it contains at least two FROM instructions (multi-stage build).",
+      "Step 3: Verify one stage is a 'build' stage (e.g., 'FROM node:... AS build' or 'FROM node:... AS builder').",
+      "Step 4: Verify the final stage copies built artifacts from the build stage (e.g., 'COPY --from=build' or 'COPY --from=builder').",
+      "Step 5: Verify the final stage does NOT contain 'npm install' with devDependencies (either uses --omit=dev, --production, or copies only from build stage)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Dockerfile uses Node.js 18+ base image",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify the base image uses Node.js version 18 or higher (e.g., 'node:18', 'node:20', 'node:22', or 'node:lts').",
+      "Step 3: Verify it does NOT use an Alpine base that would lack required native dependencies — or if Alpine is used, verify that Chromium dependencies are explicitly installed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Dockerfile installs Chromium/Puppeteer dependencies for headless browser",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it installs system-level dependencies required for headless Chromium. At minimum, look for packages like: fonts-liberation (or equivalent), libnss3, libatk1.0-0 (or libatk-bridge2.0-0), libgbm1, libasound2, libxshmfence1, or equivalent packages for the chosen base OS.",
+      "Step 3: Verify the Dockerfile either bundles Chromium via Puppeteer's download (PUPPETEER_SKIP_CHROMIUM_DOWNLOAD is NOT set to true), or installs chromium/chromium-browser as a system package and sets PUPPETEER_EXECUTABLE_PATH."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Dockerfile installs FFmpeg",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify FFmpeg is available in the container by one of: (a) the ffmpeg-static npm package being installed (already in package.json dependencies), (b) FFmpeg being installed via apt-get/apk, or (c) a COPY from a separate FFmpeg build stage.",
+      "Step 3: Verify the Dockerfile does NOT uninstall or remove FFmpeg in a cleanup step."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Dockerfile sets WORKDIR to a standard application directory",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify the Dockerfile sets a WORKDIR (e.g., '/app', '/usr/src/app', or similar).",
+      "Step 3: Verify source files and node_modules are placed under that WORKDIR."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Dockerfile copies package.json and package-lock.json before source for layer caching",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that 'package.json' and 'package-lock.json' (or equivalent lockfile) are copied BEFORE the full source code COPY.",
+      "Step 3: Verify that 'npm install' (or 'npm ci') runs after copying the lockfile but BEFORE copying the rest of the source code.",
+      "Step 4: This ensures Docker layer caching: dependencies are only re-installed when package.json/lockfile changes, not on every source code change."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Dockerfile runs the TypeScript build step",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify the build stage runs 'npm run build' (or the equivalent build commands: 'npm run build:node' and 'npm run build:page').",
+      "Step 3: Verify the built dist/ directory is copied to the final stage."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Dockerfile builds the page bundle (scene-renderer.js)",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that the build step produces dist/page/scene-renderer.js and dist/page/index.html.",
+      "Step 3: This can be inferred from 'npm run build' which runs both build:node and build:page, or from explicit esbuild/copy steps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Dockerfile final image does not contain devDependencies or source TypeScript",
+    "steps": [
+      "Step 1: Read the Dockerfile's final stage.",
+      "Step 2: Verify the final stage installs only production dependencies (e.g., 'npm ci --omit=dev' or copies node_modules from a build stage that pruned devDeps).",
+      "Step 3: Verify the final stage does NOT copy the src/ directory — only dist/ is needed.",
+      "Step 4: Verify devDependencies like typescript, vitest, eslint, esbuild are NOT present in the final image's node_modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Dockerfile sets the correct ENTRYPOINT or CMD for the depthkit CLI",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it includes an ENTRYPOINT or CMD that invokes the depthkit CLI (e.g., 'ENTRYPOINT [\"node\", \"dist/cli.js\"]' or 'CMD [\"node\", \"dist/cli.js\"]').",
+      "Step 3: Alternatively, verify the binary is linked and available as 'depthkit' command via npm bin linking."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Dockerfile includes a HEALTHCHECK instruction",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it contains a HEALTHCHECK instruction.",
+      "Step 3: The health check should verify the engine can start (e.g., 'depthkit --version' or 'node dist/cli.js --version' returns exit code 0).",
+      "Step 4: Verify the HEALTHCHECK has reasonable interval, timeout, and retries (e.g., --interval=30s --timeout=10s --retries=3)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Dockerfile does not run as root user in the final stage",
+    "steps": [
+      "Step 1: Read the Dockerfile's final stage.",
+      "Step 2: Verify it creates a non-root user (e.g., 'RUN adduser --disabled-password depthkit' or 'RUN useradd -m depthkit') or uses an existing non-root user.",
+      "Step 3: Verify it switches to that user via 'USER depthkit' (or similar) before the ENTRYPOINT/CMD.",
+      "Step 4: If Puppeteer requires specific permissions, verify those are granted (e.g., --no-sandbox flag is set, or the user has appropriate capabilities)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Dockerfile exposes no unnecessary ports by default",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that EXPOSE is either not present (render-only mode) or only exposes the preview server port (e.g., 3000) if the preview server is included.",
+      "Step 3: The render command does not need any exposed ports."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Dockerfile sets environment variables for headless Chromium and Puppeteer",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify environment variables that support headless Chromium are set, such as: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true (if system Chromium is used) or ensuring Puppeteer can find its bundled Chromium.",
+      "Step 3: If system Chromium is used, verify PUPPETEER_EXECUTABLE_PATH is set to the correct path (e.g., '/usr/bin/chromium-browser' or '/usr/bin/chromium')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "docker-compose.yml exists for convenient local development/testing",
+    "steps": [
+      "Step 1: Verify that a docker-compose.yml (or docker-compose.yaml or compose.yaml) file exists at the project root.",
+      "Step 2: Verify it defines a service for depthkit.",
+      "Step 3: Verify it includes volume mounts for input assets and output directory.",
+      "Step 4: Verify it uses the Dockerfile for building."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "integration",
+    "description": "Docker image builds successfully without errors",
+    "steps": [
+      "Step 1: Run 'docker build -t depthkit-test .' from the project root.",
+      "Step 2: Verify the build completes with exit code 0.",
+      "Step 3: Verify no build errors are reported.",
+      "Step 4: Verify 'docker images depthkit-test' shows the image exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "integration",
+    "description": "Built Docker image contains Node.js 18+",
+    "steps": [
+      "Step 1: Run 'docker run --rm depthkit-test node --version' (adjust entrypoint if needed).",
+      "Step 2: Verify the output shows Node.js version 18.x.x or higher (e.g., v18.20.0, v20.x.x, v22.x.x)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "Built Docker image contains FFmpeg",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint ffmpeg depthkit-test -version' or 'docker run --rm depthkit-test npx ffmpeg-static -version' or equivalent.",
+      "Step 2: Verify FFmpeg is available and reports a version string.",
+      "Step 3: Verify it supports H.264 encoding (libx264 codec listed in output)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "Built Docker image contains Chromium with WebGL support",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint bash depthkit-test -c \"which chromium || which chromium-browser || find / -name chrome -type f 2>/dev/null | head -1\"'.",
+      "Step 2: Verify a Chromium/Chrome binary is found in the container.",
+      "Step 3: Verify the binary is executable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "depthkit --version works inside the container",
+    "steps": [
+      "Step 1: Run the container with the --version flag: 'docker run --rm depthkit-test --version' (or 'docker run --rm --entrypoint node depthkit-test dist/cli.js --version').",
+      "Step 2: Verify the output is the version string '0.1.0' (matching package.json).",
+      "Step 3: Verify exit code is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "depthkit --help works inside the container",
+    "steps": [
+      "Step 1: Run the container with --help flag.",
+      "Step 2: Verify the output lists the three commands: render, validate, preview.",
+      "Step 3: Verify exit code is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "depthkit validate works inside the container with a valid manifest",
+    "steps": [
+      "Step 1: Create a minimal valid manifest JSON file on the host.",
+      "Step 2: Run the container with the manifest mounted: 'docker run --rm -v $(pwd)/test-manifest.json:/data/manifest.json depthkit-test validate /data/manifest.json'.",
+      "Step 3: Verify exit code is 0.",
+      "Step 4: Verify stdout contains 'valid' or the validation success message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "Software WebGL (SwiftShader) is available inside the container (TC-11 core)",
+    "steps": [
+      "Step 1: Run the container with an entrypoint that launches Puppeteer in headless mode with --disable-gpu and probes WebGL.",
+      "Step 2: The probe script should create a WebGL canvas, get the WEBGL_debug_renderer_info extension, and print the renderer string.",
+      "Step 3: Verify the renderer string contains 'SwiftShader'.",
+      "Step 4: Verify the WebGL version string contains 'WebGL'.",
+      "Step 5: This validates TC-11: the engine runs in Docker with software WebGL rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Three.js scene renders a non-black frame inside the container (TC-11 end-to-end)",
+    "steps": [
+      "Step 1: Create a minimal manifest that renders a single scene with a solid-color test image (e.g., a 100x100 red PNG).",
+      "Step 2: Mount the manifest and test image into the container.",
+      "Step 3: Run 'depthkit render /data/manifest.json -o /output/test.mp4 --gpu software' inside the container with an output volume mount.",
+      "Step 4: Verify exit code is 0.",
+      "Step 5: Verify the output MP4 file exists and is non-empty (> 1KB).",
+      "Step 6: This validates TC-11: the engine renders correctly in Docker with software WebGL."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Rendering produces correct resolution output inside the container",
+    "steps": [
+      "Step 1: Create a manifest specifying 1920x1080 resolution at 30fps with a short duration (1-2 seconds).",
+      "Step 2: Mount the manifest and test images into the container.",
+      "Step 3: Run the render command inside the container.",
+      "Step 4: Extract the output MP4 and verify via ffprobe that the video is 1920x1080.",
+      "Step 5: Verify the frame rate is 30fps.",
+      "Step 6: Verify the duration matches the manifest."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Rendering produces correct output at 1080x1920 portrait resolution inside the container",
+    "steps": [
+      "Step 1: Create a manifest specifying 1080x1920 (portrait) resolution at 24fps with a short duration.",
+      "Step 2: Mount and run the render inside the container.",
+      "Step 3: Verify via ffprobe that the output video is 1080x1920 at 24fps.",
+      "Step 4: This validates C-04 (portrait resolution support) in the containerized environment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Audio muxing works inside the container",
+    "steps": [
+      "Step 1: Create a manifest that references an audio file.",
+      "Step 2: Create a short audio file (e.g., a 2-second silent WAV or use a test audio file).",
+      "Step 3: Mount the manifest, images, and audio into the container.",
+      "Step 4: Run the render command.",
+      "Step 5: Verify via ffprobe that the output MP4 has both a video stream and an audio stream."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Container HEALTHCHECK passes after startup",
+    "steps": [
+      "Step 1: Start the container in detached mode: 'docker run -d --name depthkit-health-test depthkit-test tail -f /dev/null' (keep alive).",
+      "Step 2: Run the healthcheck command manually inside the container.",
+      "Step 3: Verify the healthcheck command exits with code 0.",
+      "Step 4: Clean up: 'docker rm -f depthkit-health-test'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "resolveRenderingConfig('software') flags work correctly inside the container",
+    "steps": [
+      "Step 1: Create a small Node.js script that imports resolveRenderingConfig from the built dist/ and calls resolveRenderingConfig('software').",
+      "Step 2: Run the script inside the container.",
+      "Step 3: Verify bridgeGpu is false.",
+      "Step 4: Verify extraArgs contains '--use-gl=swiftshader' and '--disable-gpu-compositing'.",
+      "Step 5: Verify extraArgs contains the throttling-prevention flags."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "probeWebGLRenderer returns SwiftShader inside the container",
+    "steps": [
+      "Step 1: Create a small Node.js script that: (a) imports PuppeteerBridge and probeWebGLRenderer, (b) launches a bridge with software rendering config, (c) calls probeWebGLRenderer, (d) prints the result.",
+      "Step 2: Run the script inside the container.",
+      "Step 3: Verify renderer contains 'SwiftShader'.",
+      "Step 4: Verify isSoftwareRenderer is true.",
+      "Step 5: Verify maxTextureSize >= 4096.",
+      "Step 6: Verify maxViewportDims are each >= 1920.",
+      "Step 7: Clean up the bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Deterministic rendering inside the container (C-05 + TC-06)",
+    "steps": [
+      "Step 1: Create a short manifest (1-2 seconds, simple geometry).",
+      "Step 2: Render it twice inside the container to two different output files.",
+      "Step 3: Compare the two output files — they should be identical or visually indistinguishable.",
+      "Step 4: Use ffprobe to verify both have the same duration, resolution, and frame count.",
+      "Step 5: This validates C-05 (deterministic output) in the containerized environment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Docker image size is reasonable (layer optimization)",
+    "steps": [
+      "Step 1: Build the Docker image: 'docker build -t depthkit-size-test .'.",
+      "Step 2: Run 'docker images depthkit-size-test --format \"{{.Size}}\"' to get the image size.",
+      "Step 3: Verify the image is under 2GB. Chromium + FFmpeg + Node.js will be large, but multi-stage build and .dockerignore should prevent bloat from devDependencies, test files, and .git.",
+      "Step 4: Verify the image does NOT contain .git directory, test/ directory, or TypeScript source files in the final layer."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Dockerfile uses apt-get clean and rm -rf /var/lib/apt/lists/* for layer optimization",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that apt-get install commands are followed by cleanup (apt-get clean, rm -rf /var/lib/apt/lists/*) in the same RUN layer.",
+      "Step 3: This is a standard Docker best practice to reduce image size."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Container handles missing manifest file gracefully",
+    "steps": [
+      "Step 1: Run the container with a render command pointing to a non-existent manifest: 'docker run --rm depthkit-test render /data/nonexistent.json'.",
+      "Step 2: Verify exit code is 1.",
+      "Step 3: Verify stderr contains an error message about the file not being found (e.g., 'not found' or 'ENOENT')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Container handles invalid manifest gracefully",
+    "steps": [
+      "Step 1: Create an invalid manifest JSON file (e.g., missing required fields).",
+      "Step 2: Mount it into the container and run validate.",
+      "Step 3: Verify exit code is 1.",
+      "Step 4: Verify stderr contains validation error messages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Container handles read-only output directory gracefully",
+    "steps": [
+      "Step 1: Run the container with a read-only output volume mount.",
+      "Step 2: Attempt to render to the read-only directory.",
+      "Step 3: Verify the process exits with code 1 and an error message about write permissions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Container runs without --privileged flag (no special capabilities needed)",
+    "steps": [
+      "Step 1: Run 'docker run --rm depthkit-test --version' without --privileged.",
+      "Step 2: Verify it succeeds with exit code 0.",
+      "Step 3: Run a simple render without --privileged.",
+      "Step 4: Verify the render succeeds. The --no-sandbox Chromium flag (set by OBJ-009) should make this work without elevated privileges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Container handles /dev/shm size limitation",
+    "steps": [
+      "Step 1: Read the Dockerfile or docker-compose.yml.",
+      "Step 2: Verify that either: (a) the docker-compose.yml sets shm_size to a sufficient value (e.g., '1gb'), or (b) the Chromium launch flags include '--disable-dev-shm-usage' (which OBJ-009 provides), or (c) documentation instructs running with '--shm-size=1g'.",
+      "Step 3: Chromium uses /dev/shm for shared memory; the default Docker /dev/shm of 64MB can cause crashes during rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Dockerfile uses specific version tags for base images (not 'latest')",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify all FROM instructions use specific version tags or digest hashes, not ':latest'.",
+      "Step 3: For example, 'FROM node:20-slim' or 'FROM node:20.12.0' rather than 'FROM node' or 'FROM node:latest'.",
+      "Step 4: This ensures reproducible builds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Dockerfile uses slim or minimal base image variant",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify the final stage base image uses a slim variant (e.g., 'node:20-slim', 'node:20-bookworm-slim') rather than the full 'node:20' image.",
+      "Step 3: The full Node.js image includes many tools not needed for production, adding ~400MB+ of unnecessary layers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "All required shared libraries for Chromium are present in the container",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint bash depthkit-test -c \"ldd $(which chromium || which chromium-browser || find / -name chrome -type f 2>/dev/null | head -1) 2>/dev/null | grep 'not found'\"'.",
+      "Step 2: Verify no shared libraries are reported as 'not found'.",
+      "Step 3: If Puppeteer bundles its own Chromium, use the Puppeteer chromium path instead."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Fonts are available in the container for HUD layer text rendering",
+    "steps": [
+      "Step 1: Verify the Dockerfile installs font packages (e.g., fonts-liberation, fonts-noto, fonts-freefont, or similar).",
+      "Step 2: Run 'docker run --rm --entrypoint bash depthkit-test -c \"fc-list | head -10\"' to verify fonts are accessible.",
+      "Step 3: At least one sans-serif font family should be available for text rendering in the headless browser."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Dockerfile sets NODE_ENV=production in the final stage",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that 'ENV NODE_ENV=production' (or 'ENV NODE_ENV production') is set in the final stage.",
+      "Step 3: This ensures npm installs only production dependencies and enables Node.js production optimizations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Built dist/page directory is present in the final Docker image",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint bash depthkit-test -c \"ls dist/page/\"'.",
+      "Step 2: Verify dist/page/index.html exists.",
+      "Step 3: Verify dist/page/scene-renderer.js exists.",
+      "Step 4: These are the browser-side files that Puppeteer serves to the headless Chromium page."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Built dist/cli.js exists and has shebang in the final Docker image",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint bash depthkit-test -c \"head -1 dist/cli.js\"'.",
+      "Step 2: Verify the first line is '#!/usr/bin/env node' (the shebang for the CLI entry point).",
+      "Step 3: Verify the file is executable or invocable via 'node dist/cli.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Container can render with multiple scene geometries",
+    "steps": [
+      "Step 1: Create a manifest with at least 2 scenes using different geometry types (e.g., 'stage' and 'tunnel').",
+      "Step 2: Create the necessary test images for each geometry's required slots.",
+      "Step 3: Mount and render inside the container.",
+      "Step 4: Verify the render completes successfully with exit code 0.",
+      "Step 5: Verify the output MP4 exists and has the expected duration.",
+      "Step 6: This validates that the geometry registry is properly initialized inside the container."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Container supports verbose and debug output modes",
+    "steps": [
+      "Step 1: Run a render inside the container with --verbose flag.",
+      "Step 2: Verify the output includes extended information (scene count, geometry types, WebGL renderer info).",
+      "Step 3: Verify the WebGL info line shows 'SwiftShader' (since the container uses software rendering).",
+      "Step 4: Run with --debug flag and verify additional debug output is produced."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Container output matches host output for the same manifest (cross-environment determinism)",
+    "steps": [
+      "Step 1: Create a short test manifest with a simple geometry and solid-color test images.",
+      "Step 2: Render the manifest on the host with --gpu software.",
+      "Step 3: Render the same manifest inside the container.",
+      "Step 4: Compare the two outputs using ffprobe — verify both have the same resolution, fps, duration, and frame count.",
+      "Step 5: Note: pixel-level identity is NOT required (SwiftShader versions may differ slightly between host and container), but structural identity is."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Container handles large images without running out of memory",
+    "steps": [
+      "Step 1: Create test images at 4096x4096 resolution (typical for high-res backgrounds).",
+      "Step 2: Create a manifest using these large images.",
+      "Step 3: Run the render inside the container with default memory limits.",
+      "Step 4: Verify the render completes successfully or fails with a clear error message about memory/texture limits, not a crash or segfault."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Dockerfile has proper LABEL metadata",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it includes LABEL instructions with at least: maintainer or org.opencontainers.image.authors, description or org.opencontainers.image.description.",
+      "Step 3: These labels help identify the image purpose in container registries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Container gracefully handles SIGTERM for clean shutdown",
+    "steps": [
+      "Step 1: Start a long-running render in the container in detached mode.",
+      "Step 2: Send SIGTERM to the container: 'docker stop depthkit-test-container'.",
+      "Step 3: Verify the container stops within the grace period (10 seconds).",
+      "Step 4: Verify no zombie Chromium or FFmpeg processes are left behind.",
+      "Step 5: The ENTRYPOINT should use exec form (JSON array) to ensure signals are forwarded to the Node.js process."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Dockerfile ENTRYPOINT uses exec form (JSON array) for proper signal handling",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify the ENTRYPOINT (or CMD) uses exec form: e.g., ENTRYPOINT [\"node\", \"dist/cli.js\"], NOT ENTRYPOINT node dist/cli.js.",
+      "Step 3: Exec form ensures Node.js receives SIGTERM directly from Docker, enabling graceful shutdown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "docker-compose.yml includes shm_size configuration for Chromium",
+    "steps": [
+      "Step 1: Read the docker-compose.yml file.",
+      "Step 2: Verify the depthkit service includes 'shm_size: 1gb' (or similar sufficient value).",
+      "Step 3: Chromium requires /dev/shm larger than Docker's default 64MB for WebGL rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "docker-compose.yml mounts input and output volumes",
+    "steps": [
+      "Step 1: Read the docker-compose.yml file.",
+      "Step 2: Verify it defines volume mounts for: (a) an input directory (for manifests and assets), (b) an output directory (for rendered MP4 files).",
+      "Step 3: The volume mounts should use named volumes or bind mounts with clear names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "npm ci --omit=dev in the final stage installs only production dependencies",
+    "steps": [
+      "Step 1: Run 'docker run --rm --entrypoint bash depthkit-test -c \"ls node_modules/.package-lock.json 2>/dev/null || npm ls --depth=0 2>/dev/null | head -20\"'.",
+      "Step 2: Verify production dependencies are present: commander, puppeteer, three, zod, ffmpeg-static, pngjs.",
+      "Step 3: Verify devDependencies are NOT present: vitest, typescript, eslint, esbuild, @types/node."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Container handles missing image files referenced in manifest",
+    "steps": [
+      "Step 1: Create a manifest that references image files that are NOT mounted into the container.",
+      "Step 2: Run the render command.",
+      "Step 3: Verify exit code is 1.",
+      "Step 4: Verify the error message clearly indicates which image file(s) could not be found."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Puppeteer can launch headless Chromium successfully inside the container",
+    "steps": [
+      "Step 1: Create a small Node.js script that imports Puppeteer and launches a headless browser with --no-sandbox --disable-gpu flags.",
+      "Step 2: The script should navigate to 'about:blank', take a screenshot, and close.",
+      "Step 3: Run the script inside the container.",
+      "Step 4: Verify it completes without errors.",
+      "Step 5: This is a prerequisite for all rendering operations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Dockerfile combines RUN commands to minimize layers",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that related apt-get commands are combined into single RUN instructions (e.g., 'RUN apt-get update && apt-get install -y ... && apt-get clean && rm -rf /var/lib/apt/lists/*').",
+      "Step 3: Verify there are no unnecessary separate RUN layers for individual package installations.",
+      "Step 4: This minimizes the number of layers and reduces image size."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Container rendering uses software rendering by default (--gpu software)",
+    "steps": [
+      "Step 1: Run a render inside the container WITHOUT specifying --gpu flag.",
+      "Step 2: Verify the render completes successfully.",
+      "Step 3: If verbose output is available, verify the WebGL info shows 'SwiftShader'.",
+      "Step 4: The container should default to software rendering since no GPU is available."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Container handles concurrent renders without interference",
+    "steps": [
+      "Step 1: Start two render containers simultaneously with different manifests and different output paths.",
+      "Step 2: Wait for both to complete.",
+      "Step 3: Verify both exit with code 0.",
+      "Step 4: Verify both output files exist and are valid MP4s.",
+      "Step 5: This validates that the container does not use shared state that would cause conflicts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Temporary files are stored in a writable directory inside the container",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify that /tmp is writable by the container user, or that a custom temp directory is created and set via TMPDIR environment variable.",
+      "Step 3: The rendering pipeline may create temporary files during the frame capture and encoding process."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Dockerfile does not include secrets, credentials, or environment-specific config",
+    "steps": [
+      "Step 1: Read the Dockerfile.",
+      "Step 2: Verify it does not contain any hardcoded API keys, passwords, tokens, or credentials.",
+      "Step 3: Verify it does not COPY .env files into the image.",
+      "Step 4: Verify the .dockerignore excludes .env files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Container correctly resolves relative image paths with --assets-dir",
+    "steps": [
+      "Step 1: Create a manifest with relative image paths (e.g., './images/bg.png').",
+      "Step 2: Mount the images to /data/images/ in the container.",
+      "Step 3: Run the render with '--assets-dir /data'.",
+      "Step 4: Verify the render completes successfully — images are found at /data/images/bg.png.",
+      "Step 5: This validates the CLI's assets-dir option works correctly in the container context."
+    ],
+    "passes": true
+  }
+]

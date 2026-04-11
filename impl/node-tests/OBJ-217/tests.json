@@ -1,0 +1,955 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "fpv-presets.ts file exists at correct path",
+    "steps": [
+      "Step 1: Verify that the file src/scenes/cameras/fpv-presets.ts exists in the project",
+      "Step 2: Verify it can be imported without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports FPVPreset interface with correct shape",
+    "steps": [
+      "Step 1: Import FPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify a value conforming to the FPVPreset interface must have: name (string), basePath (string), physicsProfile (string), overrides (Partial<PhysicsCameraConfig>), compatibleGeometries (string[]), description (string)",
+      "Step 3: Verify the interface has an optional lateralOverlay field of type { amplitude: number; frequency: number; axis: 'x' | 'y' }",
+      "Step 4: Verify TypeScript compilation passes when creating an object satisfying the FPVPreset interface with all required fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports FPV_PRESETS constant",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify FPV_PRESETS is a plain object (not null, not undefined)",
+      "Step 3: Verify FPV_PRESETS has exactly 5 keys",
+      "Step 4: Verify the keys are 'fpv_tunnel_chase', 'fpv_stage_orbit', 'fpv_canyon_threading', 'fpv_cavern_explore', 'fpv_shaft_spiral'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports getFPVPreset function",
+    "steps": [
+      "Step 1: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify getFPVPreset is a function",
+      "Step 3: Verify calling getFPVPreset('fpv_tunnel_chase') returns an object (does not throw)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports listFPVPresets function",
+    "steps": [
+      "Step 1: Import listFPVPresets from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify listFPVPresets is a function",
+      "Step 3: Verify listFPVPresets() returns an array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports getPresetsForGeometry function",
+    "steps": [
+      "Step 1: Import getPresetsForGeometry from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify getPresetsForGeometry is a function",
+      "Step 3: Verify calling getPresetsForGeometry('tunnel') returns an array (does not throw)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Each preset in FPV_PRESETS has all required FPVPreset fields",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each preset in FPV_PRESETS, verify it has a 'name' field of type string",
+      "Step 3: For each preset, verify it has a 'basePath' field of type string",
+      "Step 4: For each preset, verify it has a 'physicsProfile' field of type string",
+      "Step 5: For each preset, verify it has an 'overrides' field that is a plain object",
+      "Step 6: For each preset, verify it has a 'compatibleGeometries' field that is a non-empty array of strings",
+      "Step 7: For each preset, verify it has a 'description' field of type string with length > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Each preset's name field matches its key in FPV_PRESETS",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each key in FPV_PRESETS, verify that FPV_PRESETS[key].name === key",
+      "Step 3: Specifically check: FPV_PRESETS['fpv_tunnel_chase'].name === 'fpv_tunnel_chase'",
+      "Step 4: Specifically check: FPV_PRESETS['fpv_shaft_spiral'].name === 'fpv_shaft_spiral'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "fpv_tunnel_chase preset has correct basePath and physicsProfile",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase')",
+      "Step 2: Verify basePath === 'tunnel_push_forward'",
+      "Step 3: Verify physicsProfile === 'fpv_aggressive'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "fpv_tunnel_chase preset has correct overrides",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase')",
+      "Step 2: Verify overrides has attractorLeadTime === 0.10",
+      "Step 3: Verify overrides does NOT contain mass, stiffness, drag, lookAtSmoothing, or maxSpeed keys (only attractorLeadTime is overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "fpv_tunnel_chase preset has correct compatibleGeometries",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase')",
+      "Step 2: Verify compatibleGeometries is an array containing 'tunnel'",
+      "Step 3: Verify compatibleGeometries has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "fpv_tunnel_chase preset has no lateralOverlay",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase')",
+      "Step 2: Verify the preset does not have a lateralOverlay property, or it is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "fpv_tunnel_chase preset has a non-empty description",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase')",
+      "Step 2: Verify description is a non-empty string",
+      "Step 3: Verify description mentions 'tunnel' or 'chase' or 'aggressive' (contextually relevant)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "fpv_stage_orbit preset has correct basePath and physicsProfile",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_stage_orbit')",
+      "Step 2: Verify basePath === 'orbit'",
+      "Step 3: Verify physicsProfile === 'fpv_cinematic'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "fpv_stage_orbit preset has correct overrides",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_stage_orbit')",
+      "Step 2: Verify overrides has lookAtSmoothing === 0.05",
+      "Step 3: Verify overrides does NOT contain mass, stiffness, drag, attractorLeadTime, or maxSpeed keys (only lookAtSmoothing is overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "fpv_stage_orbit preset has correct compatibleGeometries",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_stage_orbit')",
+      "Step 2: Verify compatibleGeometries contains 'stage'",
+      "Step 3: Verify compatibleGeometries contains 'cylindrical_backdrop'",
+      "Step 4: Verify compatibleGeometries has exactly 2 elements"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "fpv_stage_orbit preset has no lateralOverlay",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_stage_orbit')",
+      "Step 2: Verify the preset does not have a lateralOverlay property, or it is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "fpv_canyon_threading preset has correct basePath and physicsProfile",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_canyon_threading')",
+      "Step 2: Verify basePath === 'slow_push_forward'",
+      "Step 3: Verify physicsProfile === 'drone_whip'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "fpv_canyon_threading preset has correct overrides",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_canyon_threading')",
+      "Step 2: Verify overrides has mass === 0.6",
+      "Step 3: Verify overrides has maxSpeed === 60",
+      "Step 4: Verify overrides has exactly 2 keys (mass and maxSpeed only)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "fpv_canyon_threading preset has correct compatibleGeometries",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_canyon_threading')",
+      "Step 2: Verify compatibleGeometries is an array containing 'canyon'",
+      "Step 3: Verify compatibleGeometries has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "fpv_canyon_threading preset has correct lateralOverlay",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_canyon_threading')",
+      "Step 2: Verify lateralOverlay is defined and is a plain object",
+      "Step 3: Verify lateralOverlay.amplitude === 2.0",
+      "Step 4: Verify lateralOverlay.frequency === 2.0",
+      "Step 5: Verify lateralOverlay.axis === 'x'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "fpv_cavern_explore preset has correct basePath and physicsProfile",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_cavern_explore')",
+      "Step 2: Verify basePath === 'slow_push_forward'",
+      "Step 3: Verify physicsProfile === 'fpv_gentle'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "fpv_cavern_explore preset has correct overrides",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_cavern_explore')",
+      "Step 2: Verify overrides has mass === 2.0",
+      "Step 3: Verify overrides has lookAtSmoothing === 0.10",
+      "Step 4: Verify overrides has exactly 2 keys (mass and lookAtSmoothing only)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "fpv_cavern_explore preset has correct compatibleGeometries",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_cavern_explore')",
+      "Step 2: Verify compatibleGeometries is an array containing 'cavern'",
+      "Step 3: Verify compatibleGeometries has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "fpv_cavern_explore preset has no lateralOverlay",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_cavern_explore')",
+      "Step 2: Verify the preset does not have a lateralOverlay property, or it is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "fpv_shaft_spiral preset has correct basePath and physicsProfile",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_shaft_spiral')",
+      "Step 2: Verify basePath === 'spiral_descent'",
+      "Step 3: Verify physicsProfile === 'fpv_cinematic'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "fpv_shaft_spiral preset has correct overrides",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_shaft_spiral')",
+      "Step 2: Verify overrides has drag === 0.20",
+      "Step 3: Verify overrides has exactly 1 key (drag only)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "fpv_shaft_spiral preset has correct compatibleGeometries",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_shaft_spiral')",
+      "Step 2: Verify compatibleGeometries is an array containing 'vertical_shaft'",
+      "Step 3: Verify compatibleGeometries has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "getFPVPreset returns correct preset for each of the 5 names",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase') and verify returned object has name === 'fpv_tunnel_chase'",
+      "Step 2: Call getFPVPreset('fpv_stage_orbit') and verify returned object has name === 'fpv_stage_orbit'",
+      "Step 3: Call getFPVPreset('fpv_canyon_threading') and verify returned object has name === 'fpv_canyon_threading'",
+      "Step 4: Call getFPVPreset('fpv_cavern_explore') and verify returned object has name === 'fpv_cavern_explore'",
+      "Step 5: Call getFPVPreset('fpv_shaft_spiral') and verify returned object has name === 'fpv_shaft_spiral'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "getFPVPreset returns a fresh copy to prevent mutation of canonical presets",
+    "steps": [
+      "Step 1: Call getFPVPreset('fpv_tunnel_chase') and store result as 'copy1'",
+      "Step 2: Mutate copy1 by setting copy1.overrides.mass = 999",
+      "Step 3: Call getFPVPreset('fpv_tunnel_chase') again and store result as 'copy2'",
+      "Step 4: Verify copy2.overrides does NOT have mass === 999 (mutation did not affect canonical preset)",
+      "Step 5: Verify copy1 !== copy2 (different object references)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "listFPVPresets returns all 5 preset names",
+    "steps": [
+      "Step 1: Call listFPVPresets()",
+      "Step 2: Verify the result is an array of exactly 5 strings",
+      "Step 3: Verify the array contains 'fpv_tunnel_chase'",
+      "Step 4: Verify the array contains 'fpv_stage_orbit'",
+      "Step 5: Verify the array contains 'fpv_canyon_threading'",
+      "Step 6: Verify the array contains 'fpv_cavern_explore'",
+      "Step 7: Verify the array contains 'fpv_shaft_spiral'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "getPresetsForGeometry('tunnel') returns only fpv_tunnel_chase",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('tunnel')",
+      "Step 2: Verify the result is an array of exactly 1 element",
+      "Step 3: Verify the single element has name === 'fpv_tunnel_chase'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "getPresetsForGeometry('stage') returns fpv_stage_orbit",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('stage')",
+      "Step 2: Verify the result is an array containing a preset with name === 'fpv_stage_orbit'",
+      "Step 3: Verify the result has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "getPresetsForGeometry('cylindrical_backdrop') returns fpv_stage_orbit",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('cylindrical_backdrop')",
+      "Step 2: Verify the result is an array containing a preset with name === 'fpv_stage_orbit'",
+      "Step 3: Verify the result has exactly 1 element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "getPresetsForGeometry('canyon') returns only fpv_canyon_threading",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('canyon')",
+      "Step 2: Verify the result is an array of exactly 1 element",
+      "Step 3: Verify the single element has name === 'fpv_canyon_threading'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "getPresetsForGeometry('cavern') returns only fpv_cavern_explore",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('cavern')",
+      "Step 2: Verify the result is an array of exactly 1 element",
+      "Step 3: Verify the single element has name === 'fpv_cavern_explore'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "getPresetsForGeometry('vertical_shaft') returns only fpv_shaft_spiral",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('vertical_shaft')",
+      "Step 2: Verify the result is an array of exactly 1 element",
+      "Step 3: Verify the single element has name === 'fpv_shaft_spiral'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "getFPVPreset throws for invalid preset name with message listing valid names",
+    "steps": [
+      "Step 1: Call getFPVPreset('nonexistent_preset') inside a try/catch",
+      "Step 2: Verify an Error is thrown",
+      "Step 3: Verify the error message contains the invalid name 'nonexistent_preset'",
+      "Step 4: Verify the error message lists all 5 valid preset names (fpv_tunnel_chase, fpv_stage_orbit, fpv_canyon_threading, fpv_cavern_explore, fpv_shaft_spiral)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "getFPVPreset throws for empty string",
+    "steps": [
+      "Step 1: Call getFPVPreset('') inside a try/catch",
+      "Step 2: Verify an Error is thrown",
+      "Step 3: Verify the error message contains a reference to valid preset names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "getPresetsForGeometry returns empty array for geometry with no FPV presets",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('nonexistent_geometry')",
+      "Step 2: Verify the result is an empty array (length === 0)",
+      "Step 3: Call getPresetsForGeometry('flyover') (a real geometry with no FPV preset)",
+      "Step 4: Verify the result is an empty array (length === 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "getPresetsForGeometry returns empty array for empty string",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('')",
+      "Step 2: Verify the result is an empty array (length === 0), not an error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "FPV_PRESETS object is immutable (frozen)",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Attempt to add a new key to FPV_PRESETS (e.g., FPV_PRESETS['new_preset'] = ...) in strict mode",
+      "Step 3: Verify the assignment throws a TypeError or the key is not added (Object.isFrozen(FPV_PRESETS) === true)",
+      "Step 4: Verify FPV_PRESETS still has exactly 5 keys"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Each preset references a valid physics profile from OBJ-202",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Import isPhysicsProfileName from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: For each preset in FPV_PRESETS, call isPhysicsProfileName(preset.physicsProfile)",
+      "Step 4: Verify isPhysicsProfileName returns true for all 5 presets",
+      "Step 5: Specifically verify: fpv_tunnel_chase.physicsProfile 'fpv_aggressive' is valid",
+      "Step 6: Specifically verify: fpv_stage_orbit.physicsProfile 'fpv_cinematic' is valid",
+      "Step 7: Specifically verify: fpv_canyon_threading.physicsProfile 'drone_whip' is valid",
+      "Step 8: Specifically verify: fpv_cavern_explore.physicsProfile 'fpv_gentle' is valid",
+      "Step 9: Specifically verify: fpv_shaft_spiral.physicsProfile 'fpv_cinematic' is valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "fpv_tunnel_chase overrides merge correctly with fpv_aggressive base profile",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 3: Get the base profile: const base = getPhysicsProfile('fpv_aggressive')",
+      "Step 4: Get the preset: const preset = getFPVPreset('fpv_tunnel_chase')",
+      "Step 5: Merge: const merged = { ...base, ...preset.overrides }",
+      "Step 6: Verify merged.attractorLeadTime === 0.10 (overridden)",
+      "Step 7: Verify merged.mass === 0.5 (from fpv_aggressive base, not overridden)",
+      "Step 8: Verify merged.stiffness === 250 (from fpv_aggressive base, not overridden)",
+      "Step 9: Verify merged.drag === 0.08 (from fpv_aggressive base, not overridden)",
+      "Step 10: Verify merged.maxSpeed === 80 (from fpv_aggressive base, not overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "fpv_stage_orbit overrides merge correctly with fpv_cinematic base profile",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 3: Get the base profile: const base = getPhysicsProfile('fpv_cinematic')",
+      "Step 4: Get the preset: const preset = getFPVPreset('fpv_stage_orbit')",
+      "Step 5: Merge: const merged = { ...base, ...preset.overrides }",
+      "Step 6: Verify merged.lookAtSmoothing === 0.05 (overridden from fpv_cinematic's 0.07)",
+      "Step 7: Verify merged.mass === 1.0 (from fpv_cinematic base, not overridden)",
+      "Step 8: Verify merged.stiffness === 180 (from fpv_cinematic base, not overridden)",
+      "Step 9: Verify merged.drag === 0.15 (from fpv_cinematic base, not overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "fpv_canyon_threading overrides merge correctly with drone_whip base profile",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 3: Get the base profile: const base = getPhysicsProfile('drone_whip')",
+      "Step 4: Get the preset: const preset = getFPVPreset('fpv_canyon_threading')",
+      "Step 5: Merge: const merged = { ...base, ...preset.overrides }",
+      "Step 6: Verify merged.mass === 0.6 (overridden from drone_whip's 0.8)",
+      "Step 7: Verify merged.maxSpeed === 60 (overridden from drone_whip's 100)",
+      "Step 8: Verify merged.stiffness === 300 (from drone_whip base, not overridden)",
+      "Step 9: Verify merged.drag === 0.03 (from drone_whip base, not overridden)",
+      "Step 10: Verify merged.lookAtSmoothing === 0.03 (from drone_whip base, not overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "fpv_cavern_explore overrides merge correctly with fpv_gentle base profile",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 3: Get the base profile: const base = getPhysicsProfile('fpv_gentle')",
+      "Step 4: Get the preset: const preset = getFPVPreset('fpv_cavern_explore')",
+      "Step 5: Merge: const merged = { ...base, ...preset.overrides }",
+      "Step 6: Verify merged.mass === 2.0 (overridden from fpv_gentle's 3.0)",
+      "Step 7: Verify merged.lookAtSmoothing === 0.10 (overridden from fpv_gentle's 0.12)",
+      "Step 8: Verify merged.stiffness === 100 (from fpv_gentle base, not overridden)",
+      "Step 9: Verify merged.drag === 0.25 (from fpv_gentle base, not overridden)",
+      "Step 10: Verify merged.maxSpeed === 20 (from fpv_gentle base, not overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "fpv_shaft_spiral overrides merge correctly with fpv_cinematic base profile",
+    "steps": [
+      "Step 1: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 2: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 3: Get the base profile: const base = getPhysicsProfile('fpv_cinematic')",
+      "Step 4: Get the preset: const preset = getFPVPreset('fpv_shaft_spiral')",
+      "Step 5: Merge: const merged = { ...base, ...preset.overrides }",
+      "Step 6: Verify merged.drag === 0.20 (overridden from fpv_cinematic's 0.15)",
+      "Step 7: Verify merged.mass === 1.0 (from fpv_cinematic base, not overridden)",
+      "Step 8: Verify merged.stiffness === 180 (from fpv_cinematic base, not overridden)",
+      "Step 9: Verify merged.maxSpeed === 50 (from fpv_cinematic base, not overridden)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "PhysicsCamera can be instantiated with merged FPV preset config without error",
+    "steps": [
+      "Step 1: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 2: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 4: For each of the 5 FPV presets: get the base profile via getPhysicsProfile(preset.physicsProfile), merge with preset.overrides: const config = { ...base, ...preset.overrides }",
+      "Step 5: For each merged config: instantiate new PhysicsCamera(config) — verify no error is thrown",
+      "Step 6: For each PhysicsCamera instance: call reset([0,0,5], [0,0,-15]) — verify no error",
+      "Step 7: For each instance: call step([0,0,4], [0,0,-15], 1/30) — verify it returns a valid PhysicsCameraState with position, velocity, lookAt, attractorPosition, and frame fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "fpv_tunnel_chase basePath 'tunnel_push_forward' exists as a camera path preset",
+    "steps": [
+      "Step 1: Import tunnelPushForward from src/camera/presets/tunnel_push.ts (or from src/camera/presets/index.ts)",
+      "Step 2: Verify tunnelPushForward is defined and has a name property === 'tunnel_push_forward'",
+      "Step 3: Verify tunnelPushForward has an evaluate function",
+      "Step 4: Verify tunnelPushForward.compatibleGeometries includes 'tunnel'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "fpv_canyon_threading basePath 'slow_push_forward' exists as a camera path preset",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts (or from src/camera/presets/index.ts)",
+      "Step 2: Verify slowPushForward is defined and has a name property === 'slow_push_forward'",
+      "Step 3: Verify slowPushForward has an evaluate function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "fpv_shaft_spiral basePath 'spiral_descent' exists as a camera path preset",
+    "steps": [
+      "Step 1: Import spiralDescent from src/camera/presets/vertical_motion.ts (or from src/camera/presets/index.ts)",
+      "Step 2: Verify spiralDescent is defined and has a name property === 'spiral_descent'",
+      "Step 3: Verify spiralDescent has an evaluate function",
+      "Step 4: Verify spiralDescent.compatibleGeometries includes 'vertical_shaft'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "fpv_cavern_explore basePath 'slow_push_forward' is a valid camera path preset",
+    "steps": [
+      "Step 1: Import slowPushForward from src/camera/presets/push_pull.ts",
+      "Step 2: Verify slowPushForward is defined and has an evaluate function",
+      "Step 3: Verify getFPVPreset('fpv_cavern_explore').basePath === 'slow_push_forward'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Merged FPV preset configs produce distinct PhysicsCamera behaviors",
+    "steps": [
+      "Step 1: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 2: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 4: Create a PhysicsCamera for fpv_tunnel_chase (merge fpv_aggressive + overrides) and reset to [0,0,5], lookAt [0,0,-15]",
+      "Step 5: Create a PhysicsCamera for fpv_cavern_explore (merge fpv_gentle + overrides) and reset to same start",
+      "Step 6: Run 30 steps (1 second at 30fps) on both cameras with the same attractor moving from [0,0,5] to [0,0,4]",
+      "Step 7: Verify the two cameras end up at different positions (their physics configs produce different behavior)",
+      "Step 8: Verify fpv_tunnel_chase has moved further from its start position than fpv_cavern_explore (it's faster/more aggressive)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Lateral overlay parameters for fpv_canyon_threading produce S-curve when applied",
+    "steps": [
+      "Step 1: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Get the preset: const preset = getFPVPreset('fpv_canyon_threading')",
+      "Step 3: Verify preset.lateralOverlay is defined",
+      "Step 4: Compute x(t) = amplitude * sin(frequency * t * 2 * Math.PI) at t=0: result should be 0 (sin(0) = 0)",
+      "Step 5: Compute x(t) at t=0.25: result should be 2.0 * sin(2.0 * 0.25 * 2 * Math.PI) = 2.0 * sin(Math.PI) ≈ 0 (full cycle at t=0.5)",
+      "Step 6: Compute x(t) at t=0.125: result should be 2.0 * sin(2.0 * 0.125 * 2 * Math.PI) = 2.0 * sin(Math.PI/2) = 2.0 (peak positive)",
+      "Step 7: Compute x(t) at t=0.375: result should be 2.0 * sin(2.0 * 0.375 * 2 * Math.PI) = 2.0 * sin(3*Math.PI/2) = -2.0 (peak negative)",
+      "Step 8: Verify that across t=[0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0] the lateral x values form an S-curve pattern (alternating positive and negative peaks)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "FPV preset names can be used in the manifest schema's camera_params.physics.profile field alongside physics.enabled",
+    "steps": [
+      "Step 1: Import PhysicsCameraSchema from src/manifest/schema.ts",
+      "Step 2: Verify PhysicsCameraSchema accepts profile values from the physics profile names: parse { enabled: true, profile: 'fpv_aggressive' }",
+      "Step 3: Verify PhysicsCameraSchema accepts { enabled: true, profile: 'drone_whip' }",
+      "Step 4: Note: FPV preset names (fpv_tunnel_chase etc.) are higher-level compositions — the manifest references the physics profile name and camera path name separately, so the manifest's camera field would be the basePath and the physics.profile would be the physicsProfile. This test verifies the schema accepts the profile names that FPV presets reference."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Only fpv_canyon_threading has a lateralOverlay among all 5 presets",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Count the number of presets where lateralOverlay is defined and truthy",
+      "Step 3: Verify exactly 1 preset has lateralOverlay defined",
+      "Step 4: Verify that preset is 'fpv_canyon_threading'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Preset names follow lowercase_snake_case naming convention",
+    "steps": [
+      "Step 1: Import listFPVPresets from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each name in listFPVPresets(), verify it matches the regex /^[a-z][a-z0-9_]*$/",
+      "Step 3: Specifically verify all 5 names: 'fpv_tunnel_chase', 'fpv_stage_orbit', 'fpv_canyon_threading', 'fpv_cavern_explore', 'fpv_shaft_spiral' all match the pattern"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "All preset names start with 'fpv_' prefix",
+    "steps": [
+      "Step 1: Import listFPVPresets from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each name in listFPVPresets(), verify it starts with 'fpv_'",
+      "Step 3: This ensures all FPV presets are clearly namespaced and distinguishable from regular camera presets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "No two presets share the exact same combination of basePath + physicsProfile + overrides",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each pair of presets, compare their basePath + physicsProfile + JSON.stringify(overrides) combination",
+      "Step 3: Verify no two presets have the exact same combination (each is distinct)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Override keys are valid PhysicsCameraConfig fields",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Define the set of valid PhysicsCameraConfig keys: ['mass', 'attractorStrength', 'drag', 'lookAtSmoothing', 'maxSpeed', 'attractorLeadTime', 'springMode', 'stiffness']",
+      "Step 3: For each preset, verify that every key in preset.overrides is one of the valid PhysicsCameraConfig keys",
+      "Step 4: Specifically check: fpv_tunnel_chase overrides key 'attractorLeadTime' is valid",
+      "Step 5: Specifically check: fpv_canyon_threading overrides keys 'mass' and 'maxSpeed' are valid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Comprehensive: create PhysicsCamera from fpv_tunnel_chase, simulate 60 frames, verify motion characteristics",
+    "steps": [
+      "Step 1: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 2: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Import getFPVPreset from src/scenes/cameras/fpv-presets.ts",
+      "Step 4: Get preset: const preset = getFPVPreset('fpv_tunnel_chase')",
+      "Step 5: Get base profile: const base = getPhysicsProfile(preset.physicsProfile)",
+      "Step 6: Merge config: const config = { ...base, ...preset.overrides }",
+      "Step 7: Verify merged config has attractorLeadTime === 0.10 (override applied)",
+      "Step 8: Verify merged config has mass === 0.5 (from fpv_aggressive)",
+      "Step 9: Create camera: const cam = new PhysicsCamera(config)",
+      "Step 10: Reset: cam.reset([0, 0, 5], [0, 0, -30])",
+      "Step 11: Simulate 60 frames (2 seconds at 30fps) with attractor moving linearly from [0,0,5] to [0,0,-20] — for each frame i, call cam.step([0, 0, 5 - (25 * i / 59)], [0, 0, -30], 1/30)",
+      "Step 12: Verify final state: camera position Z is negative (has moved forward into the scene)",
+      "Step 13: Verify final state: no NaN values in position or velocity",
+      "Step 14: Verify the camera moved a significant distance (at least 5 world units on Z) — consistent with aggressive forward push"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Comprehensive: create PhysicsCamera from fpv_cavern_explore, simulate 60 frames, verify slow heavy behavior",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, getFPVPreset",
+      "Step 2: Get preset: const preset = getFPVPreset('fpv_cavern_explore')",
+      "Step 3: Merge config: const config = { ...getPhysicsProfile(preset.physicsProfile), ...preset.overrides }",
+      "Step 4: Verify merged config has mass === 2.0 and lookAtSmoothing === 0.10",
+      "Step 5: Create camera and reset to [0, 0, 5], lookAt [0, 0, -30]",
+      "Step 6: Simulate 60 frames with attractor moving from [0,0,5] to [0,0,-10]",
+      "Step 7: Verify no NaN values in any frame's state",
+      "Step 8: Record final Z position",
+      "Step 9: Also run the same simulation with fpv_tunnel_chase config",
+      "Step 10: Verify fpv_cavern_explore's final Z position is less advanced (closer to start) than fpv_tunnel_chase — the heavy camera moves slower",
+      "Step 11: Verify the camera velocity magnitude for fpv_cavern_explore is lower than fpv_tunnel_chase at frame 30 — confirming sluggish movement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Comprehensive: fpv_canyon_threading lateral sine overlay produces measurable X displacement pattern",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, getFPVPreset",
+      "Step 2: Get preset: const preset = getFPVPreset('fpv_canyon_threading')",
+      "Step 3: Verify preset.lateralOverlay.amplitude === 2.0 and preset.lateralOverlay.frequency === 2.0 and preset.lateralOverlay.axis === 'x'",
+      "Step 4: Merge physics config: const config = { ...getPhysicsProfile(preset.physicsProfile), ...preset.overrides }",
+      "Step 5: Create PhysicsCamera with merged config and reset to [0, 0, 5], lookAt [0, 0, -30]",
+      "Step 6: For 90 frames (3 seconds at 30fps), compute the base attractor as moving linearly from [0,0,5] to [0,0,-10]. For each frame, also compute lateral offset: x_offset = lateralOverlay.amplitude * sin(lateralOverlay.frequency * (i/89) * 2 * Math.PI). Add x_offset to the attractor's X component.",
+      "Step 7: Call cam.step() with the modified attractor position for each frame, recording all X positions",
+      "Step 8: Verify the recorded X positions are NOT all zero or near-zero — the lateral sine wave is producing X displacement",
+      "Step 9: Verify there are at least 2 sign changes in the X position sequence (the S-curve weaves left and right)",
+      "Step 10: Verify the maximum absolute X position is > 0.5 (significant lateral movement, given amplitude=2.0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Module uses 'plane' vocabulary, not 'layer'",
+    "steps": [
+      "Step 1: Read the source code of src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Search for the word 'layer' (case-insensitive) in the file content",
+      "Step 3: Verify 'layer' does not appear except possibly in comments about HUD layers (which is acceptable per seed vocabulary)",
+      "Step 4: Verify the code uses 'plane' when referring to scene elements"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Module has proper JSDoc documentation on exported interfaces and functions",
+    "steps": [
+      "Step 1: Read the source code of src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify the FPVPreset interface has a JSDoc comment explaining its purpose",
+      "Step 3: Verify getFPVPreset has a JSDoc comment with @param and @returns or @throws",
+      "Step 4: Verify listFPVPresets has a JSDoc comment",
+      "Step 5: Verify getPresetsForGeometry has a JSDoc comment"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Module header comment references OBJ-217 and describes purpose",
+    "steps": [
+      "Step 1: Read the first 10 lines of src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify there is a block comment (/** ... */ or /* ... */) that mentions OBJ-217",
+      "Step 3: Verify the comment describes the module as defining FPV drone camera path presets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Import of PhysicsCameraConfig type from physics-camera.ts works correctly",
+    "steps": [
+      "Step 1: Read src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Verify the file imports PhysicsCameraConfig (as a type or value) from './physics-camera.js' or './physics-camera'",
+      "Step 3: Verify the FPVPreset interface's overrides field is typed as Partial<PhysicsCameraConfig>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Override values are within valid ranges for PhysicsCameraConfig",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For fpv_tunnel_chase: verify attractorLeadTime 0.10 is in [0, 0.5] range (manifest schema allows 0 to 0.5)",
+      "Step 3: For fpv_stage_orbit: verify lookAtSmoothing 0.05 is in [0, 1] range",
+      "Step 4: For fpv_canyon_threading: verify mass 0.6 > 0 and maxSpeed 60 > 0",
+      "Step 5: For fpv_cavern_explore: verify mass 2.0 > 0 and lookAtSmoothing 0.10 is in [0, 1]",
+      "Step 6: For fpv_shaft_spiral: verify drag 0.20 >= 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Comprehensive: end-to-end workflow from manifest fields to PhysicsCamera instantiation",
+    "steps": [
+      "Step 1: Simulate what the scene renderer would do: start with manifest-like input { camera: 'tunnel_push_forward', camera_params: { physics: { profile: 'fpv_aggressive', attractorLeadTime: 0.10 } } }",
+      "Step 2: Import getPhysicsProfile from src/scenes/cameras/physics-profiles.ts",
+      "Step 3: Import PhysicsCamera from src/scenes/cameras/physics-camera.ts",
+      "Step 4: Look up the profile: const base = getPhysicsProfile('fpv_aggressive')",
+      "Step 5: Merge the override: const config = { ...base, attractorLeadTime: 0.10 }",
+      "Step 6: Create camera: const cam = new PhysicsCamera(config)",
+      "Step 7: Reset and step — verify it works",
+      "Step 8: Now verify the same result comes from using the FPV preset: import getFPVPreset, get 'fpv_tunnel_chase', merge profile + overrides, create PhysicsCamera",
+      "Step 9: Verify both approaches produce cameras with identical configs (getConfig() returns same values)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "getPresetsForGeometry returns FPVPreset objects, not just names",
+    "steps": [
+      "Step 1: Call getPresetsForGeometry('tunnel')",
+      "Step 2: Verify the returned array contains full FPVPreset objects (not strings)",
+      "Step 3: Verify the first element has all required FPVPreset fields: name, basePath, physicsProfile, overrides, compatibleGeometries, description",
+      "Step 4: Verify the returned objects have the same values as getFPVPreset('fpv_tunnel_chase')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Each preset's description is unique and contextually relevant",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Collect all 5 description strings",
+      "Step 3: Verify all 5 descriptions are unique (no duplicates)",
+      "Step 4: Verify fpv_tunnel_chase description references tunnel, chase, or fast/aggressive motion",
+      "Step 5: Verify fpv_stage_orbit description references orbit, stage, or sweeping motion",
+      "Step 6: Verify fpv_canyon_threading description references canyon, weaving, threading, or S-curve",
+      "Step 7: Verify fpv_cavern_explore description references cavern, heavy, slow, or exploration",
+      "Step 8: Verify fpv_shaft_spiral description references shaft, spiral, descent, or helical"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "Compatible geometries reference actual scene geometries that exist in the codebase",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: Collect all unique geometry names from all presets' compatibleGeometries: should include 'tunnel', 'stage', 'cylindrical_backdrop', 'canyon', 'cavern', 'vertical_shaft'",
+      "Step 3: For each geometry name, verify the corresponding geometry file exists: src/scenes/geometries/tunnel.ts, src/scenes/geometries/stage.ts, src/scenes/geometries/cylindrical_backdrop.ts, src/scenes/geometries/canyon.ts, src/scenes/geometries/cavern.ts, src/scenes/geometries/vertical_shaft.ts",
+      "Step 4: Verify each file exports a SceneGeometry object with a matching name field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "FPV preset overrides do not include springMode (spring mode comes from the profile)",
+    "steps": [
+      "Step 1: Import FPV_PRESETS from src/scenes/cameras/fpv-presets.ts",
+      "Step 2: For each preset, check if preset.overrides contains a 'springMode' key",
+      "Step 3: Verify that no preset overrides springMode — the spring mode is determined by the physics profile (fpv_aggressive=underdamped, fpv_cinematic=critical, etc.), not overridden by the FPV preset"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Determinism: same FPV preset config produces identical PhysicsCamera simulation results across runs",
+    "steps": [
+      "Step 1: Import PhysicsCamera, getPhysicsProfile, getFPVPreset",
+      "Step 2: Get fpv_tunnel_chase config and create PhysicsCamera",
+      "Step 3: Reset to [0,0,5], lookAt [0,0,-30]",
+      "Step 4: Run 30 steps with attractor at [0,0,3], record final state as run1",
+      "Step 5: Create a NEW PhysicsCamera with the same config",
+      "Step 6: Reset to same start, run same 30 steps, record final state as run2",
+      "Step 7: Verify run1.position === run2.position (element-wise equality)",
+      "Step 8: Verify run1.velocity === run2.velocity (element-wise equality)",
+      "Step 9: Verify run1.lookAt === run2.lookAt (element-wise equality)"
+    ],
+    "passes": true
+  }
+]

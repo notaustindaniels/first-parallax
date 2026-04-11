@@ -1,0 +1,865 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at src/camera/presets/flyover-glide.ts",
+    "steps": [
+      "Step 1: Check that the file src/camera/presets/flyover-glide.ts exists on disk.",
+      "Step 2: Verify the file is non-empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports flyoverGlide as a named export",
+    "steps": [
+      "Step 1: Import { flyoverGlide } from '../src/camera/presets/flyover-glide.js'.",
+      "Step 2: Verify flyoverGlide is defined and not null/undefined.",
+      "Step 3: Verify typeof flyoverGlide is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "flyoverGlide satisfies CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.name is a string.",
+      "Step 3: Verify flyoverGlide.description is a string.",
+      "Step 4: Verify flyoverGlide.evaluate is a function.",
+      "Step 5: Verify flyoverGlide.defaultStartState is an object with position (Vec3), lookAt (Vec3), and fov (number).",
+      "Step 6: Verify flyoverGlide.defaultEndState is an object with position (Vec3), lookAt (Vec3), and fov (number).",
+      "Step 7: Verify flyoverGlide.defaultEasing is a string.",
+      "Step 8: Verify flyoverGlide.compatibleGeometries is an array.",
+      "Step 9: Verify flyoverGlide.oversizeRequirements is an object with maxDisplacementX, maxDisplacementY, maxDisplacementZ, fovRange, and recommendedOversizeFactor.",
+      "Step 10: Verify flyoverGlide.tags is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "AC-02: flyoverGlide.name is 'flyover_glide' (lowercase snake_case)",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.name === 'flyover_glide'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "flyoverGlide.description is a non-empty string mentioning aerial/bird's-eye/glide concept",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify typeof flyoverGlide.description === 'string'.",
+      "Step 3: Verify flyoverGlide.description.length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-09: evaluate(0).position is [0, 8, 5] — camera starts elevated and forward",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0).",
+      "Step 3: Verify result.position[0] === 0 within 1e-6.",
+      "Step 4: Verify result.position[1] === 8 within 1e-6.",
+      "Step 5: Verify result.position[2] === 5 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-10: evaluate(1).position is [0, 8, -25] — camera ends 30 units further into scene",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1).",
+      "Step 3: Verify result.position[0] === 0 within 1e-6.",
+      "Step 4: Verify result.position[1] === 8 within 1e-6.",
+      "Step 5: Verify result.position[2] === -25 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-03: evaluate(0) matches defaultStartState within 1e-6 per component",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0), store as result.",
+      "Step 3: Compare result.position to flyoverGlide.defaultStartState.position — each component within 1e-6.",
+      "Step 4: Compare result.lookAt to flyoverGlide.defaultStartState.lookAt — each component within 1e-6.",
+      "Step 5: Compare result.fov to flyoverGlide.defaultStartState.fov — within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-04: evaluate(1) matches defaultEndState within 1e-6 per component",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1), store as result.",
+      "Step 3: Compare result.position to flyoverGlide.defaultEndState.position — each component within 1e-6.",
+      "Step 4: Compare result.lookAt to flyoverGlide.defaultEndState.lookAt — each component within 1e-6.",
+      "Step 5: Compare result.fov to flyoverGlide.defaultEndState.fov — within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "defaultStartState has correct static values: position [0, 8, 5], lookAt [0, -2, -10], fov 50",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.defaultStartState.position deep-equals [0, 8, 5].",
+      "Step 3: Verify flyoverGlide.defaultStartState.lookAt deep-equals [0, -2, -10].",
+      "Step 4: Verify flyoverGlide.defaultStartState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "defaultEndState has correct static values: position [0, 8, -25], lookAt [0, -2, -40], fov 50",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.defaultEndState.position deep-equals [0, 8, -25].",
+      "Step 3: Verify flyoverGlide.defaultEndState.lookAt deep-equals [0, -2, -40].",
+      "Step 4: Verify flyoverGlide.defaultEndState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-06: evaluate(t).fov equals 50 for all t in [0, 1] (static FOV)",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1 (inclusive, step 0.01).",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.fov === 50 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-05: evaluate(t) returns finite values for all 100 evenly-spaced sample points in [0, 1]",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: For i = 0 to 100, compute t = i / 100.",
+      "Step 3: Call flyoverGlide.evaluate(t) and verify each component of position is Number.isFinite.",
+      "Step 4: Verify each component of lookAt is Number.isFinite.",
+      "Step 5: Verify fov is Number.isFinite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-11: evaluate(t).position[1] (Y) equals 8 for all t — constant elevation",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.position[1] === 8 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-12: evaluate(t).position[0] (X) equals 0 for all t — no lateral motion",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.position[0] === 0 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-13: evaluate(t).lookAt[1] (Y) equals -2 for all t — lookAt always at ground level",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.lookAt[1] === -2 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-14: evaluate(t).lookAt[0] (X) equals 0 for all t — no lateral lookAt drift",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.lookAt[0] === 0 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-15: LOOK_AHEAD invariant — for all t, lookAt[2] === position[2] - 15",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t) and verify result.lookAt[2] === result.position[2] - 15 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Monotonic Z forward: with linear easing, position[2] is strictly decreasing over time",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { easing: 'linear' }).",
+      "Step 4: Verify each successive position[2] is strictly less than the previous (or equal for t=0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-16: evaluate(1, { speed: 0.5 }).position is [0, 8, -10]",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1, { speed: 0.5 }).",
+      "Step 3: Verify result.position[0] === 0 within 1e-6.",
+      "Step 4: Verify result.position[1] === 8 within 1e-6.",
+      "Step 5: Verify result.position[2] === -10 within 1e-6 (5 + (-30 * 0.5) = -10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-17: evaluate(1, { speed: 0.5 }).lookAt is [0, -2, -25]",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1, { speed: 0.5 }).",
+      "Step 3: Verify result.lookAt[0] === 0 within 1e-6.",
+      "Step 4: Verify result.lookAt[1] === -2 within 1e-6.",
+      "Step 5: Verify result.lookAt[2] === -25 within 1e-6 (-10 - 15 = -25)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-18: Y position unaffected by speed=0.5 — constant at 8 for all t",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { speed: 0.5 }).",
+      "Step 4: Verify result.position[1] === 8 within 1e-6 for all samples."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-19: evaluate(t, { speed: 2.0 }).position[2] interpolates from 5 to -55",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0, { speed: 2.0 }) and verify position[2] === 5 within 1e-6.",
+      "Step 3: Call flyoverGlide.evaluate(1, { speed: 2.0 }) and verify position[2] === -55 within 1e-6 (5 + (-30 * 2.0) = -55)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Speed does not affect lookAt Y — at speed=2.0, lookAt[1] is still -2 for all t",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { speed: 2.0 }).",
+      "Step 4: Verify result.lookAt[1] === -2 within 1e-6 for all samples."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "LOOK_AHEAD invariant holds under speed=0.5",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { speed: 0.5 }).",
+      "Step 4: Verify result.lookAt[2] === result.position[2] - 15 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "LOOK_AHEAD invariant holds under speed=2.0",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 evenly-spaced values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { speed: 2.0 }).",
+      "Step 4: Verify result.lookAt[2] === result.position[2] - 15 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-20: evaluate(0.5, { easing: 'linear' }).position[2] equals -10",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5, { easing: 'linear' }).",
+      "Step 3: Verify result.position[2] === -10 within 1e-6 (midpoint of 5 to -25 with linear: 5 + (-30) * 0.5 = -10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-21: Default easing differs from linear easing at t=0.25",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.25) and store position[2] as z_default.",
+      "Step 3: Call flyoverGlide.evaluate(0.25, { easing: 'linear' }) and store position[2] as z_linear.",
+      "Step 4: Verify z_default !== z_linear (they should differ because ease_in_out(0.25) !== 0.25)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-22: defaultEasing is 'ease_in_out'",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.defaultEasing === 'ease_in_out'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-23: compatibleGeometries deep-equals ['flyover']",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.compatibleGeometries has exactly 1 element.",
+      "Step 3: Verify flyoverGlide.compatibleGeometries[0] === 'flyover'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-24: oversizeRequirements.maxDisplacementX is 0",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.oversizeRequirements.maxDisplacementX === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-25: oversizeRequirements.maxDisplacementY is 0",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.oversizeRequirements.maxDisplacementY === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-26: oversizeRequirements.maxDisplacementZ is 30",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.oversizeRequirements.maxDisplacementZ === 30."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-27: oversizeRequirements.fovRange deep-equals [50, 50]",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.oversizeRequirements.fovRange[0] === 50.",
+      "Step 3: Verify flyoverGlide.oversizeRequirements.fovRange[1] === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-28: oversizeRequirements.recommendedOversizeFactor >= 1.4",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.oversizeRequirements.recommendedOversizeFactor >= 1.4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-07: validateCameraPathPreset(flyoverGlide) returns an empty array",
+    "steps": [
+      "Step 1: Import flyoverGlide from presets and validateCameraPathPreset from camera/validate.",
+      "Step 2: Call validateCameraPathPreset(flyoverGlide).",
+      "Step 3: Verify the returned array has length 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-08: evaluate(t) is deterministic — 1000 calls with same t produce identical results",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.37) once and store the result as reference.",
+      "Step 3: Call flyoverGlide.evaluate(0.37) 999 more times.",
+      "Step 4: For each call, verify position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], and fov are exactly equal to the reference values (===, not approximate)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Easing override with 'ease_out_cubic' produces different Z at t=0.25 than default",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.25) and store position[2].",
+      "Step 3: Call flyoverGlide.evaluate(0.25, { easing: 'ease_out_cubic' }) and store position[2].",
+      "Step 4: Verify the two Z values differ by more than 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "evaluate at t=0.5 with default easing: Z equals -10 because ease_in_out(0.5) = 0.5",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5).",
+      "Step 3: Verify result.position[2] === -10 within 1e-6 (since ease_in_out is symmetric, ease_in_out(0.5) = 0.5, so Z = 5 + (-30) * 0.5 = -10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "tags contain expected keywords",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Verify flyoverGlide.tags includes 'aerial'.",
+      "Step 3: Verify flyoverGlide.tags includes 'flyover'.",
+      "Step 4: Verify flyoverGlide.tags includes 'forward'.",
+      "Step 5: Verify flyoverGlide.tags includes 'glide'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Speed scaling: max displacement at speed=0.5 < max displacement at speed=1.0",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 t values from 0 to 1. For speed=1.0, compute max Euclidean distance of position from defaultStartState.position across all samples.",
+      "Step 3: Repeat for speed=0.5.",
+      "Step 4: Verify the max distance at speed=0.5 is strictly less than at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Easing override test: evaluate(0.5, { easing: 'linear' }) differs from evaluate(0.5, { easing: 'ease_in' }) in position Z",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.25, { easing: 'linear' }) and store position[2].",
+      "Step 3: Call flyoverGlide.evaluate(0.25, { easing: 'ease_in' }) and store position[2].",
+      "Step 4: Verify the two Z values differ."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "evaluate with params=undefined uses defaults (speed=1.0, ease_in_out)",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.25, undefined).",
+      "Step 3: Call flyoverGlide.evaluate(0.25).",
+      "Step 4: Verify both calls produce identical CameraFrameState (position, lookAt, fov all equal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "evaluate with params={} uses defaults (speed=1.0, ease_in_out)",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.25, {}).",
+      "Step 3: Call flyoverGlide.evaluate(0.25).",
+      "Step 4: Verify both calls produce identical CameraFrameState."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate with speed <= 0 throws an error",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5, { speed: 0 }) and verify it throws an Error.",
+      "Step 3: Call flyoverGlide.evaluate(0.5, { speed: -1 }) and verify it throws an Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "evaluate with invalid easing name throws an error",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5, { easing: 'invalid_easing' as any }) and verify it throws an Error.",
+      "Step 3: Verify the error message includes the invalid name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "evaluate returns fresh object each call (no shared mutable references)",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5) and store as result1.",
+      "Step 3: Call flyoverGlide.evaluate(0.5) and store as result2.",
+      "Step 4: Verify result1 !== result2 (different object references).",
+      "Step 5: Verify result1.position !== result2.position (different array references).",
+      "Step 6: Verify result1.lookAt !== result2.lookAt (different array references)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Speed=0.5 and speed=1.0 produce same Y and X but different Z at t=1",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1, { speed: 0.5 }) and store as r05.",
+      "Step 3: Call flyoverGlide.evaluate(1, { speed: 1.0 }) and store as r10.",
+      "Step 4: Verify r05.position[0] === r10.position[0] (X identical).",
+      "Step 5: Verify r05.position[1] === r10.position[1] (Y identical).",
+      "Step 6: Verify r05.position[2] !== r10.position[2] (Z differs).",
+      "Step 7: Verify Math.abs(r05.position[2] - 5) < Math.abs(r10.position[2] - 5) (speed=0.5 travels less distance from start)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Very high speed (speed=3.0) still returns finite values at all sample points",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 101 values of t from 0 to 1.",
+      "Step 3: For each t, call flyoverGlide.evaluate(t, { speed: 3.0 }).",
+      "Step 4: Verify all position and lookAt components are Number.isFinite.",
+      "Step 5: Verify fov is Number.isFinite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Very small speed (speed=0.01) produces near-zero displacement",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(1, { speed: 0.01 }).",
+      "Step 3: Verify position[2] is approximately 5 + (-30 * 0.01) = 4.7 within 1e-6.",
+      "Step 4: Verify position[1] === 8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "flyoverGlide is exported from camera/presets/index.ts barrel",
+    "steps": [
+      "Step 1: Import { flyoverGlide } from '../src/camera/presets/index.js'.",
+      "Step 2: Verify flyoverGlide is defined.",
+      "Step 3: Verify flyoverGlide.name === 'flyover_glide'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "AC-30: getCameraPath(registry, 'flyover_glide') returns flyoverGlide after registration",
+    "steps": [
+      "Step 1: Import flyoverGlide from presets.",
+      "Step 2: Import getCameraPath from camera/registry.",
+      "Step 3: Build a registry object: { flyover_glide: flyoverGlide }.",
+      "Step 4: Call getCameraPath(registry, 'flyover_glide').",
+      "Step 5: Verify the returned preset is flyoverGlide (same reference or same name)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "AC-31: getCameraPathsForGeometry(registry, 'flyover') includes flyoverGlide",
+    "steps": [
+      "Step 1: Import flyoverGlide and another preset (e.g., slowPushForward) from presets.",
+      "Step 2: Import getCameraPathsForGeometry from camera/registry.",
+      "Step 3: Build a registry: { flyover_glide: flyoverGlide, slow_push_forward: slowPushForward }.",
+      "Step 4: Call getCameraPathsForGeometry(registry, 'flyover').",
+      "Step 5: Verify the result includes flyoverGlide (check by name 'flyover_glide')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "AC-32: getCameraPathsForGeometry(registry, 'tunnel') does NOT include flyoverGlide",
+    "steps": [
+      "Step 1: Import flyoverGlide from presets.",
+      "Step 2: Import getCameraPathsForGeometry from camera/registry.",
+      "Step 3: Build a registry: { flyover_glide: flyoverGlide }.",
+      "Step 4: Call getCameraPathsForGeometry(registry, 'tunnel').",
+      "Step 5: Verify the result does NOT include any preset with name 'flyover_glide'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "flyoverGlide imports and uses resolveCameraParams from camera/types",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5, { speed: 1.5, easing: 'ease_out' }).",
+      "Step 3: Verify the call succeeds (no error thrown).",
+      "Step 4: Verify the returned position[2] differs from evaluate(0.5, { easing: 'ease_out' }) with default speed (confirming speed parameter is consumed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Module uses Vec3 type from spatial/types — position and lookAt are 3-element arrays",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call flyoverGlide.evaluate(0.5).",
+      "Step 3: Verify result.position is an array of length 3.",
+      "Step 4: Verify result.lookAt is an array of length 3.",
+      "Step 5: Verify all elements of both arrays are numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Module has no Node.js-specific or browser-specific imports (isomorphic)",
+    "steps": [
+      "Step 1: Read the file src/camera/presets/flyover-glide.ts.",
+      "Step 2: Verify it does not import from 'fs', 'path', 'process', 'child_process', 'http', 'net', 'os', or any Node.js built-in.",
+      "Step 3: Verify it does not reference 'window', 'document', 'requestAnimationFrame', or any browser-specific globals.",
+      "Step 4: Verify imports come only from within src/camera/, src/spatial/, or src/interpolation/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Comprehensive: full contract conformance suite for flyoverGlide",
+    "steps": [
+      "Step 1: Import flyoverGlide and validateCameraPathPreset.",
+      "Step 2: Verify evaluate(0) matches defaultStartState within 1e-6 per component (position, lookAt, fov).",
+      "Step 3: Verify evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 4: Sample 101 points in [0, 1]; verify all return finite position, lookAt, and fov.",
+      "Step 5: Verify all sampled fov values === 50 (within fovRange [50, 50]).",
+      "Step 6: Call evaluate(0.37) 100 times; verify all results are identical (determinism).",
+      "Step 7: Call validateCameraPathPreset(flyoverGlide) and verify it returns [].",
+      "Step 8: Verify max displacement at speed=0.5 < max displacement at speed=1.0.",
+      "Step 9: Verify evaluate(0.25, { easing: 'linear' }) differs from evaluate(0.25, { easing: 'ease_in' }) in position Z."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Comprehensive: spatial behavior end-to-end with default params",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call evaluate(0) — verify position [0, 8, 5], lookAt [0, -2, -10], fov 50.",
+      "Step 3: Call evaluate(0.25) — verify position[0] === 0, position[1] === 8, lookAt[0] === 0, lookAt[1] === -2.",
+      "Step 4: Verify evaluate(0.25).lookAt[2] === evaluate(0.25).position[2] - 15.",
+      "Step 5: Call evaluate(0.5) — verify position[2] === -10 within 1e-6 (due to symmetric easing at midpoint).",
+      "Step 6: Verify evaluate(0.5).lookAt[2] === -25 within 1e-6 (-10 - 15).",
+      "Step 7: Call evaluate(0.75) — verify position[0] === 0, position[1] === 8.",
+      "Step 8: Call evaluate(1) — verify position [0, 8, -25], lookAt [0, -2, -40], fov 50.",
+      "Step 9: Verify camera is always above ground: position[1] (8) > lookAt[1] (-2) for all sampled t."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive: speed scaling behavior across multiple speed values",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Test speed=0.5 at t=1: position[2] === -10 (5 + (-30*0.5)), lookAt[2] === -25 (-10 - 15).",
+      "Step 3: Test speed=1.0 at t=1: position[2] === -25, lookAt[2] === -40.",
+      "Step 4: Test speed=1.5 at t=1: position[2] === -40 (5 + (-30*1.5)), lookAt[2] === -55.",
+      "Step 5: Test speed=2.0 at t=1: position[2] === -55, lookAt[2] === -70.",
+      "Step 6: For all speed values tested, verify position[1] === 8 at t=0 and t=1.",
+      "Step 7: For all speed values tested, verify position[0] === 0 at t=0 and t=1.",
+      "Step 8: For all speed values tested, verify the LOOK_AHEAD invariant at t=0 and t=1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: easing override produces expected qualitative differences",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call evaluate(0.1, { easing: 'linear' }) — store Z as z_lin.",
+      "Step 3: Call evaluate(0.1, { easing: 'ease_in' }) — store Z as z_ein.",
+      "Step 4: Call evaluate(0.1, { easing: 'ease_out' }) — store Z as z_eout.",
+      "Step 5: Verify z_ein > z_lin (ease_in is slow at start, so less displacement at t=0.1).",
+      "Step 6: Verify z_eout < z_lin (ease_out is fast at start, so more displacement at t=0.1).",
+      "Step 7: At t=0 and t=1, all three easings produce the same position (boundary conditions).",
+      "Step 8: At t=0.5, linear and ease_in_out produce the same Z (-10) due to symmetry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Comprehensive: all edge case scenarios from the spec table",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: t=0: evaluate(0) returns defaultStartState exactly.",
+      "Step 3: t=1: evaluate(1) returns defaultEndState exactly.",
+      "Step 4: t=0.5 with default easing: position[2] === -10 (since ease_in_out(0.5) = 0.5).",
+      "Step 5: t=0.25 with default easing: position[2] differs from linear value at t=0.25.",
+      "Step 6: params=undefined: evaluate(0.5, undefined) produces same result as evaluate(0.5).",
+      "Step 7: params={}: evaluate(0.5, {}) produces same result as evaluate(0.5).",
+      "Step 8: speed=0.5: Z travel halved, Y and lookAt angle unchanged, LOOK_AHEAD invariant preserved.",
+      "Step 9: speed=2.0: Z travel doubled to 60 units (Z goes from 5 to -55).",
+      "Step 10: speed<=0: resolveCameraParams throws before evaluate logic runs.",
+      "Step 11: easing='linear': overrides default, camera moves at constant velocity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Viewing angle calculation: approximately 33.7 degrees below horizontal",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call evaluate(0.5) to get a mid-flight state.",
+      "Step 3: Compute Y_CAMERA - Y_LOOK = position[1] - lookAt[1] = 8 - (-2) = 10.",
+      "Step 4: Compute the Z difference: position[2] - lookAt[2] = LOOK_AHEAD = 15.",
+      "Step 5: Compute angle = Math.atan2(10, 15) * (180 / Math.PI) and verify it is approximately 33.69 degrees (within 0.1 degree)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Viewing angle is constant across all t values",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Sample 11 evenly-spaced t values (0, 0.1, 0.2, ..., 1.0).",
+      "Step 3: For each t, call evaluate(t) and compute the viewing angle: Math.atan2(position[1] - lookAt[1], position[2] - lookAt[2]).",
+      "Step 4: Verify all computed angles are equal within 1e-6 (constant viewing angle)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "evaluate at boundary t=0 and t=1 with all valid easing names",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call evaluate(0, { easing }) and verify position === defaultStartState.position within 1e-6.",
+      "Step 4: Call evaluate(1, { easing }) and verify position === defaultEndState.position within 1e-6.",
+      "Step 5: This confirms that all easing functions satisfy f(0)=0 and f(1)=1, so boundary conditions hold regardless of easing choice."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "flyoverGlide compatible with getCameraPathsForGeometry for non-flyover geometries returns empty",
+    "steps": [
+      "Step 1: Import flyoverGlide and getCameraPathsForGeometry.",
+      "Step 2: Build a registry with only flyoverGlide.",
+      "Step 3: Call getCameraPathsForGeometry(registry, 'stage') and verify result is empty.",
+      "Step 4: Call getCameraPathsForGeometry(registry, 'tunnel') and verify result is empty.",
+      "Step 5: Call getCameraPathsForGeometry(registry, 'canyon') and verify result is empty.",
+      "Step 6: Call getCameraPathsForGeometry(registry, 'diorama') and verify result is empty.",
+      "Step 7: Call getCameraPathsForGeometry(registry, 'flyover') and verify result contains flyoverGlide."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "evaluate uses resolveCameraParams correctly — speed=0 throws with proper error message",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Try calling flyoverGlide.evaluate(0.5, { speed: 0 }).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message includes 'speed' and '0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Speed scaling preserves start position at t=0 regardless of speed",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call evaluate(0, { speed: 0.5 }) and verify position === [0, 8, 5] within 1e-6.",
+      "Step 3: Call evaluate(0, { speed: 2.0 }) and verify position === [0, 8, 5] within 1e-6.",
+      "Step 4: Call evaluate(0, { speed: 0.1 }) and verify position === [0, 8, 5] within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "lookAt Z at t=0 with different speeds: always Z_START - LOOK_AHEAD = -10",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: Call evaluate(0, { speed: 0.5 }) and verify lookAt[2] === -10 within 1e-6.",
+      "Step 3: Call evaluate(0, { speed: 1.0 }) and verify lookAt[2] === -10 within 1e-6.",
+      "Step 4: Call evaluate(0, { speed: 2.0 }) and verify lookAt[2] === -10 within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Camera Z position range spans exactly 30 * speed units",
+    "steps": [
+      "Step 1: Import flyoverGlide.",
+      "Step 2: For speed values [0.5, 1.0, 1.5, 2.0], call evaluate(0) and evaluate(1) with that speed.",
+      "Step 3: For each speed, compute the Z displacement: |evaluate(1).position[2] - evaluate(0).position[2]|.",
+      "Step 4: Verify the displacement equals 30 * speed within 1e-6."
+    ],
+    "passes": true
+  }
+]

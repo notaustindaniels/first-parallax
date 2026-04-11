@@ -1,0 +1,54 @@
+Session 1 - OBJ-057: Asset Orchestration Pipeline
+Date: 2026-03-28
+Status: COMPLETE - 76/76 tests passing
+
+## What was accomplished
+- Created src/pipeline/asset-orchestrator.ts: Full asset orchestration pipeline
+  - AssetOrchestrator class with constructor accepting AssetOrchestratorConfig
+  - orchestrate() method: topic+duration -> render-ready directory (manifest, images, audio)
+  - resolveAssets() method: manifest-only image resolution
+  - PipelineError custom error class with stage and cause tracking
+  - orchestrateAssets() convenience function (standalone entry point)
+
+- Created src/pipeline/index.ts: Barrel export re-exporting all public types
+
+- Exported types: AssetOrchestratorConfig, AssetOrchestratorResult, PipelineStage,
+  PipelineProgress, TTSService, TTSRequest, TTSResult, ClaudeService, OrchestrateRequest,
+  ResolveAssetsOptions, ResolvedAssets, PipelineError
+
+- Pipeline stages:
+  1. manifest_generation: Claude API -> validated manifest
+  2. tts_generation: Chatterbox TTS -> narration audio (parallel with images)
+  3. image_retrieval: Semantic cache (OBJ-054) -> resolved images (parallel with TTS)
+  4. assembly: Write manifest.json, organize output directory
+
+- Key features:
+  - Parallel TTS + image resolution after manifest generation
+  - Concurrency-limited image resolution (configurable maxConcurrentImages)
+  - Semantic cache integration via OBJ-054 resolveAsset()
+  - Background removal routing based on OBJ-051 prompt guidance (requiresAlpha)
+  - Graceful fallback for slots without cache categories (direct image gen)
+  - Duration mismatch warnings (audio vs video)
+  - Cleanup on failure (removes output directory)
+  - Progress reporting through all stages via onProgress callback
+  - Word timestamps preserved from TTS for future caption support
+  - Supports pre-existing audio (skips TTS), file-path-based src (skips generation)
+  - Input validation (empty topic, negative duration, invalid aspectRatio)
+
+- Integration points verified:
+  - OBJ-054: SemanticCacheConfig, resolveAsset(), EmbeddingService, etc.
+  - OBJ-052: BackgroundRemovalService interface compatibility
+  - OBJ-055: Job/CreateJobRequest types, JobProgress callback format
+  - OBJ-056: ClaudeService interface, GenerateManifestResult
+  - OBJ-051: resolvePromptGuidance(), getCacheCategory() for slot guidance
+  - Registry: initRegistries() for manifest validation
+
+- Vocabulary compliance: "plane" not "layer", "scene geometry" not "layout template"
+- No restricted dependencies (no Remotion, Creatomate, etc.)
+- Separation of concerns (AP-04): no rendering engine imports
+
+## Tests completed this session
+All 76 tests (IDs 1-76)
+
+## Issues
+None

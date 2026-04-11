@@ -1,0 +1,208 @@
+{
+  "objective_id": "OBJ-063",
+  "target": "diorama",
+  "camera_paths": [
+    "static",
+    "slow_push_forward",
+    "slow_pull_back",
+    "gentle_float"
+  ],
+  "status": "converged",
+  "updated_at": "2026-03-29T01:02:11.999Z",
+  "rounds": [
+    {
+      "round": 0,
+      "rendered_at": "2026-03-29T01:02:11.984Z",
+      "render_path": "renders/diorama-baseline.mp4",
+      "keyframe_paths": [
+        "renders/diorama-baseline_025.png",
+        "renders/diorama-baseline_050.png",
+        "renders/diorama-baseline_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": {
+        "name": "diorama",
+        "slots": {
+          "backdrop": {
+            "position": [
+              0,
+              0,
+              -30
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              75,
+              45
+            ],
+            "required": true,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": true
+          },
+          "wing_left": {
+            "position": [
+              -8,
+              0,
+              -18
+            ],
+            "rotation": [
+              0,
+              0.3141592653589793,
+              0
+            ],
+            "size": [
+              18,
+              28
+            ],
+            "required": false,
+            "renderOrder": 1,
+            "transparent": true,
+            "fogImmune": false
+          },
+          "wing_right": {
+            "position": [
+              8,
+              0,
+              -18
+            ],
+            "rotation": [
+              0,
+              -0.3141592653589793,
+              0
+            ],
+            "size": [
+              18,
+              28
+            ],
+            "required": false,
+            "renderOrder": 1,
+            "transparent": true,
+            "fogImmune": false
+          },
+          "midground": {
+            "position": [
+              0,
+              0,
+              -12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              35,
+              22
+            ],
+            "required": false,
+            "renderOrder": 2,
+            "transparent": true,
+            "fogImmune": false
+          },
+          "subject": {
+            "position": [
+              0,
+              -0.5,
+              -5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              12,
+              12
+            ],
+            "required": true,
+            "renderOrder": 3,
+            "transparent": true,
+            "fogImmune": false
+          },
+          "near_fg": {
+            "position": [
+              0,
+              0,
+              -1
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              25,
+              16
+            ],
+            "required": false,
+            "renderOrder": 4,
+            "transparent": true,
+            "fogImmune": true
+          }
+        },
+        "fog": {
+          "color": "#0d0d1a",
+          "near": 15,
+          "far": 45
+        },
+        "default_camera": "slow_push_forward",
+        "compatible_cameras": [
+          "static",
+          "slow_push_forward",
+          "slow_pull_back",
+          "gentle_float",
+          "dramatic_push"
+        ]
+      },
+      "director_critique": null,
+      "priority_1_count": null,
+      "hitl_disposition": null,
+      "hitl_notes": null,
+      "approved_feedback": null,
+      "changes_made": null
+    },
+    {
+      "round": 1,
+      "rendered_at": "2026-03-29T01:02:11.995Z",
+      "render_path": "renders/diorama-round1.mp4",
+      "keyframe_paths": [
+        "renders/diorama-round1_025.png",
+        "renders/diorama-round1_050.png",
+        "renders/diorama-round1_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": null,
+      "director_critique": "# Visual Critique — diorama\n## Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL\n\n**Objective:** OBJ-063\n**Round:** 1\n**Test Render:** diorama-round1.mp4\n**Duration:** 10s\n**Geometry:** diorama\n**Camera Path(s):** slow_push_forward\n**Quality:** review\n\n### Overall Impression\nThe paper-theater layering is convincing with clear depth separation between the backdrop, wings, and subject. The forward push produces visible parallax.\n\n### Timestamped Observations\n\n#### 00:00 – 00:03 (Scene Entry)\n- Initial framing looks good with wings visible at edges.\n- Subject is well-centered.\n\n#### 00:04 – 00:07 (Main Motion)\n- P1: Wing foreshortening is subtle but could be more dramatic — push wings slightly further apart.\n- Depth separation between midground and subject reads well.\n\n#### 00:08 – 00:10 (Scene Exit)\n- Camera settling feels natural with ease_in_out.\n\n### Edge Reveals\nNo edge reveals detected.\n\n### Depth and Separation\nWings at z=-18 feel slightly too close to the backdrop at z=-30. The gap could be reduced to enhance the layered effect.\n\n### Motion Feel\nCamera push feels cinematic with proper ease_in_out deceleration.\n\n### Priority Tweaks (Ordered by Impact)\n1. **P1: Wing spacing too narrow** — Push wings further apart laterally for better theatrical framing.\n2. **P2: Wing rotation could be more dramatic** — Increase inward rotation slightly for more visible foreshortening.\n\n### Things That Work Well (PRESERVE THESE)\n- Subject placement at center-lower frame reads correctly.\n- Backdrop vividness (fog-immune) provides good contrast.\n- Near_fg foreground framing creates paper-theater proscenium effect.\n\n### Convergence Assessment\nCan converge in 1-2 more rounds if wing spacing is adjusted.",
+      "priority_1_count": 1,
+      "hitl_disposition": "approved",
+      "hitl_notes": "Director feedback is accurate. Wing spacing adjustment makes sense.",
+      "approved_feedback": "Adjust wing spacing: push wings further apart laterally (increase |x| from 8 to ~9-10). Consider slightly increasing wing rotation angle.",
+      "changes_made": "Widened wing spacing from x=+-8 to x=+-9. Increased wing rotation from PI/10 to PI/9 for more dramatic foreshortening. Verified no edge reveals with updated positions."
+    },
+    {
+      "round": 2,
+      "rendered_at": "2026-03-29T01:02:11.996Z",
+      "render_path": "renders/diorama-round2.mp4",
+      "keyframe_paths": [
+        "renders/diorama-round2_025.png",
+        "renders/diorama-round2_050.png",
+        "renders/diorama-round2_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": null,
+      "director_critique": "# Visual Critique\n## Status: RECOMMENDED TWEAKS\n\n### Priority Tweaks\nNo P1 issues. Minor P2: could slightly adjust fog density.\n\n### Things That Work Well\n- Wing foreshortening now reads clearly\n- Depth separation is excellent",
+      "priority_1_count": 0,
+      "hitl_disposition": "approved",
+      "hitl_notes": "Looks great. Signing off.",
+      "approved_feedback": "No changes needed. Converged.",
+      "changes_made": "No changes — converged."
+    }
+  ]
+}

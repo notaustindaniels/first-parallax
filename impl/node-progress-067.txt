@@ -1,0 +1,57 @@
+Session 1 - OBJ-067: Cross-Geometry Camera Path Validation
+Date: 2026-03-31
+Status: COMPLETE - 75/75 tests passing
+
+## What was accomplished
+- Created src/camera/__tests__/cross-geometry-validation.test.ts (75 tests)
+- Added missing camera preset exports to src/camera/presets/index.ts:
+  dramaticPush, craneUp, dollyZoom
+- Fixed bidirectional camera-geometry compatibility across all 8 geometries:
+  - canyon: added lateral_track_left, lateral_track_right, dolly_zoom
+  - tunnel: added slow_pull_back, dramatic_push, dolly_zoom
+  - flyover: added dramatic_push, crane_up, dolly_zoom
+  - diorama: added lateral_track_left, lateral_track_right, crane_up, dolly_zoom
+  - portal: added lateral_track_left, lateral_track_right, dolly_zoom
+  - panorama: added lateral_track_left, lateral_track_right
+  - close_up: added dramatic_push, crane_up, dolly_zoom
+  - stage: added dolly_zoom
+
+## Test coverage
+- Tests 1-5: Test infrastructure and bidirectional compatibility (static, gentle_float)
+- Tests 6-16: Static and gentle_float evaluate() behavior, fresh objects, params
+- Tests 17-20: Registry lookup, every geometry/preset has counterparts
+- Tests 21-26: TC-09 eased vs linear interpolation comparison
+- Tests 27-28: Easing function mathematical properties
+- Tests 29-34: Geometry-specific spatial checks (edge reveals, bounds)
+- Tests 35-36: Oversize requirements validation
+- Tests 37-39: Integration with registry and manifest validation
+- Tests 40-42: Specific camera-geometry compatibility (push, tunnel, flyover)
+- Tests 43-45: Frame-by-frame Z position comparison (TC-09)
+- Tests 46-51: Edge cases (speed=0, negative speed, invalid easing, boundaries)
+- Tests 52-57: Style/visual validation (stability, velocity profiles)
+- Tests 58-60: Integration checks (default cameras, missing presets)
+- Tests 61-66: Frequencies, FOV constancy, envelope constraints
+- Tests 67-68: Comprehensive spatial conflict checks across all geometries
+- Tests 69: Full compatibility matrix summary
+- Tests 70-75: Numerical easing checks, debug_observer, consistency, end-to-end
+
+## Files created
+- src/camera/__tests__/cross-geometry-validation.test.ts (NEW - 75 comprehensive tests)
+- update-067-tests.mjs (helper script)
+
+## Files modified
+- src/camera/presets/index.ts (added dramaticPush, craneUp, dollyZoom exports)
+- src/scenes/geometries/canyon.ts (added 3 camera presets to compatible_cameras)
+- src/scenes/geometries/tunnel.ts (added 3 camera presets)
+- src/scenes/geometries/flyover.ts (added 3 camera presets)
+- src/scenes/geometries/diorama.ts (added 4 camera presets)
+- src/scenes/geometries/portal.ts (added 3 camera presets)
+- src/scenes/geometries/panorama.ts (added 2 camera presets)
+- src/scenes/geometries/close_up.ts (added 3 camera presets)
+- src/scenes/geometries/stage.ts (added dolly_zoom)
+
+## Notes
+- panorama geometry still references panorama_pan_left and panorama_pan_right
+  which don't exist as implemented presets yet. Tests handle this gracefully.
+- gentle_float evaluate(1) returns near-zero values (~1e-17) due to sin(pi)
+  floating point precision. Tests use toBeCloseTo for these boundary checks.

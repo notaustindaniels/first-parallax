@@ -1,0 +1,73 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "stage_slow_push_forward",
+      "duration": 8.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "../stage/sky.png"
+        },
+        "backdrop": {
+          "src": "../stage/backdrop.png"
+        },
+        "floor": {
+          "src": "../stage/floor.png"
+        },
+        "midground": {
+          "src": "../stage/midground.png"
+        },
+        "subject": {
+          "src": "../stage/subject.png"
+        },
+        "near_fg": {
+          "src": "../stage/near_fg.png"
+        }
+      },
+      "camera_params": {
+        "visualize_camera": "slow_push_forward"
+      }
+    },
+    {
+      "id": "stage_slow_pull_back",
+      "duration": 8.0,
+      "start_time": 8.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "../stage/sky.png"
+        },
+        "backdrop": {
+          "src": "../stage/backdrop.png"
+        },
+        "floor": {
+          "src": "../stage/floor.png"
+        },
+        "midground": {
+          "src": "../stage/midground.png"
+        },
+        "subject": {
+          "src": "../stage/subject.png"
+        },
+        "near_fg": {
+          "src": "../stage/near_fg.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "slow_pull_back"
+      }
+    }
+  ]
+}

@@ -1,0 +1,670 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "PlaneAnimationSchema is exported from src/manifest/schema.ts",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Verify PlaneAnimationSchema is defined and is a Zod schema (has .safeParse method)",
+      "Step 3: Verify typeof PlaneAnimationSchema.safeParse === 'function'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "PlaneAnimation type is exported from src/manifest/schema.ts",
+    "steps": [
+      "Step 1: Import { type PlaneAnimation } from 'src/manifest/schema.ts'",
+      "Step 2: Create a variable typed as PlaneAnimation with position, rotation, opacity, and scale tracks",
+      "Step 3: Verify the TypeScript compiler accepts the variable without errors (the test compiles)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "PlaneRefSchema includes optional animation field",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './test.png' } (no animation field)",
+      "Step 3: Verify parsing succeeds (animation is optional)",
+      "Step 4: Parse { src: './test.png', animation: { position: [{ time: 0, value: [0, 0, 0] }] } }",
+      "Step 5: Verify parsing succeeds and result.data.animation is defined with the position track"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Valid position keyframes with 2 entries pass validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, -5] }, { time: 3.0, value: [10, 3, -5], easing: 'ease_in_out' }] }",
+      "Step 3: Verify parsing succeeds (result.success === true)",
+      "Step 4: Verify result.data.position has length 2",
+      "Step 5: Verify result.data.position[0].time === 0 and result.data.position[0].value is [0, 0, -5]",
+      "Step 6: Verify result.data.position[1].easing === 'ease_in_out'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Single position keyframe passes validation (min 1)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [1, 2, 3] }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.position has length 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Valid rotation keyframes pass validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { rotation: [{ time: 0, value: [0, 0, 0] }, { time: 0.5, value: [0, 3.14159, 0], easing: 'ease_out' }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.rotation has length 2",
+      "Step 5: Verify result.data.rotation[1].value is [0, 3.14159, 0]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Valid opacity keyframes with easing pass validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1, easing: 'ease_in' }, { time: 4.5, value: 1 }, { time: 5.0, value: 0, easing: 'ease_out' }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.opacity has length 4",
+      "Step 5: Verify result.data.opacity[0].value === 0 and result.data.opacity[1].value === 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Scale keyframe with uniform numeric scale passes validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: 1.0 }, { time: 2.0, value: 2.5 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.scale[0].value === 1.0 and result.data.scale[1].value === 2.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Scale keyframe with per-axis 3-tuple passes validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: [1, 1, 1] }, { time: 1.0, value: [2, 0.5, 1.5] }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.scale[0].value deep equals [1, 1, 1]",
+      "Step 5: Verify result.data.scale[1].value deep equals [2, 0.5, 1.5]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Animation with all 4 tracks simultaneously passes validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0] }, { time: 2, value: [5, 0, 0] }], rotation: [{ time: 0, value: [0, 0, 0] }, { time: 1, value: [0, 0.5, 0] }], opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1 }], scale: [{ time: 0, value: 1 }, { time: 3, value: 1.5 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data has all four tracks defined (position, rotation, opacity, scale)",
+      "Step 5: Verify each track has the correct number of keyframes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Mixed tracks (position + opacity but not rotation or scale) pass validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [-10, 2, -5] }, { time: 3.0, value: [10, 3, -5] }], opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.position is defined with 2 entries",
+      "Step 5: Verify result.data.opacity is defined with 2 entries",
+      "Step 6: Verify result.data.rotation is undefined",
+      "Step 7: Verify result.data.scale is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Easing defaults to 'linear' when omitted from keyframes",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0] }, { time: 1, value: [1, 1, 1] }] } (no easing field on either keyframe)",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.position[0].easing === 'linear'",
+      "Step 5: Verify result.data.position[1].easing === 'linear'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "All six valid easing names are accepted",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'], parse { opacity: [{ time: 0, value: 1, easing: <name> }] }",
+      "Step 3: Verify all 6 parse successfully",
+      "Step 4: Verify the parsed easing value matches the input for each"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Planes without animation field validate fine (AC-1)",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './images/test.png' } (no animation field at all)",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.animation is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "Empty animation object {} is rejected — must have at least one track (AC-2)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse {} (empty object, no tracks)",
+      "Step 3: Verify parsing fails (result.success === false)",
+      "Step 4: Verify the error message indicates that at least one keyframe track is required"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "Empty array for a track is rejected — min 1 keyframe per track (AC-3)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [] }",
+      "Step 3: Verify parsing fails (result.success === false)",
+      "Step 4: Verify the error references the opacity array and indicates minimum length of 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "Negative keyframe time is rejected (AC-5)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: -1, value: [0, 0, 0] }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the time field and indicates minimum value of 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "Opacity value above 1.0 is rejected (AC-6)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0, value: 1.5 }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the opacity value and indicates the maximum is 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "Opacity value below 0 is rejected (AC-6)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0, value: -0.1 }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the opacity value and indicates the minimum is 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "Scale value of 0 is rejected for numeric (uniform) scale (AC-7)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: 0 }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates that scale must be positive (> 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "Negative scale value is rejected for numeric (uniform) scale (AC-7)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: -1.5 }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates that scale must be positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "Invalid easing name is rejected with clear error (AC-9)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0], easing: 'bounce' }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error message references the easing field",
+      "Step 5: Verify the error message lists the valid easing options or indicates 'bounce' is invalid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Position and rotation values accept any finite numbers including large and negative (AC-10)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [-1000, 500.5, -99999] }] }",
+      "Step 3: Verify parsing succeeds — position values have no clamping",
+      "Step 4: Parse { rotation: [{ time: 0, value: [-6.28, 12.56, -100] }] }",
+      "Step 5: Verify parsing succeeds — rotation values have no clamping",
+      "Step 6: Verify the parsed values match the input exactly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Keyframes need not be in chronological order in JSON (AC-12)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 3.0, value: [10, 0, 0] }, { time: 0, value: [0, 0, 0] }, { time: 1.5, value: [5, 0, 0] }] }",
+      "Step 3: Verify parsing succeeds (the schema does not enforce chronological order)",
+      "Step 4: Verify result.data.position[0].time === 3.0 (order preserved as given, sorting is the animator's job)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "Position keyframe with wrong tuple length (2 elements) is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [1, 2] }] } (only 2 elements instead of 3)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the value field and indicates expected format"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Scale keyframe with 2-element tuple is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: [1, 2] }] } (2-element tuple, not valid)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates value must be either a number or a [x, y, z] 3-tuple"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "Extra unknown properties on a keyframe are rejected (strict mode)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0], easing: 'linear', interpolation: 'cubic' }] } (extra 'interpolation' property)",
+      "Step 3: Verify parsing fails due to strict mode rejecting unrecognized keys",
+      "Step 4: Verify the error mentions the unrecognized key 'interpolation'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "Extra unknown properties on the animation object are rejected (strict mode)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0] }], color: [{ time: 0, value: '#ff0000' }] } (extra 'color' track)",
+      "Step 3: Verify parsing fails due to strict mode rejecting unrecognized keys",
+      "Step 4: Verify the error mentions the unrecognized key 'color'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Opacity boundary values 0 and 1 are accepted exactly",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0, value: 0 }, { time: 1, value: 1 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.opacity[0].value === 0",
+      "Step 5: Verify result.data.opacity[1].value === 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Keyframe time of exactly 0 is accepted (boundary)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0] }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.position[0].time === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Very large keyframe time values are accepted (no upper bound on time)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: [0, 0, 0] }, { time: 3600, value: [1, 1, 1] }] }",
+      "Step 3: Verify parsing succeeds (time has min(0) but no max constraint)",
+      "Step 4: Verify result.data.position[1].time === 3600"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Multiple keyframes with identical timestamps pass validation (duplicates not rejected by schema)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 1.0, value: [0, 0, 0] }, { time: 1.0, value: [5, 5, 5] }] }",
+      "Step 3: Verify parsing succeeds (the schema allows duplicate timestamps; the animator handles them by using the last value)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Keyframe with missing required 'value' field is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0 }] } (no value field)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the missing 'value' field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Keyframe with missing required 'time' field is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ value: [0, 0, 0] }] } (no time field)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the missing 'time' field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Position keyframe with string value instead of number tuple is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: 0, value: 'center' }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the value field and indicates expected tuple type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Opacity keyframe with string value instead of number is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0, value: 'visible' }] }",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates value must be a number"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Animation schema works nested inside PlaneRefSchema within a scene (AC-14)",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse a full plane ref: { src: './images/bird.png', animation: { position: [{ time: 0, value: [-10, 2, -5] }, { time: 3.0, value: [10, 3, -5], easing: 'ease_in_out' }], opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1, easing: 'ease_in' }, { time: 4.5, value: 1 }, { time: 5.0, value: 0, easing: 'ease_out' }] } }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.animation.position has 2 keyframes",
+      "Step 5: Verify result.data.animation.opacity has 4 keyframes",
+      "Step 6: Verify result.data.src === './images/bird.png'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Full manifest with animated planes validates end-to-end through parseManifest()",
+    "steps": [
+      "Step 1: Import { parseManifest } from 'src/manifest/loader.ts'",
+      "Step 2: Construct a full manifest object: { version: '3.0', composition: { width: 1920, height: 1080, fps: 30 }, scenes: [{ id: 'scene_001', duration: 10, start_time: 0, geometry: 'tunnel', camera: 'tunnel_push_forward', planes: { floor: { src: './floor.png', animation: { position: [{ time: 0, value: [0, 0, 0] }, { time: 5, value: [0, -1, 0] }] } }, left_wall: { src: './left.png' }, right_wall: { src: './right.png' }, end_wall: { src: './end.png' } } }] }",
+      "Step 3: Call parseManifest(manifest)",
+      "Step 4: Verify result.success === true",
+      "Step 5: Verify result.manifest.scenes[0].planes.floor.animation.position has 2 keyframes",
+      "Step 6: Verify planes without animation (left_wall, right_wall, end_wall) have no animation field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Invalid animation inside a full manifest produces errors routed through parseManifest()",
+    "steps": [
+      "Step 1: Import { parseManifest } from 'src/manifest/loader.ts'",
+      "Step 2: Construct a manifest with invalid animation: { version: '3.0', composition: { width: 1920, height: 1080, fps: 30 }, scenes: [{ id: 'scene_001', duration: 10, start_time: 0, geometry: 'tunnel', camera: 'tunnel_push_forward', planes: { floor: { src: './floor.png', animation: { opacity: [{ time: -1, value: 2.0 }] } }, left_wall: { src: './left.png' }, right_wall: { src: './right.png' }, end_wall: { src: './end.png' } } }] }",
+      "Step 3: Call parseManifest(manifest)",
+      "Step 4: Verify result.success === false",
+      "Step 5: Verify result.errors contains at least one error with a path that includes 'scenes[0].planes.floor.animation'",
+      "Step 6: Verify the errors reference the specific constraint violations (negative time, opacity > 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "PlaneRef with animation coexists with other PlaneRef fields (opacity, position_override, scale)",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './test.png', opacity: 0.8, scale: 1.5, position_override: [0, 1, -5], animation: { rotation: [{ time: 0, value: [0, 0, 0] }, { time: 2, value: [0, 3.14, 0] }] } }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.opacity === 0.8",
+      "Step 5: Verify result.data.scale === 1.5",
+      "Step 6: Verify result.data.position_override deep equals [0, 1, -5]",
+      "Step 7: Verify result.data.animation.rotation has 2 keyframes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "PlaneRef with both legacy opacity_keyframes and new animation.opacity coexist",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './test.png', opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }], animation: { position: [{ time: 0, value: [0, 0, 0] }, { time: 3, value: [5, 0, 0] }] } }",
+      "Step 3: Verify parsing succeeds (both fields are independent and optional)",
+      "Step 4: Verify result.data.opacity_keyframes has 2 entries",
+      "Step 5: Verify result.data.animation.position has 2 entries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Scale track accepts mixed uniform and per-axis values across keyframes",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: 1.0 }, { time: 1.0, value: [2, 1, 1.5] }, { time: 2.0, value: 3.0 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.scale[0].value === 1.0 (number)",
+      "Step 5: Verify result.data.scale[1].value deep equals [2, 1, 1.5] (tuple)",
+      "Step 6: Verify result.data.scale[2].value === 3.0 (number)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Rotation keyframe with 4-element tuple is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { rotation: [{ time: 0, value: [0, 0, 0, 1] }] } (4 elements — quaternion-style, not valid)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error references the value field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Animation with only scale track but no other tracks passes validation",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: 1.0 }] } (only scale, no position/rotation/opacity)",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.scale has 1 entry",
+      "Step 5: Verify result.data.position is undefined",
+      "Step 6: Verify result.data.rotation is undefined",
+      "Step 7: Verify result.data.opacity is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Non-numeric time value is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: [{ time: '0.5', value: [0, 0, 0] }] } (string time instead of number)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates time must be a number"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Null animation value is handled gracefully",
+    "steps": [
+      "Step 1: Import { PlaneRefSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { src: './test.png', animation: null }",
+      "Step 3: Verify parsing behavior — either fails with a clear error or succeeds treating null as absent",
+      "Step 4: If fails, verify the error message is clear about expected type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Multiple planes in the same scene can each have independent animations",
+    "steps": [
+      "Step 1: Import { parseManifest } from 'src/manifest/loader.ts'",
+      "Step 2: Construct a manifest with two animated planes in the same scene: planes: { floor: { src: './floor.png', animation: { position: [{ time: 0, value: [0, 0, 0] }, { time: 5, value: [0, -1, 0] }] } }, end_wall: { src: './end.png', animation: { opacity: [{ time: 0, value: 0 }, { time: 2, value: 1 }], scale: [{ time: 0, value: 0.5 }, { time: 3, value: 2.0 }] } }, left_wall: { src: './left.png' }, right_wall: { src: './right.png' } }",
+      "Step 3: Call parseManifest() with a full valid manifest containing these planes",
+      "Step 4: Verify result.success === true",
+      "Step 5: Verify floor plane has position animation with 2 keyframes",
+      "Step 6: Verify end_wall plane has opacity animation with 2 keyframes and scale animation with 2 keyframes",
+      "Step 7: Verify left_wall and right_wall have no animation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Scale keyframe with 4-element tuple is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: [1, 1, 1, 1] }] } (4-element tuple)",
+      "Step 3: Verify parsing fails — scale accepts only number or [x, y, z] 3-tuple"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Very small positive scale value is accepted",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { scale: [{ time: 0, value: 0.001 }] }",
+      "Step 3: Verify parsing succeeds (0.001 is positive)",
+      "Step 4: Verify result.data.scale[0].value === 0.001"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Animation track with non-array value is rejected",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { position: { time: 0, value: [0, 0, 0] } } (object instead of array for track)",
+      "Step 3: Verify parsing fails",
+      "Step 4: Verify the error indicates that position must be an array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Error path for invalid animation keyframe nested in manifest is correctly formatted",
+    "steps": [
+      "Step 1: Import { parseManifest } from 'src/manifest/loader.ts'",
+      "Step 2: Construct a manifest where scenes[0].planes.floor.animation.opacity[0].value is 5.0 (invalid, exceeds max 1)",
+      "Step 3: Call parseManifest(manifest)",
+      "Step 4: Verify result.success === false",
+      "Step 5: Verify at least one error has a path containing 'scenes[0].planes.floor.animation.opacity[0].value' (dot-delimited with array indices in brackets)",
+      "Step 6: Verify the error code is 'SCHEMA_VALIDATION'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Keyframe time of 0.001 (fractional seconds) is accepted",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Parse { opacity: [{ time: 0.001, value: 0.5 }] }",
+      "Step 3: Verify parsing succeeds",
+      "Step 4: Verify result.data.opacity[0].time === 0.001"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Many keyframes in a single track are accepted (stress test)",
+    "steps": [
+      "Step 1: Import { PlaneAnimationSchema } from 'src/manifest/schema.ts'",
+      "Step 2: Generate an array of 100 position keyframes, each at time i * 0.1, value [i, 0, 0]",
+      "Step 3: Parse { position: <the 100-element array> }",
+      "Step 4: Verify parsing succeeds",
+      "Step 5: Verify result.data.position has length 100"
+    ],
+    "passes": true
+  }
+]

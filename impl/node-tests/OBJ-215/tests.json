@@ -1,0 +1,1187 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Oner mode module exists at the correct file path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/oner-mode.ts` exists in the project.",
+      "Step 2: Verify the file is a valid TypeScript module that can be parsed without syntax errors.",
+      "Step 3: Verify the file has at least one named export."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "OnerRegion interface is exported with all required fields",
+    "steps": [
+      "Step 1: Import from `src/scenes/oner-mode.ts`.",
+      "Step 2: Verify that `OnerRegion` is exported as a TypeScript interface or type.",
+      "Step 3: Verify `OnerRegion` includes field `id: string`.",
+      "Step 4: Verify `OnerRegion` includes field `startT: number` (normalized start time, 0-1).",
+      "Step 5: Verify `OnerRegion` includes field `endT: number` (normalized end time, 0-1).",
+      "Step 6: Verify `OnerRegion` includes field `panoramaTexture: string` (backdrop image path).",
+      "Step 7: Verify `OnerRegion` includes field `fogConfig: { color: string; near: number; far: number }`.",
+      "Step 8: Verify `OnerRegion` includes field `poolObjects: PooledObjectDef[]` (referencing the OBJ-205 type).",
+      "Step 9: Verify `OnerRegion` includes optional field `floorTexture?: string`.",
+      "Step 10: Verify `OnerRegion` includes optional field `ambientColor?: string`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "OnerConfig interface is exported with all required fields",
+    "steps": [
+      "Step 1: Import from `src/scenes/oner-mode.ts`.",
+      "Step 2: Verify that `OnerConfig` is exported as a TypeScript interface or type.",
+      "Step 3: Verify `OnerConfig` includes field `backdropRadius: number`.",
+      "Step 4: Verify `OnerConfig` includes field `regions: OnerRegion[]`.",
+      "Step 5: Verify `OnerConfig` includes field `compositeCamera: CompositePathConfig` (referencing the OBJ-212 type).",
+      "Step 6: Verify `OnerConfig` includes optional field `physicsProfile?: string`.",
+      "Step 7: Verify `OnerConfig` includes field `transitionDuration: number` with a sensible default (spec says 2.0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "OnerManager class is exported with the core public API",
+    "steps": [
+      "Step 1: Import from `src/scenes/oner-mode.ts`.",
+      "Step 2: Verify that `OnerManager` (or similarly named class like `OnerScene` or `OnerMode`) is exported.",
+      "Step 3: Verify the constructor accepts an `OnerConfig` parameter.",
+      "Step 4: Verify the class exposes a method `getActiveRegions(t: number): OnerRegion[]` that returns regions active at normalized time t.",
+      "Step 5: Verify the class exposes a method `getInterpolatedFog(t: number): { color: string; near: number; far: number }` that returns interpolated fog settings.",
+      "Step 6: Verify the class exposes a method `getBackdropState(t: number)` that returns the current backdrop texture(s) and cross-fade factor.",
+      "Step 7: Verify the class exposes a method `getFloorState(t: number)` that returns the current floor texture(s) and transition factor.",
+      "Step 8: Verify the class exposes a method `getPoolConfig(t: number)` that returns pool objects that should be active at the given time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "OnerConfig validates that regions array is non-empty",
+    "steps": [
+      "Step 1: Create an OnerConfig with an empty `regions: []` array.",
+      "Step 2: Attempt to construct an OnerManager with this config.",
+      "Step 3: Verify that the constructor throws an error or the config validation rejects it.",
+      "Step 4: Verify the error message indicates that at least one region is required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "OnerConfig validates that each region has endT > startT",
+    "steps": [
+      "Step 1: Create an OnerConfig with one region where `startT: 0.5` and `endT: 0.3` (endT < startT).",
+      "Step 2: Attempt to construct an OnerManager with this config.",
+      "Step 3: Verify that the constructor throws a validation error.",
+      "Step 4: Verify the error message identifies the invalid region and the constraint (endT must be > startT)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "OnerConfig validates that regions collectively cover the [0,1] time range",
+    "steps": [
+      "Step 1: Create an OnerConfig with a single region `startT: 0.2, endT: 0.8` that leaves gaps at start and end.",
+      "Step 2: Attempt to construct an OnerManager with this config.",
+      "Step 3: Verify that the constructor either throws an error or issues a warning about uncovered time ranges.",
+      "Step 4: The first region should start at or near 0 and the last region should end at or near 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "OnerConfig accepts a valid 3-region configuration without errors",
+    "steps": [
+      "Step 1: Create an OnerConfig with 3 regions: region A (startT=0, endT=0.4), region B (startT=0.35, endT=0.7), region C (startT=0.65, endT=1.0).",
+      "Step 2: Set backdropRadius to 30, transitionDuration to 2.5.",
+      "Step 3: Provide a valid compositeCamera config with segments covering [0,1].",
+      "Step 4: Construct an OnerManager with this config.",
+      "Step 5: Verify construction succeeds without errors.",
+      "Step 6: Verify `getActiveRegions(0.0)` returns at least region A.",
+      "Step 7: Verify `getActiveRegions(0.5)` returns at least region B."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Default transitionDuration is 2.0 when not explicitly specified",
+    "steps": [
+      "Step 1: Create an OnerConfig with a valid region set but omit the `transitionDuration` field.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify that the effective transition duration defaults to 2.0 seconds (or can be queried from the manager)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Default backdropRadius is 25-30 when not explicitly specified",
+    "steps": [
+      "Step 1: Create an OnerConfig with a valid region set but omit the `backdropRadius` field.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify that the effective backdrop radius defaults to a sensible value (25-30 world units, matching the cylindrical backdrop spec)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "getActiveRegions returns a single region when t is fully within one region's time range",
+    "steps": [
+      "Step 1: Create an OnerConfig with 3 non-overlapping regions: A (0, 0.3), B (0.3, 0.7), C (0.7, 1.0).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getActiveRegions(0.15)` — this is fully within region A.",
+      "Step 4: Verify the result contains exactly one region: region A.",
+      "Step 5: Call `getActiveRegions(0.5)` — fully within region B.",
+      "Step 6: Verify the result contains exactly one region: region B.",
+      "Step 7: Call `getActiveRegions(0.85)` — fully within region C.",
+      "Step 8: Verify the result contains exactly one region: region C."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "getActiveRegions returns multiple regions when t is within an overlap zone",
+    "steps": [
+      "Step 1: Create an OnerConfig with 2 overlapping regions: A (startT=0, endT=0.6) and B (startT=0.4, endT=1.0).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getActiveRegions(0.5)` — this is within the overlap zone [0.4, 0.6].",
+      "Step 4: Verify the result contains both region A and region B.",
+      "Step 5: Call `getActiveRegions(0.2)` — this is only in region A.",
+      "Step 6: Verify the result contains only region A.",
+      "Step 7: Call `getActiveRegions(0.8)` — this is only in region B.",
+      "Step 8: Verify the result contains only region B."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getActiveRegions at t=0 returns the first region",
+    "steps": [
+      "Step 1: Create a valid 3-region OnerConfig where region A starts at startT=0.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getActiveRegions(0.0)`.",
+      "Step 4: Verify the result includes region A (the one with startT=0).",
+      "Step 5: Verify region A is the primary/dominant region at t=0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "getActiveRegions at t=1 returns the last region",
+    "steps": [
+      "Step 1: Create a valid 3-region OnerConfig where region C ends at endT=1.0.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getActiveRegions(1.0)`.",
+      "Step 4: Verify the result includes region C (the one with endT=1.0).",
+      "Step 5: Verify region C is the primary/dominant region at t=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Region overlap defines the transition zone between two regions",
+    "steps": [
+      "Step 1: Create an OnerConfig with region A (startT=0, endT=0.5) and region B (startT=0.4, endT=1.0). The overlap zone is [0.4, 0.5].",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: At t=0.39 (just before overlap), verify only region A is active.",
+      "Step 4: At t=0.45 (in the overlap), verify both regions are active.",
+      "Step 5: At t=0.51 (just after overlap), verify only region B is active.",
+      "Step 6: Verify the transition zone matches the overlap interval [0.4, 0.5]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Backdrop cross-fade returns single texture when fully within one region",
+    "steps": [
+      "Step 1: Create 2-region config: A (startT=0, endT=0.6, panoramaTexture='forest.png') and B (startT=0.4, endT=1.0, panoramaTexture='meadow.png').",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getBackdropState(0.2)` — fully within region A, no overlap.",
+      "Step 4: Verify the returned state indicates a single texture 'forest.png' at full opacity (factor=1.0 or no blend needed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Backdrop cross-fade returns two textures and blend factor during overlap",
+    "steps": [
+      "Step 1: Create 2-region config: A (startT=0, endT=0.6, panoramaTexture='forest.png') and B (startT=0.4, endT=1.0, panoramaTexture='meadow.png').",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getBackdropState(0.5)` — midpoint of the overlap [0.4, 0.6].",
+      "Step 4: Verify the returned state includes both 'forest.png' and 'meadow.png'.",
+      "Step 5: Verify the blend/cross-fade factor is approximately 0.5 (halfway through the transition).",
+      "Step 6: Call `getBackdropState(0.4)` — start of overlap.",
+      "Step 7: Verify the blend factor is approximately 0.0 (still mostly forest).",
+      "Step 8: Call `getBackdropState(0.6)` — end of overlap.",
+      "Step 9: Verify the blend factor is approximately 1.0 (fully meadow)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Backdrop cross-fade uses transitionDuration to determine blend timing",
+    "steps": [
+      "Step 1: Create 2-region config with a larger overlap zone and transitionDuration=2.5.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Query backdrop state at the midpoint of the overlap.",
+      "Step 4: Verify the cross-fade is progressing according to the transitionDuration parameter.",
+      "Step 5: Create the same config with transitionDuration=0.5 and verify the cross-fade is sharper/faster."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Fog interpolation stays constant within a single region",
+    "steps": [
+      "Step 1: Create 2-region config: A (fogConfig: {color: '#2d5016', near: 15, far: 45}) and B (fogConfig: {color: '#87CEEB', near: 25, far: 60}).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getInterpolatedFog(0.1)` — well within region A.",
+      "Step 4: Verify fog.color is '#2d5016', fog.near is 15, fog.far is 45.",
+      "Step 5: Call `getInterpolatedFog(0.15)` — still within region A.",
+      "Step 6: Verify fog values are identical to Step 4 (no interpolation needed within a single region)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Fog color interpolates smoothly between regions at overlap boundary",
+    "steps": [
+      "Step 1: Create 2-region config with overlap at [0.4, 0.6]: A (fogConfig: {color: '#000000', near: 10, far: 40}) and B (fogConfig: {color: '#FFFFFF', near: 20, far: 60}).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getInterpolatedFog(0.5)` — midpoint of overlap.",
+      "Step 4: Verify fog.color is approximately '#808080' or a color that represents the midpoint blend of black and white.",
+      "Step 5: Verify fog.near is approximately 15 (midpoint of 10 and 20).",
+      "Step 6: Verify fog.far is approximately 50 (midpoint of 40 and 60)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Fog near and far values interpolate linearly between regions",
+    "steps": [
+      "Step 1: Create 2-region config with overlap at [0.4, 0.6]: A (fog near=8, far=25) and B (fog near=25, far=60).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getInterpolatedFog(0.4)` — start of overlap.",
+      "Step 4: Verify fog.near is approximately 8, fog.far is approximately 25 (still region A values).",
+      "Step 5: Call `getInterpolatedFog(0.5)` — midpoint.",
+      "Step 6: Verify fog.near is approximately 16.5, fog.far is approximately 42.5.",
+      "Step 7: Call `getInterpolatedFog(0.6)` — end of overlap.",
+      "Step 8: Verify fog.near is approximately 25, fog.far is approximately 60 (fully region B values)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Floor texture transitions at region boundaries",
+    "steps": [
+      "Step 1: Create 2-region config: A (floorTexture='forest_floor.png') and B (floorTexture='grass_floor.png') with overlap at [0.4, 0.6].",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getFloorState(0.2)` — within region A.",
+      "Step 4: Verify the floor state shows 'forest_floor.png' as the primary texture.",
+      "Step 5: Call `getFloorState(0.5)` — overlap midpoint.",
+      "Step 6: Verify the floor state includes both textures with a blend factor around 0.5.",
+      "Step 7: Call `getFloorState(0.8)` — within region B.",
+      "Step 8: Verify the floor state shows 'grass_floor.png' as the primary texture."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Region with missing optional floorTexture is handled gracefully",
+    "steps": [
+      "Step 1: Create 2-region config where region A has floorTexture='forest_floor.png' and region B has no floorTexture (undefined).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getFloorState(0.2)` — verify region A's floor texture is returned.",
+      "Step 4: Call `getFloorState(0.5)` — overlap midpoint. Verify the transition handles the missing texture gracefully (e.g., fades region A's floor out or keeps region A's floor through the transition).",
+      "Step 5: Call `getFloorState(0.8)` — within region B. Verify no floor texture is indicated or region A's persists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "getPoolConfig returns pool objects for the active region",
+    "steps": [
+      "Step 1: Create 2-region config: A (poolObjects: [{src:'tree.png', slot_type:'midground', count:10}]) and B (poolObjects: [{src:'flower.png', slot_type:'near_fg', count:8}]).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getPoolConfig(0.2)` — within region A.",
+      "Step 4: Verify the returned pool config includes tree objects (src='tree.png', count=10).",
+      "Step 5: Call `getPoolConfig(0.8)` — within region B.",
+      "Step 6: Verify the returned pool config includes flower objects (src='flower.png', count=8)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Pool objects transition between regions at overlap boundary",
+    "steps": [
+      "Step 1: Create 2-region config with overlap at [0.4, 0.6]: A has trees, B has flowers.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getPoolConfig(0.45)` — early in the overlap zone.",
+      "Step 4: Verify the pool config indicates that region A's objects should be deactivating and region B's objects should be activating.",
+      "Step 5: Verify no abrupt popping — the pool config provides instructions for gradual swap (e.g., both sets of objects are present during overlap, or a despawn/spawn schedule is provided)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Region with no pool objects is valid and returns empty pool config",
+    "steps": [
+      "Step 1: Create 2-region config where region A has poolObjects: [] (empty) and region B has poolObjects with 5 rocks.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call `getPoolConfig(0.2)` — within region A.",
+      "Step 4: Verify the returned pool config has no objects (empty array or equivalent).",
+      "Step 5: Verify construction did not throw an error for the empty poolObjects array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Ambient color interpolation between regions",
+    "steps": [
+      "Step 1: Create 2-region config with overlap: A (ambientColor='#FFE4B5') and B (ambientColor='#4B0082').",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Query the ambient state at t=0.2 (within A) — verify ambient color matches A.",
+      "Step 4: Query the ambient state at the overlap midpoint — verify the ambient color is an interpolation between the two.",
+      "Step 5: Query the ambient state at t=0.8 (within B) — verify ambient color matches B."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Three overlapping regions produce correct multi-way transitions",
+    "steps": [
+      "Step 1: Create 3-region config from the spec example: A (0, 0.4), B (0.35, 0.7), C (0.65, 1.0).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: At t=0.37 (overlap A-B), verify both A and B are active.",
+      "Step 4: At t=0.5, verify only B is active (past A's endT, before C's startT).",
+      "Step 5: At t=0.67 (overlap B-C), verify both B and C are active.",
+      "Step 6: Verify backdrop state at t=0.37 shows A→B cross-fade in progress.",
+      "Step 7: Verify backdrop state at t=0.67 shows B→C cross-fade in progress."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "OnerManager integrates with CompositePathConfig from OBJ-212",
+    "steps": [
+      "Step 1: Import CompositePath from `src/scenes/cameras/composite-path.ts`.",
+      "Step 2: Create a CompositePathConfig with 3 segments: push_forward [0, 0.3], orbit [0.25, 0.6], push_forward [0.55, 1.0].",
+      "Step 3: Create an OnerConfig referencing this compositeCamera config.",
+      "Step 4: Construct an OnerManager and verify it accepts the composite camera config.",
+      "Step 5: Verify the OnerManager can resolve camera state at t=0.5 without errors.",
+      "Step 6: Verify camera position is continuous — query at t=0.49 and t=0.51, verify the positions are close (no teleporting)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "OnerManager integrates with ObjectPool from OBJ-205",
+    "steps": [
+      "Step 1: Import ObjectPool from `src/scenes/object-pool.ts`.",
+      "Step 2: Create a mock THREE.Scene.",
+      "Step 3: Create an OnerManager with 2 regions, each having distinct poolObjects.",
+      "Step 4: Verify the OnerManager can provide an ObjectPoolConfig suitable for constructing an ObjectPool.",
+      "Step 5: Verify that when transitioning regions, the pool config changes appropriately (new object types, different counts).",
+      "Step 6: Verify the pool config includes the correct `PooledObjectDef` entries for the active region."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "OnerManager integrates with cylindrical backdrop geometry from OBJ-203",
+    "steps": [
+      "Step 1: Import the cylindrical backdrop geometry definition from `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify the OnerConfig's backdropRadius parameter is compatible with the cylindrical backdrop's radius config.",
+      "Step 3: Create an OnerManager with backdropRadius=30.",
+      "Step 4: Verify the oner's backdrop state produces data compatible with the cylindrical geometry's `panorama` slot (texture path, BackSide rendering expected).",
+      "Step 5: Verify the backdropRadius value propagates correctly and would be used to configure the cylinder geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Scene sequencer activates oner mode when composition.mode is 'oner'",
+    "steps": [
+      "Step 1: Create a manifest with `composition.mode = 'oner'` and an `oner` block containing 2 regions.",
+      "Step 2: Load and validate the manifest against the Zod schema.",
+      "Step 3: Verify the manifest passes validation with mode='oner'.",
+      "Step 4: Verify the scene sequencer (or oner-aware code path) recognizes the oner mode and does not create multiple independent scenes with cuts between them.",
+      "Step 5: Verify the entire video duration is treated as a single continuous scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Scene sequencer produces a single scene spanning the full duration in oner mode",
+    "steps": [
+      "Step 1: Create an oner manifest with total duration 30 seconds at 30fps (900 frames).",
+      "Step 2: Initialize the scene sequencer in oner mode.",
+      "Step 3: Call planFrame(0) — verify it returns a FramePlan with exactly one RenderPassPlan for the single oner scene.",
+      "Step 4: Call planFrame(450) — midpoint. Verify it returns exactly one RenderPassPlan for the same oner scene.",
+      "Step 5: Call planFrame(899) — last frame. Verify it returns exactly one RenderPassPlan for the same oner scene.",
+      "Step 6: Verify no frame plan ever contains a gap or transition opacity (the oner is always at full opacity).",
+      "Step 7: Verify the normalizedTime in the RenderPassPlan goes from ~0.0 at frame 0 to ~1.0 at frame 899."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "No scene graph swaps occur during oner rendering",
+    "steps": [
+      "Step 1: Create an oner manifest with 3 regions spanning 20 seconds at 30fps (600 frames).",
+      "Step 2: Initialize the scene sequencer in oner mode.",
+      "Step 3: Iterate through all 600 frames calling planFrame(n) for each.",
+      "Step 4: Collect all activeSceneIds from each FramePlan.",
+      "Step 5: Verify that every frame references the same single scene ID — the oner scene never swaps to a different scene graph.",
+      "Step 6: Verify no frame has `isGap: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Physics camera profile applies to the entire oner",
+    "steps": [
+      "Step 1: Create an OnerConfig with physicsProfile='fpv_cinematic'.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify the physics profile can be queried from the OnerManager.",
+      "Step 4: Verify the physics profile is 'fpv_cinematic' and applies uniformly to all regions (not per-region).",
+      "Step 5: Verify the physics profile would be passed to the camera system as a single continuous config for the entire oner duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Composite camera path drives all camera motion continuously in oner",
+    "steps": [
+      "Step 1: Create an OnerConfig with a compositeCamera having 3 segments: slow_push_forward [0, 0.3], orbit [0.25, 0.55], slow_push_forward [0.5, 1.0].",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Query camera position at t=0.0 — verify it returns the start position of the first segment (slow_push_forward).",
+      "Step 4: Query camera position at t=0.4 — verify it returns a blended position from the orbit segment.",
+      "Step 5: Query camera position at t=0.9 — verify it returns a position along the final push_forward.",
+      "Step 6: Verify positions are continuous with no jumps when queried at 100 evenly-spaced t values from 0 to 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Region transition zone calculation from region overlap",
+    "steps": [
+      "Step 1: Create OnerConfig with regions: A (startT=0, endT=0.5) and B (startT=0.4, endT=1.0).",
+      "Step 2: The overlap/transition zone should be [0.4, 0.5].",
+      "Step 3: Construct an OnerManager.",
+      "Step 4: Verify there is a method or computed property that reports transition zones.",
+      "Step 5: Verify the transition zone between A and B is computed as [max(B.startT, A.startT), min(A.endT, B.endT)] = [0.4, 0.5].",
+      "Step 6: Verify the transition zone duration is 0.1 in normalized time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Cross-fade blend factor is 0 at transition start and 1 at transition end",
+    "steps": [
+      "Step 1: Create 2-region config with overlap [0.4, 0.6].",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call getBackdropState(0.4) — start of transition.",
+      "Step 4: Verify the blend factor (incoming region's weight) is 0.0 or very close to it.",
+      "Step 5: Call getBackdropState(0.6) — end of transition.",
+      "Step 6: Verify the blend factor is 1.0 or very close to it.",
+      "Step 7: Verify the cross-fade is monotonically increasing from 0 to 1 across the transition zone."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Oner manifest validates against the extended Zod schema (acceptance criterion 14)",
+    "steps": [
+      "Step 1: Import the manifest schema from `src/manifest/schema.ts`.",
+      "Step 2: Create a full oner manifest JSON matching the example in the spec: composition.mode='oner', oner block with backdropRadius=30, transitionDuration=2.5, 3 regions (forest, clearing, cave_entrance), compositeCamera with 3 segments.",
+      "Step 3: Validate the manifest against the Zod schema.",
+      "Step 4: Verify validation passes with no errors.",
+      "Step 5: Verify all region fields (id, startT, endT, panoramaTexture, fogConfig, poolObjects) are accepted.",
+      "Step 6: Verify the compositeCamera segments are accepted.",
+      "Step 7: Verify the physicsProfile field is accepted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Oner manifest Zod schema rejects invalid region configurations",
+    "steps": [
+      "Step 1: Create an oner manifest where a region has endT < startT.",
+      "Step 2: Validate against the Zod schema.",
+      "Step 3: Verify validation fails with a clear error message about endT must be > startT.",
+      "Step 4: Create an oner manifest where a region is missing the required `panoramaTexture` field.",
+      "Step 5: Validate against the schema.",
+      "Step 6: Verify validation fails with a clear error message naming the missing field.",
+      "Step 7: Create an oner manifest where fogConfig is missing the `color` field.",
+      "Step 8: Validate and verify it fails with an actionable message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Oner manifest Zod schema validates poolObjects within regions",
+    "steps": [
+      "Step 1: Create an oner manifest with a region whose poolObjects contain entries with valid src, slot_type, and count.",
+      "Step 2: Validate against schema — verify it passes.",
+      "Step 3: Create an oner manifest with a region whose poolObjects has an entry with count=0.",
+      "Step 4: Validate — verify it fails (count must be >= 1).",
+      "Step 5: Create an oner manifest with a region whose poolObjects has an entry with count=100.",
+      "Step 6: Validate — verify it fails (count must be <= 50, per OBJ-213 spec)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Backward compatibility: standard mode manifests still work when oner code is present",
+    "steps": [
+      "Step 1: Create a standard manifest (mode='standard' or mode omitted) with multiple scenes and transitions.",
+      "Step 2: Validate against the Zod schema.",
+      "Step 3: Verify validation passes — the oner additions do not break existing manifests.",
+      "Step 4: Verify the scene sequencer processes this manifest in standard multi-scene mode, not oner mode.",
+      "Step 5: Verify frame plans include multiple scene IDs and transition overlaps as expected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Oner with a single region behaves like a normal scene with cylindrical backdrop",
+    "steps": [
+      "Step 1: Create an OnerConfig with exactly 1 region: A (startT=0, endT=1.0).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify getActiveRegions(t) returns only region A for any t in [0,1].",
+      "Step 4: Verify getBackdropState(t) returns region A's panoramaTexture at full opacity for all t.",
+      "Step 5: Verify getInterpolatedFog(t) returns region A's fogConfig unchanged for all t.",
+      "Step 6: Verify getPoolConfig(t) returns region A's poolObjects for all t.",
+      "Step 7: Verify no cross-fading or interpolation occurs at any point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Very short transition duration (< 0.5s) warns but does not reject",
+    "steps": [
+      "Step 1: Create an OnerConfig with transitionDuration=0.2 (very short, may look like a cut).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify construction succeeds (not rejected).",
+      "Step 4: Verify a warning is issued about the transition duration being very short and potentially looking like a cut.",
+      "Step 5: Verify the cross-fade still functions correctly with the short duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Zero transition duration between regions produces instant swap",
+    "steps": [
+      "Step 1: Create an OnerConfig with 2 non-overlapping regions: A (startT=0, endT=0.5) and B (startT=0.5, endT=1.0) — no overlap, so the transition is instantaneous.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call getBackdropState(0.49) — verify region A's texture.",
+      "Step 4: Call getBackdropState(0.50) — verify region B's texture (instant swap at boundary).",
+      "Step 5: Verify no error is thrown — this is a valid (though abrupt) configuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Region with startT equal to endT is rejected as invalid",
+    "steps": [
+      "Step 1: Create an OnerConfig with a region where startT=0.5 and endT=0.5 (zero-length region).",
+      "Step 2: Attempt to construct an OnerManager.",
+      "Step 3: Verify that construction fails with a validation error indicating the region has zero duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Region time values outside [0,1] are rejected",
+    "steps": [
+      "Step 1: Create an OnerConfig with a region where startT=-0.1.",
+      "Step 2: Verify construction fails with an error about startT being out of range.",
+      "Step 3: Create an OnerConfig with a region where endT=1.5.",
+      "Step 4: Verify construction fails with an error about endT being out of range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Camera reversal mid-oner: region selection is based on camera path t, not position",
+    "steps": [
+      "Step 1: Create an OnerConfig with 3 regions mapped to sequential t ranges.",
+      "Step 2: The compositeCamera has a segment that moves forward then backward (the camera physically reverses).",
+      "Step 3: Construct an OnerManager.",
+      "Step 4: Verify that at t=0.5 the active region is determined by the normalized time value t=0.5, NOT by the camera's physical world position.",
+      "Step 5: Even though the camera may have reversed direction, the region selection follows the t parameter monotonically along the path, not the spatial position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Regions with IDs that are not unique produce a validation error",
+    "steps": [
+      "Step 1: Create an OnerConfig with 2 regions both having id='forest'.",
+      "Step 2: Attempt to construct an OnerManager.",
+      "Step 3: Verify that construction fails with an error indicating duplicate region IDs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Oner with many regions (10+) is handled correctly",
+    "steps": [
+      "Step 1: Create an OnerConfig with 10 sequential regions, each covering 10% of the time range with slight overlaps.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify construction succeeds.",
+      "Step 4: Query getActiveRegions at 10 evenly-spaced t values and verify each returns the correct region(s).",
+      "Step 5: Verify transitions between all adjacent regions produce valid backdrop cross-fade states."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "OnerManager exposes the total number of regions",
+    "steps": [
+      "Step 1: Create an OnerConfig with 3 regions.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify there is a property or method that returns the region count.",
+      "Step 4: Verify it returns 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "OnerManager exposes a method to get a region by ID",
+    "steps": [
+      "Step 1: Create an OnerConfig with regions having IDs 'forest', 'clearing', 'cave_entrance'.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call a getRegionById('clearing') method or equivalent.",
+      "Step 4: Verify it returns the region with id='clearing'.",
+      "Step 5: Call getRegionById('nonexistent') — verify it returns null/undefined or throws a clear error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Transition blend uses easing function, not just linear interpolation",
+    "steps": [
+      "Step 1: Create an OnerConfig with 2 regions overlapping and a transition that should apply easing (e.g., ease_in_out).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Query the blend factor at 25% of the transition zone.",
+      "Step 4: Query the blend factor at 50% of the transition zone.",
+      "Step 5: Query the blend factor at 75% of the transition zone.",
+      "Step 6: Verify the blend factors are NOT exactly {0.25, 0.5, 0.75} (which would be linear), but follow an easing curve.",
+      "Step 7: Verify the blend factor at 50% is still approximately 0.5 (ease_in_out is symmetric).",
+      "Step 8: Verify the blend factor at 25% is less than 0.25 (ease_in_out starts slow) and at 75% is greater than 0.75 (ease_in_out ends slow)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Object pool despawns old region objects and spawns new region objects during transition",
+    "steps": [
+      "Step 1: Create 2-region config with overlap: A has trees (midground, count=10), B has flowers (near_fg, count=8).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: At t just before the overlap (only A active), verify pool config returns only trees.",
+      "Step 4: At the transition midpoint, verify pool config includes instructions to gradually reduce trees and increase flowers.",
+      "Step 5: At t just after the overlap (only B active), verify pool config returns only flowers.",
+      "Step 6: Verify the transition includes no instantaneous pop — objects should despawn/spawn gradually."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Object pool recycling works correctly within a single oner region",
+    "steps": [
+      "Step 1: Create a single-region OnerConfig with poolObjects containing 6 trees.",
+      "Step 2: Simulate a camera push forward through the region.",
+      "Step 3: Verify that as the camera advances, objects behind the camera are flagged for recycling.",
+      "Step 4: Verify recycled objects reappear ahead of the camera with new positions.",
+      "Step 5: Verify object density in front of the camera remains consistent throughout the motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Composite camera segments align with region boundaries",
+    "steps": [
+      "Step 1: Create an OnerConfig where composite camera segments and regions use the same time boundaries (e.g., push_forward for region A's timespan, orbit for region B's timespan).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify that when querying both camera state and region state at t=0.5, the active camera segment corresponds logically to the active region.",
+      "Step 4: This test verifies the design intent: camera choreography and environment changes are coordinated through the shared normalized time axis."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Full oner manifest round-trip: parse, validate, and construct OnerManager",
+    "steps": [
+      "Step 1: Create the complete 3-region oner manifest JSON from the spec (forest → clearing → cave_entrance).",
+      "Step 2: Parse and validate against the Zod manifest schema.",
+      "Step 3: Extract the oner config from the validated manifest.",
+      "Step 4: Construct an OnerManager from the extracted config.",
+      "Step 5: Verify getActiveRegions(0.2) returns the forest region.",
+      "Step 6: Verify getActiveRegions(0.5) returns the clearing region.",
+      "Step 7: Verify getActiveRegions(0.8) returns the cave_entrance region.",
+      "Step 8: Verify getInterpolatedFog(0.2) matches forest fog settings.",
+      "Step 9: Verify getInterpolatedFog(0.8) matches cave fog settings.",
+      "Step 10: Verify getBackdropState(0.2) shows forest panorama."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Oner Zod schema supports the complete OnerConfig structure",
+    "steps": [
+      "Step 1: Import the manifest schema.",
+      "Step 2: Verify the schema has an `oner` field at the top level of the manifest (or within composition).",
+      "Step 3: Verify the oner schema includes: backdropRadius (number), transitionDuration (number), physicsProfile (string, optional), compositeCamera (CompositePathConfig), regions (array of OnerRegion).",
+      "Step 4: Verify each OnerRegion in the schema requires: id, startT, endT, panoramaTexture, fogConfig, poolObjects.",
+      "Step 5: Verify each OnerRegion allows optional: floorTexture, ambientColor.",
+      "Step 6: Verify fogConfig within OnerRegion requires: color, near, far."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Page-side renderer supports oner mode backdrop cross-fading",
+    "steps": [
+      "Step 1: Verify that the page-side scene renderer (`src/page/scene-renderer.js` or equivalent) has a code path for oner mode.",
+      "Step 2: Verify the renderer can accept two panorama textures and a blend factor for cross-fading.",
+      "Step 3: Verify the renderer updates the cylindrical backdrop mesh's material(s) based on the blend factor.",
+      "Step 4: Verify the blend uses either shader-based mixing or dual-mesh opacity for the cross-fade."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Page-side renderer supports oner mode fog interpolation",
+    "steps": [
+      "Step 1: Verify the page-side renderer can receive interpolated fog parameters per frame.",
+      "Step 2: Verify the renderer updates THREE.Fog (or THREE.FogExp2) color, near, and far values each frame during oner mode.",
+      "Step 3: Verify fog changes are applied before the renderer.render() call for that frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Oner mode communicates region state to the page via the frame message protocol",
+    "steps": [
+      "Step 1: The orchestrator sends frame commands to the page. Verify that in oner mode, the frame command includes region state data: active region(s), backdrop blend factor, fog values, active pool objects.",
+      "Step 2: Verify the page-side message handler can parse this region state data.",
+      "Step 3: Verify the page updates all visual elements (backdrop, fog, pool objects, floor) based on the received region state."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "OnerManager provides a complete frame state for any given t",
+    "steps": [
+      "Step 1: Create a 3-region OnerConfig.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call a method like `getFrameState(t)` or aggregate all individual getters for t=0.5.",
+      "Step 4: Verify the returned state includes: activeRegions, backdropState (textures + blend), fogState (interpolated color/near/far), floorState (texture + blend), poolState (active objects), cameraState (position/lookAt from composite path).",
+      "Step 5: Verify all fields are populated and internally consistent.",
+      "Step 6: Verify calling getFrameState at 100 t values from 0 to 1 produces valid state for every value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Region ordering: regions are sorted by startT regardless of input order",
+    "steps": [
+      "Step 1: Create an OnerConfig with regions in reverse order: C (startT=0.7, endT=1.0), A (startT=0, endT=0.4), B (startT=0.35, endT=0.7).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify getActiveRegions(0.1) returns region A (not C, which was listed first).",
+      "Step 4: Verify getActiveRegions(0.5) returns region B.",
+      "Step 5: Verify the internal region list is sorted by startT regardless of input order."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Oner with physicsProfile=undefined uses default camera without physics",
+    "steps": [
+      "Step 1: Create an OnerConfig with no physicsProfile field (undefined).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify the composite camera path operates without any physics overlay.",
+      "Step 4: Verify camera positions exactly match the composite path's interpolated values (no spring/momentum effects)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Oner with a gap between regions uses the nearest region's settings",
+    "steps": [
+      "Step 1: Create an OnerConfig with 2 regions: A (startT=0, endT=0.4) and B (startT=0.6, endT=1.0) — gap from 0.4 to 0.6.",
+      "Step 2: Construct an OnerManager (may warn about the gap but should not reject).",
+      "Step 3: Call getActiveRegions(0.5) — within the gap.",
+      "Step 4: Verify the manager handles this gracefully: either returns the nearest region (A or B), interpolates between them, or holds A's settings until B starts.",
+      "Step 5: Verify no error is thrown during the gap period."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Oner region with all optional fields omitted still works",
+    "steps": [
+      "Step 1: Create an OnerConfig with a region that has only required fields: id, startT, endT, panoramaTexture, fogConfig, poolObjects.",
+      "Step 2: Omit floorTexture and ambientColor.",
+      "Step 3: Construct an OnerManager.",
+      "Step 4: Verify construction succeeds.",
+      "Step 5: Verify getFloorState returns null/undefined or a default for the region without a floor texture.",
+      "Step 6: Verify all other getters return valid results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Extremely long oner (100+ seconds) handles many frames correctly",
+    "steps": [
+      "Step 1: Create an OnerConfig for a 120-second video at 30fps = 3600 frames.",
+      "Step 2: Create 5 sequential regions with overlaps.",
+      "Step 3: Construct an OnerManager.",
+      "Step 4: Sample getFrameState at t=0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 5: Verify all sampled states are valid and reference the correct regions.",
+      "Step 6: Verify no performance degradation with the larger region count (method calls should be O(number_of_regions) not O(number_of_frames))."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "3-region oner renders with three visually distinct environments",
+    "steps": [
+      "Step 1: Create a 3-region oner manifest: forest (green fog, tree objects), clearing (blue sky fog, flower objects), cave (dark fog, stalactite objects). Use placeholder textures.",
+      "Step 2: Set total duration to 15 seconds at 30fps (450 frames).",
+      "Step 3: Render the oner (or simulate frame state extraction for all 450 frames).",
+      "Step 4: Extract frame state at frame 75 (t≈0.17, forest region) — verify fog is green-ish, forest panorama active.",
+      "Step 5: Extract frame state at frame 225 (t≈0.5, clearing region) — verify fog is blue-ish, meadow panorama active.",
+      "Step 6: Extract frame state at frame 375 (t≈0.83, cave region) — verify fog is dark, rock wall panorama active.",
+      "Step 7: Verify all three environments are distinct in their fog, backdrop, and pool object configurations."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "style",
+    "description": "No visible popping during region transitions",
+    "steps": [
+      "Step 1: Create a 2-region oner with overlap at [0.4, 0.6] and transitionDuration=2.0.",
+      "Step 2: Sample the frame state at every frame within the transition zone.",
+      "Step 3: Verify that backdrop blend factor changes monotonically from 0 to 1 across the transition.",
+      "Step 4: Verify that fog values change monotonically between the two regions' fog configs.",
+      "Step 5: Verify that no single frame exhibits an abrupt change (delta between consecutive frames should be smooth).",
+      "Step 6: Calculate the maximum delta in blend factor between consecutive frames — verify it's below a threshold (e.g., < 0.05 per frame at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "style",
+    "description": "Continuous camera take with no cuts throughout oner",
+    "steps": [
+      "Step 1: Create a 3-region oner with composite camera path.",
+      "Step 2: Sample camera position at every 10th frame across the full duration.",
+      "Step 3: Verify that consecutive sampled positions have a distance less than a maximum threshold (no teleporting).",
+      "Step 4: Verify that lookAt targets also change smoothly (no snapping).",
+      "Step 5: Verify there is no frame where opacity drops to 0 (which would indicate a cut or scene swap)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "style",
+    "description": "Fog transition creates a natural atmospheric shift, not a hard boundary",
+    "steps": [
+      "Step 1: Create 2-region oner: A (fog: green, near=15, far=45) → B (fog: dark, near=8, far=25).",
+      "Step 2: Sample fog at 20 evenly-spaced t values across the transition zone.",
+      "Step 3: Plot the fog near/far values — verify they form a smooth curve, not a step function.",
+      "Step 4: Verify the fog color interpolation passes through intermediate colors (not jumping from green to dark)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "OnerManager correctly handles t values at exact region boundaries",
+    "steps": [
+      "Step 1: Create 3-region config: A (0, 0.4), B (0.35, 0.7), C (0.65, 1.0).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call getActiveRegions(0.0) — verify region A is active (inclusive start).",
+      "Step 4: Call getActiveRegions(0.4) — verify this is the exact endT of A. A should still be included (boundary handling).",
+      "Step 5: Call getActiveRegions(0.35) — exact startT of B. B should be active.",
+      "Step 6: Call getActiveRegions(1.0) — exact endT of C. C should be active.",
+      "Step 7: Verify no errors at exact boundary values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Multiple pool object types within a single region are all tracked",
+    "steps": [
+      "Step 1: Create a region with 3 pool object types: trees (midground, count=10), bushes (near_fg, count=6), rocks (midground, count=4).",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Call getPoolConfig at a t value within this region.",
+      "Step 4: Verify the pool config includes all 3 object types with their correct src, slot_type, and count.",
+      "Step 5: Verify total object count is 20 (10+6+4)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Oner mode works with the existing orchestrator frame loop",
+    "steps": [
+      "Step 1: The orchestrator iterates frame-by-frame using the virtualized clock.",
+      "Step 2: In oner mode, verify the orchestrator does not attempt to create/destroy scenes between frames.",
+      "Step 3: Verify the orchestrator computes normalized time t = frame / totalFrames for each frame.",
+      "Step 4: Verify the orchestrator queries the OnerManager for frame state at each t.",
+      "Step 5: Verify the orchestrator passes the frame state to the page-side renderer."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Oner mode disables standard scene transitions",
+    "steps": [
+      "Step 1: Create an oner manifest with composition.mode='oner'.",
+      "Step 2: Verify that the scene sequencer does not apply crossfade, dip_to_black, or other standard transition types.",
+      "Step 3: Verify that all visual transitions are handled internally by the oner's region blending, not by the sequencer's transition system.",
+      "Step 4: Verify there are no transition_in or transition_out fields that affect the oner scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Region IDs are accessible in the returned active regions",
+    "steps": [
+      "Step 1: Create 3-region config with IDs: 'intro', 'middle', 'outro'.",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: Verify getActiveRegions(0.1) returns regions with accessible `id` fields.",
+      "Step 4: Verify the returned region's id is 'intro'.",
+      "Step 5: Verify getActiveRegions(0.9) returns a region with id='outro'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "OnerConfig with backdropRadius below minimum warns or rejects",
+    "steps": [
+      "Step 1: Create an OnerConfig with backdropRadius=3 (below reasonable minimum for FOV=50 degrees).",
+      "Step 2: Attempt to construct an OnerManager.",
+      "Step 3: Verify that either a warning is issued about severe curvature distortion at small radius, or the config is rejected with a minimum radius constraint.",
+      "Step 4: Create an OnerConfig with backdropRadius=0 or negative — verify it is rejected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "OnerConfig with compositeCamera segments not covering [0,1] is rejected",
+    "steps": [
+      "Step 1: Create an OnerConfig where the compositeCamera segments only cover [0, 0.7] — the last 30% of the oner has no camera path.",
+      "Step 2: Attempt to construct an OnerManager.",
+      "Step 3: Verify that construction fails with an error about incomplete camera path coverage.",
+      "Step 4: The error should indicate that composite camera segments must cover the full [0,1] time range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Floor texture transition uses the same blending mechanism as backdrop",
+    "steps": [
+      "Step 1: Create 2-region config with floor textures: A='dirt.png', B='grass.png', overlap at [0.4, 0.6].",
+      "Step 2: Construct an OnerManager.",
+      "Step 3: At t=0.5 (overlap midpoint), query both backdrop and floor state.",
+      "Step 4: Verify the floor blend factor is approximately equal to the backdrop blend factor at the same t.",
+      "Step 5: This confirms both use the same transition timing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Oner produces correct normalized time across the full frame range",
+    "steps": [
+      "Step 1: Create an oner manifest for 20 seconds at 30fps (600 frames).",
+      "Step 2: Initialize in oner mode.",
+      "Step 3: At frame 0, verify normalized time t ≈ 0.0.",
+      "Step 4: At frame 300, verify normalized time t ≈ 0.5.",
+      "Step 5: At frame 599 (last frame), verify normalized time t ≈ 1.0.",
+      "Step 6: Verify the mapping is linear: t = frame / (totalFrames - 1) or t = frame / totalFrames, consistently applied."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Oner manifest with audio syncs total duration to audio length",
+    "steps": [
+      "Step 1: Create an oner manifest with an audio source specified (e.g., a 45-second narration track).",
+      "Step 2: Verify the oner duration is derived from the audio duration when no explicit duration is set.",
+      "Step 3: Verify all region times (startT, endT in [0,1]) map correctly to seconds based on the audio-derived total duration.",
+      "Step 4: Verify the composite camera path spans the full audio-derived duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "OnerManager cleans up resources on dispose/destroy",
+    "steps": [
+      "Step 1: Create and initialize an OnerManager.",
+      "Step 2: Call a dispose/destroy/cleanup method.",
+      "Step 3: Verify the manager releases references to textures, pool objects, and camera paths.",
+      "Step 4: Verify calling getters after disposal either throws an error or returns safe defaults."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "OnerManager serializes its current state for debugging",
+    "steps": [
+      "Step 1: Create a 3-region OnerManager.",
+      "Step 2: Query state at t=0.5.",
+      "Step 3: Verify there is a method (e.g., `toDebugState()` or `getDebugInfo()`) that returns a JSON-serializable representation of the current oner state.",
+      "Step 4: Verify the debug output includes: current t, active regions, backdrop blend factor, fog values, pool object count."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Oner mode registers as a known composition mode in the engine",
+    "steps": [
+      "Step 1: Verify the engine's composition handler (or scene sequencer) recognizes 'oner' as a valid mode alongside 'standard'.",
+      "Step 2: Verify that when mode='oner', the engine routes to the oner code path rather than the standard multi-scene sequencer.",
+      "Step 3: Verify mode='unknown' is rejected with a clear error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Three-region oner end-to-end: forest → clearing → cave_entrance",
+    "steps": [
+      "Step 1: Create the exact oner config from the spec: forest (startT=0, endT=0.4, fog '#2d5016'), clearing (startT=0.35, endT=0.7, fog '#87CEEB'), cave_entrance (startT=0.65, endT=1.0, fog '#1a1a1a').",
+      "Step 2: Set compositeCamera with 3 segments matching region boundaries.",
+      "Step 3: Construct an OnerManager.",
+      "Step 4: At t=0.1 (forest): verify forest panorama, green fog, tree pool objects.",
+      "Step 5: At t=0.375 (forest→clearing transition): verify cross-fade in progress, fog blending from green toward blue.",
+      "Step 6: At t=0.5 (clearing): verify meadow panorama, blue fog, flower pool objects.",
+      "Step 7: At t=0.675 (clearing→cave transition): verify cross-fade in progress, fog blending from blue toward dark.",
+      "Step 8: At t=0.9 (cave): verify rock wall panorama, dark fog, stalactite pool objects.",
+      "Step 9: Verify no state queries throw errors at any t in [0, 1].",
+      "Step 10: Verify the complete state at each sampled t is internally consistent (all sub-states agree on which region is active)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "style",
+    "description": "Object pool density remains consistent throughout oner camera push",
+    "steps": [
+      "Step 1: Create a single-region oner with a straight camera push and 8 midground objects in the pool.",
+      "Step 2: Simulate the camera advancing from t=0 to t=1.",
+      "Step 3: At 10 evenly-spaced t values, count the number of active (in-frustum) objects.",
+      "Step 4: Verify the active object count stays within a range of ±2 of the average (no periods with 0 objects and no periods with all 8 bunched together).",
+      "Step 5: Verify objects that pass behind the camera reappear ahead with new positions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "Vocabulary compliance: code uses 'plane' not 'layer', 'oner' not 'long take' in identifiers",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/oner-mode.ts`.",
+      "Step 2: Verify all code comments and identifiers use 'plane' instead of 'layer' when referring to scene planes.",
+      "Step 3: Verify the module uses 'region' for sub-environments (not 'zone', 'section', or 'segment').",
+      "Step 4: Verify the module uses consistent vocabulary from the seed document: 'backdrop', 'fog', 'pool', 'composite camera path'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "integration",
+    "description": "File placement follows seed Section 4.5 project structure",
+    "steps": [
+      "Step 1: Verify the oner mode implementation is in `src/scenes/oner-mode.ts` (within the scenes directory).",
+      "Step 2: Verify any oner-specific Zod schema additions are in `src/manifest/schema.ts` (extending the existing schema).",
+      "Step 3: Verify no new top-level directories are created for the oner feature.",
+      "Step 4: Verify the oner mode integrates with the existing scene sequencer in `src/scenes/scene-sequencer.ts` rather than replacing it."
+    ],
+    "passes": true
+  }
+]

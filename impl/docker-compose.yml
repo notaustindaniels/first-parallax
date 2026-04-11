@@ -1,0 +1,11 @@
+version: "3.8"
+
+services:
+  depthkit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    shm_size: "1gb"
+    volumes:
+      - ./input:/data/input
+      - ./output:/data/output

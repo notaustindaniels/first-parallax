@@ -1,0 +1,18 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "bad_scene",
+      "duration": 1.0,
+      "start_time": 0.0,
+      "geometry": "nonexistent_geometry",
+      "camera": "static",
+      "planes": {}
+    }
+  ]
+}

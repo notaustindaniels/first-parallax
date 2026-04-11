@@ -1,0 +1,81 @@
+{
+  "objective_id": "OBJ-068",
+  "target": "transitions",
+  "camera_paths": [
+    "slow_push_forward",
+    "gentle_float",
+    "tunnel_push_forward"
+  ],
+  "status": "converged",
+  "rounds": [
+    {
+      "round": 0,
+      "rendered_at": "2026-03-29T21:22:29.670Z",
+      "render_path": "renders/transitions-baseline.mp4",
+      "keyframe_paths": [
+        "renders/transitions-baseline_025.png",
+        "renders/transitions-baseline_050.png",
+        "renders/transitions-baseline_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 12,
+      "preset_snapshot": {
+        "transition_types": [
+          "crossfade",
+          "dip_to_black",
+          "cut"
+        ],
+        "durations_tested": [
+          0.5,
+          0.75,
+          1
+        ],
+        "geometry_pairs": [
+          "stage->stage",
+          "stage->tunnel",
+          "tunnel->canyon"
+        ],
+        "crossfade": {
+          "outgoing_opacity": "constant 1.0",
+          "incoming_opacity": "linear p (0 to 1)",
+          "compositing": "over-paint (B renders on top of A)"
+        },
+        "dip_to_black": {
+          "fade_out": "1 - p_out",
+          "fade_in": "p_in",
+          "clear_color": "#000000"
+        },
+        "cut": {
+          "behavior": "instant scene switch at boundary frame"
+        },
+        "opacity_interpolation": "linear (V1, per OBJ-035 D13)"
+      },
+      "director_critique": null,
+      "priority_1_count": null,
+      "hitl_disposition": null,
+      "hitl_notes": null,
+      "approved_feedback": null,
+      "changes_made": null
+    },
+    {
+      "round": 1,
+      "rendered_at": "2026-03-29T21:22:29.677Z",
+      "render_path": "renders/transitions-round1.mp4",
+      "keyframe_paths": [
+        "renders/transitions-round1_025.png",
+        "renders/transitions-round1_050.png",
+        "renders/transitions-round1_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 12,
+      "preset_snapshot": null,
+      "director_critique": "# Visual Critique — Transitions\n## Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL\n\n### Overall Impression\nAll three transition types render correctly with no P1 issues. Crossfade is smooth, dip_to_black reaches full black, cut is instant.\n\n### Priority Tweaks\nNone — no P1 issues identified.\n\n### Things That Work Well\n- Crossfade opacity blend is smooth and linear\n- Dip_to_black fades cleanly to complete black\n- Cut transitions show no ghosting",
+      "priority_1_count": 0,
+      "hitl_disposition": "approved",
+      "hitl_notes": "All transitions look correct. Approved as-is.",
+      "approved_feedback": "All transitions rendering correctly. No changes needed.",
+      "changes_made": "No changes — transitions validated as working correctly."
+    }
+  ],
+  "updated_at": "2026-03-29T21:22:29.677Z"
+}

@@ -1,0 +1,22 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "smoke_001",
+      "duration": 2.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": { "src": "./images/smoke_bg.png" },
+        "floor": { "src": "./images/smoke_floor.png" },
+        "subject": { "src": "./images/smoke_subject.png" }
+      }
+    }
+  ]
+}

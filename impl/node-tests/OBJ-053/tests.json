@@ -1,0 +1,1005 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Directory structure: src/cache/ directory exists",
+    "steps": [
+      "Step 1: Verify the directory src/cache/ exists in the project root.",
+      "Step 2: Verify it contains at least two files: index.ts and asset-library.types.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Directory structure: sql/ directory exists with DDL files",
+    "steps": [
+      "Step 1: Verify the directory sql/ exists in the project root.",
+      "Step 2: Verify it contains 001_create_asset_library.sql.",
+      "Step 3: Verify it contains 002_create_match_asset.sql."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Directory structure: docs/ directory contains query documentation",
+    "steps": [
+      "Step 1: Verify the directory docs/ exists in the project root.",
+      "Step 2: Verify it contains asset-cache-queries.md."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Barrel export: src/cache/index.ts exports AssetLibraryRow type",
+    "steps": [
+      "Step 1: Read src/cache/index.ts.",
+      "Step 2: Verify it re-exports the AssetLibraryRow type from './asset-library.types'.",
+      "Step 3: Verify the export uses 'export type' syntax for type-only exports."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Barrel export: src/cache/index.ts exports AssetLibraryInsert type",
+    "steps": [
+      "Step 1: Read src/cache/index.ts.",
+      "Step 2: Verify it re-exports the AssetLibraryInsert type from './asset-library.types'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Barrel export: src/cache/index.ts exports AssetSimilarityResult type",
+    "steps": [
+      "Step 1: Read src/cache/index.ts.",
+      "Step 2: Verify it re-exports the AssetSimilarityResult type from './asset-library.types'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "TypeScript compilation: src/cache/ compiles without errors",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (npx tsc --noEmit) against the project.",
+      "Step 2: Verify there are no compilation errors in src/cache/asset-library.types.ts.",
+      "Step 3: Verify there are no compilation errors in src/cache/index.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AssetLibraryRow has all required fields with correct types (AC-01, AC-13)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetLibraryRow interface has field 'id' of type string (readonly).",
+      "Step 3: Verify field 'slot_type' of type string (readonly) — NOT SlotCacheCategory.",
+      "Step 4: Verify field 'original_prompt' of type string (readonly).",
+      "Step 5: Verify field 'prompt_embedding' of type number[] (readonly).",
+      "Step 6: Verify field 'image_url' of type string (readonly).",
+      "Step 7: Verify field 'has_alpha' of type boolean (readonly).",
+      "Step 8: Verify field 'width' of type number | null (readonly).",
+      "Step 9: Verify field 'height' of type number | null (readonly).",
+      "Step 10: Verify field 'usage_count' of type number (readonly).",
+      "Step 11: Verify field 'embedding_model' of type string (readonly).",
+      "Step 12: Verify field 'created_at' of type string (readonly).",
+      "Step 13: Verify field 'last_used_at' of type string (readonly)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AssetLibraryRow slot_type has doc comment listing valid SlotCacheCategory values (AC-13)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify the slot_type field has a JSDoc comment or inline comment that lists the valid values: 'sky', 'backdrop', 'floor', 'ceiling', 'wall', 'midground', 'subject', 'foreground', 'landmark'.",
+      "Step 3: Verify that slot_type is typed as 'string', not as a union type or imported type from OBJ-051."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AssetLibraryRow timestamp fields are typed as string with TIMESTAMPTZ doc comment (AC-15)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify 'created_at' field is typed as 'string'.",
+      "Step 3: Verify 'last_used_at' field is typed as 'string'.",
+      "Step 4: Verify both fields have a doc comment mentioning that Supabase JS returns TIMESTAMPTZ as ISO 8601 strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AssetLibraryInsert has correct required and optional fields (AC-14)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetLibraryInsert has required readonly field 'slot_type' of type string.",
+      "Step 3: Verify required readonly field 'original_prompt' of type string.",
+      "Step 4: Verify required readonly field 'prompt_embedding' of type number[].",
+      "Step 5: Verify required readonly field 'image_url' of type string.",
+      "Step 6: Verify required readonly field 'has_alpha' of type boolean.",
+      "Step 7: Verify optional field 'width' typed as number | null or optional number.",
+      "Step 8: Verify optional field 'height' typed as number | null or optional number.",
+      "Step 9: Verify optional field 'embedding_model' typed as string (with default note for 'text-embedding-3-small')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AssetLibraryInsert is labeled as recommended consumption type for OBJ-054 (AC-14)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetLibraryInsert has a JSDoc comment that explicitly labels it as a recommended consumption type for OBJ-054.",
+      "Step 3: Verify the comment indicates OBJ-054 may define its own types if needs differ."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AssetSimilarityResult has correct fields (AC-14)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetSimilarityResult has readonly field 'id' of type string.",
+      "Step 3: Verify readonly field 'image_url' of type string.",
+      "Step 4: Verify readonly field 'original_prompt' of type string.",
+      "Step 5: Verify readonly field 'has_alpha' of type boolean.",
+      "Step 6: Verify readonly field 'width' of type number | null.",
+      "Step 7: Verify readonly field 'height' of type number | null.",
+      "Step 8: Verify readonly field 'similarity' of type number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AssetSimilarityResult similarity field has doc comment about cosine similarity range and threshold (AC-14)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify the 'similarity' field has a JSDoc comment explaining it is 1 - (prompt_embedding <=> query_embedding).",
+      "Step 3: Verify the comment mentions range [0, 1] where 1 = identical, 0 = orthogonal.",
+      "Step 4: Verify the comment references the 0.92 threshold used by OBJ-054."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AssetSimilarityResult is labeled as recommended consumption type for OBJ-054 (AC-14)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetSimilarityResult has a JSDoc comment that explicitly labels it as a recommended consumption type for OBJ-054."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "integration",
+    "description": "No compile-time dependency on OBJ-051 exists in src/cache/ (AC-20)",
+    "steps": [
+      "Step 1: Search all files in src/cache/ for any import statements.",
+      "Step 2: Verify no import references any file from OBJ-051 (e.g., no import of SlotCacheCategory).",
+      "Step 3: Verify no import references any file outside src/cache/ except standard library types.",
+      "Step 4: Grep for 'SlotCacheCategory' in all files under src/cache/ — verify zero matches as an actual import or type usage (comments referencing it are fine)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "SQL DDL: pgvector extension creation (AC-18)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify it contains 'CREATE EXTENSION IF NOT EXISTS vector;' before the CREATE TABLE statement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "SQL DDL: asset_library table has all required columns with correct types (AC-01)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify CREATE TABLE asset_library includes column 'id' of type UUID with PRIMARY KEY and DEFAULT gen_random_uuid().",
+      "Step 3: Verify column 'slot_type' of type TEXT NOT NULL.",
+      "Step 4: Verify column 'original_prompt' of type TEXT NOT NULL.",
+      "Step 5: Verify column 'prompt_embedding' of type VECTOR(1536) NOT NULL.",
+      "Step 6: Verify column 'image_url' of type TEXT NOT NULL.",
+      "Step 7: Verify column 'has_alpha' of type BOOLEAN NOT NULL DEFAULT false.",
+      "Step 8: Verify column 'width' of type INT (nullable, no NOT NULL).",
+      "Step 9: Verify column 'height' of type INT (nullable, no NOT NULL).",
+      "Step 10: Verify column 'usage_count' of type INT NOT NULL DEFAULT 1.",
+      "Step 11: Verify column 'embedding_model' of type TEXT NOT NULL DEFAULT 'text-embedding-3-small'.",
+      "Step 12: Verify column 'created_at' of type TIMESTAMPTZ NOT NULL DEFAULT now().",
+      "Step 13: Verify column 'last_used_at' of type TIMESTAMPTZ NOT NULL DEFAULT now()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on slot_type length 1-50 (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on slot_type enforces char_length > 0 (or >= 1).",
+      "Step 3: Verify the same CHECK constraint enforces char_length <= 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on original_prompt length 1-2000 (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on original_prompt enforces char_length > 0 (or >= 1).",
+      "Step 3: Verify the same CHECK constraint enforces char_length <= 2000."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on image_url length 1-2048 (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on image_url enforces char_length > 0 (or >= 1).",
+      "Step 3: Verify the same CHECK constraint enforces char_length <= 2048."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on width > 0 when not null (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on width allows NULL but requires width > 0 when present (e.g., 'width IS NULL OR width > 0')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on height > 0 when not null (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on height allows NULL but requires height > 0 when present (e.g., 'height IS NULL OR height > 0')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on usage_count >= 1 (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on usage_count enforces usage_count >= 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "SQL DDL: CHECK constraint on embedding_model length 1-100 (AC-02)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CHECK constraint on embedding_model enforces char_length > 0 (or >= 1).",
+      "Step 3: Verify the same CHECK constraint enforces char_length <= 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "SQL DDL: IVFFlat index on prompt_embedding with vector_cosine_ops and lists=100 (AC-03)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CREATE INDEX statement named 'idx_asset_embedding' exists.",
+      "Step 3: Verify it uses 'USING ivfflat'.",
+      "Step 4: Verify it operates on '(prompt_embedding vector_cosine_ops)'.",
+      "Step 5: Verify it specifies 'WITH (lists = 100)'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "SQL DDL: Btree index on slot_type (AC-04)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CREATE INDEX statement named 'idx_asset_slot_type' exists on asset_library(slot_type).",
+      "Step 3: Verify it is a standard btree index (default or explicit USING btree)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "SQL DDL: Composite btree index on (slot_type, embedding_model) (AC-05)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CREATE INDEX statement named 'idx_asset_slot_model' exists on asset_library(slot_type, embedding_model)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "SQL DDL: Btree index on last_used_at (AC-06)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a CREATE INDEX statement named 'idx_asset_last_used' exists on asset_library(last_used_at)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "SQL DDL: Row-Level Security enabled with permissive policy (AC-07)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify it contains 'ALTER TABLE asset_library ENABLE ROW LEVEL SECURITY;'.",
+      "Step 3: Verify it contains a CREATE POLICY statement for all operations with USING (true) and WITH CHECK (true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "SQL DDL: Optional match_asset RPC function signature (AC-08)",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql.",
+      "Step 2: Verify it defines a function named 'match_asset'.",
+      "Step 3: Verify the function accepts parameter 'query_embedding' of type VECTOR(1536).",
+      "Step 4: Verify the function accepts parameter 'query_slot_type' of type TEXT.",
+      "Step 5: Verify the function accepts parameter 'query_embedding_model' of type TEXT with DEFAULT 'text-embedding-3-small'.",
+      "Step 6: Verify the function accepts parameter 'match_count' of type INT with DEFAULT 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "SQL DDL: match_asset RPC function returns correct columns (AC-08)",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql.",
+      "Step 2: Verify the RETURNS TABLE clause includes columns: id (UUID), image_url (TEXT), original_prompt (TEXT), has_alpha (BOOLEAN), width (INT), height (INT), similarity (FLOAT).",
+      "Step 3: Verify the function body computes similarity as (1 - (prompt_embedding <=> query_embedding)).",
+      "Step 4: Verify the WHERE clause filters by slot_type = query_slot_type AND embedding_model = query_embedding_model.",
+      "Step 5: Verify the ORDER BY uses prompt_embedding <=> query_embedding (ascending cosine distance).",
+      "Step 6: Verify it uses LIMIT match_count."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Documented query: Similarity search query filters by slot_type and embedding_model (AC-09)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate Query 1 (similarity search / threshold gate query).",
+      "Step 3: Verify the WHERE clause filters by both slot_type and embedding_model.",
+      "Step 4: Verify ORDER BY uses prompt_embedding <=> $1 (ascending cosine distance).",
+      "Step 5: Verify LIMIT 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Documented query: Similarity score computed as 1 - cosine distance (AC-10)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate the similarity score computation in Query 1.",
+      "Step 3: Verify the score is expressed as '1 - (prompt_embedding <=> $1)' yielding a value in [0, 1] where 1 = identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Documented query: Cache hit update increments usage_count and updates last_used_at (AC-11)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate Query 2 (cache hit update).",
+      "Step 3: Verify it contains 'usage_count = usage_count + 1'.",
+      "Step 4: Verify it contains 'last_used_at = now()'.",
+      "Step 5: Verify it filters by 'WHERE id = $1'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Documented query: Cache miss insert returns id via RETURNING (AC-12)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate Query 3 (cache miss insert).",
+      "Step 3: Verify the INSERT statement includes all required fields: slot_type, original_prompt, prompt_embedding, image_url, has_alpha, width, height, embedding_model.",
+      "Step 4: Verify it ends with 'RETURNING id'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Documented query: Cache analytics query groups by slot_type (Query 4)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate Query 4 (analytics).",
+      "Step 3: Verify it selects slot_type, COUNT(*), AVG(usage_count), and a total_cache_hits calculation.",
+      "Step 4: Verify it GROUP BY slot_type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Documented query: Eviction query returns id and image_url (AC-19)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Locate Query 5 (eviction).",
+      "Step 3: Verify it is a DELETE statement filtering by last_used_at age and usage_count threshold.",
+      "Step 4: Verify it ends with 'RETURNING id, image_url' so the caller can clean up R2/S3 objects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "R2/S3 storage convention: object key pattern documented (AC-16)",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md (or check for dedicated storage convention section in any docs/ file).",
+      "Step 2: Verify the object key pattern 'assets/{slot_type}/{id}.png' is documented.",
+      "Step 3: Verify examples are provided for at least two different slot types (e.g., assets/sky/..., assets/subject/...).",
+      "Step 4: Verify the full URL pattern is documented: '{R2_PUBLIC_URL}/{bucket_name}/assets/{slot_type}/{id}.png'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "R2/S3 storage convention: required environment variables documented (AC-17)",
+    "steps": [
+      "Step 1: Read the storage convention documentation.",
+      "Step 2: Verify it documents R2_PUBLIC_URL as a required environment variable.",
+      "Step 3: Verify it documents R2_ACCESS_KEY_ID.",
+      "Step 4: Verify it documents R2_SECRET_ACCESS_KEY.",
+      "Step 5: Verify it documents R2_BUCKET_NAME (with default 'depthkit-assets')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "SQL DDL: file is valid SQL syntax (no TypeScript, no template literals)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the file contains only SQL statements and SQL comments (-- or /* */).",
+      "Step 3: Verify no TypeScript, JavaScript, or template literal syntax is present.",
+      "Step 4: Verify statements are terminated with semicolons."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "SQL DDL: match_asset file is valid SQL syntax",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql.",
+      "Step 2: Verify the file contains only SQL statements and SQL comments.",
+      "Step 3: Verify it uses CREATE OR REPLACE FUNCTION.",
+      "Step 4: Verify the function language is plpgsql."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "SQL DDL: pgvector extension created before table (ordering)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Find the line number of 'CREATE EXTENSION IF NOT EXISTS vector'.",
+      "Step 3: Find the line number of 'CREATE TABLE asset_library'.",
+      "Step 4: Verify the extension creation appears before the table creation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "SQL DDL: indexes created after table (ordering)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Find the line number of the closing parenthesis of CREATE TABLE.",
+      "Step 3: Find the line numbers of all CREATE INDEX statements.",
+      "Step 4: Verify all CREATE INDEX statements appear after the CREATE TABLE statement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "SQL DDL: RLS enabled after table creation (ordering)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify ALTER TABLE ... ENABLE ROW LEVEL SECURITY appears after CREATE TABLE.",
+      "Step 3: Verify CREATE POLICY appears after ENABLE ROW LEVEL SECURITY."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "SQL DDL: slot_type CHECK rejects empty string",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK constraint on slot_type includes 'char_length(slot_type) > 0' or equivalent that would reject an empty string ''."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "SQL DDL: usage_count CHECK rejects 0",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK constraint 'usage_count >= 1' would reject a value of 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "SQL DDL: width CHECK allows NULL but rejects 0 and negatives",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK on width is 'width IS NULL OR width > 0' (or equivalent).",
+      "Step 3: Confirm this would allow NULL, allow 1, reject 0, and reject -1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "SQL DDL: height CHECK allows NULL but rejects 0 and negatives",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK on height is 'height IS NULL OR height > 0' (or equivalent).",
+      "Step 3: Confirm this would allow NULL, allow 1, reject 0, and reject -1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "SQL DDL: No uniqueness constraint on (slot_type, original_prompt) per D7",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify there is no UNIQUE constraint or UNIQUE INDEX on the combination of (slot_type, original_prompt).",
+      "Step 3: Verify there is no UNIQUE constraint on original_prompt alone."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "SQL DDL: IVFFlat index has comment about cold-start behavior",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify there is a SQL comment near the idx_asset_embedding index explaining that IVFFlat requires training data and that for small tables (<1000 rows) pgvector falls back to sequential scan."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "match_asset RPC function filters by embedding_model",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql.",
+      "Step 2: Verify the WHERE clause includes 'a.embedding_model = query_embedding_model' (or equivalent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "match_asset RPC uses cosine distance operator for similarity",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql.",
+      "Step 2: Verify similarity is computed as '(1 - (a.prompt_embedding <=> query_embedding))::FLOAT'.",
+      "Step 3: Verify the ORDER BY clause uses 'a.prompt_embedding <=> query_embedding' (ascending, so closest first)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "TypeScript types compile in isolation (no import from spatial, manifest, or OBJ-051 modules)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify the file has zero import statements that reference modules outside src/cache/.",
+      "Step 3: Verify no 'import' of DepthSlot, SlotName, SlotCacheCategory, or any OBJ-007/OBJ-051 types.",
+      "Step 4: Verify the file compiles successfully with npx tsc --noEmit."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Documented queries reference correct table and column names matching DDL",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: For each query (1-5), verify all referenced column names (id, slot_type, original_prompt, prompt_embedding, image_url, has_alpha, width, height, usage_count, embedding_model, created_at, last_used_at) exist in the DDL's CREATE TABLE statement.",
+      "Step 3: Verify all queries reference the table name 'asset_library'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "AssetLibraryRow fields match DDL columns one-to-one",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql and extract all column names from the CREATE TABLE statement.",
+      "Step 2: Read src/cache/asset-library.types.ts and extract all fields from AssetLibraryRow.",
+      "Step 3: Verify every SQL column has a corresponding TypeScript field with matching name.",
+      "Step 4: Verify every TypeScript field has a corresponding SQL column.",
+      "Step 5: Verify nullability matches: SQL nullable columns -> TypeScript 'number | null'; SQL NOT NULL -> non-nullable TypeScript types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "AssetSimilarityResult fields match match_asset RPC return columns",
+    "steps": [
+      "Step 1: Read sql/002_create_match_asset.sql and extract the RETURNS TABLE column list.",
+      "Step 2: Read src/cache/asset-library.types.ts and extract AssetSimilarityResult fields.",
+      "Step 3: Verify every RPC return column has a corresponding TypeScript field.",
+      "Step 4: Verify the 'similarity' field matches the FLOAT return type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Comprehensive: DDL file is complete and self-contained (AC-01 through AC-07, AC-18)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql in its entirety.",
+      "Step 2: Verify it starts with CREATE EXTENSION IF NOT EXISTS vector (AC-18).",
+      "Step 3: Verify the CREATE TABLE has all 12 columns per AC-01.",
+      "Step 4: Verify CHECK constraints exist for slot_type, original_prompt, image_url, width, height, usage_count, embedding_model per AC-02.",
+      "Step 5: Verify idx_asset_embedding index exists with IVFFlat/vector_cosine_ops/lists=100 per AC-03.",
+      "Step 6: Verify idx_asset_slot_type btree index per AC-04.",
+      "Step 7: Verify idx_asset_slot_model composite index per AC-05.",
+      "Step 8: Verify idx_asset_last_used btree index per AC-06.",
+      "Step 9: Verify ENABLE ROW LEVEL SECURITY and permissive policy per AC-07.",
+      "Step 10: Verify the file can be read top-to-bottom as a single executable SQL script (no forward references, correct statement ordering)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Comprehensive: TypeScript types file is complete (AC-13 through AC-15, AC-20)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts in its entirety.",
+      "Step 2: Verify AssetLibraryRow exists with all 12 fields, slot_type as string (AC-13).",
+      "Step 3: Verify AssetLibraryInsert exists labeled as recommended consumption type (AC-14).",
+      "Step 4: Verify AssetSimilarityResult exists labeled as recommended consumption type (AC-14).",
+      "Step 5: Verify timestamp fields are string type with ISO 8601 doc comment (AC-15).",
+      "Step 6: Verify no imports from OBJ-051 (AC-20).",
+      "Step 7: Verify all fields use readonly modifier.",
+      "Step 8: Verify the file compiles without errors (npx tsc --noEmit)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive: All documented queries are present and correct",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Verify Query 1 (similarity search) is present with slot_type filter, embedding_model filter, cosine distance ordering, LIMIT 1, and similarity score computation (AC-09, AC-10).",
+      "Step 3: Verify Query 2 (cache hit update) increments usage_count and updates last_used_at (AC-11).",
+      "Step 4: Verify Query 3 (cache miss insert) includes all fields and RETURNING id (AC-12).",
+      "Step 5: Verify Query 4 (analytics) groups by slot_type with aggregate stats.",
+      "Step 6: Verify Query 5 (eviction) returns id and image_url (AC-19).",
+      "Step 7: Verify each query has parameter documentation explaining what each $N placeholder represents.",
+      "Step 8: Verify the document explains that these queries are the patterns OBJ-054 will use."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: R2/S3 storage convention is fully documented (AC-16, AC-17)",
+    "steps": [
+      "Step 1: Read the storage convention documentation (either in docs/asset-cache-queries.md or a separate file).",
+      "Step 2: Verify object key pattern 'assets/{slot_type}/{id}.png' is documented (AC-16).",
+      "Step 3: Verify at least two slot_type examples are shown (AC-16).",
+      "Step 4: Verify full URL pattern is shown (AC-16).",
+      "Step 5: Verify R2_PUBLIC_URL env var is documented (AC-17).",
+      "Step 6: Verify R2_ACCESS_KEY_ID env var is documented (AC-17).",
+      "Step 7: Verify R2_SECRET_ACCESS_KEY env var is documented (AC-17).",
+      "Step 8: Verify R2_BUCKET_NAME env var is documented with default 'depthkit-assets' (AC-17).",
+      "Step 9: Verify rationale is given for using slot_type prefix (lifecycle policies) and UUID filename (orphan cleanup).",
+      "Step 10: Verify it notes all cached images are PNG format."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "SQL DDL: image_url CHECK rejects empty string",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK on image_url includes char_length(image_url) > 0 or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "SQL DDL: embedding_model CHECK rejects empty string",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK on embedding_model includes char_length(embedding_model) > 0 or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "SQL DDL: original_prompt CHECK rejects empty string",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify the CHECK on original_prompt includes char_length(original_prompt) > 0 or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Edge case documentation: embedding dimension mismatch noted",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql or docs/asset-cache-queries.md.",
+      "Step 2: Verify there is a comment or note explaining that inserting a vector with wrong dimension (e.g., 768-d into VECTOR(1536)) will be rejected by pgvector."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Edge case documentation: empty table behavior for similarity query noted",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Verify there is a note that Query 1 returns 0 rows on an empty table, which should be treated as a cache miss by OBJ-054."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Edge case documentation: embedding model mismatch behavior noted",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Verify there is documentation explaining that the embedding_model filter in queries prevents cross-model similarity comparison.",
+      "Step 3: Verify it notes that if no rows match the current model, the query returns 0 rows (cache miss)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Edge case documentation: orphan R2 reference behavior noted",
+    "steps": [
+      "Step 1: Read the storage convention or query documentation.",
+      "Step 2: Verify there is a note about the orphan reference scenario (R2 image deleted but DB row exists).",
+      "Step 3: Verify the recommendation is to handle HTTP 404 gracefully, treat as cache miss, and optionally delete the orphan row."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "SQL DDL: has_alpha column defaults to false (not true)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify has_alpha is defined as 'BOOLEAN NOT NULL DEFAULT false'.",
+      "Step 3: Confirm the default is specifically 'false', not 'true'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "SQL DDL: usage_count defaults to 1 (first creation counts as one use)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify usage_count is defined as 'INT NOT NULL DEFAULT 1'.",
+      "Step 3: Confirm the default is specifically 1, not 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "SQL DDL: embedding_model defaults to 'text-embedding-3-small'",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify embedding_model default is exactly 'text-embedding-3-small'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "SQL DDL: id uses gen_random_uuid() for default generation",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify id column is defined as 'UUID PRIMARY KEY DEFAULT gen_random_uuid()'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "AssetLibraryInsert omits fields with SQL defaults (id, created_at, last_used_at, usage_count)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify AssetLibraryInsert does NOT have an 'id' field.",
+      "Step 3: Verify AssetLibraryInsert does NOT have a 'created_at' field.",
+      "Step 4: Verify AssetLibraryInsert does NOT have a 'last_used_at' field.",
+      "Step 5: Verify AssetLibraryInsert does NOT have a 'usage_count' field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "SQL DDL: well-commented with section headers",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify SQL comments explain the purpose of the table.",
+      "Step 3: Verify comments note the pgvector requirement.",
+      "Step 4: Verify the indexes section has a comment header.",
+      "Step 5: Verify the RLS section has a comment header."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "match_asset RPC file is separate from DDL (002 file)",
+    "steps": [
+      "Step 1: Verify sql/002_create_match_asset.sql exists as a separate file from sql/001_create_asset_library.sql.",
+      "Step 2: Verify 002 file contains only the RPC function, not the table DDL.",
+      "Step 3: Verify the 002 file has a comment noting that the function is OPTIONAL."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "SQL DDL: slot_type length upper bound of 50 chars",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify CHECK on slot_type includes char_length(slot_type) <= 50.",
+      "Step 3: Confirm the boundary: a 50-char string should be accepted, a 51-char string rejected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "SQL DDL: image_url length upper bound of 2048 chars",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify CHECK on image_url includes char_length(image_url) <= 2048."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "SQL DDL: original_prompt length upper bound of 2000 chars",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify CHECK on original_prompt includes char_length(original_prompt) <= 2000."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "SQL DDL: slot_type is TEXT not ENUM (per D1 for additive expansion)",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify slot_type column type is TEXT, not a PostgreSQL ENUM type.",
+      "Step 3: Verify there is no CREATE TYPE statement for slot categories."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Documented queries: All 5 query patterns are present",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md.",
+      "Step 2: Verify Query 1 (similarity search) is present.",
+      "Step 3: Verify Query 2 (cache hit update) is present.",
+      "Step 4: Verify Query 3 (cache miss insert) is present.",
+      "Step 5: Verify Query 4 (analytics) is present.",
+      "Step 6: Verify Query 5 (eviction) is present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Query 3 insert includes embedding_model parameter",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md, locate Query 3.",
+      "Step 2: Verify the INSERT includes embedding_model as one of the columns.",
+      "Step 3: Verify there is a corresponding parameter placeholder for it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "AssetLibraryRow prompt_embedding is number[] (matching Supabase JS client representation)",
+    "steps": [
+      "Step 1: Read src/cache/asset-library.types.ts.",
+      "Step 2: Verify prompt_embedding is typed as number[] (array of numbers).",
+      "Step 3: Verify a doc comment explains that pgvector returns arrays via the Supabase JS client.",
+      "Step 4: Verify the comment mentions dimension 1536 for text-embedding-3-small."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "Edge case: embedding model migration path documented",
+    "steps": [
+      "Step 1: Read either the DDL comments or docs/asset-cache-queries.md.",
+      "Step 2: Verify there is documentation about what happens when the embedding model is changed (e.g., ALTER TABLE migration, re-embedding).",
+      "Step 3: Verify the embedding_model column is explained as enabling safe mixed-model queries during migration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Edge case: IVFFlat lists=100 parameter has scaling note",
+    "steps": [
+      "Step 1: Read sql/001_create_asset_library.sql.",
+      "Step 2: Verify a comment near the IVFFlat index notes that lists=100 is appropriate for up to ~100k rows.",
+      "Step 3: Verify the comment suggests increasing lists if the table grows significantly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "Query 5 eviction uses parameterized age threshold and usage_count minimum",
+    "steps": [
+      "Step 1: Read docs/asset-cache-queries.md, locate Query 5.",
+      "Step 2: Verify the DELETE WHERE clause uses a parameterized interval for last_used_at age threshold.",
+      "Step 3: Verify it also uses a parameterized usage_count minimum to protect frequently-used assets from eviction."
+    ],
+    "passes": true
+  }
+]

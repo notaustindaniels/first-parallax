@@ -1,0 +1,1046 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: src/engine/background-removal.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file src/engine/background-removal.ts exists.",
+      "Step 2: Verify it is a TypeScript file with valid syntax (no parse errors when imported).",
+      "Step 3: Verify it is in the src/engine/ directory per seed Section 4.5 (engine code runs in Node.js, not browser)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File structure: src/engine/background-removal-types.ts exists with type exports",
+    "steps": [
+      "Step 1: Verify that src/engine/background-removal-types.ts exists.",
+      "Step 2: Verify it exports a BackgroundRemovalMethod type (union or enum) with at least 'rembg' and 'chroma_key' as values.",
+      "Step 3: Verify it exports a BackgroundRemovalOptions interface with fields: method (BackgroundRemovalMethod), chromaKeyColor (optional string), chromaKeyThreshold (optional number).",
+      "Step 4: Verify it exports a BackgroundRemovalResult interface with fields: outputPath (string), method (BackgroundRemovalMethod), durationMs (number), success (boolean).",
+      "Step 5: Verify it exports a SlotRemovalStrategy type or interface mapping slot type strings to whether background removal should be applied and which method to use."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Type exports: BackgroundRemovalMethod includes 'rembg' and 'chroma_key'",
+    "steps": [
+      "Step 1: Import BackgroundRemovalMethod from src/engine/background-removal-types.ts.",
+      "Step 2: Verify that the type accepts the value 'rembg'.",
+      "Step 3: Verify that the type accepts the value 'chroma_key'.",
+      "Step 4: Verify that the type accepts the value 'none' (for slots that don't need removal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Type exports: BackgroundRemovalResult has required fields",
+    "steps": [
+      "Step 1: Import BackgroundRemovalResult from src/engine/background-removal-types.ts.",
+      "Step 2: Create a valid BackgroundRemovalResult object with outputPath: '/tmp/out.png', method: 'rembg', durationMs: 2500, success: true.",
+      "Step 3: Verify the TypeScript compiler accepts this object without errors.",
+      "Step 4: Verify that omitting any required field (outputPath, method, durationMs, success) causes a TypeScript compilation error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports removeBackground function",
+    "steps": [
+      "Step 1: Import from src/engine/background-removal.ts.",
+      "Step 2: Verify it exports a function named removeBackground.",
+      "Step 3: Verify removeBackground accepts at minimum: inputPath (string), outputPath (string), and options (BackgroundRemovalOptions, optional).",
+      "Step 4: Verify removeBackground returns a Promise<BackgroundRemovalResult>."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports removeBackgroundWithRembg function",
+    "steps": [
+      "Step 1: Import from src/engine/background-removal.ts.",
+      "Step 2: Verify it exports a function named removeBackgroundWithRembg.",
+      "Step 3: Verify removeBackgroundWithRembg accepts inputPath (string) and outputPath (string).",
+      "Step 4: Verify it returns a Promise<BackgroundRemovalResult>."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports removeBackgroundWithChromaKey function",
+    "steps": [
+      "Step 1: Import from src/engine/background-removal.ts.",
+      "Step 2: Verify it exports a function named removeBackgroundWithChromaKey.",
+      "Step 3: Verify removeBackgroundWithChromaKey accepts inputPath (string), outputPath (string), and options with at least color (string) and threshold (number, optional).",
+      "Step 4: Verify it returns a Promise<BackgroundRemovalResult>."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports shouldRemoveBackground function",
+    "steps": [
+      "Step 1: Import shouldRemoveBackground from src/engine/background-removal.ts.",
+      "Step 2: Verify shouldRemoveBackground accepts a slotType string parameter.",
+      "Step 3: Verify it returns a boolean indicating whether background removal should be applied for that slot type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports getRemovalStrategy function",
+    "steps": [
+      "Step 1: Import getRemovalStrategy from src/engine/background-removal.ts.",
+      "Step 2: Verify getRemovalStrategy accepts a slotType string parameter.",
+      "Step 3: Verify it returns a SlotRemovalStrategy or equivalent object indicating the recommended method ('rembg', 'chroma_key', or 'none') for that slot type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports isRembgAvailable function",
+    "steps": [
+      "Step 1: Import isRembgAvailable from src/engine/background-removal.ts.",
+      "Step 2: Verify isRembgAvailable returns a Promise<boolean>.",
+      "Step 3: Verify it checks whether the 'rembg' Python command is available on the system PATH by attempting to run 'rembg --help' or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Module exports: background-removal.ts exports isSharpAvailable function",
+    "steps": [
+      "Step 1: Import isSharpAvailable from src/engine/background-removal.ts.",
+      "Step 2: Verify isSharpAvailable returns a Promise<boolean> or boolean.",
+      "Step 3: Verify it checks whether the Sharp npm module can be loaded/required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Per-slot strategy: subject slot returns shouldRemove=true",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('subject').",
+      "Step 2: Verify the return value is true.",
+      "Step 3: Call getRemovalStrategy('subject').",
+      "Step 4: Verify the strategy method is 'rembg' (preferred) with a fallback to 'chroma_key'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Per-slot strategy: near_fg slot returns shouldRemove=true",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('near_fg').",
+      "Step 2: Verify the return value is true.",
+      "Step 3: Call getRemovalStrategy('near_fg').",
+      "Step 4: Verify the strategy method is 'rembg' (preferred) with a fallback to 'chroma_key'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Per-slot strategy: foreground slot returns shouldRemove=true",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('foreground').",
+      "Step 2: Verify the return value is true — foreground slots need transparency per geometry definitions (diorama, portal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Per-slot strategy: sky slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('sky').",
+      "Step 2: Verify the return value is false — sky/background slots are fully opaque planes that don't need transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Per-slot strategy: back_wall slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('back_wall').",
+      "Step 2: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Per-slot strategy: floor slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('floor').",
+      "Step 2: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Per-slot strategy: ceiling slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('ceiling').",
+      "Step 2: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Per-slot strategy: left_wall and right_wall slots return shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('left_wall').",
+      "Step 2: Verify the return value is false.",
+      "Step 3: Call shouldRemoveBackground('right_wall').",
+      "Step 4: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Per-slot strategy: backdrop slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('backdrop').",
+      "Step 2: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Per-slot strategy: end_wall slot returns shouldRemove=false",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('end_wall').",
+      "Step 2: Verify the return value is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Per-slot strategy: landmark slots (far_landmark, left_landmark, right_landmark) return shouldRemove=true",
+    "steps": [
+      "Step 1: Call shouldRemoveBackground('far_landmark').",
+      "Step 2: Verify the return value is true — flyover landmarks have transparent: true in their geometry definition.",
+      "Step 3: Call shouldRemoveBackground('left_landmark').",
+      "Step 4: Verify the return value is true.",
+      "Step 5: Call shouldRemoveBackground('right_landmark').",
+      "Step 6: Verify the return value is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Per-slot strategy uses geometry PlaneSlot.transparent field as ground truth",
+    "steps": [
+      "Step 1: Import a SceneGeometry definition (e.g., the stage geometry).",
+      "Step 2: For each slot in the geometry, check if slot.transparent === true.",
+      "Step 3: Verify that shouldRemoveBackground matches: slots with transparent: true should return true, slots with transparent: false/undefined should return false.",
+      "Step 4: Verify this holds for at least 3 different geometry definitions (stage, tunnel, diorama)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Module exports: processImageForSlot orchestrates removal based on slot type",
+    "steps": [
+      "Step 1: Import processImageForSlot from src/engine/background-removal.ts.",
+      "Step 2: Verify processImageForSlot accepts inputPath (string), outputPath (string), slotType (string), and optional options.",
+      "Step 3: Verify it returns a Promise<BackgroundRemovalResult>.",
+      "Step 4: Verify that for a 'sky' slot type (shouldRemove=false), it returns a result with method: 'none' and copies or references the input image without modification.",
+      "Step 5: Verify that for a 'subject' slot type (shouldRemove=true), it attempts background removal using the appropriate method."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "rembg subprocess: invokes Python rembg command with correct arguments",
+    "steps": [
+      "Step 1: Create a small opaque test PNG image (e.g., 100x100, solid red) at a temporary path.",
+      "Step 2: Call removeBackgroundWithRembg(inputPath, outputPath).",
+      "Step 3: If rembg is available: verify the function spawns a child process running 'rembg i <inputPath> <outputPath>' (or equivalent rembg CLI syntax).",
+      "Step 4: If rembg is NOT available: verify the function rejects with a clear error message indicating rembg is not installed.",
+      "Step 5: Verify the function uses child_process.execFile or child_process.spawn (not exec with shell interpolation) for security."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "rembg subprocess: returns result with timing information",
+    "steps": [
+      "Step 1: Create a test PNG image at a temporary path.",
+      "Step 2: Call removeBackgroundWithRembg(inputPath, outputPath) (assuming rembg is available, or mock the subprocess).",
+      "Step 3: Verify the result includes durationMs as a positive number representing execution time in milliseconds.",
+      "Step 4: Verify the result includes method: 'rembg'.",
+      "Step 5: Verify the result includes success: true when the subprocess exits with code 0.",
+      "Step 6: Verify the result includes outputPath matching the provided output path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "rembg subprocess: respects timeout to meet TC-12 (under 5 seconds per image)",
+    "steps": [
+      "Step 1: Verify that removeBackgroundWithRembg accepts an optional timeout parameter (default should be generous, e.g., 30000ms).",
+      "Step 2: Verify that if the rembg process exceeds the timeout, the function rejects with a timeout error.",
+      "Step 3: Verify the error message mentions the timeout duration and suggests possible causes (large image, slow system)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Sharp chroma key: removes white background from image",
+    "steps": [
+      "Step 1: Create a test PNG image (100x100) with a white background (#FFFFFF) and a colored shape (e.g., red circle) in the center.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF', threshold: 30 }).",
+      "Step 3: Verify the output file exists at outputPath.",
+      "Step 4: Verify the output is a PNG with an alpha channel.",
+      "Step 5: Read the output image pixels and verify that white background areas now have alpha = 0 (transparent).",
+      "Step 6: Verify that the colored shape area retains its original color and alpha = 255."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Sharp chroma key: removes black background from image",
+    "steps": [
+      "Step 1: Create a test PNG image (100x100) with a black background (#000000) and a colored shape.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#000000', threshold: 30 }).",
+      "Step 3: Verify the output file exists at outputPath.",
+      "Step 4: Read the output image and verify that black background areas have alpha = 0 (transparent).",
+      "Step 5: Verify that non-black areas retain their original colors and full opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Sharp chroma key: threshold controls removal sensitivity",
+    "steps": [
+      "Step 1: Create a test PNG image with a near-white background (#F0F0F0) and a colored shape.",
+      "Step 2: Call removeBackgroundWithChromaKey with color '#FFFFFF' and threshold: 5 (strict).",
+      "Step 3: Verify the near-white pixels are NOT made transparent (they differ by more than 5 from pure white).",
+      "Step 4: Call removeBackgroundWithChromaKey with the same image, color '#FFFFFF' and threshold: 30 (lenient).",
+      "Step 5: Verify the near-white pixels ARE made transparent (they are within 30 of pure white)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Sharp chroma key: default threshold is reasonable when omitted",
+    "steps": [
+      "Step 1: Create a test PNG with white background and a colored shape.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF' }) without specifying threshold.",
+      "Step 3: Verify the function does not throw (uses a default threshold).",
+      "Step 4: Verify the output has transparency where the background was."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Sharp chroma key: handles JPEG input (no alpha channel in source)",
+    "steps": [
+      "Step 1: Create a test JPEG image (100x100) with a white background and a colored shape.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF' }).",
+      "Step 3: Verify the output file is a PNG (since JPEG cannot have alpha).",
+      "Step 4: Verify the output has transparent regions where the background was."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Sharp chroma key: color parameter accepts 6-digit hex color strings",
+    "steps": [
+      "Step 1: Call removeBackgroundWithChromaKey with color '#FF0000' — verify it works.",
+      "Step 2: Call removeBackgroundWithChromaKey with color '#00FF00' — verify it works.",
+      "Step 3: Call with an invalid color string (e.g., 'red', '#GGG') — verify it throws with a clear error about invalid color format."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Sharp chroma key: returns result with timing and method information",
+    "steps": [
+      "Step 1: Call removeBackgroundWithChromaKey on a test image.",
+      "Step 2: Verify the result includes method: 'chroma_key'.",
+      "Step 3: Verify the result includes durationMs as a positive number.",
+      "Step 4: Verify the result includes success: true.",
+      "Step 5: Verify the result includes outputPath matching the provided path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "removeBackground dispatches to rembg when method is 'rembg'",
+    "steps": [
+      "Step 1: Call removeBackground(inputPath, outputPath, { method: 'rembg' }).",
+      "Step 2: Verify that internally it delegates to removeBackgroundWithRembg.",
+      "Step 3: If rembg is not available, verify the error clearly states rembg is not installed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "removeBackground dispatches to chroma key when method is 'chroma_key'",
+    "steps": [
+      "Step 1: Create a test PNG with white background.",
+      "Step 2: Call removeBackground(inputPath, outputPath, { method: 'chroma_key', chromaKeyColor: '#FFFFFF' }).",
+      "Step 3: Verify that internally it delegates to removeBackgroundWithChromaKey.",
+      "Step 4: Verify the output has transparent background."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "removeBackground uses rembg as default method when no method specified",
+    "steps": [
+      "Step 1: Call removeBackground(inputPath, outputPath) with no options.",
+      "Step 2: Verify the function defaults to using rembg (or falls back to chroma_key if rembg is unavailable).",
+      "Step 3: Verify the result's method field reflects which method was actually used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "removeBackground auto-fallback: uses chroma_key when rembg is unavailable",
+    "steps": [
+      "Step 1: Simulate rembg being unavailable (e.g., by mocking isRembgAvailable to return false, or by setting an invalid rembg path).",
+      "Step 2: Call removeBackground(inputPath, outputPath, { method: 'rembg' }).",
+      "Step 3: Verify the function falls back to chroma_key method (or throws if fallback is not configured).",
+      "Step 4: If it falls back, verify a warning or log message is emitted about rembg being unavailable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "processImageForSlot: skips removal for opaque slot types",
+    "steps": [
+      "Step 1: Create a test image at a temporary path.",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'sky').",
+      "Step 3: Verify the result has method: 'none'.",
+      "Step 4: Verify the result has success: true.",
+      "Step 5: Verify the output image is either a copy of the input or the outputPath points to the input (no modification)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "processImageForSlot: applies removal for transparent slot types",
+    "steps": [
+      "Step 1: Create a test PNG with a white background at a temporary path.",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'subject').",
+      "Step 3: Verify the result has method: 'rembg' or 'chroma_key' (whichever is available).",
+      "Step 4: Verify the result has success: true.",
+      "Step 5: Verify the output file exists and is a PNG."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "processImageForSlot: skips removal when image already has alpha",
+    "steps": [
+      "Step 1: Create a test PNG image that already has transparent regions (alpha channel).",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'subject').",
+      "Step 3: Verify the function detects the existing alpha and skips removal.",
+      "Step 4: Verify the result has method: 'none' (or a similar indicator that removal was skipped because alpha already exists).",
+      "Step 5: Verify a log or info message indicates the image already has transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "processImageForSlot: accepts optional override to force a specific removal method",
+    "steps": [
+      "Step 1: Create a test PNG with white background.",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'subject', { method: 'chroma_key', chromaKeyColor: '#FFFFFF' }).",
+      "Step 3: Verify it uses chroma_key method regardless of the default strategy for 'subject'.",
+      "Step 4: Verify the result has method: 'chroma_key'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "isRembgAvailable: returns true when rembg is installed",
+    "steps": [
+      "Step 1: Call isRembgAvailable().",
+      "Step 2: If rembg is installed on the system, verify it returns true.",
+      "Step 3: If rembg is NOT installed, verify it returns false.",
+      "Step 4: Verify the function does not throw regardless of rembg's availability — it always resolves to a boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "isRembgAvailable: caches the result to avoid repeated subprocess calls",
+    "steps": [
+      "Step 1: Call isRembgAvailable() twice in succession.",
+      "Step 2: Verify the second call returns immediately without spawning a new subprocess.",
+      "Step 3: Verify both calls return the same boolean value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "isSharpAvailable: returns true when sharp can be dynamically imported",
+    "steps": [
+      "Step 1: Call isSharpAvailable().",
+      "Step 2: Verify it attempts to dynamically import or require('sharp').",
+      "Step 3: If sharp is installed, verify it returns true.",
+      "Step 4: If sharp is NOT installed, verify it returns false without throwing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Sharp is listed as an optional dependency in package.json",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify that 'sharp' is listed in either 'dependencies' or 'optionalDependencies'.",
+      "Step 3: Verify it has a valid semver version range.",
+      "Step 4: Verify the code gracefully handles sharp not being installed (since it's optional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "No new restricted-license dependencies added (C-01 compliance)",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify no new dependencies have been added that carry licensing fees or commercial tier requirements.",
+      "Step 3: Verify sharp (if added) is MIT/Apache-2.0 licensed.",
+      "Step 4: Verify no Python package manager or runtime is bundled — rembg is invoked as an external subprocess on the host system."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Separation of concerns: background removal is in engine layer, not rendering pipeline (AP-04)",
+    "steps": [
+      "Step 1: Verify that src/engine/background-removal.ts does NOT import from src/page/ (it runs in Node.js, not the browser).",
+      "Step 2: Verify it does NOT import Three.js types or modules.",
+      "Step 3: Verify it does NOT start Puppeteer or interact with the rendering pipeline.",
+      "Step 4: This confirms AP-04: asset generation (including background removal) is separate from rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Integration with OBJ-015 texture-types: uses TextureMetadata.hasAlpha for skip detection",
+    "steps": [
+      "Step 1: Verify that processImageForSlot or a helper function can accept TextureMetadata (from src/engine/texture-types.ts) as input for alpha detection.",
+      "Step 2: Verify that when TextureMetadata.hasAlpha is true for an input image, processImageForSlot skips background removal.",
+      "Step 3: This connects OBJ-052's background removal to OBJ-015's alpha detection — the rendering pipeline detects alpha, and the asset pipeline removes backgrounds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Integration with OBJ-015 texture-warnings: connects to slot transparency expectations",
+    "steps": [
+      "Step 1: Import checkTextureSlotCompatibility from src/engine/texture-warnings.ts.",
+      "Step 2: Verify that after processImageForSlot applies background removal, the resulting image would satisfy the transparency check (i.e., checkTextureSlotCompatibility would not produce a warning for a transparent slot).",
+      "Step 3: Verify that the slot type strategy aligns with geometry slot definitions that have transparent: true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Integration with geometry types: getRemovalStrategy can accept a SceneGeometry and slot name",
+    "steps": [
+      "Step 1: Import a SceneGeometry (e.g., stage geometry from src/scenes/geometries/).",
+      "Step 2: Verify there is a function (e.g., getRemovalStrategyForGeometrySlot) that accepts a SceneGeometry and slotName.",
+      "Step 3: For stage geometry, slot 'subject' (transparent: true): verify it recommends removal.",
+      "Step 4: For stage geometry, slot 'backdrop' (transparent: false/undefined): verify it recommends no removal.",
+      "Step 5: For tunnel geometry, all slots: verify none recommend removal (all opaque)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "removeBackgroundWithRembg: rejects when input file does not exist",
+    "steps": [
+      "Step 1: Call removeBackgroundWithRembg('/nonexistent/path/image.png', '/tmp/out.png').",
+      "Step 2: Verify the promise rejects.",
+      "Step 3: Verify the error message mentions the input file not being found or not existing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "removeBackgroundWithRembg: rejects when output directory does not exist",
+    "steps": [
+      "Step 1: Create a valid test image at a temporary path.",
+      "Step 2: Call removeBackgroundWithRembg(inputPath, '/nonexistent/dir/out.png').",
+      "Step 3: Verify the promise rejects with an error about the output directory not existing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: rejects when input file does not exist",
+    "steps": [
+      "Step 1: Call removeBackgroundWithChromaKey('/nonexistent/image.png', '/tmp/out.png', { color: '#FFFFFF' }).",
+      "Step 2: Verify the promise rejects.",
+      "Step 3: Verify the error message indicates the input file was not found."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: rejects for invalid color format",
+    "steps": [
+      "Step 1: Create a valid test image.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: 'not-a-color' }).",
+      "Step 3: Verify the promise rejects with an error mentioning invalid color format.",
+      "Step 4: Test with color: '#GGG' — verify it also rejects.",
+      "Step 5: Test with color: '' (empty string) — verify it rejects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: rejects for negative threshold",
+    "steps": [
+      "Step 1: Create a valid test image.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF', threshold: -10 }).",
+      "Step 3: Verify the promise rejects with an error about invalid threshold value.",
+      "Step 4: Test with threshold: 0 — verify it is accepted (exact color match only)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "removeBackgroundWithRembg: handles rembg process crash gracefully",
+    "steps": [
+      "Step 1: Create a valid test image.",
+      "Step 2: Simulate rembg crashing mid-execution (e.g., by mocking the subprocess to exit with code 1 and stderr output).",
+      "Step 3: Verify the function rejects with an error that includes the stderr output from rembg.",
+      "Step 4: Verify the result includes success: false if returned instead of rejecting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "removeBackgroundWithRembg: handles corrupt image input",
+    "steps": [
+      "Step 1: Create a file with random bytes (not a valid image) at a temporary path.",
+      "Step 2: Call removeBackgroundWithRembg(corruptFilePath, outputPath).",
+      "Step 3: Verify it rejects with an error (rembg subprocess should fail on corrupt input).",
+      "Step 4: Verify the error message is descriptive enough to diagnose the issue."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles corrupt image input",
+    "steps": [
+      "Step 1: Create a file with random bytes (not a valid image) at a temporary path.",
+      "Step 2: Call removeBackgroundWithChromaKey(corruptFilePath, outputPath, { color: '#FFFFFF' }).",
+      "Step 3: Verify it rejects with an error from Sharp about being unable to read the image."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "processImageForSlot: handles unknown slot type gracefully",
+    "steps": [
+      "Step 1: Call processImageForSlot(inputPath, outputPath, 'nonexistent_slot_type').",
+      "Step 2: Verify it defaults to no removal (method: 'none') for unknown slot types.",
+      "Step 3: Verify it does not throw — unknown slots are treated as opaque by default."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "removeBackground: empty string inputPath throws descriptive error",
+    "steps": [
+      "Step 1: Call removeBackground('', '/tmp/out.png').",
+      "Step 2: Verify it throws or rejects with an error mentioning that input path is required.",
+      "Step 3: Call removeBackground(inputPath, '') — verify it throws about output path being required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: preserves image dimensions",
+    "steps": [
+      "Step 1: Create a test PNG image of size 1920x1080 with white background.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF' }).",
+      "Step 3: Read the output image metadata.",
+      "Step 4: Verify the output dimensions are exactly 1920x1080 (same as input)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: output is always PNG format regardless of input format",
+    "steps": [
+      "Step 1: Create a test JPEG image (no alpha support).",
+      "Step 2: Call removeBackgroundWithChromaKey(jpegPath, outputPath, { color: '#FFFFFF' }).",
+      "Step 3: Verify the output file is a PNG (check magic bytes or file extension).",
+      "Step 4: Verify the output has 4 channels (RGBA) to support transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles WebP input",
+    "steps": [
+      "Step 1: Create a test WebP image with a solid background color.",
+      "Step 2: Call removeBackgroundWithChromaKey(webpPath, outputPath, { color: matching_color }).",
+      "Step 3: Verify the function succeeds and produces a PNG output with transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "removeBackground: threshold value at boundary (exactly 0.0 and exactly 255)",
+    "steps": [
+      "Step 1: Call removeBackgroundWithChromaKey with threshold: 0 — should only remove exact color matches.",
+      "Step 2: Call removeBackgroundWithChromaKey with threshold: 255 — should make everything transparent.",
+      "Step 3: Verify both work without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "processImageForSlot: concurrent calls don't interfere with each other",
+    "steps": [
+      "Step 1: Create two different test images at temporary paths.",
+      "Step 2: Call processImageForSlot on both simultaneously using Promise.all.",
+      "Step 3: Verify both complete successfully with correct results.",
+      "Step 4: Verify the output files are distinct and contain the correct processed images."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Vocabulary compliance: module uses 'plane' not 'layer' in all code, comments, and error messages",
+    "steps": [
+      "Step 1: Read the contents of src/engine/background-removal.ts.",
+      "Step 2: Verify the word 'layer' does not appear in code comments or string literals in contexts where 'plane' should be used (per seed AP-06).",
+      "Step 3: Read src/engine/background-removal-types.ts and apply the same check.",
+      "Step 4: Error messages should reference 'slot' or 'plane', not 'layer'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Comprehensive: end-to-end chroma key removal pipeline with verification",
+    "steps": [
+      "Step 1: Create a 200x200 PNG test image: a blue circle (#0000FF) centered on a white background (#FFFFFF).",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF', threshold: 20 }).",
+      "Step 3: Verify the function resolves with success: true.",
+      "Step 4: Verify durationMs is a positive number.",
+      "Step 5: Verify the output file exists.",
+      "Step 6: Read the output image pixels at the center — verify they are blue (#0000FF) with alpha 255.",
+      "Step 7: Read the output image pixels at a corner — verify they have alpha 0 (transparent, was white).",
+      "Step 8: Verify the output dimensions match the input (200x200)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Comprehensive: end-to-end processImageForSlot for subject slot",
+    "steps": [
+      "Step 1: Create a 150x150 PNG test image: a green square on white background.",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'subject').",
+      "Step 3: Verify the result has success: true.",
+      "Step 4: Verify the method is either 'rembg' or 'chroma_key' (whichever was available/used).",
+      "Step 5: Verify the output file exists.",
+      "Step 6: Verify the output has an alpha channel (it's a PNG with RGBA).",
+      "Step 7: Verify durationMs is a positive number reflecting actual processing time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Comprehensive: end-to-end processImageForSlot for floor slot (no removal)",
+    "steps": [
+      "Step 1: Create a 150x150 PNG test image with no transparency.",
+      "Step 2: Call processImageForSlot(inputPath, outputPath, 'floor').",
+      "Step 3: Verify the result has method: 'none'.",
+      "Step 4: Verify the result has success: true.",
+      "Step 5: Verify the output file is the same as the input (either copied or the outputPath references the input).",
+      "Step 6: Verify no background removal was performed (the image is unmodified)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Comprehensive: batch processing multiple images for a full scene",
+    "steps": [
+      "Step 1: Create test images for a stage geometry scene: backdrop.png (opaque), floor.png (opaque), subject.png (opaque, needs removal), near_fg.png (opaque, needs removal).",
+      "Step 2: Import the stage geometry definition.",
+      "Step 3: For each slot in the geometry, call processImageForSlot with the appropriate slot type.",
+      "Step 4: Verify backdrop and floor results have method: 'none'.",
+      "Step 5: Verify subject and near_fg results have method: 'rembg' or 'chroma_key'.",
+      "Step 6: Verify all 4 results have success: true.",
+      "Step 7: Verify the total processing time (sum of durationMs) is reasonable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Comprehensive: strategy lookup for all known slot types across all geometries",
+    "steps": [
+      "Step 1: Import all geometry definitions from src/scenes/geometries/.",
+      "Step 2: For each geometry, iterate over all slots.",
+      "Step 3: For each slot, call shouldRemoveBackground(slotName) or getRemovalStrategyForGeometrySlot(geometry, slotName).",
+      "Step 4: Verify that the recommendation matches the slot's transparent field: slots with transparent: true recommend removal, slots without recommend no removal.",
+      "Step 5: Count totals: verify at least some slots recommend removal (subject, near_fg, foreground, landmarks) and some don't (floor, wall, ceiling, backdrop, sky).",
+      "Step 6: Verify no geometry slot is miscategorized."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "removeBackgroundWithRembg: handles path with spaces in filename",
+    "steps": [
+      "Step 1: Create a test image at a path containing spaces: '$TMPDIR/test images/my image.png'.",
+      "Step 2: Call removeBackgroundWithRembg with that path.",
+      "Step 3: Verify the subprocess is called with properly quoted/escaped path arguments.",
+      "Step 4: Verify it does not fail due to path splitting on spaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles very small image (1x1 pixel)",
+    "steps": [
+      "Step 1: Create a 1x1 pixel PNG image with white color.",
+      "Step 2: Call removeBackgroundWithChromaKey(inputPath, outputPath, { color: '#FFFFFF' }).",
+      "Step 3: Verify it succeeds without error.",
+      "Step 4: Verify the output is a 1x1 pixel PNG with alpha 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles image with no matching pixels",
+    "steps": [
+      "Step 1: Create a solid red (#FF0000) PNG image.",
+      "Step 2: Call removeBackgroundWithChromaKey with color: '#00FF00' (green, no match).",
+      "Step 3: Verify it succeeds with success: true.",
+      "Step 4: Verify the output image is unchanged (all pixels retain full opacity)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles image that is entirely the chroma key color",
+    "steps": [
+      "Step 1: Create a solid white (#FFFFFF) PNG image (100x100).",
+      "Step 2: Call removeBackgroundWithChromaKey with color: '#FFFFFF'.",
+      "Step 3: Verify it succeeds.",
+      "Step 4: Verify the output is entirely transparent (all pixels alpha 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Type exports compile without errors in strict TypeScript mode",
+    "steps": [
+      "Step 1: Run 'npx tsc --noEmit' on the project.",
+      "Step 2: Verify there are no TypeScript compilation errors in src/engine/background-removal-types.ts.",
+      "Step 3: Verify there are no TypeScript compilation errors in src/engine/background-removal.ts.",
+      "Step 4: Verify the module can be imported from another TypeScript file without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Module uses child_process spawn/execFile for rembg (not exec with shell)",
+    "steps": [
+      "Step 1: Read src/engine/background-removal.ts.",
+      "Step 2: Verify that rembg invocation uses child_process.execFile or child_process.spawn.",
+      "Step 3: Verify it does NOT use child_process.exec (which runs through a shell and is vulnerable to command injection).",
+      "Step 4: Verify that user-provided file paths are passed as array arguments, not interpolated into a shell string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Sharp is dynamically imported (not a top-level import that crashes when missing)",
+    "steps": [
+      "Step 1: Read src/engine/background-removal.ts.",
+      "Step 2: Verify that 'sharp' is imported dynamically (e.g., await import('sharp') or require('sharp') inside a try/catch).",
+      "Step 3: Verify there is no top-level static 'import sharp from ...' that would crash at module load time if sharp is not installed.",
+      "Step 4: Verify the module loads successfully even when sharp is not installed (it should just report sharp as unavailable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "rembg CLI invocation uses correct command syntax: 'rembg i <input> <output>'",
+    "steps": [
+      "Step 1: Read src/engine/background-removal.ts and find the rembg invocation code.",
+      "Step 2: Verify the command is structured as: executable 'rembg' with args ['i', inputPath, outputPath].",
+      "Step 3: Verify 'i' is the subcommand (rembg uses 'rembg i' for single image processing).",
+      "Step 4: Verify no extra flags are added that would change default rembg behavior (u2net model is the default and works well for general subjects)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Error messages use consistent format with 'depthkit:' prefix",
+    "steps": [
+      "Step 1: Trigger various errors from the module (missing input, invalid color, rembg not found, etc.).",
+      "Step 2: Verify all error messages start with 'depthkit:' prefix for consistency with the rest of the engine.",
+      "Step 3: Verify error messages are actionable — they tell the user what went wrong and how to fix it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Module exports are accessible from the project's main entry point",
+    "steps": [
+      "Step 1: Verify that src/engine/background-removal.ts can be imported from other engine modules.",
+      "Step 2: Verify that the types from src/engine/background-removal-types.ts can be imported.",
+      "Step 3: Verify no circular dependency issues exist between background-removal and texture-types/texture-warnings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "removeBackgroundWithChromaKey: handles 3-digit hex color (#FFF) with error or conversion",
+    "steps": [
+      "Step 1: Call removeBackgroundWithChromaKey with color: '#FFF' (3-digit shorthand).",
+      "Step 2: Verify behavior: either it rejects with a clear error stating only 6-digit hex is accepted (consistent with FogConfig color constraint in the codebase), or it correctly expands #FFF to #FFFFFF.",
+      "Step 3: Document which behavior was chosen."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "processImageForSlot: handles portal geometry frame slots correctly",
+    "steps": [
+      "Step 1: Import the portal geometry definition.",
+      "Step 2: Verify that portal frame slots (outer_frame, mid_frame, inner_frame, deep_frame, foreground) have transparent: true.",
+      "Step 3: Call shouldRemoveBackground for each of these slot names.",
+      "Step 4: Verify all return true — portal frames need transparency to create the layered 'looking through' effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "processImageForSlot: handles diorama wing slots correctly",
+    "steps": [
+      "Step 1: Import the diorama geometry definition.",
+      "Step 2: Verify that diorama wing slots (left_wing, right_wing, mid_layer, subject, foreground) have transparent: true.",
+      "Step 3: Call shouldRemoveBackground for each.",
+      "Step 4: Verify all return true — diorama wings need transparency for the paper theater layering effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "TC-12 verification: rembg processing time is documented and measurable",
+    "steps": [
+      "Step 1: If rembg is available, create a typical-sized test image (e.g., 1024x1024 PNG with a subject on a background).",
+      "Step 2: Call removeBackgroundWithRembg(inputPath, outputPath).",
+      "Step 3: Verify the result.durationMs is reported.",
+      "Step 4: Log the duration for TC-12 documentation (target: under 5 seconds per image).",
+      "Step 5: If rembg is not available, document that TC-12 cannot be verified in this environment and verify the function's unavailability path works correctly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Comprehensive: full geometry-aware batch processing with strategy verification",
+    "steps": [
+      "Step 1: Import the diorama geometry (has the most transparent slots: left_wing, right_wing, mid_layer, subject, foreground).",
+      "Step 2: Create opaque test images for all 7 diorama slots (backdrop, floor, left_wing, right_wing, mid_layer, subject, foreground).",
+      "Step 3: For each slot, determine the strategy using the geometry's slot.transparent field.",
+      "Step 4: Call processImageForSlot for each slot with appropriate parameters.",
+      "Step 5: Verify backdrop and floor: method='none' (opaque slots).",
+      "Step 6: Verify left_wing, right_wing, mid_layer, subject, foreground: method='rembg' or 'chroma_key' (transparent slots).",
+      "Step 7: Verify all results have success: true.",
+      "Step 8: Verify output files exist for all processed images.",
+      "Step 9: Verify the strategy recommendations are consistent with the geometry definition."
+    ],
+    "passes": true
+  }
+]

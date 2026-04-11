@@ -1,0 +1,1223 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Precondition: depthkit CLI is buildable and the binary is invokable",
+    "steps": [
+      "Step 1: Run `npm run build` in the impl/ directory and verify it exits with code 0",
+      "Step 2: Run `node dist/cli.js --version` and verify it outputs a semver version string (e.g., '0.1.0')",
+      "Step 3: Run `node dist/cli.js --help` and verify it lists 'render', 'validate', and 'preview' commands"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Precondition: ffmpeg and ffprobe are available on the system",
+    "steps": [
+      "Step 1: Run `ffmpeg -version` and verify it exits with code 0 and outputs a version string",
+      "Step 2: Run `ffprobe -version` and verify it exits with code 0 and outputs a version string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Precondition: Puppeteer can launch headless Chromium",
+    "steps": [
+      "Step 1: Run `node -e \"import('puppeteer').then(p => p.default.launch({headless:true}).then(b => { console.log('OK'); b.close(); }))\"` (or equivalent ESM import)",
+      "Step 2: Verify the output contains 'OK' and the process exits with code 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Fixture generation: smoke test images and manifest exist",
+    "steps": [
+      "Step 1: Verify `test/fixtures/e2e/smoke/manifest.json` exists and is valid JSON with version '3.0'",
+      "Step 2: Verify smoke manifest has 1 scene with geometry 'stage', camera 'static', duration 2.0",
+      "Step 3: Verify smoke manifest references images at `./images/smoke_bg.png`, `./images/smoke_floor.png`, `./images/smoke_subject.png`",
+      "Step 4: Generate smoke test images if they don't exist: 320x240 solid-color PNGs using ffmpeg (blue for bg, green for floor, red for subject) at `test/fixtures/e2e/smoke/images/`",
+      "Step 5: Verify all 3 image files exist and are non-zero bytes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Fixture generation: benchmark manifest, images, and audio exist",
+    "steps": [
+      "Step 1: Verify `test/fixtures/e2e/benchmark/manifest.json` exists with version '3.0', composition 1920x1080 at 30fps, audio pointing to `./audio/test-60s.wav`",
+      "Step 2: Verify the benchmark manifest has exactly 5 scenes using geometries: tunnel, stage, canyon, flyover, stage",
+      "Step 3: Verify cameras used are: slow_push_forward, gentle_float, slow_push_forward, gentle_float, static (all registered in the camera registry)",
+      "Step 4: Generate the 60-second audio file if not present: `ffmpeg -f lavfi -i 'sine=frequency=440:duration=60' -ar 44100 -ac 1 -y test/fixtures/e2e/benchmark/audio/test-60s.wav`",
+      "Step 5: Generate all scene images (solid-color 1920x1080 PNGs with distinct colors per scene) at `test/fixtures/e2e/benchmark/images/` if not present",
+      "Step 6: Verify all referenced image files and the audio file exist and are non-zero bytes",
+      "Step 7: Verify the audio file is approximately 60 seconds: run ffprobe on it and check `parseFloat(format.duration)` is within [59.5, 60.5]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Fixture generation: SC-06 valid corpus manifests V-01 through V-20 exist with matching images",
+    "steps": [
+      "Step 1: Verify all 20 JSON files `test/fixtures/e2e/valid/V-01.json` through `test/fixtures/e2e/valid/V-20.json` exist",
+      "Step 2: Parse each JSON file and verify it has `version: '3.0'` and at least one scene",
+      "Step 3: For each manifest, verify all referenced image `src` paths have corresponding files in `test/fixtures/e2e/valid/images/`",
+      "Step 4: For manifests that reference audio (V-07, V-08), verify audio files exist at the referenced paths",
+      "Step 5: Run the fixture generator `npx tsx test/helpers/generate-all-fixtures.ts` if any images are missing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Fixture generation: SC-06 invalid corpus manifests E-01 through E-22 exist",
+    "steps": [
+      "Step 1: Verify all 22 JSON files `test/fixtures/e2e/invalid/E-01.json` through `test/fixtures/e2e/invalid/E-22.json` exist",
+      "Step 2: Verify E-17 is NOT valid JSON (syntax error — this is intentional per F-04a)",
+      "Step 3: Verify E-18 is valid JSON but an array, not an object",
+      "Step 4: Verify E-19 is valid JSON but a string, not an object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Fixture generation: SC-06 preflight failure manifests P-01 through P-03 exist",
+    "steps": [
+      "Step 1: Verify `test/fixtures/e2e/preflight/P-01.json`, `P-02.json`, `P-03.json` exist",
+      "Step 2: Verify P-01 references at least one image `src` path that does NOT exist on disk",
+      "Step 3: Verify P-02 references multiple image `src` paths that do NOT exist on disk",
+      "Step 4: Verify P-03 references an audio `src` path that does NOT exist on disk"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "SMOKE-01: Validate smoke test manifest passes validation",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/smoke/manifest.json`",
+      "Step 2: Verify exit code is 0",
+      "Step 3: Verify stdout contains the string 'valid' (case-insensitive, from formatValidationSuccess which outputs '✓ Manifest valid')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "SMOKE-01: Render smoke test manifest to MP4",
+    "steps": [
+      "Step 1: Create output directory at a temp location (e.g., `$TMPDIR/depthkit-e2e/smoke/`)",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/smoke/manifest.json -o $TMPDIR/depthkit-e2e/smoke/output.mp4 --gpu hardware`",
+      "Step 3: Verify exit code is 0",
+      "Step 4: Verify stdout contains the string 'Rendered' (from formatRenderResult which outputs '✓ Rendered')",
+      "Step 5: Verify the output file `$TMPDIR/depthkit-e2e/smoke/output.mp4` exists and is greater than 0 bytes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "SMOKE-01: Validate smoke test output MP4 with ffprobe",
+    "steps": [
+      "Step 1: Run `ffprobe -v quiet -print_format json -show_format -show_streams $TMPDIR/depthkit-e2e/smoke/output.mp4`",
+      "Step 2: Parse the JSON output",
+      "Step 3: Verify a stream with `codec_type === 'video'` exists",
+      "Step 4: Verify the video stream has `codec_name === 'h264'`",
+      "Step 5: Verify the video stream has `width === 320` and `height === 240`",
+      "Step 6: Verify `parseFloat(format.duration)` is within [1.5, 2.5] (2.0s ± 0.5s)",
+      "Step 7: Verify there is NO audio stream (no audio in the smoke manifest)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "SC01-01: Validate benchmark manifest passes validation",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/benchmark/manifest.json`",
+      "Step 2: Verify exit code is 0",
+      "Step 3: Verify stdout contains 'valid'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "SC01-01: Render 60-second 5-scene benchmark video to MP4",
+    "steps": [
+      "Step 1: Ensure benchmark fixtures (audio + images) are generated per test 5",
+      "Step 2: Create output directory `$TMPDIR/depthkit-e2e/benchmark/`",
+      "Step 3: Run `node dist/cli.js render test/fixtures/e2e/benchmark/manifest.json -o $TMPDIR/depthkit-e2e/benchmark/output.mp4 --gpu hardware --verbose`",
+      "Step 4: Verify exit code is 0",
+      "Step 5: Verify stdout contains 'Rendered'",
+      "Step 6: Record the full render output for performance reference (SC-03)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "SC01-01: Benchmark output has correct video stream properties",
+    "steps": [
+      "Step 1: Run `ffprobe -v quiet -print_format json -show_format -show_streams $TMPDIR/depthkit-e2e/benchmark/output.mp4`",
+      "Step 2: Parse the JSON output",
+      "Step 3: Verify a stream with `codec_type === 'video'` exists",
+      "Step 4: Verify video stream has `codec_name === 'h264'`",
+      "Step 5: Verify video stream has `width === 1920` and `height === 1080`",
+      "Step 6: Parse `r_frame_rate` as a fraction (e.g., '30/1' or '30000/1001'); verify it evaluates to approximately 30.0 (± 0.1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "SC01-01: Benchmark output has correct duration",
+    "steps": [
+      "Step 1: Run ffprobe on $TMPDIR/depthkit-e2e/benchmark/output.mp4 with `-show_format`",
+      "Step 2: Parse `format.duration` as float",
+      "Step 3: Verify `|parseFloat(format.duration) - 60.0| < 0.5`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "SC01-01: Benchmark output has audio stream",
+    "steps": [
+      "Step 1: Run ffprobe on $TMPDIR/depthkit-e2e/benchmark/output.mp4 with `-show_streams`",
+      "Step 2: Parse the streams array",
+      "Step 3: Verify at least one stream has `codec_type === 'audio'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "SC01-01: Benchmark output has faststart (moov before mdat)",
+    "steps": [
+      "Step 1: Run `ffprobe -v trace $TMPDIR/depthkit-e2e/benchmark/output.mp4 2>&1 | head -100`",
+      "Step 2: Search for 'moov' and 'mdat' atom positions in the trace output",
+      "Step 3: Verify 'moov' appears before 'mdat' (indicating movflags +faststart)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "SC01-01: Benchmark output has approximately 1800 frames",
+    "steps": [
+      "Step 1: Run `ffprobe -v quiet -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -print_format csv=p=0 $TMPDIR/depthkit-e2e/benchmark/output.mp4`",
+      "Step 2: Parse the output as an integer",
+      "Step 3: Verify the frame count is within [1790, 1810] (1800 ± 10)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "SC01-01: Benchmark manifest uses 4+ distinct geometry types (no manual coordinates)",
+    "steps": [
+      "Step 1: Read the benchmark manifest `test/fixtures/e2e/benchmark/manifest.json`",
+      "Step 2: Extract the `geometry` field from each scene",
+      "Step 3: Verify at least 4 distinct geometry names appear (tunnel, stage, canyon, flyover)",
+      "Step 4: Verify NO scene contains `position_override` or `rotation_override` fields (blind authoring per TC-04)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "SC01-01: Benchmark manifest uses all 3 transition types (crossfade, dip_to_black, cut)",
+    "steps": [
+      "Step 1: Read the benchmark manifest",
+      "Step 2: Collect all `transition_in.type` and `transition_out.type` values across scenes",
+      "Step 3: Verify 'crossfade', 'dip_to_black', and 'cut' all appear at least once"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "SC01-03: Deterministic output — second render produces identical or visually indistinguishable frames",
+    "steps": [
+      "Step 1: Verify $TMPDIR/depthkit-e2e/benchmark/output.mp4 exists from test 13",
+      "Step 2: Render the same benchmark manifest again: `node dist/cli.js render test/fixtures/e2e/benchmark/manifest.json -o $TMPDIR/depthkit-e2e/benchmark/output_run2.mp4 --gpu hardware`",
+      "Step 3: Verify exit code is 0",
+      "Step 4: Extract frame MD5s from both: `ffmpeg -i output.mp4 -f framemd5 - > run1.md5` and same for run2",
+      "Step 5: Run `diff run1.md5 run2.md5`",
+      "Step 6: If diff shows no differences → PASS (byte-identical)",
+      "Step 7: If diff shows differences, compute PSNR: `ffmpeg -i output.mp4 -i output_run2.mp4 -lavfi psnr=stats_file=psnr.log -f null -`",
+      "Step 8: If PSNR >= 60dB on all frames → PASS (visually indistinguishable)",
+      "Step 9: If any frame has PSNR < 60dB → FAIL"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "SC01-04: Audio duration drives video length — 45-second audio produces 45-second video",
+    "steps": [
+      "Step 1: Generate a 45-second audio file: `ffmpeg -f lavfi -i 'sine=frequency=440:duration=45' -ar 44100 -ac 1 -y $TMPDIR/depthkit-e2e/sc01-04/audio.wav`",
+      "Step 2: Generate 5 sets of 320x240 solid-color test images for a 5-scene manifest",
+      "Step 3: Create a manifest with 5 scenes at 320x240, 10fps, all using stage geometry + static camera, durations summing to exactly 45.0s (9.0s each), audio pointing to the 45s WAV",
+      "Step 4: Write the manifest to `$TMPDIR/depthkit-e2e/sc01-04/manifest.json`",
+      "Step 5: Render: `node dist/cli.js render $TMPDIR/depthkit-e2e/sc01-04/manifest.json -o $TMPDIR/depthkit-e2e/sc01-04/output.mp4 --gpu hardware`",
+      "Step 6: Verify exit code is 0",
+      "Step 7: Run ffprobe on output and verify `|parseFloat(format.duration) - 45.0| < 0.5`",
+      "Step 8: Verify an audio stream is present in the output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "SC03-01: Document benchmark environment specs (CPU, RAM, OS, Node, FFmpeg versions)",
+    "steps": [
+      "Step 1: Run `sysctl -n hw.ncpu` (macOS) or `nproc` (Linux) and record CPU core count",
+      "Step 2: Run `sysctl hw.memsize` (macOS) or `free -m | grep Mem` (Linux) and record available RAM",
+      "Step 3: Run `uname -a` and record OS info",
+      "Step 4: Run `node --version` and record Node.js version",
+      "Step 5: Run `ffmpeg -version | head -1` and record FFmpeg version",
+      "Step 6: Verify CPU cores >= 4 and available RAM >= 4096 MB",
+      "Step 7: Record all values in the test output for the benchmark report"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "SC03-02: Benchmark render performance — median of 3 runs under 15 minutes",
+    "steps": [
+      "Step 1: Ensure benchmark fixtures are generated (test 5)",
+      "Step 2: Record system load before benchmarking",
+      "Step 3: Run benchmark iteration 1: time the render of the benchmark manifest with `--gpu hardware --verbose`, record wall-clock time in ms",
+      "Step 4: Run benchmark iteration 2: same command to a different output path, record wall-clock time",
+      "Step 5: Run benchmark iteration 3: same command to a different output path, record wall-clock time",
+      "Step 6: Compute the median of the 3 wall-clock times",
+      "Step 7: Assert median < 900000ms (15 minutes)",
+      "Step 8: Record all three times, the median, and average frame time from verbose output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "SC06-FORWARD V-01: Single scene, required slots only, no transitions, no audio — renders successfully",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/valid/V-01.json` — verify exit code 0",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/valid/V-01.json -o $TMPDIR/depthkit-e2e/valid/V-01.mp4 --gpu hardware`",
+      "Step 3: Verify exit code is 0",
+      "Step 4: Run ffprobe on the output and verify: video stream with h264, resolution matches manifest (320x240), duration within ± 0.5s of expected"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "SC06-FORWARD V-02: Single scene, all tunnel slots — renders successfully",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/valid/V-02.json` — verify exit code 0",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/valid/V-02.json -o $TMPDIR/depthkit-e2e/valid/V-02.mp4 --gpu hardware`",
+      "Step 3: Verify exit code is 0",
+      "Step 4: Run ffprobe on the output and verify: h264 video stream, resolution matches manifest, duration within ± 0.5s"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "SC06-FORWARD V-03: 3 scenes with cut transitions only — renders successfully",
+    "steps": [
+      "Step 1: Validate V-03.json — exit code 0",
+      "Step 2: Render V-03.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, duration within ± 0.5s of sum of scene durations"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "SC06-FORWARD V-04: 2 scenes with crossfade transition — renders successfully",
+    "steps": [
+      "Step 1: Validate V-04.json — exit code 0",
+      "Step 2: Render V-04.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, duration accounts for crossfade overlap"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "SC06-FORWARD V-05: 2 scenes with dip_to_black transitions — renders successfully",
+    "steps": [
+      "Step 1: Validate V-05.json — exit code 0",
+      "Step 2: Render V-05.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, reasonable duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "SC06-FORWARD V-06: Mixed transitions (cut, crossfade, dip_to_black) across 3 scenes — renders successfully",
+    "steps": [
+      "Step 1: Validate V-06.json — exit code 0",
+      "Step 2: Render V-06.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, reasonable duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "SC06-FORWARD V-07: Audio with explicit scene durations matching audio length — renders with audio stream",
+    "steps": [
+      "Step 1: Validate V-07.json — exit code 0",
+      "Step 2: Render V-07.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, audio stream present, duration matches audio"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "SC06-FORWARD V-08: Audio present with mismatched scene durations — renders with AUDIO_DURATION_MISMATCH warning",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/valid/V-08.json`",
+      "Step 2: Verify exit code 0 (valid manifest)",
+      "Step 3: Verify stdout or stderr contains 'AUDIO_DURATION_MISMATCH' warning text",
+      "Step 4: Render V-08.json — exit code 0",
+      "Step 5: ffprobe: h264 video, audio stream present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "SC06-FORWARD V-09: Portrait mode 240x320 — renders successfully",
+    "steps": [
+      "Step 1: Validate V-09.json — exit code 0",
+      "Step 2: Render V-09.json — exit code 0",
+      "Step 3: ffprobe: h264 video, width === 240, height === 320 (portrait)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "SC06-FORWARD V-10: 24fps variant — renders at correct frame rate",
+    "steps": [
+      "Step 1: Validate V-10.json — exit code 0",
+      "Step 2: Render V-10.json — exit code 0",
+      "Step 3: ffprobe: parse r_frame_rate as fraction, verify it evaluates to approximately 24.0 (± 0.1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "SC06-FORWARD V-11: 30fps tunnel variant — renders at correct frame rate",
+    "steps": [
+      "Step 1: Validate V-11.json — exit code 0",
+      "Step 2: Render V-11.json — exit code 0",
+      "Step 3: ffprobe: parse r_frame_rate, verify approximately 30.0 (± 0.1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "SC06-FORWARD V-12: Very short scene (0.1s, ~3 frames at 30fps) — renders successfully",
+    "steps": [
+      "Step 1: Validate V-12.json — exit code 0",
+      "Step 2: Render V-12.json — exit code 0",
+      "Step 3: ffprobe: h264 video exists, duration > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "SC06-FORWARD V-13: Scene with camera_params.speed override — renders successfully",
+    "steps": [
+      "Step 1: Validate V-13.json — exit code 0",
+      "Step 2: Render V-13.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "SC06-FORWARD V-14: Scene with camera_params.easing override — renders successfully",
+    "steps": [
+      "Step 1: Validate V-14.json — exit code 0",
+      "Step 2: Render V-14.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "SC06-FORWARD V-15: Scene with optional slots omitted — renders successfully",
+    "steps": [
+      "Step 1: Validate V-15.json — exit code 0",
+      "Step 2: Render V-15.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "SC06-FORWARD V-16: PlaneRef with scale override — renders successfully",
+    "steps": [
+      "Step 1: Validate V-16.json — exit code 0",
+      "Step 2: Render V-16.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "SC06-FORWARD V-17: Scenes not in start_time order — renders with SCENE_ORDER warning",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/valid/V-17.json`",
+      "Step 2: Verify exit code 0 (valid manifest — ordering is a warning, not an error)",
+      "Step 3: Check stdout/stderr for a warning about scene ordering (SCENE_ORDER_MISMATCH or similar)",
+      "Step 4: Render V-17.json — exit code 0",
+      "Step 5: ffprobe: h264 video exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "SC06-FORWARD V-18: Full tunnel geometry — renders successfully",
+    "steps": [
+      "Step 1: Validate V-18.json — exit code 0",
+      "Step 2: Render V-18.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "SC06-FORWARD V-19: Canyon geometry with compatible camera — renders successfully",
+    "steps": [
+      "Step 1: Validate V-19.json — exit code 0",
+      "Step 2: Render V-19.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "SC06-FORWARD V-20: 10 scenes, each 0.3s, cuts only — stress test renders successfully",
+    "steps": [
+      "Step 1: Validate V-20.json — exit code 0",
+      "Step 2: Render V-20.json — exit code 0",
+      "Step 3: ffprobe: h264 video, correct resolution, duration approximately 3.0s (10 × 0.3s)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-01: Missing version field — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-01.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error message about the missing or invalid `version` field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-02: Wrong version '1.0' — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-02.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about invalid version"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-03: Missing composition field — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-03.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about missing `composition`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-04: composition.width = 0 — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-04.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about width being non-positive or invalid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-05: composition.fps = 0 — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-05.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about fps being non-positive or invalid"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-06: Empty scenes array — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-06.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about scenes being empty (min 1 required)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-07: Scene missing geometry field — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-07.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about missing `geometry`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-08: Scene missing duration — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-08.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about missing `duration`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-09: Scene with negative duration — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-09.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about negative or invalid duration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-10: Unknown geometry name 'tunl' — validation fails with UNKNOWN_GEOMETRY",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-10.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'UNKNOWN_GEOMETRY' or a message indicating the geometry name is not recognized"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-11: Unknown camera name 'push_fast' — validation fails with UNKNOWN_CAMERA",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-11.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'UNKNOWN_CAMERA' or a message indicating the camera name is not recognized"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-12: Camera incompatible with geometry — validation fails with INCOMPATIBLE_CAMERA",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-12.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'INCOMPATIBLE_CAMERA' or a message about camera/geometry compatibility"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-13: Missing required slot for geometry — validation fails with MISSING_REQUIRED_SLOT",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-13.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'MISSING_REQUIRED_SLOT' or a message naming the missing slot"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-14: Extra slot not defined by geometry — validation fails with UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-14.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'UNKNOWN_SLOT' or a message about unrecognized slot name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-15: Crossfade transition_in on first scene — validation fails with CROSSFADE_NO_ADJACENT",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-15.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'CROSSFADE_NO_ADJACENT' or a message about crossfade requiring an adjacent scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A E-16: Duplicate scene IDs — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-16.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains an error about duplicate scene IDs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-17: Not valid JSON (syntax error) — validation fails with INVALID_JSON",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-17.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains 'INVALID_JSON' or a JSON parse error message"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-18: Valid JSON but array instead of object — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-18.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains a structural validation error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-19: Valid JSON but a bare string — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-19.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains a structural validation error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-20: geometry is empty string — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-20.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains a validation error about empty or invalid geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-21: camera is empty string — validation fails",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-21.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains a validation error about empty or invalid camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A E-22: Non-integer width (1.5) — validation fails if schema requires integer",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/invalid/E-22.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr contains a validation error about width not being a valid integer"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "SC06-BACKWARD-A: All 22 invalid manifests complete validation in under 1 second each (no browser/FFmpeg spawned)",
+    "steps": [
+      "Step 1: For each manifest E-01 through E-22, time `node dist/cli.js validate test/fixtures/e2e/invalid/E-XX.json`",
+      "Step 2: Verify each completes in under 1 second (wall-clock time)",
+      "Step 3: Verify no output MP4 files were created in the working directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "SC06-BACKWARD-B P-01: Image src pointing to non-existent file — passes validation, fails render with SCENE_SETUP_FAILED",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/preflight/P-01.json` — verify exit code 0 (structurally valid)",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/preflight/P-01.json -o $TMPDIR/depthkit-e2e/preflight/P-01.mp4 --gpu hardware 2>$TMPDIR/depthkit-e2e/preflight/P-01.stderr`",
+      "Step 3: Verify exit code is 1",
+      "Step 4: Verify stderr contains 'SCENE_SETUP_FAILED' error code",
+      "Step 5: Verify no output MP4 exists at the output path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "SC06-BACKWARD-B P-02: Multiple missing images — passes validation, fails render listing all missing files",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/preflight/P-02.json` — verify exit code 0",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/preflight/P-02.json -o $TMPDIR/depthkit-e2e/preflight/P-02.mp4 --gpu hardware 2>$TMPDIR/depthkit-e2e/preflight/P-02.stderr`",
+      "Step 3: Verify exit code is 1",
+      "Step 4: Verify stderr contains 'SCENE_SETUP_FAILED'",
+      "Step 5: Verify the error message lists ALL missing file paths, not just the first one",
+      "Step 6: Verify no output MP4 exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "SC06-BACKWARD-B P-03: Audio src pointing to non-existent file — passes validation, fails render",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate test/fixtures/e2e/preflight/P-03.json` — verify exit code 0",
+      "Step 2: Run `node dist/cli.js render test/fixtures/e2e/preflight/P-03.json -o $TMPDIR/depthkit-e2e/preflight/P-03.mp4 --gpu hardware 2>$TMPDIR/depthkit-e2e/preflight/P-03.stderr`",
+      "Step 3: Verify exit code is 1",
+      "Step 4: Verify stderr contains either 'AUDIO_MUX_FAILED' or 'SCENE_SETUP_FAILED' error code",
+      "Step 5: Verify no output MP4 exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "SC06-BACKWARD-B: Pre-flight failures complete in under 5 seconds (no extended browser session)",
+    "steps": [
+      "Step 1: Time the render command for P-01",
+      "Step 2: Verify it completes in under 5 seconds",
+      "Step 3: Repeat for P-02 and P-03",
+      "Step 4: All three complete in under 5 seconds each"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "All 8 geometries are registered and accessible via initRegistries()",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` and get the `geometryRegistry`",
+      "Step 3: Verify the geometry registry contains all 8 geometries: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up",
+      "Step 4: For each geometry, verify it has at least 1 required slot defined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "All registered camera presets are accessible via initRegistries()",
+    "steps": [
+      "Step 1: Import `initRegistries` from `src/registry.ts`",
+      "Step 2: Call `initRegistries()` and get the `cameraRegistry`",
+      "Step 3: Verify the camera registry contains at least these presets: static, slow_push_forward, slow_pull_back, tunnel_push_forward, flyover_glide, lateral_track_left, lateral_track_right, gentle_float",
+      "Step 4: For each preset, verify it has a non-empty `compatibleGeometries` array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Benchmark manifest cameras are all registered in the camera registry",
+    "steps": [
+      "Step 1: Read test/fixtures/e2e/benchmark/manifest.json",
+      "Step 2: Extract the camera name from each scene: slow_push_forward, gentle_float, slow_push_forward, gentle_float, static",
+      "Step 3: Import initRegistries and verify each camera name exists in `cameraRegistry`",
+      "Step 4: For each scene, verify the camera is compatible with the scene's geometry by checking `compatibleGeometries` includes the geometry name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Benchmark manifest geometry slot names match the registered geometry definitions",
+    "steps": [
+      "Step 1: Read test/fixtures/e2e/benchmark/manifest.json",
+      "Step 2: For each scene, get its geometry name and the plane slot keys from the manifest",
+      "Step 3: Import initRegistries and look up each geometry in the geometryRegistry",
+      "Step 4: Verify every plane key in the manifest is a valid slot name for that geometry",
+      "Step 5: Verify all required slots for each geometry are present in the manifest's planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "Scene timing resolveTimeline integrates correctly with the benchmark manifest",
+    "steps": [
+      "Step 1: Import `resolveTimeline` from `src/engine/scene-timing.ts`",
+      "Step 2: Import `loadManifest` from `src/manifest/loader.ts` and `initRegistries` from `src/registry.ts`",
+      "Step 3: Load and validate the benchmark manifest",
+      "Step 4: Call `resolveTimeline(manifest, { durationSeconds: 60 })` with audio info",
+      "Step 5: Verify `timeline.totalDuration` is approximately 60.0 seconds",
+      "Step 6: Verify `timeline.scenes` has 5 resolved scenes",
+      "Step 7: Verify each resolved scene has valid `startFrame`, `endFrame`, `frameCount` values",
+      "Step 8: Verify frame ranges are contiguous (no gaps or overlaps except at transitions)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Orchestrator can be instantiated with the benchmark manifest config",
+    "steps": [
+      "Step 1: Import `Orchestrator` from `src/engine/orchestrator.ts`",
+      "Step 2: Import `initRegistries` and call it to get all three registries",
+      "Step 3: Construct an OrchestratorConfig with the benchmark manifest path, registries, output path, and gpu: 'hardware'",
+      "Step 4: Verify the Orchestrator can be instantiated without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "CLI format functions produce expected output patterns",
+    "steps": [
+      "Step 1: Import `formatRenderResult` from `src/cli/format.ts`",
+      "Step 2: Call it with a mock OrchestratorResult (outputPath, totalFrames: 100, etc.)",
+      "Step 3: Verify the output contains the word 'Rendered'",
+      "Step 4: Import `formatValidationSuccess` and call with mock data",
+      "Step 5: Verify output contains 'valid'",
+      "Step 6: Import `formatValidationErrors` and call with mock errors",
+      "Step 7: Verify output contains 'failed'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "OBJ-067 cross-geometry validation: all tuned geometries are present and marked done",
+    "steps": [
+      "Step 1: Read `execution_state.json` and find OBJ-067 status",
+      "Step 2: Verify OBJ-067 has exec_status 'done' or 'approved'",
+      "Step 3: Import the geometry registry and verify all 8 geometries are registered",
+      "Step 4: For each geometry, verify it has a default_camera that is present in the camera registry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "OBJ-068 transition validation: crossfade, dip_to_black, and cut transitions are supported",
+    "steps": [
+      "Step 1: Read `execution_state.json` and find OBJ-068 status",
+      "Step 2: Verify OBJ-068 has exec_status 'done' or 'approved'",
+      "Step 3: Create a test manifest with all three transition types (crossfade, dip_to_black, cut)",
+      "Step 4: Validate the manifest programmatically using loadManifest and verify it passes",
+      "Step 5: Verify the Zod schema accepts transition_in/out with types 'crossfade', 'dip_to_black', and 'cut'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "OBJ-038 audio sync: resolveTimeline produces correct timing for audio-proportional mode",
+    "steps": [
+      "Step 1: Read `execution_state.json` and verify OBJ-038 has exec_status 'done'",
+      "Step 2: Import `resolveTimeline` from `src/engine/scene-timing.ts`",
+      "Step 3: Create a minimal 3-scene manifest with durations [5, 10, 5]",
+      "Step 4: Call `resolveTimeline(manifest, { durationSeconds: 60 })` in audio_proportional mode",
+      "Step 5: Verify resolved durations are proportionally scaled: [15, 30, 15]",
+      "Step 6: Verify `timeline.totalDuration === 60`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "OBJ-057 asset orchestration pipeline: Orchestrator handles multi-scene manifests with texture loading",
+    "steps": [
+      "Step 1: Read `execution_state.json` and verify OBJ-057 has exec_status 'done'",
+      "Step 2: Verify the smoke test manifest renders end-to-end (test 10 dependency)",
+      "Step 3: Verify textures are loaded correctly by checking that the output video has non-black frames (ffprobe shows non-zero frame data)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "SC-05 gate check: n8n integration suite is blocked if OBJ-057 or OBJ-075 not verified",
+    "steps": [
+      "Step 1: Read `execution_state.json`",
+      "Step 2: Check if OBJ-057 has exec_status 'done' or 'verified'",
+      "Step 3: Check if OBJ-075 exists and has exec_status 'done' or 'verified'",
+      "Step 4: If either is NOT done/verified, report SC-05 suite as 'BLOCKED on OBJ-057/OBJ-075' and skip SC-05 tests",
+      "Step 5: If both are done/verified, SC-05 tests (84-86) may proceed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "SC05-01: POST topic to n8n endpoint and receive job ID (gated on OBJ-057 + OBJ-075)",
+    "steps": [
+      "Step 1: Skip if SC-05 gate check (test 83) reports BLOCKED",
+      "Step 2: POST `{\"topic\":\"Deep sea creatures\",\"duration\":30,\"style\":\"cinematic documentary\"}` to the n8n webhook endpoint",
+      "Step 3: Verify HTTP status is 200 or 202",
+      "Step 4: Parse the response body and verify it contains a non-empty `job_id` field",
+      "Step 5: Record the job_id for tests 85 and 86"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "SC05-02: Poll n8n endpoint for job completion within 20 minutes (gated on OBJ-057 + OBJ-075)",
+    "steps": [
+      "Step 1: Skip if SC-05 gate check (test 83) reports BLOCKED",
+      "Step 2: Using the job_id from test 84, poll the status endpoint every 10 seconds",
+      "Step 3: Maximum 120 polls (20 minutes timeout)",
+      "Step 4: Verify the status reaches 'completed' within the timeout",
+      "Step 5: Parse the response and verify it contains a `download_url` field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "SC05-03: Download and validate MP4 from n8n endpoint (gated on OBJ-057 + OBJ-075)",
+    "steps": [
+      "Step 1: Skip if SC-05 gate check (test 83) reports BLOCKED",
+      "Step 2: Download the MP4 from the `download_url` obtained in test 85",
+      "Step 3: Verify the downloaded file exists and is > 0 bytes",
+      "Step 4: Run ffprobe on the file",
+      "Step 5: Verify: h264 video stream, valid resolution, duration within [25.0, 35.0] (~30s ± 5s), audio stream present"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "Rendering with no audio produces video-only MP4 (no audio stream)",
+    "steps": [
+      "Step 1: Use the smoke test manifest (no audio configured)",
+      "Step 2: Render and verify exit code 0",
+      "Step 3: Run ffprobe on output",
+      "Step 4: Verify exactly 1 stream exists (video only), no audio stream"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Rendering with --verbose flag outputs detailed progress information",
+    "steps": [
+      "Step 1: Render the smoke test manifest with `--verbose` flag",
+      "Step 2: Verify stdout contains frame-level progress output (mentions 'Frame' or frame count)",
+      "Step 3: Verify stdout contains timing information (mentions 'ms' or duration)",
+      "Step 4: Verify stdout contains WebGL/renderer info"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Rendering a non-existent manifest file produces a clear error",
+    "steps": [
+      "Step 1: Run `node dist/cli.js render nonexistent-file.json -o $TMPDIR/depthkit-e2e/nofile.mp4 --gpu hardware`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr mentions the missing file or 'ENOENT' or 'not found'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Validate command on a non-existent file produces a clear error",
+    "steps": [
+      "Step 1: Run `node dist/cli.js validate nonexistent-file.json`",
+      "Step 2: Verify exit code is 1",
+      "Step 3: Verify stderr mentions the missing file"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "SC-07: All core scene geometries have been visually tuned (tuning nodes OBJ-059 through OBJ-066 are done)",
+    "steps": [
+      "Step 1: Read `execution_state.json`",
+      "Step 2: For each tuning node OBJ-059 through OBJ-066, check exec_status",
+      "Step 3: Verify all 8 tuning nodes have exec_status 'done' or 'approved'",
+      "Step 4: This confirms SC-07: 'All Core Scene Geometries Are Visually Tuned'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: full pipeline from validate → render → ffprobe on the benchmark manifest",
+    "steps": [
+      "Step 1: Ensure all fixtures are generated (images + audio)",
+      "Step 2: Run validate on the benchmark manifest — verify exit code 0 and output contains 'valid'",
+      "Step 3: Run render on the benchmark manifest with --gpu hardware --verbose — verify exit code 0",
+      "Step 4: Capture the full stdout output and verify it contains 'Rendered'",
+      "Step 5: Run ffprobe -v quiet -print_format json -show_format -show_streams on the output",
+      "Step 6: Verify video stream: codec_name h264, width 1920, height 1080, r_frame_rate ~30",
+      "Step 7: Verify audio stream: codec_type audio present",
+      "Step 8: Verify duration: |parseFloat(format.duration) - 60.0| < 0.5",
+      "Step 9: Verify frame count: ffprobe -count_frames shows value in [1790, 1810]",
+      "Step 10: Verify faststart: moov atom before mdat in ffprobe trace output",
+      "Step 11: This single test validates SC-01 end-to-end"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Comprehensive SC-06 forward sweep: batch-validate and batch-render all 20 valid manifests",
+    "steps": [
+      "Step 1: For each manifest V-01 through V-20 in test/fixtures/e2e/valid/:",
+      "Step 2: Run `node dist/cli.js validate <manifest>` and verify exit code 0",
+      "Step 3: Record any warnings (especially for V-08 AUDIO_DURATION_MISMATCH and V-17 SCENE_ORDER)",
+      "Step 4: Run `node dist/cli.js render <manifest> -o $TMPDIR/depthkit-e2e/valid/V-XX.mp4 --gpu hardware` and verify exit code 0",
+      "Step 5: Run ffprobe on each output and verify: h264 video, resolution matches manifest composition, FPS matches manifest (± 0.1)",
+      "Step 6: Verify duration is within ± 0.5s of expected (sum of scene durations minus transition overlaps)",
+      "Step 7: If manifest has audio, verify audio stream present",
+      "Step 8: Count total passes: all 20 must pass validation AND rendering AND ffprobe checks",
+      "Step 9: Any failure documents the manifest ID, error, and component that failed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "Comprehensive SC-06 backward sweep: batch-validate all 22 invalid manifests fail",
+    "steps": [
+      "Step 1: For each manifest E-01 through E-22 in test/fixtures/e2e/invalid/:",
+      "Step 2: Run `node dist/cli.js validate <manifest>`",
+      "Step 3: Verify exit code is 1 for ALL 22 manifests",
+      "Step 4: Verify each produces a non-empty error message on stderr",
+      "Step 5: For E-10 verify stderr mentions 'UNKNOWN_GEOMETRY'",
+      "Step 6: For E-11 verify stderr mentions 'UNKNOWN_CAMERA'",
+      "Step 7: For E-13 verify stderr mentions 'MISSING_REQUIRED_SLOT' or missing slot name",
+      "Step 8: For E-14 verify stderr mentions 'UNKNOWN_SLOT' or unrecognized slot",
+      "Step 9: For E-15 verify stderr mentions 'CROSSFADE_NO_ADJACENT' or crossfade on first scene",
+      "Step 10: Count total: all 22 must fail validation. Any manifest that passes is a bug."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "SC-06 biconditional coverage: no valid manifest produces a render error",
+    "steps": [
+      "Step 1: Take the set of all manifests that pass `depthkit validate` (the 20 valid corpus + benchmark + smoke)",
+      "Step 2: Verify that every manifest that passes validation also renders successfully (exit code 0 from `depthkit render`)",
+      "Step 3: This is the forward direction of SC-06: 'No manifest that passes validation produces a rendering error'",
+      "Step 4: Document any manifest where validation passes but rendering fails — this is a bug"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "SC-06 biconditional coverage: no invalid manifest passes validation",
+    "steps": [
+      "Step 1: Take the full set of invalid manifests (E-01 through E-22)",
+      "Step 2: Verify that NONE pass `depthkit validate` (all exit with code 1)",
+      "Step 3: This is the backward direction of SC-06: 'No manifest that fails validation is a valid video description'",
+      "Step 4: Document any invalid manifest that passes validation — this is a missing validation rule"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "integration",
+    "description": "File structure compliance: all key depthkit source files exist per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify `src/cli.ts` exists (CLI entry point)",
+      "Step 2: Verify `src/engine/orchestrator.ts` exists (main render loop)",
+      "Step 3: Verify `src/engine/puppeteer-bridge.ts` exists (Puppeteer control)",
+      "Step 4: Verify `src/engine/ffmpeg-encoder.ts` exists (FFmpeg encoding)",
+      "Step 5: Verify `src/engine/frame-clock.ts` exists (virtualized clock)",
+      "Step 6: Verify `src/engine/scene-timing.ts` exists (scene timing resolution)",
+      "Step 7: Verify `src/manifest/schema.ts` exists (Zod schema)",
+      "Step 8: Verify `src/manifest/loader.ts` exists (manifest parser)",
+      "Step 9: Verify `src/page/index.html` and `src/page/scene-renderer.js` exist (browser-side)",
+      "Step 10: Verify `src/scenes/geometries/` contains files for all 8 geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "Constraint C-01: No restricted third-party video framework dependencies",
+    "steps": [
+      "Step 1: Read `package.json`",
+      "Step 2: Verify `dependencies` does NOT contain 'remotion', '@remotion/*', 'creatomate', or 'shotstack'",
+      "Step 3: Verify `devDependencies` does NOT contain the same restricted packages",
+      "Step 4: Verify allowed dependencies are present: 'three', 'puppeteer', 'zod', 'commander'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Constraint C-10: Manifest validation rejects all errors with actionable messages before rendering",
+    "steps": [
+      "Step 1: For each invalid manifest E-01 through E-22, run validation",
+      "Step 2: Verify each error message is non-empty and contains enough context to identify the problem",
+      "Step 3: Verify error messages include the path to the offending field (e.g., 'scenes[0].geometry')",
+      "Step 4: Verify no partial output is produced — validation failure means NO rendering attempt"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "Large scene count stress test: manifest with 10 scenes renders without error",
+    "steps": [
+      "Step 1: Use V-20.json (10 scenes, 0.3s each, all cuts)",
+      "Step 2: Validate — exit code 0",
+      "Step 3: Render — exit code 0",
+      "Step 4: ffprobe: video stream exists, duration approximately 3.0s",
+      "Step 5: Verify no crashes, memory errors, or hung processes"
+    ],
+    "passes": true
+  }
+]

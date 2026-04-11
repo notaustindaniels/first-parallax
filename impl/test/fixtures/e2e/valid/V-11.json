@@ -1,0 +1,31 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "v11_001",
+      "duration": 2,
+      "start_time": 0,
+      "geometry": "tunnel",
+      "camera": "slow_push_forward",
+      "planes": {
+        "floor": {
+          "src": "./images/v11_floor.png"
+        },
+        "left_wall": {
+          "src": "./images/v11_left_wall.png"
+        },
+        "right_wall": {
+          "src": "./images/v11_right_wall.png"
+        },
+        "end_wall": {
+          "src": "./images/v11_end_wall.png"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1031 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: src/camera/ directory exists with types.ts, registry.ts, validate.ts, index.ts",
+    "steps": [
+      "Step 1: Verify the directory src/camera/ exists.",
+      "Step 2: Verify src/camera/types.ts exists.",
+      "Step 3: Verify src/camera/registry.ts exists.",
+      "Step 4: Verify src/camera/validate.ts exists.",
+      "Step 5: Verify src/camera/index.ts exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: src/camera/index.ts re-exports all specified types and functions",
+    "steps": [
+      "Step 1: Import from src/camera/index.ts (or src/camera/).",
+      "Step 2: Verify the following types are exported: CameraFrameState, CameraParams, ResolvedCameraParams, OversizeRequirements, CameraPathEvaluator, CameraPathPreset, CameraPathRegistry.",
+      "Step 3: Verify the following functions are exported: toCameraState, resolveCameraParams, getCameraPath, isCameraPathName, listCameraPathNames, getCameraPathsForGeometry, validateCameraPathPreset, validateCameraParams.",
+      "Step 4: Verify the module compiles without TypeScript errors (run tsc --noEmit on a file that imports all exports)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "CameraFrameState interface uses Vec3 from src/spatial/types for position and lookAt",
+    "steps": [
+      "Step 1: Create a CameraFrameState value: { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 }.",
+      "Step 2: Verify it type-checks correctly — position and lookAt accept readonly [number, number, number] (Vec3 from src/spatial/types.ts).",
+      "Step 3: Verify fov is a required number property, not optional."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "CameraParams interface: speed, easing, and offset are all optional",
+    "steps": [
+      "Step 1: Create a CameraParams value as an empty object {}.",
+      "Step 2: Verify it type-checks correctly (all fields optional).",
+      "Step 3: Create a CameraParams with only speed: 1.5 — verify it type-checks.",
+      "Step 4: Create a CameraParams with only easing: 'linear' — verify it type-checks.",
+      "Step 5: Create a CameraParams with only offset: [1, 0, 0] — verify it type-checks.",
+      "Step 6: Create a CameraParams with all three fields — verify it type-checks."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "CameraPathPreset interface has all required fields per spec",
+    "steps": [
+      "Step 1: Create a mock CameraPathPreset object with all required fields: name (string), description (string), evaluate (CameraPathEvaluator), defaultStartState (CameraFrameState), defaultEndState (CameraFrameState), defaultEasing (EasingName), compatibleGeometries (readonly string[]), oversizeRequirements (OversizeRequirements), tags (readonly string[]).",
+      "Step 2: Verify the object type-checks correctly.",
+      "Step 3: Verify that omitting any required field causes a TypeScript compilation error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "OversizeRequirements interface includes all required fields",
+    "steps": [
+      "Step 1: Create an OversizeRequirements value with maxDisplacementX: 5, maxDisplacementY: 1, maxDisplacementZ: 25, fovRange: [50, 50] as const, recommendedOversizeFactor: 1.2.",
+      "Step 2: Verify it type-checks correctly.",
+      "Step 3: Verify fovRange is readonly [number, number]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "CameraPathEvaluator type: accepts (t: number, params?: CameraParams) and returns CameraFrameState",
+    "steps": [
+      "Step 1: Define a function matching the CameraPathEvaluator signature: (t: number, params?: CameraParams) => CameraFrameState.",
+      "Step 2: Assign it to a variable typed as CameraPathEvaluator — verify no compilation error.",
+      "Step 3: Call the function with just t (no params) — verify it returns a CameraFrameState.",
+      "Step 4: Call the function with t and a CameraParams object — verify it returns a CameraFrameState."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "toCameraState merges CameraFrameState with composition defaults (AC-09)",
+    "steps": [
+      "Step 1: Call toCameraState({ position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 }, 16/9).",
+      "Step 2: Verify the returned CameraState has position: [0, 0, 5].",
+      "Step 3: Verify the returned CameraState has lookAt: [0, 0, 0].",
+      "Step 4: Verify the returned CameraState has fov: 50.",
+      "Step 5: Verify the returned CameraState has aspectRatio: 16/9 (approximately 1.7778).",
+      "Step 6: Verify the returned CameraState has near: 0.1 (default from DEFAULT_CAMERA).",
+      "Step 7: Verify the returned CameraState has far: 100 (default from DEFAULT_CAMERA)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "toCameraState accepts custom near and far values (AC-10)",
+    "steps": [
+      "Step 1: Call toCameraState({ position: [1, 2, 3], lookAt: [0, 0, -10], fov: 60 }, 16/9, 0.5, 200).",
+      "Step 2: Verify the returned CameraState has near: 0.5.",
+      "Step 3: Verify the returned CameraState has far: 200.",
+      "Step 4: Verify position, lookAt, fov, and aspectRatio are passed through unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "toCameraState returns a proper CameraState type compatible with OBJ-003",
+    "steps": [
+      "Step 1: Import CameraState from src/spatial/types.",
+      "Step 2: Call toCameraState with valid inputs.",
+      "Step 3: Assign the result to a variable typed as CameraState — verify no TypeScript error.",
+      "Step 4: Verify the result has exactly the fields: position, lookAt, fov, aspectRatio, near, far."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "resolveCameraParams with undefined returns defaults (AC-11)",
+    "steps": [
+      "Step 1: Call resolveCameraParams(undefined, 'ease_in_out').",
+      "Step 2: Verify the returned object has speed: 1.0.",
+      "Step 3: Verify the returned object has an easing property that is a function.",
+      "Step 4: Call the returned easing function with t=0 and verify it returns 0.",
+      "Step 5: Call the returned easing function with t=1 and verify it returns 1.",
+      "Step 6: Call the returned easing function with t=0.5 and verify the result matches ease_in_out(0.5) = 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "resolveCameraParams with explicit speed and easing (AC-12)",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 2.0, easing: 'linear' }, 'ease_in_out').",
+      "Step 2: Verify speed is 2.0.",
+      "Step 3: Verify the easing function is the linear function (easing(0.5) === 0.5 exactly).",
+      "Step 4: Verify the override easing ('linear') takes precedence over the default ('ease_in_out')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "resolveCameraParams with empty object returns defaults",
+    "steps": [
+      "Step 1: Call resolveCameraParams({}, 'ease_out').",
+      "Step 2: Verify speed is 1.0 (default).",
+      "Step 3: Verify the easing function matches 'ease_out' behavior: easing(0.5) === 0.75."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "resolveCameraParams with only speed provided uses default easing",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 0.5 }, 'ease_in_out_cubic').",
+      "Step 2: Verify speed is 0.5.",
+      "Step 3: Verify the easing function matches ease_in_out_cubic behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "ResolvedCameraParams does NOT include offset (offset applied externally)",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 1.5, offset: [1, 2, 3] }, 'linear').",
+      "Step 2: Verify the returned ResolvedCameraParams has speed and easing properties.",
+      "Step 3: Verify the returned object does NOT have an 'offset' property."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "resolveCameraParams throws on negative speed (AC-13)",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: -1 }, 'linear').",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message mentions the invalid speed value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "resolveCameraParams throws on speed = 0 (AC-14)",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 0 }, 'linear').",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "resolveCameraParams throws on invalid easing name (AC-15)",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ easing: 'invalid' as any }, 'linear').",
+      "Step 2: Verify it throws an Error.",
+      "Step 3: Verify the error message includes the string 'invalid'.",
+      "Step 4: Verify the error message lists the valid easing names (linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "getCameraPath returns correct preset from registry (AC-16 positive case)",
+    "steps": [
+      "Step 1: Create a mock CameraPathPreset named 'test_preset' with a valid evaluate function that returns { position: [0,0,5], lookAt: [0,0,0], fov: 50 }.",
+      "Step 2: Build a mock registry: { test_preset: <the preset> }.",
+      "Step 3: Call getCameraPath(registry, 'test_preset').",
+      "Step 4: Verify the returned preset is the same object as the one in the registry.",
+      "Step 5: Verify preset.name is 'test_preset'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "getCameraPath throws for unknown preset name with helpful message (AC-16)",
+    "steps": [
+      "Step 1: Build a mock registry with presets 'alpha', 'beta', 'gamma'.",
+      "Step 2: Call getCameraPath(registry, 'nonexistent').",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message includes the string 'nonexistent'.",
+      "Step 5: Verify the error message lists the available preset names ('alpha', 'beta', 'gamma')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "isCameraPathName returns true for registered names, false for unregistered (AC-17)",
+    "steps": [
+      "Step 1: Build a mock registry with presets 'slow_push_forward' and 'static'.",
+      "Step 2: Verify isCameraPathName(registry, 'slow_push_forward') returns true.",
+      "Step 3: Verify isCameraPathName(registry, 'static') returns true.",
+      "Step 4: Verify isCameraPathName(registry, 'nonexistent') returns false.",
+      "Step 5: Verify isCameraPathName(registry, '') returns false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "listCameraPathNames returns sorted array (AC-18)",
+    "steps": [
+      "Step 1: Build a mock registry with presets 'crane_up', 'static', 'gentle_float', 'dramatic_push'.",
+      "Step 2: Call listCameraPathNames(registry).",
+      "Step 3: Verify the result is ['crane_up', 'dramatic_push', 'gentle_float', 'static'] (alphabetical order).",
+      "Step 4: Verify the result is a readonly array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "getCameraPathsForGeometry returns only compatible presets (AC-19)",
+    "steps": [
+      "Step 1: Create mock preset 'tunnel_push' with compatibleGeometries: ['tunnel'].",
+      "Step 2: Create mock preset 'stage_push' with compatibleGeometries: ['stage'].",
+      "Step 3: Create mock preset 'universal' with compatibleGeometries: ['tunnel', 'stage', 'canyon'].",
+      "Step 4: Build a registry with all three presets.",
+      "Step 5: Call getCameraPathsForGeometry(registry, 'tunnel').",
+      "Step 6: Verify the result contains exactly 'tunnel_push' and 'universal' (2 presets).",
+      "Step 7: Verify 'stage_push' is NOT in the result."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "getCameraPathsForGeometry returns empty array for unknown geometry (AC-20)",
+    "steps": [
+      "Step 1: Build a mock registry with 2 presets, neither compatible with 'nonexistent_geometry'.",
+      "Step 2: Call getCameraPathsForGeometry(registry, 'nonexistent_geometry').",
+      "Step 3: Verify it returns an empty array (not undefined, not null).",
+      "Step 4: Verify it does NOT throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "Registry functions handle empty registry correctly",
+    "steps": [
+      "Step 1: Create an empty registry: {} as CameraPathRegistry.",
+      "Step 2: Verify getCameraPath(emptyRegistry, 'anything') throws an Error.",
+      "Step 3: Verify listCameraPathNames(emptyRegistry) returns an empty array [].",
+      "Step 4: Verify getCameraPathsForGeometry(emptyRegistry, 'tunnel') returns an empty array [].",
+      "Step 5: Verify isCameraPathName(emptyRegistry, 'anything') returns false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "validateCameraPathPreset returns empty array for a valid preset (AC-28)",
+    "steps": [
+      "Step 1: Create a well-formed mock CameraPathPreset with: name 'test_push', description 'A test push', evaluate function that returns consistent start/end states, defaultStartState matching evaluate(0), defaultEndState matching evaluate(1), defaultEasing 'ease_in_out', compatibleGeometries: ['stage', 'tunnel'], oversizeRequirements with valid values (maxDisplacementX: 0, maxDisplacementY: 0.5, maxDisplacementZ: 25, fovRange: [50, 50], recommendedOversizeFactor: 1.2), tags: ['push', 'forward'].",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result is an empty array []."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects evaluate(0) mismatch with defaultStartState (AC-21)",
+    "steps": [
+      "Step 1: Create a preset where defaultStartState.position is [0, 0, 5] but evaluate(0) returns position [0, 0, 6] (difference > 1e-6).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result is a non-empty array containing at least one error string.",
+      "Step 4: Verify the error message indicates the start state mismatch."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects evaluate(1) mismatch with defaultEndState",
+    "steps": [
+      "Step 1: Create a preset where defaultEndState.fov is 50 but evaluate(1) returns fov 55 (difference > 1e-6).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about the end state mismatch."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects FOV out of range at sampled points (AC-22)",
+    "steps": [
+      "Step 1: Create a preset whose evaluate function returns fov: 0 at t=0.5 (invalid: FOV must be > 0 and < 180).",
+      "Step 2: Set defaultStartState and defaultEndState FOV to valid values.",
+      "Step 3: Call validateCameraPathPreset(preset).",
+      "Step 4: Verify the result contains an error about FOV being <= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects FOV >= 180 at sampled points",
+    "steps": [
+      "Step 1: Create a preset whose evaluate function returns fov: 180 at t=0.5.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about FOV >= 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects NaN in evaluate output (AC-23)",
+    "steps": [
+      "Step 1: Create a preset whose evaluate function returns position: [NaN, 0, 0] at t=0.25.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about NaN values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects Infinity in evaluate output (AC-23)",
+    "steps": [
+      "Step 1: Create a preset whose evaluate function returns lookAt: [0, Infinity, 0] at t=0.75.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about non-finite values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects recommendedOversizeFactor < 1.0 (AC-24)",
+    "steps": [
+      "Step 1: Create an otherwise-valid preset with oversizeRequirements.recommendedOversizeFactor = 0.9.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about recommendedOversizeFactor < 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects empty compatibleGeometries (AC-25)",
+    "steps": [
+      "Step 1: Create a preset with compatibleGeometries: [].",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about empty compatibleGeometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects invalid name format (AC-26)",
+    "steps": [
+      "Step 1: Test name '' (empty string) — verify error.",
+      "Step 2: Test name 'CamelCase' — verify error (not lowercase snake_case).",
+      "Step 3: Test name 'has spaces' — verify error.",
+      "Step 4: Test name '123_start_with_number' — verify error.",
+      "Step 5: Test name 'valid_name' — verify no name-related error.",
+      "Step 6: Test name 'a' — verify no name-related error (single char valid).",
+      "Step 7: Test name 'push_forward_2' — verify no name-related error (digits allowed after first segment)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects invalid defaultEasing (AC-27)",
+    "steps": [
+      "Step 1: Create a preset with defaultEasing set to 'bounce' (not a valid EasingName).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about invalid easing name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects negative displacement values (AC-29)",
+    "steps": [
+      "Step 1: Create a preset with oversizeRequirements.maxDisplacementX = -1.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about negative displacement.",
+      "Step 4: Repeat with maxDisplacementY = -0.5 — verify error.",
+      "Step 5: Repeat with maxDisplacementZ = -10 — verify error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects FOV outside declared fovRange (AC-30)",
+    "steps": [
+      "Step 1: Create a preset with oversizeRequirements.fovRange = [45, 55].",
+      "Step 2: Make evaluate() return fov: 40 at some sample point (below declared min).",
+      "Step 3: Call validateCameraPathPreset(preset).",
+      "Step 4: Verify the result contains an error about FOV being outside the declared fovRange."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects fovRange where min > max",
+    "steps": [
+      "Step 1: Create a preset with oversizeRequirements.fovRange = [60, 45] (min > max).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about fovRange min > max."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "validateCameraPathPreset detects fovRange values outside (0, 180)",
+    "steps": [
+      "Step 1: Create a preset with oversizeRequirements.fovRange = [0, 50].",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify error about fovRange[0] being <= 0.",
+      "Step 4: Create a preset with oversizeRequirements.fovRange = [50, 180].",
+      "Step 5: Call validateCameraPathPreset(preset).",
+      "Step 6: Verify error about fovRange[1] being >= 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "validateCameraParams detects speed <= 0 (AC-31)",
+    "steps": [
+      "Step 1: Call validateCameraParams({ speed: 0 }).",
+      "Step 2: Verify the result contains an error about speed <= 0.",
+      "Step 3: Call validateCameraParams({ speed: -5 }).",
+      "Step 4: Verify the result contains an error about speed <= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "validateCameraParams detects invalid easing names (AC-31)",
+    "steps": [
+      "Step 1: Call validateCameraParams({ easing: 'invalid_easing' as any }).",
+      "Step 2: Verify the result contains an error about invalid easing name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "validateCameraParams detects non-finite offset values (AC-31)",
+    "steps": [
+      "Step 1: Call validateCameraParams({ offset: [NaN, 0, 0] }).",
+      "Step 2: Verify the result contains an error about non-finite offset.",
+      "Step 3: Call validateCameraParams({ offset: [0, Infinity, 0] }).",
+      "Step 4: Verify the result contains an error about non-finite offset.",
+      "Step 5: Call validateCameraParams({ offset: [0, 0, -Infinity] }).",
+      "Step 6: Verify the result contains an error about non-finite offset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "validateCameraParams returns empty array for all-defaults object (AC-32)",
+    "steps": [
+      "Step 1: Call validateCameraParams({}).",
+      "Step 2: Verify the result is an empty array []."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "validateCameraParams returns empty array for undefined input (AC-33)",
+    "steps": [
+      "Step 1: Call validateCameraParams(undefined).",
+      "Step 2: Verify the result is an empty array []."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "validateCameraParams accepts valid params with all fields",
+    "steps": [
+      "Step 1: Call validateCameraParams({ speed: 1.5, easing: 'ease_out_cubic', offset: [1, -2, 3] }).",
+      "Step 2: Verify the result is an empty array []."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "validateCameraPathPreset samples 100 evenly-spaced points in [0, 1]",
+    "steps": [
+      "Step 1: Create a preset with a custom evaluate function that tracks how many times it's called and at what t values.",
+      "Step 2: Make the preset otherwise valid (all checks pass).",
+      "Step 3: Call validateCameraPathPreset(preset).",
+      "Step 4: Verify the evaluate function was called at least 100 times for the sampling checks.",
+      "Step 5: Verify the sampled t values include 0 and 1 (boundary checks) as well as interior points."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "validateCameraPathPreset allows start/end tolerance of 1e-6",
+    "steps": [
+      "Step 1: Create a preset where evaluate(0).position is [0, 0, 5.0000005] and defaultStartState.position is [0, 0, 5] (difference ~5e-7, within 1e-6).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify no start-state mismatch error is returned.",
+      "Step 4: Create a preset where evaluate(0).position is [0, 0, 5.000002] and defaultStartState.position is [0, 0, 5] (difference > 1e-6).",
+      "Step 5: Call validateCameraPathPreset(preset).",
+      "Step 6: Verify a start-state mismatch error IS returned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "validateCameraPathPreset checks all components of start/end states",
+    "steps": [
+      "Step 1: Create a preset where evaluate(0).lookAt differs from defaultStartState.lookAt by > 1e-6 (position and fov match).",
+      "Step 2: Call validateCameraPathPreset and verify start state error.",
+      "Step 3: Create a preset where evaluate(1).fov differs from defaultEndState.fov by > 1e-6 (position and lookAt match).",
+      "Step 4: Call validateCameraPathPreset and verify end state error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "validateCameraPathPreset allows FOV within declared fovRange (tolerance 1e-6)",
+    "steps": [
+      "Step 1: Create a preset with fovRange [45, 55]. Evaluate returns FOV 44.9999995 at some point (within 1e-6 of min).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify no fovRange error is returned (within tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "validateCameraPathPreset accumulates multiple errors",
+    "steps": [
+      "Step 1: Create a deliberately broken preset with: empty name, empty compatibleGeometries, recommendedOversizeFactor = 0.5, and negative maxDisplacementX.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains at least 4 distinct errors (one for each broken field).",
+      "Step 4: Verify all errors are present — the validator does not short-circuit on the first error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "resolveCameraParams uses getEasing from OBJ-002 interpolation module",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ easing: 'ease_out_cubic' }, 'linear').",
+      "Step 2: Verify the returned easing function behaves like ease_out_cubic: easing(0.5) = 1 - (0.5)^3 = 0.875.",
+      "Step 3: Import getEasing directly from src/interpolation/easings and call getEasing('ease_out_cubic').",
+      "Step 4: Verify both functions return the same value for t = 0.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "toCameraState uses DEFAULT_CAMERA constants from OBJ-003",
+    "steps": [
+      "Step 1: Import DEFAULT_CAMERA from src/spatial/constants.",
+      "Step 2: Call toCameraState(someFrame, 16/9) without providing near/far.",
+      "Step 3: Verify the result's near === DEFAULT_CAMERA.near (0.1).",
+      "Step 4: Verify the result's far === DEFAULT_CAMERA.far (100)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "CameraFrameState.position and lookAt use Vec3 from src/spatial/types",
+    "steps": [
+      "Step 1: Import Vec3 from src/spatial/types.",
+      "Step 2: Import CameraFrameState from src/camera/types.",
+      "Step 3: Verify that a CameraFrameState with position: [0,0,5] as Vec3 type-checks.",
+      "Step 4: Verify the types are the same — Vec3 is readonly [number, number, number]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "CameraParams.easing uses EasingName from OBJ-002",
+    "steps": [
+      "Step 1: Import EasingName from src/interpolation/easings.",
+      "Step 2: Import CameraParams from src/camera/types.",
+      "Step 3: Verify that CameraParams.easing accepts all six EasingName values: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Module imports only from allowed dependencies (src/camera/, src/spatial/, src/interpolation/)",
+    "steps": [
+      "Step 1: Read the source of src/camera/types.ts and verify all imports come from src/spatial/ or src/interpolation/.",
+      "Step 2: Read the source of src/camera/registry.ts and verify all imports come from src/camera/types or sibling files.",
+      "Step 3: Read the source of src/camera/validate.ts and verify all imports come from src/camera/, src/spatial/, or src/interpolation/.",
+      "Step 4: Verify there are NO imports from 'three', 'puppeteer', 'fs', 'path', 'process', 'window', 'document', or any other Node.js-specific or browser-specific module."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "No Node.js-specific or browser-specific APIs used (AC-35, AC-36)",
+    "steps": [
+      "Step 1: Search all files in src/camera/ for references to 'process', 'fs', 'Buffer', 'require(' (Node.js APIs).",
+      "Step 2: Verify no matches found.",
+      "Step 3: Search all files in src/camera/ for references to 'window', 'document', 'requestAnimationFrame', 'navigator' (browser APIs).",
+      "Step 4: Verify no matches found.",
+      "Step 5: Verify the module has zero runtime imports outside src/camera/, src/spatial/, and src/interpolation/ (AC-35)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "CameraPathPreset.compatibleGeometries is readonly string[] (AC-05)",
+    "steps": [
+      "Step 1: Create a CameraPathPreset with compatibleGeometries: ['stage', 'tunnel'] as const.",
+      "Step 2: Verify it type-checks as readonly string[].",
+      "Step 3: Verify attempting to mutate (push, pop) the array causes a TypeScript error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "CameraPathPreset.tags is readonly string[]",
+    "steps": [
+      "Step 1: Create a CameraPathPreset with tags: ['push', 'forward', 'dramatic'].",
+      "Step 2: Verify it type-checks.",
+      "Step 3: Verify tags is readonly (mutation not allowed in TypeScript)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Determinism: evaluate(t) with same t and params produces identical results 1000 times (AC-34)",
+    "steps": [
+      "Step 1: Create a mock CameraPathPreset with a non-trivial evaluate function (e.g., linear Z push from 5 to -20).",
+      "Step 2: Call evaluate(0.5, { speed: 1.0 }) 1000 times.",
+      "Step 3: Verify all 1000 results have identical position, lookAt, and fov values.",
+      "Step 4: Repeat with t=0, t=1, and t=0.73 — verify identical results each time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "getCameraPath with a single-preset registry",
+    "steps": [
+      "Step 1: Build a registry with exactly one preset named 'only_preset'.",
+      "Step 2: Call getCameraPath(registry, 'only_preset') — verify it returns the preset.",
+      "Step 3: Call getCameraPath(registry, 'other') — verify it throws, and the error message lists 'only_preset'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "getCameraPathsForGeometry with multiple presets all compatible with same geometry",
+    "steps": [
+      "Step 1: Create 3 presets all with compatibleGeometries including 'stage'.",
+      "Step 2: Call getCameraPathsForGeometry(registry, 'stage').",
+      "Step 3: Verify the result contains all 3 presets."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with static camera (zero displacement, constant FOV)",
+    "steps": [
+      "Step 1: Create a 'static' preset: evaluate always returns { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 } for all t.",
+      "Step 2: Set defaultStartState and defaultEndState to the same values.",
+      "Step 3: Set oversizeRequirements: maxDisplacementX: 0, maxDisplacementY: 0, maxDisplacementZ: 0, fovRange: [50, 50], recommendedOversizeFactor: 1.0.",
+      "Step 4: Call validateCameraPathPreset(preset).",
+      "Step 5: Verify the result is an empty array (a static camera is valid)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "resolveCameraParams with very large speed value",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 1000 }, 'linear').",
+      "Step 2: Verify it returns speed: 1000 without error.",
+      "Step 3: Verify the easing function is linear."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "resolveCameraParams with very small positive speed",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 0.001 }, 'linear').",
+      "Step 2: Verify it returns speed: 0.001 without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with NaN in fov at a single sample point",
+    "steps": [
+      "Step 1: Create a preset where evaluate returns fov: NaN at exactly t=0.5, and valid values elsewhere.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result contains an error about non-finite fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Comprehensive: create a full mock preset, validate it, register it, look it up, evaluate it",
+    "steps": [
+      "Step 1: Create a CameraPathPreset named 'slow_push_forward' with: evaluate function that interpolates camera Z from 5 to -20 linearly, defaultStartState: { position: [0, 0, 5], lookAt: [0, 0, -15], fov: 50 }, defaultEndState: { position: [0, 0, -20], lookAt: [0, 0, -15], fov: 50 }, defaultEasing: 'ease_in_out', compatibleGeometries: ['stage', 'tunnel'], oversizeRequirements: { maxDisplacementX: 0, maxDisplacementY: 0, maxDisplacementZ: 25, fovRange: [50, 50], recommendedOversizeFactor: 1.3 }, tags: ['push', 'forward', 'z_axis'].",
+      "Step 2: Call validateCameraPathPreset(preset) — verify empty errors array.",
+      "Step 3: Build a registry { slow_push_forward: preset }.",
+      "Step 4: Call getCameraPath(registry, 'slow_push_forward') — verify returns the preset.",
+      "Step 5: Call isCameraPathName(registry, 'slow_push_forward') — verify true.",
+      "Step 6: Call getCameraPathsForGeometry(registry, 'stage') — verify includes the preset.",
+      "Step 7: Call preset.evaluate(0) — verify position[2] is 5.",
+      "Step 8: Call preset.evaluate(1) — verify position[2] is -20.",
+      "Step 9: Call preset.evaluate(0.5) — verify position[2] is approximately -7.5.",
+      "Step 10: Call toCameraState(preset.evaluate(0.5), 16/9) — verify it returns a complete CameraState.",
+      "Step 11: Verify the CameraState has all 6 fields: position, lookAt, fov, aspectRatio, near, far."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Comprehensive: validate params, resolve params, and evaluate preset with custom params",
+    "steps": [
+      "Step 1: Define CameraParams: { speed: 0.5, easing: 'ease_out', offset: [1, 0, 0] }.",
+      "Step 2: Call validateCameraParams(params) — verify empty errors array.",
+      "Step 3: Call resolveCameraParams(params, 'ease_in_out') — verify speed is 0.5 and easing is ease_out function.",
+      "Step 4: Create a push preset with evaluate(t, params) that uses resolveCameraParams internally and scales displacement by speed.",
+      "Step 5: Call evaluate(0.5, params) — verify the position reflects the speed=0.5 scaling (half displacement).",
+      "Step 6: Call evaluate(0.5, { speed: 1.0 }) — verify full displacement.",
+      "Step 7: Verify evaluate(0.5, { speed: 0.5 }).position displacement from start is roughly half of evaluate(0.5, { speed: 1.0 }).position displacement.",
+      "Step 8: Verify offset is NOT reflected in the evaluate output (it's applied externally)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Comprehensive: validateCameraPathPreset catches all 11 validation checks on a deliberately broken preset",
+    "steps": [
+      "Step 1: Create a maximally broken preset with: name '' (empty), evaluate that returns NaN position at t=0.5, defaultStartState mismatching evaluate(0), defaultEndState mismatching evaluate(1), defaultEasing 'bogus' (invalid), compatibleGeometries [] (empty), oversizeRequirements with recommendedOversizeFactor 0.5, maxDisplacementX -1, fovRange [200, 50] (min > max, both outside valid range).",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify the result is a non-empty array.",
+      "Step 4: Verify errors are present for: invalid name, start state mismatch, end state mismatch, NaN values in samples, empty compatibleGeometries, invalid easing, oversizeFactor < 1.0, negative displacement, invalid fovRange.",
+      "Step 5: Verify the validator reports ALL errors, not just the first one."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "toCameraState with default near/far omitted (both undefined)",
+    "steps": [
+      "Step 1: Call toCameraState({ position: [0,0,0], lookAt: [0,0,-1], fov: 75 }, 1.0).",
+      "Step 2: Verify near defaults to 0.1.",
+      "Step 3: Verify far defaults to 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "toCameraState with only near provided (far defaults)",
+    "steps": [
+      "Step 1: Call toCameraState({ position: [0,0,0], lookAt: [0,0,-1], fov: 50 }, 16/9, 0.5).",
+      "Step 2: Verify near is 0.5.",
+      "Step 3: Verify far defaults to 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "validateCameraParams with offset containing all zeros is valid",
+    "steps": [
+      "Step 1: Call validateCameraParams({ offset: [0, 0, 0] }).",
+      "Step 2: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "validateCameraParams with large but finite offset is valid",
+    "steps": [
+      "Step 1: Call validateCameraParams({ offset: [100, -200, 300] }).",
+      "Step 2: Verify the result is an empty array (large offset is valid, just likely to cause edge reveals)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with evaluate returning Infinity for fov",
+    "steps": [
+      "Step 1: Create a preset where evaluate returns fov: Infinity at t=0.3.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify error about non-finite fov value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "CameraPathRegistry type is Readonly<Record<string, CameraPathPreset>>",
+    "steps": [
+      "Step 1: Import CameraPathRegistry from src/camera/.",
+      "Step 2: Create a value of type CameraPathRegistry.",
+      "Step 3: Verify the registry is indexable by string keys and returns CameraPathPreset values.",
+      "Step 4: Verify the Readonly constraint prevents property assignment at the TypeScript level."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "resolveCameraParams with all six valid easing names",
+    "steps": [
+      "Step 1: For each of the six valid easing names ('linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'), call resolveCameraParams({ easing: name }, 'linear').",
+      "Step 2: Verify each call succeeds without throwing.",
+      "Step 3: Verify each returned easing function is callable and returns values in [0, 1] for t=0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "validateCameraPathPreset does NOT validate geometry name existence (only non-emptiness)",
+    "steps": [
+      "Step 1: Create a preset with compatibleGeometries: ['totally_fake_geometry', 'another_fake'].",
+      "Step 2: Make all other fields valid.",
+      "Step 3: Call validateCameraPathPreset(preset).",
+      "Step 4: Verify the result is an empty array — geometry name existence validation belongs to OBJ-041, not OBJ-006."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "listCameraPathNames returns readonly array",
+    "steps": [
+      "Step 1: Build a registry with 3 presets.",
+      "Step 2: Call listCameraPathNames(registry).",
+      "Step 3: Verify the return type is readonly string[].",
+      "Step 4: Verify the returned array has length 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "getCameraPathsForGeometry returns readonly array of CameraPathPreset",
+    "steps": [
+      "Step 1: Build a registry with 2 presets compatible with 'stage'.",
+      "Step 2: Call getCameraPathsForGeometry(registry, 'stage').",
+      "Step 3: Verify the return type is readonly CameraPathPreset[].",
+      "Step 4: Verify each element in the array is a valid CameraPathPreset with all required fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with FOV exactly at fovRange boundary (within tolerance)",
+    "steps": [
+      "Step 1: Create a preset with fovRange [40, 60].",
+      "Step 2: Make evaluate return fov: 40.0000005 at one sample point (within 1e-6 of min).",
+      "Step 3: Make evaluate return fov: 59.9999995 at another sample point (within 1e-6 of max).",
+      "Step 4: Call validateCameraPathPreset(preset).",
+      "Step 5: Verify no fovRange errors — both values are within tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with recommendedOversizeFactor exactly 1.0",
+    "steps": [
+      "Step 1: Create a valid preset with oversizeRequirements.recommendedOversizeFactor = 1.0.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify no error about oversizeFactor (1.0 is the minimum valid value)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "validateCameraPathPreset with displacement values exactly 0",
+    "steps": [
+      "Step 1: Create a valid preset with maxDisplacementX: 0, maxDisplacementY: 0, maxDisplacementZ: 0.",
+      "Step 2: Call validateCameraPathPreset(preset).",
+      "Step 3: Verify no displacement errors (0 is valid — static camera)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive: conformance test pattern for downstream presets is implementable",
+    "steps": [
+      "Step 1: Create a mock preset implementing slow_push_forward (Z-axis interpolation from 5 to -20 with ease_in_out).",
+      "Step 2: Boundary start: verify evaluate(0) matches defaultStartState within 1e-6 per component.",
+      "Step 3: Boundary end: verify evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 4: Continuity: sample 100 points in [0, 1], verify no NaN/Infinity in any field.",
+      "Step 5: FOV range: verify all sampled FOV values fall within oversizeRequirements.fovRange (tolerance 1e-6).",
+      "Step 6: Determinism: call evaluate(0.33) 100 times, verify identical output each time.",
+      "Step 7: Full validation: validateCameraPathPreset(preset) returns empty array.",
+      "Step 8: Speed scaling: compute max Euclidean distance from start position over 100 samples with speed=0.5 — verify it is strictly less than max distance with default speed.",
+      "Step 9: Easing override: verify evaluate(0.5, { easing: 'linear' }) differs from evaluate(0.5, { easing: 'ease_in' }) in at least one position component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "validateCameraParams accumulates multiple errors",
+    "steps": [
+      "Step 1: Call validateCameraParams({ speed: -1, easing: 'bogus' as any, offset: [NaN, 0, 0] }).",
+      "Step 2: Verify the result contains at least 3 errors.",
+      "Step 3: Verify errors cover speed, easing, and offset — all three issues detected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "resolveCameraParams ignores unrecognized fields in CameraParams",
+    "steps": [
+      "Step 1: Call resolveCameraParams({ speed: 1.5, unknownField: 'hello' } as any, 'linear').",
+      "Step 2: Verify it does NOT throw — unrecognized fields are ignored per spec.",
+      "Step 3: Verify returned speed is 1.5 and easing is linear."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "TypeScript compilation: all camera module files compile without errors",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (tsc --noEmit) on the project.",
+      "Step 2: Verify no compilation errors originate from files in src/camera/."
+    ],
+    "passes": true
+  }
+]

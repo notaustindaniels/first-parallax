@@ -1,0 +1,911 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "docs/skill/prompt-templates.md exists at the expected path",
+    "steps": [
+      "Step 1: Verify file exists at docs/skill/prompt-templates.md (relative to project root)",
+      "Step 2: Verify it is non-empty (at least 50 lines of content)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "docs/skill/patterns.md exists at the expected path",
+    "steps": [
+      "Step 1: Verify file exists at docs/skill/patterns.md (relative to project root)",
+      "Step 2: Verify it is non-empty (at least 50 lines of content)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "prompt-templates.md contains a section for backgrounds (backdrop/sky/back_wall)",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify it contains a section heading (## level) that covers backgrounds — mentioning 'backdrop', 'sky', or 'back_wall' slot types",
+      "Step 3: Verify the section includes a 'Purpose' or purpose description explaining these are full-scene background images",
+      "Step 4: Verify the section includes at least 3 example prompts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "prompt-templates.md contains a section for floor/ground surfaces",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify it contains a section heading covering floor/ground slot types",
+      "Step 3: Verify the section mentions 'top-down' or 'aerial' perspective for floor textures",
+      "Step 4: Verify the section includes at least 3 example prompts",
+      "Step 5: Verify the section includes a rule about NOT requesting transparent backgrounds for floor slots"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "prompt-templates.md contains a section for subject (focal elements with transparency)",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify it contains a section heading for 'subject' slot type",
+      "Step 3: Verify the section explicitly instructs to prompt for transparent backgrounds",
+      "Step 4: Verify the section includes the phrase 'isolated on transparent background' or 'transparent background' in guidance",
+      "Step 5: Verify the section includes at least 3 example prompts",
+      "Step 6: Verify at least one example prompt contains 'transparent background' and 'PNG'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "prompt-templates.md contains a section for near_fg (foreground with transparency)",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify it contains a section heading for foreground/near_fg slot type",
+      "Step 3: Verify the section explicitly instructs to prompt for transparent backgrounds",
+      "Step 4: Verify the section includes at least 3 example prompts",
+      "Step 5: Verify the section mentions 'bokeh', 'blur', 'particles', or 'scattered' as foreground characteristics"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "prompt-templates.md contains a section for midground environmental elements",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify it contains a section heading for midground slot type",
+      "Step 3: Verify the section describes midground as environmental elements at middle distance",
+      "Step 4: Verify the section includes at least 3 example prompts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "prompt-templates.md includes key rules/anti-patterns for each slot type section",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: For the backgrounds section, verify it includes 'Key rules' or equivalent listing dos/don'ts",
+      "Step 3: For the subject section, verify it includes rules about transparency",
+      "Step 4: For the foreground section, verify it includes rules about transparency and scattered placement",
+      "Step 5: For the floor section, verify it includes rules about perspective-aware prompting"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "prompt-templates.md includes perspective-aware prompting guidance for non-frontal slots",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify the floor section mentions perspective distortion, foreshortening, or how the texture will be viewed from an angle",
+      "Step 3: Verify guidance exists for textures that tolerate stretching/perspective — e.g., 'seamless', 'repeating', or 'tileable'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "prompt-templates.md includes wall/corridor texture guidance for tunnel/canyon geometries",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify there is guidance for wall textures (left_wall, right_wall) that mentions vanishing point, horizontal elongation, or receding perspective",
+      "Step 3: Verify it differentiates between corridor-scale walls (tunnel) and towering cliff-face walls (canyon), or at least acknowledges that wall scale varies by geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "prompt-templates.md includes ceiling texture guidance",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify there is guidance for ceiling textures (viewed from below)",
+      "Step 3: Verify it mentions the bottom-up perspective or 'looking upward' orientation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Each slot type section in prompt-templates.md has a template pattern",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: For each main slot section (backgrounds, floor, subject, foreground, midground), verify there is a 'Template pattern' or equivalent showing a reusable prompt structure with placeholders or brackets",
+      "Step 3: Verify at least 3 sections have a recognizable template pattern line"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "patterns.md contains at least 3 multi-scene video patterns",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Count the number of distinct pattern sections (## level headings for different pattern types)",
+      "Step 3: Verify at least 3 patterns exist",
+      "Step 4: Verify pattern names include recognizable types like 'Explainer', 'Social Media/Clip', 'Ambient/Mood', or 'Topic Tour'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Each pattern in patterns.md specifies scene count",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: For each pattern section, verify it specifies a scene count or scene range (e.g., '5-7 scenes', '3-4 scenes')",
+      "Step 3: Verify all patterns have scene count information"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Each pattern in patterns.md specifies geometry + camera per scene",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: For each pattern section, verify it includes a scene structure table or list mapping scene positions to geometries and cameras",
+      "Step 3: Verify geometry names used are from the registered set (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up)",
+      "Step 4: Verify camera names used are from the registered set (slow_push_forward, slow_pull_back, static, gentle_float, tunnel_push_forward, flyover_glide, etc.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Each pattern in patterns.md includes transition recommendations",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: For each pattern section, verify it includes transition guidance mentioning at least one of: cut, crossfade, dip_to_black",
+      "Step 3: Verify transition duration suggestions are included (e.g., '0.5-1.0s', '0.8s')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Each pattern in patterns.md includes timing guidance",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: For each pattern section, verify it includes timing guidance — seconds per scene, total duration range, or pacing advice",
+      "Step 3: Verify at least one pattern mentions aligning scene start_time with audio/narration cues"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Each pattern in patterns.md includes audio strategy",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: For each pattern section, verify it includes audio strategy (narration, background music, ambient, or 'no audio')",
+      "Step 3: Verify at least one pattern mentions setting composition.audio.src"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "At least one pattern in patterns.md includes a complete JSON manifest example",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Verify at least one pattern section contains a JSON code block with a complete manifest (has version, composition, and scenes fields)",
+      "Step 3: Extract the JSON and verify it parses as valid JSON",
+      "Step 4: Verify the manifest has 'version': '3.0'",
+      "Step 5: Verify the manifest has at least 3 scenes",
+      "Step 6: Verify each scene has id, duration, start_time, geometry, camera, and planes fields"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "Pattern manifest example uses valid geometry names that match registered geometries",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: For each scene in the manifest, verify the geometry name is one of: stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up",
+      "Step 3: Verify plane slot names in each scene match the expected slots for that geometry (e.g., stage scenes have backdrop/floor/subject, tunnel scenes have floor/left_wall/right_wall/end_wall)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "Pattern manifest example uses valid camera names compatible with their geometries",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: For each scene, verify the camera name is one of: slow_push_forward, slow_pull_back, static, gentle_float, tunnel_push_forward, flyover_glide, lateral_track_left, lateral_track_right, dramatic_push, crane_up, dolly_zoom",
+      "Step 3: Verify camera-geometry compatibility: e.g., tunnel_push_forward only with tunnel geometry, slow_push_forward compatible with stage/tunnel/canyon/flyover/diorama/portal/close_up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "Pattern manifest example uses correct transition adjacency rules",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Verify the first scene does NOT use 'crossfade' as transition_in (if transition_in exists)",
+      "Step 3: Verify the last scene does NOT use 'crossfade' as transition_out (if transition_out exists)",
+      "Step 4: Verify all transition type values are one of: cut, crossfade, dip_to_black",
+      "Step 5: Verify crossfade transitions have duration > 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "Pattern manifest example uses relative image paths in the form ./images/<scene_id>_<slot_name>.png",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: For each plane src value in each scene, verify it starts with './images/'",
+      "Step 3: Verify image paths follow a recognizable convention (scene identifier + slot name + .png)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "SKILL.md anti-patterns section includes AP-07: no text in parallax planes",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify there is an 'Anti-Patterns' section (or equivalent heading)",
+      "Step 3: Verify it contains guidance about not placing text on scene planes / parallax layers",
+      "Step 4: Verify the guidance mentions that text with parallax looks wrong or that text should use HUD layers / post-processing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "SKILL.md anti-patterns section includes AP-03: no manual coordinates as primary method",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the anti-patterns section warns against using raw XYZ coordinates",
+      "Step 3: Verify it mentions that position_override is an escape hatch, not the primary authoring path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "SKILL.md anti-patterns section includes camera-geometry compatibility warning",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the anti-patterns section warns about checking camera-geometry compatibility",
+      "Step 3: Verify it mentions consulting the geometry's compatible cameras list"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "SKILL.md anti-patterns section includes transparency requirement for subject/near_fg",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the anti-patterns section mentions providing transparent backgrounds for subject and/or near_fg slots"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "SKILL.md anti-patterns section warns about optional slots not being required",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the anti-patterns section or authoring guidance mentions that optional slots don't need to be filled",
+      "Step 3: Verify it gives an example like 'a stage with just backdrop, floor, subject is perfectly valid'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "prompt-templates.md slot type names match OBJ-051's SLOT_PROMPT_REGISTRY categories",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Identify all slot type names referenced in the document (backdrop, sky, back_wall, floor, ground, subject, near_fg, midground, left_wall, right_wall, ceiling, end_wall)",
+      "Step 3: Verify these map to OBJ-051's SlotCacheCategory values: sky, backdrop, floor, ceiling, wall, midground, subject, foreground, landmark",
+      "Step 4: Verify no slot type is documented in prompt-templates.md that doesn't exist in the SLOT_PROMPT_REGISTRY"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "prompt-templates.md transparency guidance matches OBJ-051's requiresAlpha flags",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify subject section instructs transparency (matches requiresAlpha: true in OBJ-051 default subject)",
+      "Step 3: Verify near_fg/foreground section instructs transparency (matches requiresAlpha: true)",
+      "Step 4: Verify backdrop/sky/floor sections do NOT instruct transparency (matches requiresAlpha: false)",
+      "Step 5: Verify midground section does not default to requiring transparency (matches requiresAlpha: false)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "prompt-templates.md perspective guidance matches OBJ-051's PerspectiveOrientation types",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify floor guidance mentions top-down perspective (matches perspective: 'top_down')",
+      "Step 3: Verify ceiling guidance mentions bottom-up or looking-upward perspective (matches perspective: 'bottom_up')",
+      "Step 4: Verify wall guidance mentions side perspective / vanishing point / horizontal elongation (matches perspective: 'side')",
+      "Step 5: Verify subject and backdrop use standard frontal composition (matches perspective: 'frontal')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "prompt-templates.md example prompts are consistent with OBJ-051 SLOT_PROMPT_REGISTRY example prompts",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Read src/prompts/slot-prompt-registry.ts",
+      "Step 3: Verify that prompt-templates.md's example prompts for subject slots include 'isolated on transparent background, PNG' phrasing consistent with OBJ-051's alphaSuffix",
+      "Step 4: Verify that prompt-templates.md's floor examples include perspective-aware keywords (top-down, seamless, extending into distance) consistent with OBJ-051's tunnel floor perspectiveNotes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "patterns.md geometry names match SKILL.md geometry summary table",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Read SKILL.md geometry summary table",
+      "Step 3: Verify every geometry name used in patterns.md appears in SKILL.md's geometry summary table",
+      "Step 4: Verify camera names used in patterns.md appear in SKILL.md's camera summary table"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "patterns.md transition types match SKILL.md transition reference",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Read SKILL.md transitions section",
+      "Step 3: Verify every transition type name in patterns.md is one of: cut, crossfade, dip_to_black (matching SKILL.md's documented types)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "prompt-templates.md covers all 5 core slot categories from seed Section 4.7",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify coverage of far_bg/sky/backdrop slot types (backgrounds)",
+      "Step 3: Verify coverage of floor/ground slot types",
+      "Step 4: Verify coverage of midground slot type",
+      "Step 5: Verify coverage of subject slot type",
+      "Step 6: Verify coverage of near_fg/foreground slot type",
+      "Step 7: Confirm all 5 categories from seed Section 4.7 are represented"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "patterns.md Explainer Video pattern has correct structure",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Find the Explainer Video pattern (or equivalent ~60-90 second educational pattern)",
+      "Step 3: Verify it specifies 5-7 scenes",
+      "Step 4: Verify it includes a scene structure table with geometry and camera per scene",
+      "Step 5: Verify the opening scene uses stage geometry",
+      "Step 6: Verify it recommends crossfade transitions between body scenes",
+      "Step 7: Verify it recommends dip_to_black for opening entry and/or closing exit",
+      "Step 8: Verify it mentions audio/narration alignment"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "patterns.md Social Media Clip pattern has correct structure",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Find the Social Media Clip pattern (or equivalent short 15-30 second pattern)",
+      "Step 3: Verify it specifies 3-4 scenes",
+      "Step 4: Verify it mentions portrait mode (9:16) or 1080x1920 resolution",
+      "Step 5: Verify it specifies short transitions (0.3-0.5s)",
+      "Step 6: Verify timing is 5-10 seconds per scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "patterns.md Ambient/Mood Video pattern has correct structure",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Find the Ambient/Mood Video pattern (or equivalent atmospheric/contemplative pattern)",
+      "Step 3: Verify it specifies slow camera motion (gentle_float or static)",
+      "Step 4: Verify it recommends longer transitions (1.5-2.0s) for meditative pacing",
+      "Step 5: Verify it mentions long scene durations (15-45 seconds)",
+      "Step 6: Verify audio strategy mentions ambient music or no narration"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "At least one pattern uses multiple geometry types for visual variety",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Verify at least one pattern recommends using more than one geometry type across its scenes (e.g., stage + tunnel, or stage + flyover)",
+      "Step 3: Verify the varied-geometry pattern explains why variety is beneficial"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "prompt-templates.md explicitly warns against requesting backgrounds for subject slot",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: In the subject section's key rules, verify it warns against requesting backgrounds, environments, or ground planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "prompt-templates.md warns against foreground elements that fully occlude the scene",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: In the near_fg/foreground section, verify it warns against solid objects or full occlusion",
+      "Step 3: Verify it mentions 'scattered' placement or not forming a solid wall"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "prompt-templates.md warns against centered focal compositions in floor textures",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: In the floor section, verify it warns against centered focal-point compositions or single 'hero' elements",
+      "Step 3: This aligns with OBJ-051's tunnel floor avoidList: 'Centered focal compositions'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "prompt-templates.md warns against horizon lines in floor textures",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: In the floor section, verify it warns against including horizon lines within the image",
+      "Step 3: Verify the reason is given: the 3D scene provides its own horizon"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "prompt-templates.md addresses what happens when Flux.1 fails to produce transparency",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify there is guidance on fallback when AI generator doesn't produce transparent backgrounds despite the prompt",
+      "Step 3: This may mention background removal (rembg), explicit PNG format requests, or pipeline post-processing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "prompt-templates.md warns against text/signage in wall textures",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: If wall texture guidance exists, verify it warns against text, signage, or readable symbols that would distort under perspective"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "patterns.md manifest example has scenes ordered by start_time",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Verify scenes are ordered such that each scene's start_time >= the previous scene's start_time",
+      "Step 3: Verify scene timing overlaps match crossfade durations (overlap period <= transition duration)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "patterns.md manifest example has positive durations and non-negative start_times",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Verify every scene has duration > 0",
+      "Step 3: Verify every scene has start_time >= 0",
+      "Step 4: Verify the first scene has start_time = 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "SKILL.md references prompt-templates.md in sub-file loading guide",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the sub-file loading guide section references docs/skill/prompt-templates.md for image generation",
+      "Step 3: Verify it suggests loading prompt-templates.md 'for image generation' or equivalent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "SKILL.md references patterns.md in sub-file loading guide",
+    "steps": [
+      "Step 1: Read SKILL.md",
+      "Step 2: Verify the sub-file loading guide section references docs/skill/patterns.md for multi-scene patterns",
+      "Step 3: Verify it suggests loading patterns.md 'for multi-scene patterns' or equivalent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "prompt-templates.md documents landmark slot type for flyover geometry",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify there is guidance for landmark slots (landmark_far, landmark_left, landmark_right) or at least a general landmark category",
+      "Step 3: Verify landmark guidance mentions transparent background requirement",
+      "Step 4: Verify landmark guidance describes vertical features rising from terrain"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "prompt-templates.md documents end_wall slot type",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify there is guidance for end_wall or terminus slots (the distant end of a tunnel or canyon)",
+      "Step 3: Verify it mentions high contrast or bright focal points since fog will heavily fade these",
+      "Step 4: Verify it warns against low-contrast or dark images"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "style",
+    "description": "prompt-templates.md uses correct vocabulary: 'plane' not 'layer'",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Search for the word 'layer' used to mean a visual element in the 3D scene",
+      "Step 3: Verify that 'plane' is used instead of 'layer' when referring to scene elements (per seed Section 2 vocabulary)",
+      "Step 4: Note: 'layer' is acceptable in 'HUD layer' context but not as a synonym for plane"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "style",
+    "description": "patterns.md uses correct vocabulary: 'scene geometry' not 'layout template'",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Search for 'layout template' — it should not appear",
+      "Step 3: Verify 'geometry' or 'scene geometry' is used throughout"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "style",
+    "description": "All field names in documentation use snake_case matching the manifest schema",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md and docs/skill/patterns.md",
+      "Step 2: Verify manifest field names use snake_case: start_time (not startTime), transition_in (not transitionIn), camera_params (not cameraParams), near_fg (not nearFg)",
+      "Step 3: Verify no camelCase manifest field names appear in JSON examples or documentation text"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "patterns.md easing names match the defined enum",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Find all easing values referenced in manifest examples or text",
+      "Step 3: Verify each is one of: linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "patterns.md manifest example version is '3.0'",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Verify version field equals '3.0' exactly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "patterns.md manifest example uses audio path convention ./audio/narration.mp3",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: If audio is configured, verify the src path follows the convention ./audio/<filename>.mp3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "prompt-templates.md has guidance for generating images across diverse themes",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify example prompts span at least 3 different themes/topics (e.g., underwater, historical, sci-fi, nature, music)",
+      "Step 3: This demonstrates the templates are adaptable to various video topics as required by seed Section 4.7"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "prompt-templates.md includes {theme} placeholder guidance or equivalent",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify the document explains how to adapt prompts for different topics/themes",
+      "Step 3: This may use explicit {theme} placeholders (matching OBJ-051's promptTemplate) or provide adaptation guidance showing how to substitute the video's topic into each slot's prompt"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "patterns.md manifest example has unique scene IDs",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Collect all scene id values",
+      "Step 3: Verify all IDs are unique (no duplicates)",
+      "Step 4: Verify all IDs match the pattern /^[a-zA-Z0-9_]+$/"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "patterns.md manifest example camera_params use valid parameter names",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: For each scene with camera_params, verify the parameter names are from the valid set: speed, easing, fov_start, fov_end",
+      "Step 3: Verify speed values are > 0",
+      "Step 4: Verify easing values are from the valid enum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive: prompt-templates.md fully covers OBJ-070 AC-33 through AC-35",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify AC-33: Contains sections for backdrop/sky/back_wall (backgrounds), floor (ground surfaces), subject (focal elements with transparency), and near_fg (foreground with transparency)",
+      "Step 3: Verify AC-34: Each slot type section includes purpose, prompt template pattern, at least 3 example prompts, and key rules",
+      "Step 4: Count example prompts per section — each must have >= 3",
+      "Step 5: Verify AC-35: Subject and near_fg sections explicitly instruct to prompt for transparent backgrounds",
+      "Step 6: Verify the subject section example prompts include 'transparent background'",
+      "Step 7: Verify the near_fg section example prompts include 'transparent background'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Comprehensive: patterns.md fully covers OBJ-070 AC-39 through AC-41",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Verify AC-39: At least 3 multi-scene video patterns exist",
+      "Step 3: Verify AC-40: Each pattern specifies scene count, geometry + camera per scene, transition recommendations, timing guidance, and audio strategy",
+      "Step 4: For Pattern 1 (Explainer): verify all 5 elements (scene count, geometry+camera, transitions, timing, audio)",
+      "Step 5: For Pattern 2 (Social): verify all 5 elements",
+      "Step 6: For Pattern 3 (Ambient): verify all 5 elements",
+      "Step 7: Verify AC-41: At least one pattern includes a complete JSON manifest example",
+      "Step 8: Verify the manifest example is valid JSON with version, composition, and scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Comprehensive: cross-consistency between prompt-templates.md and OBJ-051 slot-prompt-registry.ts",
+    "steps": [
+      "Step 1: Read src/prompts/slot-prompt-registry.ts to get all registered slot guidance entries",
+      "Step 2: Read docs/skill/prompt-templates.md",
+      "Step 3: For each slot category documented in prompt-templates.md, verify the transparency guidance matches OBJ-051's requiresAlpha",
+      "Step 4: For floor slots, verify both sources agree on top-down perspective prompting",
+      "Step 5: For wall slots, verify both sources agree on side perspective / horizontal elongation",
+      "Step 6: For subject slots, verify both sources agree on transparent background requirement",
+      "Step 7: Verify the documented avoid-list items in prompt-templates.md are consistent with OBJ-051's avoidList entries",
+      "Step 8: Verify no contradictions between the two sources (e.g., one says transparency required, other says not)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Comprehensive: cross-consistency between patterns.md and SKILL.md main document",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Read SKILL.md",
+      "Step 3: Verify every geometry name in patterns.md appears in SKILL.md's geometry summary table",
+      "Step 4: Verify every camera name in patterns.md appears in SKILL.md's camera summary table",
+      "Step 5: Verify every transition type in patterns.md matches SKILL.md's transition reference (cut, crossfade, dip_to_black)",
+      "Step 6: Verify every easing name in patterns.md matches SKILL.md's easing reference",
+      "Step 7: Verify manifest field names in patterns.md examples match SKILL.md's manifest structure overview",
+      "Step 8: Verify audio configuration in patterns.md matches SKILL.md's audio synchronization section format"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "prompt-templates.md cache category awareness aligns with OBJ-051",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Read src/prompts/types.ts to see SlotCacheCategory type",
+      "Step 3: Verify the slot groupings in prompt-templates.md are compatible with cache categories: backgrounds (sky, backdrop), floor, ceiling, wall, midground, subject, foreground, landmark",
+      "Step 4: Verify that slot types sharing a cache category (e.g., tunnel floor and stage floor both -> 'floor') are grouped or cross-referenced appropriately"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "prompt-templates.md addresses difference between tunnel walls and canyon walls",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: If wall guidance exists, verify it acknowledges that wall scale varies: tunnel walls are corridor-height (~4 units) while canyon walls are towering (~14 units)",
+      "Step 3: This differentiation is critical for prompt engineering (per OBJ-051 D6) to produce embeddings that don't cause inappropriate cache reuse"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "prompt-templates.md is organized with clear section separators",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Verify sections are separated by Markdown headings (## level)",
+      "Step 3: Verify each section has a consistent structure: heading, purpose/description, template pattern, example prompts, key rules"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "patterns.md includes a pattern that uses varied geometries across scenes",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Verify at least one pattern (e.g., 'Topic Tour') uses multiple different geometry types (not just stage for every scene)",
+      "Step 3: Verify the pattern includes at least 2 distinct geometry types",
+      "Step 4: Verify it explains why geometry variety enhances the video"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "patterns.md covers portrait mode (9:16) guidance",
+    "steps": [
+      "Step 1: Read docs/skill/patterns.md",
+      "Step 2: Verify at least one pattern mentions portrait mode, 9:16, or 1080x1920 resolution",
+      "Step 3: Verify it explains how to set composition.width and composition.height for portrait"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Comprehensive: full validation of patterns.md manifest against OBJ-004 schema field requirements",
+    "steps": [
+      "Step 1: Extract the complete manifest JSON from patterns.md",
+      "Step 2: Verify top-level fields: version (literal '3.0'), composition (object), scenes (array with >= 1 element)",
+      "Step 3: Verify composition fields: width (positive int), height (positive int), fps (int 1-120)",
+      "Step 4: If audio exists: verify src (non-empty string), volume (0-2 range)",
+      "Step 5: For each scene verify required fields: id (string matching /^[a-zA-Z0-9_]+$/), duration (positive number), start_time (non-negative number), geometry (string), camera (string), planes (object with at least 1 key)",
+      "Step 6: For each scene's planes: verify each plane has src field with non-empty string value",
+      "Step 7: For each scene's transitions (if present): verify type is one of cut/crossfade/dip_to_black, duration is positive",
+      "Step 8: Verify camera_params (if present): speed > 0, easing from valid enum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "patterns.md Social Media Clip pattern recommends faster pacing than Explainer",
+    "steps": [
+      "Step 1: Read the Social Media Clip pattern's timing guidance",
+      "Step 2: Read the Explainer Video pattern's timing guidance",
+      "Step 3: Verify the Social clip has shorter per-scene durations (5-10s vs 8-15s)",
+      "Step 4: Verify the Social clip has shorter transition durations (0.3-0.5s vs 0.8-1.0s)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "prompt-templates.md example prompts for backgrounds do NOT request transparent backgrounds",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Examine example prompts in the backgrounds (backdrop/sky/back_wall) section",
+      "Step 3: Verify NONE of the background example prompts contain 'transparent background' or 'PNG'",
+      "Step 4: Verify the key rules explicitly state not to request transparency for backgrounds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "prompt-templates.md example prompts for floor do NOT request transparent backgrounds",
+    "steps": [
+      "Step 1: Read docs/skill/prompt-templates.md",
+      "Step 2: Examine example prompts in the floor section",
+      "Step 3: Verify NONE of the floor example prompts contain 'transparent background' or 'PNG'",
+      "Step 4: Verify key rules state not to request transparency for floor slots"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "style",
+    "description": "Combined size of SKILL.md + all sub-files stays under 2000 lines / 60KB budget",
+    "steps": [
+      "Step 1: Count lines in SKILL.md",
+      "Step 2: Count lines in docs/skill/prompt-templates.md",
+      "Step 3: Count lines in docs/skill/patterns.md",
+      "Step 4: Count lines in docs/skill/geometry-reference.md",
+      "Step 5: Count lines in docs/skill/camera-reference.md",
+      "Step 6: Count lines in docs/skill/manifest-schema-reference.md",
+      "Step 7: Sum all line counts — verify total is under 2000 lines",
+      "Step 8: Sum all file sizes — verify total is under 60KB"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "style",
+    "description": "SKILL.md primary file is under 500 lines",
+    "steps": [
+      "Step 1: Count lines in SKILL.md",
+      "Step 2: Verify it is under 500 lines (per OBJ-070 AC-20)"
+    ],
+    "passes": true
+  }
+]

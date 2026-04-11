@@ -1,0 +1,1087 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: src/validation/spatial-compatibility.ts exists",
+    "steps": [
+      "Step 1: Verify the file src/validation/spatial-compatibility.ts exists.",
+      "Step 2: Verify it exports the types SpatialValidationError and OversizingCheckResult.",
+      "Step 3: Verify it exports the functions validateSceneSpatialCompatibility, validateRegistryConsistency, checkOversizingSufficiency, and validateOversizing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File structure: src/validation/coverage-analysis.ts exists",
+    "steps": [
+      "Step 1: Verify the file src/validation/coverage-analysis.ts exists.",
+      "Step 2: Verify it exports the types CompatibilityMatrixEntry and CoverageAnalysis.",
+      "Step 3: Verify it exports the functions analyzeCoverage and formatCoverageMatrix."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "File structure: src/validation/index.ts barrel export",
+    "steps": [
+      "Step 1: Verify the file src/validation/index.ts exists.",
+      "Step 2: Verify it re-exports SpatialValidationError, OversizingCheckResult, CompatibilityMatrixEntry, and CoverageAnalysis types.",
+      "Step 3: Verify it re-exports validateSceneSpatialCompatibility, validateRegistryConsistency, checkOversizingSufficiency, validateOversizing from spatial-compatibility.",
+      "Step 4: Verify it re-exports analyzeCoverage and formatCoverageMatrix from coverage-analysis.",
+      "Step 5: Verify all exports are accessible via import { ... } from './validation' (or '../validation' depending on test location)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "SpatialValidationError has correct shape",
+    "steps": [
+      "Step 1: Import SpatialValidationError from src/validation/spatial-compatibility.ts.",
+      "Step 2: Create an object conforming to SpatialValidationError with category 'compatibility', sceneId 'scene_001', message 'test message', suggestion 'test suggestion'.",
+      "Step 3: Verify the object has all four fields: category, sceneId, message, suggestion.",
+      "Step 4: Verify category accepts 'compatibility', 'registry_consistency', and 'oversizing' as valid values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "OversizingCheckResult has correct shape",
+    "steps": [
+      "Step 1: Import OversizingCheckResult from src/validation/spatial-compatibility.ts.",
+      "Step 2: Create an object conforming to OversizingCheckResult with slotName 'floor', sufficient true, requiredSize [10, 20], actualSize [15, 30], effectiveOversizeFactor 1.5, cameraPassesThrough false, skippedNonAxisAligned false.",
+      "Step 3: Verify the object has all seven fields: slotName, sufficient, requiredSize, actualSize, effectiveOversizeFactor, cameraPassesThrough, skippedNonAxisAligned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "integration",
+    "description": "Module imports only from allowed dependencies (OBJ-005, OBJ-006, OBJ-003)",
+    "steps": [
+      "Step 1: Read the file src/validation/spatial-compatibility.ts.",
+      "Step 2: Verify all imports reference only src/scenes/geometries/ (OBJ-005), src/camera/ (OBJ-006), and src/spatial/ (OBJ-003).",
+      "Step 3: Verify there are no imports of 'three', 'puppeteer', 'fs', 'path', or any Node.js-specific or browser-specific APIs.",
+      "Step 4: Read the file src/validation/coverage-analysis.ts.",
+      "Step 5: Verify the same import restrictions apply."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: mutual compatibility returns empty array (AC-04)",
+    "steps": [
+      "Step 1: Create a mock geometry registry with a geometry 'stage' that has compatible_cameras: ['static', 'slow_push_forward'].",
+      "Step 2: Create a mock camera registry with a preset 'static' that has compatibleGeometries: ['stage'] and zero-displacement OversizeRequirements, and a preset 'slow_push_forward' with compatibleGeometries: ['stage'] and appropriate OversizeRequirements.",
+      "Step 3: Ensure the stage geometry's plane slots are large enough for the static camera's motion envelope at aspectRatio 16/9.",
+      "Step 4: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'static', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 5: Verify the result is an empty array (no errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: camera not in registry returns error (AC-01)",
+    "steps": [
+      "Step 1: Create a mock geometry registry with 'stage' geometry (compatible_cameras: ['static']).",
+      "Step 2: Create a mock camera registry with only a 'static' preset.",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'nonexistent_camera', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result is a non-empty array of SpatialValidationError.",
+      "Step 5: Verify at least one error has category 'compatibility'.",
+      "Step 6: Verify the error message includes the string 'nonexistent_camera'.",
+      "Step 7: Verify the error suggestion lists available camera presets (e.g., includes 'static')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: camera not in geometry's compatible_cameras (AC-02)",
+    "steps": [
+      "Step 1: Create a mock geometry registry with 'stage' (compatible_cameras: ['static']) and 'tunnel' (compatible_cameras: ['tunnel_push_forward']).",
+      "Step 2: Create a mock camera registry with 'static' (compatibleGeometries: ['stage']), 'tunnel_push_forward' (compatibleGeometries: ['tunnel', 'stage']).",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'tunnel_push_forward', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error with category 'compatibility'.",
+      "Step 5: Verify the error message mentions both 'stage' and 'tunnel_push_forward'.",
+      "Step 6: Verify the suggestion lists the geometry's compatible cameras (e.g., 'static')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: geometry not in camera's compatibleGeometries (AC-03)",
+    "steps": [
+      "Step 1: Create a mock geometry registry with 'stage' (compatible_cameras: ['static', 'lateral_track']).",
+      "Step 2: Create a mock camera registry with 'static' (compatibleGeometries: ['stage']), 'lateral_track' (compatibleGeometries: ['tunnel']).",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'lateral_track', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error with category 'compatibility'.",
+      "Step 5: Verify the error message mentions both 'lateral_track' and 'stage'.",
+      "Step 6: Verify the suggestion lists the camera's compatible geometries (e.g., 'tunnel')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: geometry not in registry returns empty array (AC-05)",
+    "steps": [
+      "Step 1: Create an empty mock geometry registry ({}).",
+      "Step 2: Create a mock camera registry with a 'static' preset.",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'nonexistent_geometry', 'static', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result is an empty array (all spatial checks skipped)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: runs oversizing checks with provided params (AC-06)",
+    "steps": [
+      "Step 1: Create a mock geometry registry with 'stage' containing a facing-camera 'backdrop' slot at Z=-30 with size [30, 20] (intentionally undersized).",
+      "Step 2: Create a mock camera registry with 'slow_push_forward' (compatibleGeometries: ['stage'], maxDisplacementZ: 25, camera start position [0, 0, 5]).",
+      "Step 3: Ensure stage lists 'slow_push_forward' in compatible_cameras.",
+      "Step 4: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'slow_push_forward', { speed: 1.0 }, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 5: Verify the result contains at least one error with category 'oversizing' for the undersized backdrop slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "edge_case",
+    "description": "validateSceneSpatialCompatibility: empty string camera name returns error",
+    "steps": [
+      "Step 1: Create a mock geometry registry with 'stage' geometry.",
+      "Step 2: Create a mock camera registry with a 'static' preset.",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'stage', '', undefined, 16/9, geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error for camera not found in registry.",
+      "Step 5: Verify the error lists available cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "validateRegistryConsistency: fully consistent registries return empty array (AC-11)",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['static', 'slow_push_forward']) and 'tunnel' (compatible_cameras: ['static', 'tunnel_push_forward']).",
+      "Step 2: Create camera registry with 'static' (compatibleGeometries: ['stage', 'tunnel']), 'slow_push_forward' (compatibleGeometries: ['stage']), 'tunnel_push_forward' (compatibleGeometries: ['tunnel']).",
+      "Step 3: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "validateRegistryConsistency: geometry lists non-existent camera (AC-07)",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['static', 'nonexistent_camera']).",
+      "Step 2: Create camera registry with only 'static' (compatibleGeometries: ['stage']).",
+      "Step 3: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error with category 'registry_consistency'.",
+      "Step 5: Verify the error message includes 'stage' and 'nonexistent_camera'.",
+      "Step 6: Verify the error has sceneId: null (AC-12)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "validateRegistryConsistency: camera lists non-existent geometry (AC-08)",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['static']).",
+      "Step 2: Create camera registry with 'static' (compatibleGeometries: ['stage', 'nonexistent_geo']).",
+      "Step 3: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error with category 'registry_consistency'.",
+      "Step 5: Verify the error message includes 'static' and 'nonexistent_geo'.",
+      "Step 6: Verify the error has sceneId: null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "validateRegistryConsistency: geometry->camera mismatch (AC-09)",
+    "steps": [
+      "Step 1: Create geometry registry with 'tunnel' (compatible_cameras: ['crane_up']).",
+      "Step 2: Create camera registry with 'crane_up' (compatibleGeometries: ['stage']) -- does NOT list 'tunnel'.",
+      "Step 3: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 4: Verify the result contains an error mentioning that geometry 'tunnel' lists camera 'crane_up' but 'crane_up' does not list 'tunnel'.",
+      "Step 5: Verify the suggestion mentions adding 'tunnel' to crane_up's compatibleGeometries OR removing 'crane_up' from tunnel's compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "validateRegistryConsistency: camera->geometry mismatch (AC-10)",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['static']).",
+      "Step 2: Create camera registry with 'static' (compatibleGeometries: ['stage', 'tunnel']), but the geometry registry has no 'tunnel' or 'tunnel' does not list 'static'.",
+      "Step 3: Specifically: create geometry registry with 'stage' (compatible_cameras: ['static']) and 'tunnel' (compatible_cameras: ['tunnel_push_forward']). Camera 'static' lists 'tunnel' but tunnel does NOT list 'static'.",
+      "Step 4: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 5: Verify the result contains an error mentioning that camera 'static' lists geometry 'tunnel' but 'tunnel' does not list 'static'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "validateRegistryConsistency: both registries empty returns empty array",
+    "steps": [
+      "Step 1: Create an empty geometry registry ({}) and an empty camera registry ({}).",
+      "Step 2: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 3: Verify the result is an empty array (vacuously consistent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "validateRegistryConsistency: multiple mismatches all reported",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['cam_a', 'cam_b']) and 'tunnel' (compatible_cameras: ['cam_c']).",
+      "Step 2: Create camera registry with 'cam_a' (compatibleGeometries: ['tunnel']), 'cam_b' (compatibleGeometries: ['stage']), 'cam_c' (compatibleGeometries: ['stage']).",
+      "Step 3: This creates multiple mismatches: stage->cam_a but cam_a doesn't list stage; cam_a->tunnel but tunnel doesn't list cam_a; tunnel->cam_c but cam_c doesn't list tunnel; cam_c->stage but stage doesn't list cam_c.",
+      "Step 4: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 5: Verify the result contains multiple errors (not just the first mismatch)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "All validateRegistryConsistency errors have sceneId: null (AC-12)",
+    "steps": [
+      "Step 1: Create registries with at least 2 different types of mismatches.",
+      "Step 2: Call validateRegistryConsistency(geometryRegistry, cameraRegistry).",
+      "Step 3: Verify that every error in the result has sceneId === null."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: returns one result per slot (AC-13)",
+    "steps": [
+      "Step 1: Create a mock geometry with 3 slots: 'floor', 'left_wall', 'end_wall'.",
+      "Step 2: Create a mock camera preset with static camera (zero displacement).",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the result is an array with exactly 3 elements.",
+      "Step 5: Verify each element has a unique slotName matching one of 'floor', 'left_wall', 'end_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: static camera with exact-fit facing-camera plane (AC-14)",
+    "steps": [
+      "Step 1: Create a mock camera preset with zero displacement (maxDisplacementX/Y/Z = 0), constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Compute the exact visible area at distance d=35 (plane at Z=-30, camera at Z=5): visibleHeight = 2 * 35 * tan(25deg), visibleWidth = visibleHeight * (16/9).",
+      "Step 3: Create a geometry with a single facing-camera slot 'backdrop' at position [0, 0, -30], rotation [0, 0, 0], size = [visibleWidth, visibleHeight].",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 5: Verify the result for 'backdrop' has sufficient === true.",
+      "Step 6: Verify effectiveOversizeFactor is approximately 1.0 (within floating-point tolerance, e.g., Math.abs(factor - 1.0) < 0.01)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: static camera with undersized facing-camera plane",
+    "steps": [
+      "Step 1: Create a mock camera preset with zero displacement, constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Compute exact visible area at distance 35 (backdrop at Z=-30).",
+      "Step 3: Create a geometry with 'backdrop' at [0, 0, -30], rotation [0, 0, 0], size = [visibleWidth * 0.8, visibleHeight * 0.8] (80% of required).",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 5: Verify sufficient === false for 'backdrop'.",
+      "Step 6: Verify effectiveOversizeFactor is approximately 0.8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: forward push with undersized backdrop (AC-15)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=10, maxDisplacementX=0, maxDisplacementY=0, constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Create a geometry with 'backdrop' at [0, 0, -30], rotation [0, 0, 0], size [30, 20] (not oversized for the camera's Z displacement).",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: The conservative camera Z range is [5-10, 5+10] = [-5, 15]. Closest approach to plane at Z=-30: min(abs(-30 - (-5)), abs(-30 - 15)) = min(25, 45) = 25.",
+      "Step 5: The required visible area at distance 25 is larger than at distance 35 (camera closer = more visible area). Check that the plane size [30, 20] is insufficient.",
+      "Step 6: Verify sufficient === false for 'backdrop'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: floor plane requiredSize[1] reflects Z displacement, not Y (AC-16)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=10, maxDisplacementY=0.5, maxDisplacementX=0, constant FOV 50, start position [0, 1, 5].",
+      "Step 2: Create a geometry with 'floor' at [0, -2, -15], rotation [-Math.PI/2, 0, 0], size [20, 40].",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the result for 'floor' has requiredSize[1] that accounts for Z displacement (camRangeZ) not Y displacement.",
+      "Step 5: Specifically, requiredSize[1] should include a term proportional to (maxDisplacementZ * speed * 2) = 20, reflecting the camera's Z motion range across the floor's surface."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: left wall requiredSize mapping (AC-17)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=10, maxDisplacementY=1, maxDisplacementX=0.5, constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Create a geometry with 'left_wall' at [-4, 0, -15], rotation [0, Math.PI/2, 0], size [40, 6].",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify requiredSize[0] reflects the camera's Z displacement range (left wall's local width maps to world Z).",
+      "Step 5: Verify requiredSize[1] reflects the camera's Y displacement range (left wall's local height maps to world Y)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: speed=2.0 doubles effective displacement (AC-18)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=10, constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Create a geometry with a facing-camera 'backdrop' at [0, 0, -30] with generous size.",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9) and record the requiredSize for 'backdrop'.",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 2.0, [0,0,0], 16/9) and record the requiredSize for 'backdrop'.",
+      "Step 5: Verify that the requiredSize at speed=2.0 is larger than at speed=1.0 in at least one dimension."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: non-zero offset increases required size (AC-19)",
+    "steps": [
+      "Step 1: Create a mock camera preset with zero displacement, constant FOV 50, start position [0, 0, 5].",
+      "Step 2: Create a geometry with a facing-camera 'backdrop' at [0, 0, -30] with exact-fit size.",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9). Verify sufficient === true.",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [2, 1, 0], 16/9).",
+      "Step 5: Verify the requiredSize is now larger, and the plane that was exact-fit before may now be insufficient."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: effectiveOversizeFactor invariant (AC-20)",
+    "steps": [
+      "Step 1: Create several test scenarios: one where plane is sufficient, one where insufficient, one where skippedNonAxisAligned, one where cameraPassesThrough.",
+      "Step 2: For the sufficient case: verify effectiveOversizeFactor >= 1.0.",
+      "Step 3: For the insufficient case (not skipped, not passes-through): verify effectiveOversizeFactor < 1.0 AND sufficient === false.",
+      "Step 4: Verify the invariant: effectiveOversizeFactor < 1.0 iff sufficient === false (when skippedNonAxisAligned === false and cameraPassesThrough === false)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: camera passes through facing-camera plane (AC-21)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=30, start position [0, 0, 5].",
+      "Step 2: Camera Z range is [5-30, 5+30] = [-25, 35].",
+      "Step 3: Create a geometry with a facing-camera 'backdrop' at [0, 0, -10], rotation [0, 0, 0].",
+      "Step 4: The plane Z=-10 is within camera Z range [-25, 35].",
+      "Step 5: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 6: Verify the result for 'backdrop' has cameraPassesThrough === true and sufficient === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: camera passes through floor plane (AC-22)",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementY=5, start position [0, 2, 5].",
+      "Step 2: Camera Y range is [2-5, 2+5] = [-3, 7].",
+      "Step 3: Create a geometry with a floor slot at [0, -2, -15], rotation [-Math.PI/2, 0, 0].",
+      "Step 4: The floor Y=-2 is within camera Y range [-3, 7].",
+      "Step 5: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 6: Verify cameraPassesThrough === true and sufficient === false for the floor slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: non-axis-aligned rotation skipped (AC-23)",
+    "steps": [
+      "Step 1: Create a geometry with a slot 'angled_plane' at position [0, 0, -10], rotation [0.5, 0.3, 0], size [20, 20].",
+      "Step 2: Create a mock camera preset with some displacement.",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the result for 'angled_plane' has skippedNonAxisAligned === true.",
+      "Step 5: Verify sufficient === true (benefit of the doubt)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: near-axis-aligned rotation classified correctly",
+    "steps": [
+      "Step 1: Create a geometry with 'floor' at rotation [-1.5708, 0.005, 0] (close to [-pi/2, 0, 0] within 0.01 tolerance).",
+      "Step 2: Create a mock camera preset.",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify skippedNonAxisAligned === false (classified as FLOOR, not skipped).",
+      "Step 5: Verify the normal oversizing check runs for this slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: rotation just outside tolerance is skipped",
+    "steps": [
+      "Step 1: Create a geometry with a slot at rotation [-1.5708, 0.02, 0] (Y component 0.02 exceeds 0.01 tolerance).",
+      "Step 2: Create a mock camera preset.",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify skippedNonAxisAligned === true (not classified as FLOOR because Y exceeds tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: FOV animation uses max FOV for worst-case",
+    "steps": [
+      "Step 1: Create a mock camera preset with fovRange: [40, 70] (FOV animated from 40 to 70 degrees), zero displacement, start position [0, 0, 5].",
+      "Step 2: Create a geometry with a facing-camera 'backdrop' at [0, 0, -30].",
+      "Step 3: Compute visible area at distance 35 with FOV=70: visibleHeight_70 = 2 * 35 * tan(35deg).",
+      "Step 4: Size the plane to exactly match FOV=70 visible area.",
+      "Step 5: Call checkOversizingSufficiency. Verify sufficient === true.",
+      "Step 6: Resize the plane to match FOV=40 visible area (smaller). Call checkOversizingSufficiency. Verify sufficient === false (because the check uses max FOV=70)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: closest distance exactly 0 uses EPSILON",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementZ=5, start position [0, 0, 5].",
+      "Step 2: Camera Z range: [0, 10].",
+      "Step 3: Create a geometry with a facing-camera plane at Z=0 (camera Z range boundary touches plane).",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 5: Verify the function does not throw (no division by zero).",
+      "Step 6: Verify cameraPassesThrough is true (Z=0 is within [0, 10])."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: very wide aspect ratio (32:9)",
+    "steps": [
+      "Step 1: Create a static camera preset (zero displacement, FOV 50, start [0, 0, 5]).",
+      "Step 2: Create a geometry with facing-camera 'backdrop' at [0, 0, -30] sized for 16:9 aspect ratio.",
+      "Step 3: Call checkOversizingSufficiency with aspectRatio = 32/9.",
+      "Step 4: Verify the required width is much larger than for 16/9.",
+      "Step 5: Verify the plane that was sufficient at 16:9 may be insufficient at 32:9."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: speed very small (0.001) - near-static",
+    "steps": [
+      "Step 1: Create a camera preset with maxDisplacementZ=25.",
+      "Step 2: Create a geometry with a moderately-sized facing-camera backdrop.",
+      "Step 3: Call checkOversizingSufficiency with speed=0.001.",
+      "Step 4: Effective displacement is 25 * 0.001 = 0.025 (near zero).",
+      "Step 5: Verify all planes pass (sufficient === true) since camera barely moves."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: ceiling plane uses perpendicular axis Y",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementY=2, maxDisplacementZ=5, start position [0, 0, 5].",
+      "Step 2: Create a geometry with 'ceiling' at [0, 3, -15], rotation [Math.PI/2, 0, 0], size [20, 40].",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify that the perpendicular axis for ceiling is Y (closestDistance computed from camera Y range vs ceiling Y=3).",
+      "Step 5: Verify cameraPassesThrough uses Y-axis comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "checkOversizingSufficiency: right wall uses perpendicular axis X",
+    "steps": [
+      "Step 1: Create a mock camera preset with maxDisplacementX=1, start position [0, 0, 5].",
+      "Step 2: Create a geometry with 'right_wall' at [4, 0, -15], rotation [0, -Math.PI/2, 0], size [40, 6].",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Camera X range: [-1, 1]. Right wall at X=4 is outside range.",
+      "Step 5: Verify cameraPassesThrough === false.",
+      "Step 6: Verify closestDistance is computed from abs(4 - 1) = 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "validateOversizing: returns errors only for insufficient slots (AC-24)",
+    "steps": [
+      "Step 1: Create a geometry with 3 slots: one sufficiently sized, one undersized, one where camera passes through.",
+      "Step 2: Create a camera preset that causes the second slot to fail oversizing and the third to have camera-passes-through.",
+      "Step 3: Call validateOversizing('scene_001', geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify exactly 2 SpatialValidationError entries are returned (one for undersized, one for passes-through).",
+      "Step 5: Verify no error is returned for the sufficient slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "validateOversizing: all sufficient returns empty array",
+    "steps": [
+      "Step 1: Create a geometry with generously oversized planes.",
+      "Step 2: Create a static camera preset (zero displacement).",
+      "Step 3: Call validateOversizing('scene_001', geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "validateOversizing: camera-passes-through error message (AC-25)",
+    "steps": [
+      "Step 1: Create a camera preset and geometry where the camera passes through a facing-camera plane.",
+      "Step 2: Call validateOversizing('scene_002', geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 3: Verify the error for the passes-through slot mentions 'passes through' in the message.",
+      "Step 4: Verify the suggestion mentions moving the plane or choosing a different camera preset.",
+      "Step 5: Verify the error has category 'oversizing'.",
+      "Step 6: Verify sceneId === 'scene_002'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "validateOversizing: undersized slot error includes required vs actual sizes",
+    "steps": [
+      "Step 1: Create a camera preset and geometry where a slot is undersized.",
+      "Step 2: Call validateOversizing('scene_003', geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 3: Verify the error message mentions the required size and actual size.",
+      "Step 4: Verify the suggestion mentions increasing plane size, reducing speed, or choosing a less aggressive camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "analyzeCoverage: correct counts (AC-26)",
+    "steps": [
+      "Step 1: Create geometry registry with 3 geometries: 'stage', 'tunnel', 'canyon'.",
+      "Step 2: Create camera registry with 4 presets: 'static', 'slow_push_forward', 'tunnel_push_forward', 'crane_up'.",
+      "Step 3: Set up bidirectional compatibility for some pairs.",
+      "Step 4: Call analyzeCoverage(geometryRegistry, cameraRegistry).",
+      "Step 5: Verify totalGeometries === 3.",
+      "Step 6: Verify totalCameraPresets === 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "analyzeCoverage: bidirectionally compatible pairs counted correctly (AC-27)",
+    "steps": [
+      "Step 1: Create registries where 'stage' and 'static' are bidirectionally compatible, 'stage' and 'slow_push_forward' are bidirectionally compatible, and 'tunnel' and 'static' are ONLY listed by 'tunnel' (camera doesn't list tunnel).",
+      "Step 2: Call analyzeCoverage(geometryRegistry, cameraRegistry).",
+      "Step 3: Verify totalCompatiblePairs === 2 (only the bidirectionally compatible ones).",
+      "Step 4: Verify the matrix entry for tunnel-static has bidirectionallyCompatible === false and geometryOnly === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "analyzeCoverage: orphaned geometries and cameras (AC-28)",
+    "steps": [
+      "Step 1: Create a geometry registry with 'stage' (compatible_cameras: ['static']) and 'orphan_geo' (compatible_cameras: ['nonexistent_camera']).",
+      "Step 2: Create a camera registry with 'static' (compatibleGeometries: ['stage']) and 'orphan_cam' (compatibleGeometries: ['nonexistent_geo']).",
+      "Step 3: Call analyzeCoverage(geometryRegistry, cameraRegistry).",
+      "Step 4: Verify orphanedGeometries includes 'orphan_geo' (no bidirectionally compatible camera).",
+      "Step 5: Verify orphanedCameras includes 'orphan_cam' (no bidirectionally compatible geometry)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "analyzeCoverage: per-geometry and per-camera coverage summaries",
+    "steps": [
+      "Step 1: Create registries with known bidirectional compatibility: stage works with [static, slow_push], tunnel works with [static, tunnel_push].",
+      "Step 2: Call analyzeCoverage(geometryRegistry, cameraRegistry).",
+      "Step 3: Verify geometryCoverage['stage'].compatibleCameraCount === 2.",
+      "Step 4: Verify geometryCoverage['stage'].compatibleCameras includes 'static' and 'slow_push'.",
+      "Step 5: Verify cameraCoverage['static'].compatibleGeometryCount === 2.",
+      "Step 6: Verify cameraCoverage['static'].compatibleGeometries includes 'stage' and 'tunnel'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "formatCoverageMatrix: produces valid Markdown (AC-29)",
+    "steps": [
+      "Step 1: Create registries with 2 geometries and 3 cameras, some bidirectionally compatible, some one-directional.",
+      "Step 2: Call analyzeCoverage then formatCoverageMatrix.",
+      "Step 3: Verify the output is a string containing Markdown table syntax (pipes, dashes).",
+      "Step 4: Verify the table has a header row with camera names as columns.",
+      "Step 5: Verify there are geometry rows with correct compatibility markers (checkmark for bidirectional, G-> for geometry-only, ->C for camera-only)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "analyzeCoverage: both registries empty",
+    "steps": [
+      "Step 1: Create empty geometry and camera registries.",
+      "Step 2: Call analyzeCoverage({}, {}).",
+      "Step 3: Verify totalGeometries === 0, totalCameraPresets === 0, totalCompatiblePairs === 0.",
+      "Step 4: Verify orphanedGeometries and orphanedCameras are empty arrays.",
+      "Step 5: Verify matrix is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "analyzeCoverage: one-directional compatibility NOT counted in totalCompatiblePairs",
+    "steps": [
+      "Step 1: Create geometry 'stage' (compatible_cameras: ['static']), camera 'static' (compatibleGeometries: []) -- geometry lists camera, camera does NOT list geometry.",
+      "Step 2: Call analyzeCoverage.",
+      "Step 3: Verify totalCompatiblePairs === 0.",
+      "Step 4: Verify the matrix entry for stage-static has geometryOnly === true and bidirectionallyCompatible === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Every SpatialValidationError has non-empty suggestion (AC-30)",
+    "steps": [
+      "Step 1: Run validateSceneSpatialCompatibility with a camera not in registry.",
+      "Step 2: Run validateRegistryConsistency with a mismatch.",
+      "Step 3: Run validateOversizing with an undersized plane.",
+      "Step 4: For each result, verify every error has a non-empty string in the 'suggestion' field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Error messages use seed vocabulary consistently (AC-31)",
+    "steps": [
+      "Step 1: Collect all error messages from various validation failure scenarios.",
+      "Step 2: Verify messages use 'geometry' (not 'layout template' or 'layout').",
+      "Step 3: Verify messages use 'camera path' or 'camera preset' (not 'animation' or 'motion').",
+      "Step 4: Verify messages use 'plane' or 'slot' (not 'layer')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "All functions are deterministic (AC-33)",
+    "steps": [
+      "Step 1: Create fixed mock registries and call validateSceneSpatialCompatibility 10 times with identical inputs.",
+      "Step 2: Verify all 10 results are deeply equal.",
+      "Step 3: Call checkOversizingSufficiency 10 times with identical inputs.",
+      "Step 4: Verify all 10 results are deeply equal.",
+      "Step 5: Call analyzeCoverage 10 times with identical inputs.",
+      "Step 6: Verify all 10 results are deeply equal."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "validateSceneSpatialCompatibility integrates with OBJ-005 isCameraCompatible",
+    "steps": [
+      "Step 1: Create a geometry using actual OBJ-005 PlaneSlot and SceneGeometry types (imported from src/scenes/geometries/types).",
+      "Step 2: Verify the geometry's compatible_cameras list is correctly checked by validateSceneSpatialCompatibility.",
+      "Step 3: Verify that the function's behavior is consistent with calling isCameraCompatible from OBJ-005."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "validateSceneSpatialCompatibility integrates with OBJ-006 registry functions",
+    "steps": [
+      "Step 1: Create a camera registry using actual CameraPathPreset type from src/camera/types.",
+      "Step 2: Pass it to validateSceneSpatialCompatibility.",
+      "Step 3: Verify it correctly checks camera existence via the registry.",
+      "Step 4: Verify it correctly reads compatibleGeometries from the preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "checkOversizingSufficiency reads OversizeRequirements from CameraPathPreset",
+    "steps": [
+      "Step 1: Create a CameraPathPreset with specific oversizeRequirements: maxDisplacementX=2, maxDisplacementY=1, maxDisplacementZ=10, fovRange=[45, 55], recommendedOversizeFactor=1.3.",
+      "Step 2: Create a geometry with planes.",
+      "Step 3: Call checkOversizingSufficiency(geometry, preset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the check uses fovRange[1] (55 degrees) for max FOV.",
+      "Step 5: Verify the check uses the displacement values to compute camera envelope."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "checkOversizingSufficiency reads defaultStartState.position from CameraPathPreset",
+    "steps": [
+      "Step 1: Create a CameraPathPreset with defaultStartState.position = [0, 2, 8] (non-default camera position).",
+      "Step 2: Create a geometry with a floor at Y=-2.",
+      "Step 3: Call checkOversizingSufficiency(geometry, preset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify the camera envelope is computed from the start position [0, 2, 8], not from [0, 0, 5] or any default."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive: full scene-level validation with multiple error types",
+    "steps": [
+      "Step 1: Create a geometry registry with 'stage' (compatible_cameras: ['static', 'slow_push_forward'], with a small undersized 'backdrop' slot).",
+      "Step 2: Create a camera registry with 'static' (compatibleGeometries: ['stage']), 'slow_push_forward' (compatibleGeometries: ['stage'], maxDisplacementZ=15), 'tunnel_push_forward' (compatibleGeometries: ['tunnel']).",
+      "Step 3: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'tunnel_push_forward', undefined, 16/9, geoReg, camReg).",
+      "Step 4: Verify errors include a compatibility error (tunnel_push_forward not in stage's compatible_cameras).",
+      "Step 5: Call validateSceneSpatialCompatibility('scene_001', 'stage', 'slow_push_forward', { speed: 1.0 }, 16/9, geoReg, camReg).",
+      "Step 6: If the backdrop is undersized, verify oversizing errors are returned alongside (or instead of) compatibility passes.",
+      "Step 7: Verify all errors have correct sceneId 'scene_001'.",
+      "Step 8: Verify all errors have non-empty suggestions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: full registry consistency check with multiple error types",
+    "steps": [
+      "Step 1: Create geometry registry with 'stage' (compatible_cameras: ['static', 'nonexistent_cam']), 'tunnel' (compatible_cameras: ['tunnel_push']).",
+      "Step 2: Create camera registry with 'static' (compatibleGeometries: ['stage', 'tunnel']), 'tunnel_push' (compatibleGeometries: ['stage']).",
+      "Step 3: Call validateRegistryConsistency(geoReg, camReg).",
+      "Step 4: Verify error for 'nonexistent_cam' not found in camera registry.",
+      "Step 5: Verify error for mismatch: static lists tunnel, but tunnel doesn't list static.",
+      "Step 6: Verify error for mismatch: tunnel lists tunnel_push, but tunnel_push doesn't list tunnel (it lists stage).",
+      "Step 7: Verify error for mismatch: tunnel_push lists stage, but stage doesn't list tunnel_push.",
+      "Step 8: Verify all errors have sceneId null.",
+      "Step 9: Verify total error count accounts for all mismatches."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive: oversizing check across all 5 rotation classifications",
+    "steps": [
+      "Step 1: Create a camera preset with maxDisplacementX=1, maxDisplacementY=0.5, maxDisplacementZ=5, fovRange=[50, 50], start position [0, 0, 5].",
+      "Step 2: Create a geometry with all 5 axis-aligned slot types: facing_camera ([0,0,0]), floor ([-pi/2,0,0]), ceiling ([pi/2,0,0]), left_wall ([0,pi/2,0]), right_wall ([0,-pi/2,0]).",
+      "Step 3: Size all planes generously (e.g., 100x100).",
+      "Step 4: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 5: Verify 5 results returned, one per slot.",
+      "Step 6: Verify none have skippedNonAxisAligned === true.",
+      "Step 7: Verify all have sufficient === true (planes are generously oversized).",
+      "Step 8: Verify each slot's requiredSize reflects the correct axis mapping per the specification table.",
+      "Step 9: Verify effectiveOversizeFactor > 1.0 for all slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Comprehensive: coverage analysis with realistic registry data",
+    "steps": [
+      "Step 1: Create geometry registry with 4 geometries: stage, tunnel, canyon, flyover, each with different compatible_cameras.",
+      "Step 2: Create camera registry with 5 presets: static (compatible with all 4), slow_push_forward (stage, canyon), tunnel_push_forward (tunnel), flyover_glide (flyover), crane_up (stage).",
+      "Step 3: Ensure all compatibility is bidirectional.",
+      "Step 4: Call analyzeCoverage(geoReg, camReg).",
+      "Step 5: Verify totalGeometries === 4, totalCameraPresets === 5.",
+      "Step 6: Count expected bidirectional pairs and verify totalCompatiblePairs matches.",
+      "Step 7: Verify no orphaned geometries or cameras.",
+      "Step 8: Call formatCoverageMatrix(analysis).",
+      "Step 9: Verify output has 4 geometry rows and 5 camera columns.",
+      "Step 10: Verify checkmarks appear in correct cells."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "validateSceneSpatialCompatibility: cameraParams with speed > 1.0 causes oversizing failure",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera backdrop sized to pass at speed=1.0.",
+      "Step 2: Create a mutually compatible camera preset with moderate displacement.",
+      "Step 3: Call validateSceneSpatialCompatibility with cameraParams: { speed: 3.0 }.",
+      "Step 4: Verify the result contains oversizing errors (the plane that was sufficient at speed=1.0 is insufficient at speed=3.0).",
+      "Step 5: Verify the errors have category 'oversizing'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "validateSceneSpatialCompatibility: cameraParams undefined uses defaults",
+    "steps": [
+      "Step 1: Create mutually compatible geometry and camera with sufficient planes at speed=1.0, offset=[0,0,0].",
+      "Step 2: Call validateSceneSpatialCompatibility with cameraParams = undefined.",
+      "Step 3: Verify the function uses speed=1.0 and offset=[0,0,0] as defaults.",
+      "Step 4: Verify the result is an empty array (all checks pass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "validateSceneSpatialCompatibility: cameraParams with offset shifts requirements",
+    "steps": [
+      "Step 1: Create a geometry with a facing-camera plane sized to barely pass at speed=1.0, offset=[0,0,0].",
+      "Step 2: Create a mutually compatible camera preset.",
+      "Step 3: Call validateSceneSpatialCompatibility with cameraParams: { offset: [5, 3, 0] }.",
+      "Step 4: Verify the offset increases the required size and causes an oversizing error.",
+      "Step 5: Verify the error category is 'oversizing'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: camera passes through wall (X-axis)",
+    "steps": [
+      "Step 1: Create a camera preset with maxDisplacementX=10, start position [0, 0, 5].",
+      "Step 2: Camera X range: [-10, 10].",
+      "Step 3: Create a geometry with 'left_wall' at X=-4, rotation [0, Math.PI/2, 0].",
+      "Step 4: The wall X=-4 is within camera X range [-10, 10].",
+      "Step 5: Call checkOversizingSufficiency.",
+      "Step 6: Verify cameraPassesThrough === true for 'left_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: speed=0 treated defensively as speed=1.0",
+    "steps": [
+      "Step 1: Create a camera preset and geometry.",
+      "Step 2: Call checkOversizingSufficiency(geometry, cameraPreset, 0, [0,0,0], 16/9).",
+      "Step 3: Per spec edge case: if speed=0 is received, treat defensively as speed=1.0.",
+      "Step 4: Verify the function does not throw.",
+      "Step 5: Verify the result matches what speed=1.0 would produce."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "formatCoverageMatrix: handles geometry with many compatible cameras (>10)",
+    "steps": [
+      "Step 1: Create a geometry registry with 1 geometry compatible with 12 cameras.",
+      "Step 2: Create a camera registry with 12 presets all compatible with that geometry.",
+      "Step 3: Call analyzeCoverage then formatCoverageMatrix.",
+      "Step 4: Verify the Markdown table has 12 camera columns.",
+      "Step 5: Verify all cells in the single geometry row show bidirectional compatibility."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "analyzeCoverage: camera compatible with all geometries",
+    "steps": [
+      "Step 1: Create 3 geometries, all listing 'static' as compatible.",
+      "Step 2: Create camera 'static' with compatibleGeometries listing all 3 geometries.",
+      "Step 3: Call analyzeCoverage.",
+      "Step 4: Verify cameraCoverage['static'].compatibleGeometryCount === 3.",
+      "Step 5: Verify cameraCoverage['static'].compatibleGeometries includes all 3 geometry names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "validateRegistryConsistency: empty geometry registry, non-empty camera registry",
+    "steps": [
+      "Step 1: Create empty geometry registry and camera registry with 'static' (compatibleGeometries: ['stage']).",
+      "Step 2: Call validateRegistryConsistency({}, cameraRegistry).",
+      "Step 3: Verify errors are returned for 'stage' being listed by camera 'static' but not existing in geometry registry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "validateRegistryConsistency: same camera listed twice in geometry's compatible_cameras",
+    "steps": [
+      "Step 1: Create geometry 'stage' with compatible_cameras: ['static', 'static'] (duplicate).",
+      "Step 2: Create camera 'static' with compatibleGeometries: ['stage'].",
+      "Step 3: Call validateRegistryConsistency(geoReg, camReg).",
+      "Step 4: Verify no errors are returned (duplicate treated as one entry, per spec edge case)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Comprehensive: end-to-end scene validation flow matching OBJ-017 integration pattern",
+    "steps": [
+      "Step 1: Create a realistic geometry registry with 'stage' and 'tunnel' geometries, complete with proper slots, sizes, and compatible cameras.",
+      "Step 2: Create a realistic camera registry with 'static', 'slow_push_forward', and 'tunnel_push_forward' presets with proper OversizeRequirements and defaultStartState.",
+      "Step 3: For each geometry-camera pair that is bidirectionally compatible, call validateSceneSpatialCompatibility and verify empty array (valid).",
+      "Step 4: For an incompatible pair (e.g., 'stage' + 'tunnel_push_forward'), verify compatibility errors.",
+      "Step 5: For a valid pair with undersized planes, verify oversizing errors.",
+      "Step 6: For a non-existent geometry, verify empty array (skip).",
+      "Step 7: For a non-existent camera, verify camera-not-found error.",
+      "Step 8: Verify all errors across all calls have correct sceneId, category, and non-empty suggestion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Comprehensive: oversizing check with realistic tunnel geometry values",
+    "steps": [
+      "Step 1: Create a tunnel geometry matching the seed Section 8.6 example: floor at [0,-2,-15] rot [-pi/2,0,0] size [8,40], ceiling at [0,2,-15] rot [pi/2,0,0] size [8,40], left_wall at [-4,0,-15] rot [0,pi/2,0] size [40,4], right_wall at [4,0,-15] rot [0,-pi/2,0] size [40,4], end_wall at [0,0,-35] rot [0,0,0] size [8,4].",
+      "Step 2: Create a tunnel_push_forward camera preset with start position [0,0,5], maxDisplacementZ=25, maxDisplacementX=0, maxDisplacementY=0, fovRange [50,50].",
+      "Step 3: Call checkOversizingSufficiency(geometry, cameraPreset, 1.0, [0,0,0], 16/9).",
+      "Step 4: Verify 5 results, one per slot.",
+      "Step 5: For end_wall (facing camera at Z=-35): camera Z range [-20, 30]. Z=-35 is outside [-20, 30], so no pass-through. Check if end_wall size [8,4] is sufficient at closest approach.",
+      "Step 6: For floor at Y=-2: camera Y range [-0, 0] (no Y displacement). Y=-2 is outside range. Check if floor size is sufficient.",
+      "Step 7: For left_wall at X=-4: camera X range [0, 0] (no X displacement). X=-4 is outside range. Check sizing.",
+      "Step 8: Document which slots pass and which fail, verifying the algorithm produces correct spatial reasoning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: portrait aspect ratio (9:16)",
+    "steps": [
+      "Step 1: Create a static camera preset with FOV 50, start [0, 0, 5].",
+      "Step 2: Create a geometry with a facing-camera backdrop at Z=-30, sized for landscape (16:9).",
+      "Step 3: Call checkOversizingSufficiency with aspectRatio = 9/16.",
+      "Step 4: Verify the required width is narrower than for 16:9 (visibleWidth = visibleHeight * 9/16).",
+      "Step 5: Verify the plane that was sufficient for 16:9 is also sufficient for 9:16 (since it's wider than needed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "CompatibilityMatrixEntry has correct shape",
+    "steps": [
+      "Step 1: Import CompatibilityMatrixEntry from src/validation/coverage-analysis.ts.",
+      "Step 2: Verify an object with geometryName, cameraName, bidirectionallyCompatible, geometryOnly, cameraOnly fields is valid.",
+      "Step 3: Create test entries: one bidirectional (true, false, false), one geometry-only (false, true, false), one camera-only (false, false, true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "CoverageAnalysis has correct shape",
+    "steps": [
+      "Step 1: Import CoverageAnalysis from src/validation/coverage-analysis.ts.",
+      "Step 2: Verify it has fields: totalGeometries, totalCameraPresets, totalCompatiblePairs, orphanedGeometries, orphanedCameras, matrix, geometryCoverage, cameraCoverage."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: offset applied to all three axes",
+    "steps": [
+      "Step 1: Create a camera preset with zero displacement, start position [0, 0, 5], FOV 50.",
+      "Step 2: Create a geometry with a facing-camera plane at Z=-30 sized to exact fit at offset [0,0,0].",
+      "Step 3: Call checkOversizingSufficiency with offset [3, 2, 1].",
+      "Step 4: Verify requiredSize increases in width (from X offset), height (from Y offset), and that Z offset affects the camera envelope.",
+      "Step 5: Verify the plane is now insufficient due to the offset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "validateSceneSpatialCompatibility: returns compatibility errors before oversizing errors",
+    "steps": [
+      "Step 1: Create a geometry and camera that are NOT mutually compatible.",
+      "Step 2: Call validateSceneSpatialCompatibility.",
+      "Step 3: Verify that compatibility errors are returned.",
+      "Step 4: Verify that the function still returns meaningful errors even if oversizing was not checked (because the combination is already known incompatible)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: plane exactly at camera envelope boundary",
+    "steps": [
+      "Step 1: Create a camera preset with maxDisplacementZ=5, start Z=5. Camera Z range = [0, 10].",
+      "Step 2: Create a geometry with facing-camera plane at Z=10 (exactly at max boundary).",
+      "Step 3: Call checkOversizingSufficiency.",
+      "Step 4: Verify cameraPassesThrough is true (Z=10 is within [0, 10] inclusive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "checkOversizingSufficiency: plane just outside camera envelope boundary",
+    "steps": [
+      "Step 1: Create a camera preset with maxDisplacementZ=5, start Z=5. Camera Z range = [0, 10].",
+      "Step 2: Create a geometry with facing-camera plane at Z=10.01 (just outside max boundary).",
+      "Step 3: Call checkOversizingSufficiency.",
+      "Step 4: Verify cameraPassesThrough is false.",
+      "Step 5: Verify closestDistance is approximately 0.01, and EPSILON (0.001) is used if needed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "formatCoverageMatrix: Markdown table cells show correct markers",
+    "steps": [
+      "Step 1: Create registries with 3 known scenarios: one bidirectional, one geometry-only, one camera-only.",
+      "Step 2: Call analyzeCoverage then formatCoverageMatrix.",
+      "Step 3: Parse the Markdown output.",
+      "Step 4: Verify the bidirectional cell contains a checkmark character or similar affirmative marker.",
+      "Step 5: Verify the geometry-only cell contains 'G->' or similar.",
+      "Step 6: Verify the camera-only cell contains '->C' or similar.",
+      "Step 7: Verify cells with no compatibility are blank or contain a dash."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "analyzeCoverage: matrix only includes entries with at least one side declaring compatibility",
+    "steps": [
+      "Step 1: Create 2 geometries and 2 cameras where geometry A is only compatible with camera A, and geometry B is only compatible with camera B.",
+      "Step 2: Call analyzeCoverage.",
+      "Step 3: Verify matrix does NOT include entries for geometry A + camera B or geometry B + camera A (neither side declares compatibility).",
+      "Step 4: Verify matrix includes exactly the entries where at least one side declares compatibility."
+    ],
+    "passes": true
+  }
+]

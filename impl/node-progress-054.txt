@@ -1,0 +1,35 @@
+Session 1 - OBJ-054: Semantic Caching Middleware Logic
+Date: 2026-03-28
+Status: COMPLETE - 75/75 tests passing
+
+## What was accomplished
+- Created src/cache/semantic-cache.ts: Full semantic caching middleware
+  - resolveAsset() function: embed prompt -> query Supabase -> threshold gate -> cache hit/miss routing
+  - Cache hit path: return cached URL, update usage_count + last_used_at (non-fatal on failure)
+  - Cache miss path: generate image -> optional bg removal -> upload to R2 -> INSERT into AssetLibrary
+  - Threshold gate: cosine similarity > 0.92 (configurable) = hit, <= 0.92 = miss
+  - Slot type resolution via getCacheCategory() from OBJ-051
+  - Background removal determined by resolvePromptGuidance().requiresAlpha from OBJ-051
+  - R2 key pattern: assets/{cacheCategory}/{uuid}.png
+  - RPC support (match_asset) and standard query interface
+  - getCacheStats() function referencing OBJ-053 Query 4
+  - Full dependency injection: EmbeddingService, SupabaseAssetClient, ImageGenerationService,
+    R2UploadService, BackgroundRemovalService (optional)
+  - Comprehensive error handling with clear messages and cause chaining
+  - Input validation: empty prompt, prompt length > 2000, unknown geometry/slot, wrong embedding dimension
+
+- Updated src/cache/index.ts: Barrel export includes all OBJ-053 types + OBJ-054 exports
+
+## Design decisions
+- All external services injected via config (no hardcoded API calls) per AP-04
+- Background removal service is optional - if not provided, images used as-is with has_alpha=false
+- Usage stat update failure is non-fatal (logged as warning, still returns cached URL)
+- R2 key uses cache category (not raw slot name) for consistent storage
+- UUID generated via crypto.randomUUID() (Node.js built-in)
+- No imports from engine/, scenes/, or spatial/ (clean separation per AP-04)
+
+## Tests completed this session
+All 75 tests (IDs 1-75)
+
+## Issues
+None

@@ -1,0 +1,732 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "OpacityKeyframeSchema Zod type exists and is exported from src/manifest/schema.ts",
+    "steps": [
+      "Step 1: Import from 'src/manifest/schema.ts' and verify that an 'OpacityKeyframeSchema' (or similarly named) Zod schema is exported.",
+      "Step 2: Verify the corresponding TypeScript type 'OpacityKeyframe' is also exported.",
+      "Step 3: Verify the schema describes an object with at least 'time' (number) and 'value' (number) fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "OpacityKeyframe schema validates a valid keyframe object",
+    "steps": [
+      "Step 1: Parse { time: 0.0, value: 1.0 } through OpacityKeyframeSchema.",
+      "Step 2: Verify parsing succeeds and returns { time: 0.0, value: 1.0 }.",
+      "Step 3: Parse { time: 0.5, value: 0.5, easing: 'ease_in_out' } through OpacityKeyframeSchema.",
+      "Step 4: Verify parsing succeeds and the easing field is preserved."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "OpacityKeyframe time field must be between 0 and 1 inclusive",
+    "steps": [
+      "Step 1: Parse { time: -0.1, value: 1.0 } through OpacityKeyframeSchema.",
+      "Step 2: Verify parsing fails with an error referencing 'time'.",
+      "Step 3: Parse { time: 1.1, value: 1.0 } through OpacityKeyframeSchema.",
+      "Step 4: Verify parsing fails with an error referencing 'time'.",
+      "Step 5: Parse { time: 0.0, value: 1.0 } — verify success (lower bound).",
+      "Step 6: Parse { time: 1.0, value: 0.0 } — verify success (upper bound)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "OpacityKeyframe value field must be between 0 and 1 inclusive",
+    "steps": [
+      "Step 1: Parse { time: 0.5, value: -0.1 } through OpacityKeyframeSchema.",
+      "Step 2: Verify parsing fails with an error referencing 'value'.",
+      "Step 3: Parse { time: 0.5, value: 1.5 } through OpacityKeyframeSchema.",
+      "Step 4: Verify parsing fails with an error referencing 'value'.",
+      "Step 5: Parse { time: 0.5, value: 0.0 } — verify success.",
+      "Step 6: Parse { time: 0.5, value: 1.0 } — verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "OpacityKeyframe easing field is optional and defaults to 'linear'",
+    "steps": [
+      "Step 1: Parse { time: 0.0, value: 1.0 } through OpacityKeyframeSchema (no easing field).",
+      "Step 2: Verify parsing succeeds. Verify the result has easing defaulted to 'linear'.",
+      "Step 3: Parse { time: 0.0, value: 1.0, easing: 'ease_in' } — verify 'ease_in' is preserved."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "OpacityKeyframe easing accepts only valid easing names from the seed vocabulary",
+    "steps": [
+      "Step 1: Parse with easing: 'linear' — verify success.",
+      "Step 2: Parse with easing: 'ease_in' — verify success.",
+      "Step 3: Parse with easing: 'ease_out' — verify success.",
+      "Step 4: Parse with easing: 'ease_in_out' — verify success.",
+      "Step 5: Parse with easing: 'ease_out_cubic' — verify success.",
+      "Step 6: Parse with easing: 'ease_in_out_cubic' — verify success.",
+      "Step 7: Parse with easing: 'bounce' — verify failure (invalid easing name).",
+      "Step 8: Parse with easing: 'easeInOut' — verify failure (camelCase not allowed, must use seed vocabulary)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "PlaneRefSchema now accepts an optional opacity_keyframes array",
+    "steps": [
+      "Step 1: Parse a PlaneRef with no opacity_keyframes field: { src: 'img.png' }.",
+      "Step 2: Verify parsing succeeds and opacity_keyframes is undefined (optional field).",
+      "Step 3: Parse a PlaneRef with opacity_keyframes: { src: 'img.png', opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] }.",
+      "Step 4: Verify parsing succeeds and opacity_keyframes contains the two keyframe objects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "PlaneRefSchema still supports static opacity alongside opacity_keyframes",
+    "steps": [
+      "Step 1: Parse { src: 'img.png', opacity: 0.5, opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] }.",
+      "Step 2: Verify parsing succeeds with opacity: 0.5 and opacity_keyframes populated.",
+      "Step 3: Verify the static opacity field still defaults to 1.0 when omitted, even when opacity_keyframes is present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "opacity_keyframes array must have at least 2 entries if provided",
+    "steps": [
+      "Step 1: Parse PlaneRef with opacity_keyframes: [] (empty array).",
+      "Step 2: Verify parsing fails — an empty keyframes array is invalid (need at least 2 keyframes to interpolate).",
+      "Step 3: Parse PlaneRef with opacity_keyframes: [{ time: 0.5, value: 0.5 }] (single entry).",
+      "Step 4: Verify parsing fails — a single keyframe is insufficient.",
+      "Step 5: Parse PlaneRef with opacity_keyframes: [{ time: 0, value: 0 }, { time: 1, value: 1 }] (two entries).",
+      "Step 6: Verify parsing succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "opacity_keyframes must be sorted by ascending time values",
+    "steps": [
+      "Step 1: Parse PlaneRef with opacity_keyframes: [{ time: 0.5, value: 1 }, { time: 0.0, value: 0 }] (descending time).",
+      "Step 2: Verify parsing fails or a validation error is produced indicating keyframes must be sorted by time.",
+      "Step 3: Parse PlaneRef with opacity_keyframes: [{ time: 0.0, value: 0 }, { time: 0.5, value: 1 }] (ascending time).",
+      "Step 4: Verify parsing succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "opacity_keyframes disallows duplicate time values",
+    "steps": [
+      "Step 1: Parse PlaneRef with opacity_keyframes: [{ time: 0.0, value: 0 }, { time: 0.0, value: 1 }] (duplicate time).",
+      "Step 2: Verify parsing fails or a validation error is produced indicating duplicate time values are not allowed.",
+      "Step 3: Parse PlaneRef with opacity_keyframes: [{ time: 0.0, value: 0 }, { time: 0.5, value: 0.5 }, { time: 0.5, value: 1 }].",
+      "Step 4: Verify parsing fails for duplicate time at 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Opacity interpolation function exists and is exported",
+    "steps": [
+      "Step 1: Verify that an opacity interpolation function (e.g., 'interpolateOpacityKeyframes' or 'evaluateOpacity') is exported from the appropriate module.",
+      "Step 2: Verify the function signature accepts at minimum: (keyframes: OpacityKeyframe[], normalizedTime: number) => number.",
+      "Step 3: Verify the function returns a number in [0, 1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Opacity interpolation returns correct value at exact keyframe times",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 0.5, value: 1.0 }, { time: 1.0, value: 0.5 }].",
+      "Step 2: Evaluate at t=0.0. Verify result is 0.0.",
+      "Step 3: Evaluate at t=0.5. Verify result is 1.0.",
+      "Step 4: Evaluate at t=1.0. Verify result is 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Opacity interpolation linearly interpolates between keyframes by default",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 1.0 }] with linear easing (default).",
+      "Step 2: Evaluate at t=0.25. Verify result is approximately 0.25.",
+      "Step 3: Evaluate at t=0.5. Verify result is approximately 0.5.",
+      "Step 4: Evaluate at t=0.75. Verify result is approximately 0.75."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Opacity interpolation applies easing function between keyframe segments",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0, easing: 'ease_in' }, { time: 1.0, value: 1.0 }].",
+      "Step 2: Evaluate at t=0.5.",
+      "Step 3: Verify the result is NOT 0.5 (linear would give 0.5, ease_in should give a lower value since it starts slow).",
+      "Step 4: Verify the result is approximately the ease_in(0.5) * 1.0 = 0.25 (quadratic ease-in: t^2 = 0.25)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Opacity interpolation with multiple segments uses per-segment easing",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0, easing: 'linear' }, { time: 0.5, value: 1.0, easing: 'ease_in' }, { time: 1.0, value: 0.0 }].",
+      "Step 2: Evaluate at t=0.25. Verify result is approximately 0.5 (linear interpolation in first segment, midpoint).",
+      "Step 3: Evaluate at t=0.75. The second segment goes from value=1.0 to value=0.0 with ease_in. At segment-local t=0.5, ease_in gives 0.25, so value = 1.0 + (0.0 - 1.0) * 0.25 = 0.75.",
+      "Step 4: Verify result at t=0.75 is approximately 0.75 (not 0.5 which linear would give)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Opacity interpolation clamps to first keyframe value before first keyframe time",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.2, value: 0.5 }, { time: 0.8, value: 1.0 }].",
+      "Step 2: Evaluate at t=0.0 (before first keyframe).",
+      "Step 3: Verify result is 0.5 (clamped to first keyframe value).",
+      "Step 4: Evaluate at t=0.1. Verify result is still 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Opacity interpolation clamps to last keyframe value after last keyframe time",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.2, value: 0.5 }, { time: 0.8, value: 1.0 }].",
+      "Step 2: Evaluate at t=1.0 (after last keyframe).",
+      "Step 3: Verify result is 1.0 (clamped to last keyframe value).",
+      "Step 4: Evaluate at t=0.9. Verify result is still 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Opacity interpolation result is always clamped to [0, 1]",
+    "steps": [
+      "Step 1: Even though keyframe values are schema-validated to [0,1], verify that the interpolation function clamps its output to [0, 1].",
+      "Step 2: Call the function with valid keyframes and verify the return value is >= 0 and <= 1 for t values 0.0, 0.25, 0.5, 0.75, 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Page-side applyPlaneOpacities function exists on window.depthkit or as an internal helper",
+    "steps": [
+      "Step 1: Verify that the page-side renderer (scene-renderer.js or a helper module) has a mechanism to update per-plane opacity based on a command from the orchestrator.",
+      "Step 2: This could be a new method on window.depthkit (e.g., 'updatePlaneOpacities') or an extension to the existing renderComposite command format that includes per-plane opacity data.",
+      "Step 3: Verify the mechanism accepts a mapping of slot name -> opacity value (number)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Page-side opacity update sets material.opacity and material.transparent correctly",
+    "steps": [
+      "Step 1: In a Puppeteer test, initialize the page and set up a scene with a slot named 'subject'.",
+      "Step 2: Send a command to set the 'subject' plane's opacity to 0.5.",
+      "Step 3: Verify via page.evaluate that the mesh named 'subject' has material.opacity === 0.5.",
+      "Step 4: Verify material.transparent === true (required when opacity < 1.0).",
+      "Step 5: Send a command to set opacity back to 1.0.",
+      "Step 6: Verify material.opacity === 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Page-side opacity of 0.0 makes the plane fully invisible but does not remove it from the scene",
+    "steps": [
+      "Step 1: Set up a scene with a 'near_fg' plane.",
+      "Step 2: Set near_fg opacity to 0.0.",
+      "Step 3: Verify the mesh still exists in the scene (scene.getObjectByName('near_fg') returns a mesh).",
+      "Step 4: Verify material.opacity === 0.0 and material.transparent === true.",
+      "Step 5: Render a frame and capture it. Verify the near_fg plane is not visible in the output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Orchestrator-side opacity keyframe evaluation integrates with frame clock",
+    "steps": [
+      "Step 1: Create a manifest with a scene of duration 10s at 30fps (300 frames) where one plane has opacity_keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 1.0 }].",
+      "Step 2: For frame 0 (t=0.0), verify the computed opacity for that plane is 0.0.",
+      "Step 3: For frame 150 (t=0.5), verify the computed opacity is approximately 0.5.",
+      "Step 4: For frame 299 (t=299/300, ~0.997), verify the computed opacity is approximately 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Planes without opacity_keyframes use static opacity value throughout the scene",
+    "steps": [
+      "Step 1: Create a manifest plane with opacity: 0.7 and no opacity_keyframes field.",
+      "Step 2: For any frame in the scene, verify the plane's effective opacity is 0.7.",
+      "Step 3: Create a manifest plane with neither opacity nor opacity_keyframes. Verify effective opacity is the default 1.0 for all frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Static opacity field serves as base opacity when opacity_keyframes are present",
+    "steps": [
+      "Step 1: Define a plane with opacity: 0.8 and opacity_keyframes: [{ time: 0.0, value: 1.0 }, { time: 1.0, value: 0.5 }].",
+      "Step 2: Determine the engine's behavior: either (a) opacity_keyframes completely override static opacity, or (b) the keyframe values multiply with static opacity.",
+      "Step 3: Document which behavior is implemented. If (a): at t=0, effective opacity = 1.0; at t=1, effective opacity = 0.5. If (b): at t=0, effective = 0.8 * 1.0 = 0.8; at t=1, effective = 0.8 * 0.5 = 0.4.",
+      "Step 4: Whichever behavior is chosen, verify it is consistent and documented."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "renderComposite pass-level opacity composes with per-plane opacity correctly",
+    "steps": [
+      "Step 1: Set up a scene with a plane whose per-plane animated opacity at the current frame is 0.5.",
+      "Step 2: Render via renderComposite with pass opacity = 0.6 (e.g., during a crossfade transition).",
+      "Step 3: Verify the mesh's final material.opacity during the render call is 0.5 * 0.6 = 0.3.",
+      "Step 4: Verify material state is properly restored after the render call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Multiple planes in the same scene can have independent opacity_keyframes",
+    "steps": [
+      "Step 1: Define a scene with two planes: 'backdrop' with keyframes [{ time: 0, value: 1 }, { time: 1, value: 1 }] (constant) and 'near_fg' with keyframes [{ time: 0, value: 0 }, { time: 1, value: 1 }] (fade in).",
+      "Step 2: At t=0.5, verify backdrop opacity is 1.0 and near_fg opacity is 0.5.",
+      "Step 3: Verify both planes are independently controlled."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "opacity_keyframes with all same values produces constant opacity",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.7 }, { time: 0.5, value: 0.7 }, { time: 1.0, value: 0.7 }].",
+      "Step 2: Evaluate at t=0.0, 0.25, 0.5, 0.75, 1.0.",
+      "Step 3: Verify all results are exactly 0.7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "opacity_keyframes with rapid on/off pattern (strobe-like)",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 1 }, { time: 0.1, value: 0 }, { time: 0.2, value: 1 }, { time: 0.3, value: 0 }, { time: 1.0, value: 0 }].",
+      "Step 2: Evaluate at t=0.0 and verify 1.0.",
+      "Step 3: Evaluate at t=0.1 and verify 0.0.",
+      "Step 4: Evaluate at t=0.2 and verify 1.0.",
+      "Step 5: Evaluate at t=0.15 (between 0.1 and 0.2) and verify it's approximately 0.5 (linear interp)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "opacity_keyframes with exactly 2 keyframes (minimum valid)",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 1.0 }].",
+      "Step 2: Parse through schema — verify success.",
+      "Step 3: Evaluate interpolation at t=0, 0.5, 1.0 — verify 0.0, 0.5, 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "opacity_keyframes with many keyframes (10+)",
+    "steps": [
+      "Step 1: Define 10 keyframes at times 0.0, 0.1, 0.2, ..., 0.9 with alternating values 0 and 1.",
+      "Step 2: Parse through schema — verify success (no max limit).",
+      "Step 3: Evaluate at t=0.0, 0.1, 0.45, 0.9 — verify correct interpolation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "OpacityKeyframe schema rejects non-numeric time and value",
+    "steps": [
+      "Step 1: Parse { time: 'start', value: 1.0 } — verify failure.",
+      "Step 2: Parse { time: 0.5, value: 'full' } — verify failure.",
+      "Step 3: Parse { time: null, value: 0.5 } — verify failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "PlaneRefSchema strict mode rejects unknown fields near opacity_keyframes",
+    "steps": [
+      "Step 1: Parse PlaneRef with { src: 'img.png', opacity_keyframe: [{ time: 0, value: 1 }] } (singular, missing 's').",
+      "Step 2: Verify Zod .strict() rejects the unknown key 'opacity_keyframe'.",
+      "Step 3: Parse PlaneRef with { src: 'img.png', opacityKeyframes: [{ time: 0, value: 1 }] } (camelCase).",
+      "Step 4: Verify Zod .strict() rejects the unknown key 'opacityKeyframes'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Opacity keyframe at exactly t=0 and t=1 covers full scene duration",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 1.0 }].",
+      "Step 2: For a scene with 300 frames, evaluate at frame 0 (t=0/300), frame 150 (t=0.5), frame 299 (t=299/300).",
+      "Step 3: Verify smooth fade-in from 0 to approximately 1 across the full duration.",
+      "Step 4: Verify no discontinuities at the boundaries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Opacity keyframes that don't start at t=0 hold first value before first keyframe",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.3, value: 0.0 }, { time: 0.7, value: 1.0 }].",
+      "Step 2: Evaluate at t=0.0. Verify result is 0.0 (holds first keyframe value).",
+      "Step 3: Evaluate at t=0.15. Verify result is 0.0.",
+      "Step 4: Evaluate at t=0.5. Verify result is approximately 0.5 (midpoint of interpolation).",
+      "Step 5: Evaluate at t=0.85. Verify result is 1.0 (holds last keyframe value)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Full manifest with opacity_keyframes parses through loadManifest successfully",
+    "steps": [
+      "Step 1: Create a complete manifest JSON with version '3.0', composition, and a scene where one plane has opacity_keyframes.",
+      "Step 2: Register a mock geometry and camera in a ManifestRegistry.",
+      "Step 3: Call loadManifest(manifest, registry).",
+      "Step 4: Verify result.success === true.",
+      "Step 5: Verify the parsed manifest's scene planes contain the opacity_keyframes data."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Manifest with invalid opacity_keyframes (unsorted) fails loadManifest",
+    "steps": [
+      "Step 1: Create a manifest where a plane has opacity_keyframes: [{ time: 0.8, value: 1 }, { time: 0.2, value: 0 }].",
+      "Step 2: Call loadManifest or parseManifest.",
+      "Step 3: Verify result.success === false and an error references the unsorted keyframe times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Existing manifests without opacity_keyframes continue to parse correctly (backward compatibility)",
+    "steps": [
+      "Step 1: Load the test fixture valid-manifest.json (seed Section 4.6 format).",
+      "Step 2: Register appropriate mock geometries and cameras.",
+      "Step 3: Call loadManifest and verify success.",
+      "Step 4: Verify all planes have opacity_keyframes as undefined (not required).",
+      "Step 5: Verify static opacity defaults still work (1.0 when omitted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Opacity interpolation function uses the same easing functions as camera interpolation (OBJ-002)",
+    "steps": [
+      "Step 1: Import the easing functions from src/interpolation/easings.ts.",
+      "Step 2: Import the opacity interpolation function.",
+      "Step 3: Define keyframes with easing: 'ease_in_out' and evaluate at t=0.5.",
+      "Step 4: Manually compute what ease_in_out(0.5) should give based on the easing module.",
+      "Step 5: Verify the opacity interpolation result matches the manual computation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "PlaneRef type includes opacity_keyframes in its TypeScript type signature",
+    "steps": [
+      "Step 1: Import PlaneRef type from src/manifest/schema.ts.",
+      "Step 2: Create a TypeScript variable of type PlaneRef with opacity_keyframes set.",
+      "Step 3: Verify it compiles without errors.",
+      "Step 4: Verify opacity_keyframes is typed as an optional array of OpacityKeyframe objects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Page-side material transparency is properly set when any plane has animated opacity",
+    "steps": [
+      "Step 1: Set up a scene where one slot has transparent: false in its geometry definition (e.g., a 'floor' slot).",
+      "Step 2: Apply an opacity keyframe animation that sets the floor to 0.5 opacity.",
+      "Step 3: Verify that the material is set to transparent: true during the frame where opacity < 1.0.",
+      "Step 4: When opacity returns to 1.0, verify the original transparent state is restored."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Opacity animation integrates with scene transitions (crossfade)",
+    "steps": [
+      "Step 1: Create a two-scene manifest where scene 1 has a plane with opacity_keyframes fading out at the end.",
+      "Step 2: Scene 1 transition_out is crossfade with 1.0s duration.",
+      "Step 3: During the transition overlap, the plane's per-frame animated opacity should compose with the scene-level transition opacity.",
+      "Step 4: At the midpoint of the crossfade, if the plane's animated opacity is 0.5 and the scene transition opacity is 0.5, the effective opacity should be approximately 0.25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Use case: foreground fog fade-in — opacity keyframes produce gradual appearance",
+    "steps": [
+      "Step 1: Define a 'near_fg' plane with opacity_keyframes: [{ time: 0.0, value: 0.0 }, { time: 0.3, value: 0.0 }, { time: 0.7, value: 0.8 }, { time: 1.0, value: 0.8 }].",
+      "Step 2: At t=0.0, verify opacity is 0.0 (fog not visible at scene start).",
+      "Step 3: At t=0.3, verify opacity is 0.0 (still hidden).",
+      "Step 4: At t=0.5, verify opacity is approximately 0.4 (midway through fade-in).",
+      "Step 5: At t=0.7, verify opacity is 0.8 (fully faded in).",
+      "Step 6: At t=1.0, verify opacity remains 0.8 (holds steady)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Use case: subject materialization — fade from invisible to fully visible",
+    "steps": [
+      "Step 1: Define a 'subject' plane with opacity_keyframes: [{ time: 0.0, value: 0.0 }, { time: 0.5, value: 1.0, easing: 'ease_out_cubic' }, { time: 1.0, value: 1.0 }].",
+      "Step 2: At t=0.0, verify opacity is 0.0.",
+      "Step 3: At t=0.25, verify opacity reflects ease_out_cubic curve (should be > 0.5 since ease_out starts fast).",
+      "Step 4: At t=0.5, verify opacity is 1.0.",
+      "Step 5: At t=0.75, verify opacity remains 1.0 (constant segment)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Use case: pulsing/breathing opacity effect",
+    "steps": [
+      "Step 1: Define a 'near_fg' plane with keyframes: [{ time: 0.0, value: 0.3 }, { time: 0.25, value: 0.7 }, { time: 0.5, value: 0.3 }, { time: 0.75, value: 0.7 }, { time: 1.0, value: 0.3 }].",
+      "Step 2: Evaluate at t=0.0 — verify 0.3.",
+      "Step 3: Evaluate at t=0.25 — verify 0.7.",
+      "Step 4: Evaluate at t=0.5 — verify 0.3.",
+      "Step 5: Evaluate at t=0.125 — verify approximately 0.5 (midpoint of first rise)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Node-side type exports: OpacityKeyframe type is accessible from manifest module",
+    "steps": [
+      "Step 1: Verify 'OpacityKeyframe' type (or the equivalent inferred Zod type) is exported from src/manifest/schema.ts.",
+      "Step 2: Verify the type has fields: time: number, value: number, easing?: EasingName (or string enum)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Opacity keyframe evaluation handles scene-local normalized time correctly",
+    "steps": [
+      "Step 1: For a scene starting at start_time=5.0 with duration=10.0, the scene-local normalized time at global time 10.0 is 0.5.",
+      "Step 2: Define opacity_keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 1.0 }].",
+      "Step 3: Verify that at scene-local t=0.5 (global time 10.0), the evaluated opacity is 0.5.",
+      "Step 4: The keyframe times are scene-relative (0 to 1), not global times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "OpacityKeyframe schema rejects extra unknown fields (strict mode)",
+    "steps": [
+      "Step 1: Parse { time: 0.5, value: 0.5, color: 'red' } through OpacityKeyframeSchema.",
+      "Step 2: Verify parsing fails due to unknown key 'color' (Zod strict mode)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Opacity interpolation with very close keyframe times (near-instant transition)",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.5, value: 0.0 }, { time: 0.501, value: 1.0 }].",
+      "Step 2: Evaluate at t=0.4999 — verify 0.0 (before first keyframe, clamped).",
+      "Step 3: Evaluate at t=0.5 — verify 0.0.",
+      "Step 4: Evaluate at t=0.5005 — verify approximately 0.5.",
+      "Step 5: Evaluate at t=0.501 — verify 1.0.",
+      "Step 6: Verify no numerical instability (no NaN, no Infinity)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Opacity keyframe values at exact boundary 0.0 and 1.0",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 1.0, value: 0.0 }] (always invisible).",
+      "Step 2: Evaluate at multiple t values — verify all return exactly 0.0.",
+      "Step 3: Define keyframes: [{ time: 0.0, value: 1.0 }, { time: 1.0, value: 1.0 }] (always fully visible).",
+      "Step 4: Evaluate at multiple t values — verify all return exactly 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "The renderComposite command format supports per-plane opacity overrides",
+    "steps": [
+      "Step 1: Examine the renderComposite command structure (from OBJ-011).",
+      "Step 2: Verify there is a mechanism in the frame command to pass per-plane opacity values (e.g., a planeOpacities record of slot name -> opacity number within each pass).",
+      "Step 3: Verify the mechanism is documented and typed in page-types.ts or the equivalent OBJ-011 types."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Opacity animation data flows from manifest -> orchestrator -> page correctly",
+    "steps": [
+      "Step 1: Create a manifest with a plane that has opacity_keyframes.",
+      "Step 2: Parse the manifest with loadManifest. Verify the opacity_keyframes are present in the parsed result.",
+      "Step 3: Verify the orchestrator (or scene sequencer) can read the opacity_keyframes from the parsed manifest.",
+      "Step 4: Verify the orchestrator computes per-frame opacity values using the interpolation function.",
+      "Step 5: Verify the computed opacity is included in the frame command sent to the page."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Opacity animation preserves original material state for restoration",
+    "steps": [
+      "Step 1: Set up a scene with a plane that has slot.transparent = false (opaque backdrop).",
+      "Step 2: Apply opacity animation that temporarily sets opacity to 0.5.",
+      "Step 3: After the animated frame is rendered, verify the material's opacity and transparent properties are restored to their original values.",
+      "Step 4: This mirrors the existing pattern in renderComposite's savedStates mechanism."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Opacity animation handles meshBasicMaterial correctly (no lighting dependency)",
+    "steps": [
+      "Step 1: Verify that opacity animation works with MeshBasicMaterial (the default material per D8 of OBJ-010).",
+      "Step 2: Set up a scene with a plane using MeshBasicMaterial.",
+      "Step 3: Set opacity to 0.5, render a frame.",
+      "Step 4: Verify the material's opacity property is 0.5 and transparent is true.",
+      "Step 5: Verify no lighting-related errors occur (MeshBasicMaterial is unlit)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Opacity keyframes on a plane in a geometry with fog — fogImmune plane still animates opacity",
+    "steps": [
+      "Step 1: Set up a geometry with fog enabled and a slot with fogImmune: true.",
+      "Step 2: Apply opacity_keyframes to the fogImmune plane.",
+      "Step 3: Verify opacity animation works correctly regardless of fogImmune setting.",
+      "Step 4: Verify the fog property on the material remains false (fog immune) while opacity changes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Plane with both transparent: true (alpha texture) and opacity animation",
+    "steps": [
+      "Step 1: Set up a slot with transparent: true (expects alpha channel) and apply opacity_keyframes.",
+      "Step 2: Set opacity to 0.5.",
+      "Step 3: Verify material.transparent remains true (was already true for alpha).",
+      "Step 4: Verify material.opacity is 0.5.",
+      "Step 5: Verify alpha-channel pixels in the texture are further modulated by the opacity value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Applying opacity to a non-existent slot name is handled gracefully",
+    "steps": [
+      "Step 1: Set up a scene and send a per-plane opacity update for a slot name that doesn't exist in the scene (e.g., 'nonexistent_slot').",
+      "Step 2: Verify the update is silently ignored or produces a warning, not a crash.",
+      "Step 3: Verify other planes in the scene are unaffected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Three-keyframe fade-in-hold-fade-out pattern works correctly",
+    "steps": [
+      "Step 1: Define keyframes: [{ time: 0.0, value: 0.0 }, { time: 0.2, value: 1.0 }, { time: 0.8, value: 1.0 }, { time: 1.0, value: 0.0 }].",
+      "Step 2: At t=0.0, verify opacity is 0.0 (invisible).",
+      "Step 3: At t=0.1, verify opacity is approximately 0.5 (fading in).",
+      "Step 4: At t=0.2, verify opacity is 1.0 (fully visible).",
+      "Step 5: At t=0.5, verify opacity is 1.0 (holding).",
+      "Step 6: At t=0.8, verify opacity is 1.0 (end of hold).",
+      "Step 7: At t=0.9, verify opacity is approximately 0.5 (fading out).",
+      "Step 8: At t=1.0, verify opacity is 0.0 (invisible again)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Opacity keyframes field is properly serialized to JSON and back",
+    "steps": [
+      "Step 1: Create a PlaneRef with opacity_keyframes, serialize to JSON via JSON.stringify.",
+      "Step 2: Parse the JSON string back via JSON.parse.",
+      "Step 3: Re-parse through PlaneRefSchema.",
+      "Step 4: Verify the round-tripped opacity_keyframes match the original."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "computeTotalDuration is unaffected by opacity_keyframes (they are scene-relative)",
+    "steps": [
+      "Step 1: Create a manifest with scenes that have opacity_keyframes.",
+      "Step 2: Call computeTotalDuration(manifest).",
+      "Step 3: Verify the result is based on scene start_time + duration only, not affected by keyframe times."
+    ],
+    "passes": true
+  }
+]

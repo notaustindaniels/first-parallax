@@ -1,0 +1,106 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "scene_001",
+      "duration": 3,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_out": {
+        "type": "crossfade",
+        "duration": 1
+      },
+      "planes": {
+        "backdrop": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/backdrop_blue.png"
+        },
+        "floor": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/floor_gray.png"
+        },
+        "subject": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/subject_red.png"
+        }
+      }
+    },
+    {
+      "id": "scene_002",
+      "duration": 3,
+      "start_time": 2,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "crossfade",
+        "duration": 1
+      },
+      "transition_out": {
+        "type": "dip_to_black",
+        "duration": 0.75
+      },
+      "planes": {
+        "backdrop": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/backdrop_red.png"
+        },
+        "floor": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/floor_brown.png"
+        },
+        "subject": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/subject_green.png"
+        }
+      }
+    },
+    {
+      "id": "scene_003",
+      "duration": 3,
+      "start_time": 5,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "dip_to_black",
+        "duration": 0.75
+      },
+      "transition_out": {
+        "type": "cut",
+        "duration": 0
+      },
+      "planes": {
+        "backdrop": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/backdrop_green.png"
+        },
+        "floor": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/floor_dark.png"
+        },
+        "subject": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/subject_yellow.png"
+        }
+      }
+    },
+    {
+      "id": "scene_004",
+      "duration": 3,
+      "start_time": 8,
+      "geometry": "stage",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "cut",
+        "duration": 0
+      },
+      "planes": {
+        "backdrop": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/backdrop_yellow.png"
+        },
+        "floor": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/floor_yellow.png"
+        },
+        "subject": {
+          "src": "/Users/austin/first-parallax/impl/test/fixtures/tuning/transitions/stage/subject_purple.png"
+        }
+      }
+    }
+  ]
+}

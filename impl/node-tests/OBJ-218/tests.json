@@ -1,0 +1,1112 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "SpawnManager module exists at the correct path and exports the SpawnManager class",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/spawn-manager.ts` exists",
+      "Step 2: Verify that `SpawnManager` is exported as a named class export from `src/scenes/spawn-manager.ts`",
+      "Step 3: Verify that `SpawnManager` can be instantiated (it is a class, not a type-only export)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "SpawnTrigger interface is exported with correct type discriminator and optional fields",
+    "steps": [
+      "Step 1: Verify that `SpawnTrigger` is exported as a TypeScript interface from `src/scenes/spawn-manager.ts`",
+      "Step 2: Verify the `type` field accepts exactly 'time' | 'camera_position' | 'frustum_ahead'",
+      "Step 3: Verify `timeSeconds` is an optional number field (used when type='time')",
+      "Step 4: Verify `position` is an optional `[number, number, number]` field (used when type='camera_position')",
+      "Step 5: Verify `aheadDistance` is an optional number field with default 20 (used when type='frustum_ahead')",
+      "Step 6: Verify `aheadCount` is an optional number field with default 5 (used when type='frustum_ahead')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "SpawnableObject interface is exported with correct fields",
+    "steps": [
+      "Step 1: Verify that `SpawnableObject` is exported as a TypeScript interface from `src/scenes/spawn-manager.ts`",
+      "Step 2: Verify `poolObjectId` field is a string referencing an object in the pool",
+      "Step 3: Verify `spawnTrigger` field has type `SpawnTrigger`",
+      "Step 4: Verify `despawnBehindDistance` field is a number with default 15",
+      "Step 5: Verify `spawnPosition` field is `[number, number, number] | 'auto'`",
+      "Step 6: Verify `spawnAnimation` is an optional `PlaneAnimation` field",
+      "Step 7: Verify `despawnAnimation` is an optional `PlaneAnimation` field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "SpawnManager constructor accepts an ObjectPool and array of SpawnableObjects",
+    "steps": [
+      "Step 1: Import `SpawnManager` from `src/scenes/spawn-manager.ts`",
+      "Step 2: Import `ObjectPool` from `src/scenes/object-pool.ts`",
+      "Step 3: Create a minimal ObjectPool with a mock THREE.Scene and one object definition: `{ src: 'tree.png', slotType: 'midground', count: 3 }`",
+      "Step 4: Create a SpawnableObject array with one entry: `{ poolObjectId: 'trees', spawnTrigger: { type: 'time', timeSeconds: 2.0 }, despawnBehindDistance: 15, spawnPosition: 'auto' }`",
+      "Step 5: Construct `new SpawnManager(pool, spawnables)` — verify it does not throw",
+      "Step 6: Verify the SpawnManager instance has an `update` method"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "SpawnManager.update() method signature matches the spec",
+    "steps": [
+      "Step 1: Verify SpawnManager has an `update` method",
+      "Step 2: Verify `update` accepts `cameraPosition: THREE.Vector3, cameraDirection: THREE.Vector3, sceneTime: number, frame: number`",
+      "Step 3: Call `update` with a Vector3(0,0,5), Vector3(0,0,-1), sceneTime=0, frame=0 — verify it returns void and does not throw"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "SpawnManager.getActiveSpawns() returns currently spawned objects",
+    "steps": [
+      "Step 1: Create a SpawnManager with one spawnable object using `type: 'time', timeSeconds: 0`",
+      "Step 2: Before calling update(), verify `getActiveSpawns()` returns an empty array",
+      "Step 3: Call `update(Vector3(0,0,5), Vector3(0,0,-1), 0, 0)`",
+      "Step 4: Verify `getActiveSpawns()` returns an array containing the spawned object reference"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "SpawnManager is re-exported from src/scenes/index.ts",
+    "steps": [
+      "Step 1: Verify that `SpawnManager` is exported from `src/scenes/index.ts`",
+      "Step 2: Verify that `SpawnTrigger` type is exported from `src/scenes/index.ts`",
+      "Step 3: Verify that `SpawnableObject` type is exported from `src/scenes/index.ts`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Time trigger: objects spawn at the specified timestamp and not before",
+    "steps": [
+      "Step 1: Create an ObjectPool with a THREE.Scene and objects: `[{ src: 'tree.png', slotType: 'midground', count: 3 }]`",
+      "Step 2: Initialize the pool via `pool.initialize()`",
+      "Step 3: Create a SpawnManager with spawnable: `{ poolObjectId: matching pool ID, spawnTrigger: { type: 'time', timeSeconds: 2.0 }, despawnBehindDistance: 15, spawnPosition: 'auto' }`",
+      "Step 4: Call `update(camPos, camDir, sceneTime=0.5, frame=15)` — verify the objects are NOT spawned (getActiveSpawns() returns empty or does not include this spawnable)",
+      "Step 5: Call `update(camPos, camDir, sceneTime=1.0, frame=30)` — verify still NOT spawned",
+      "Step 6: Call `update(camPos, camDir, sceneTime=2.0, frame=60)` — verify the objects ARE now spawned",
+      "Step 7: Call `update(camPos, camDir, sceneTime=3.0, frame=90)` — verify the objects remain spawned (they don't de-spawn just because time passed the trigger)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Time trigger: objects spawned at t=0 are present from the first frame",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable trigger `{ type: 'time', timeSeconds: 0 }`",
+      "Step 2: Initialize the pool",
+      "Step 3: Call `update(camPos, camDir, sceneTime=0, frame=0)`",
+      "Step 4: Verify `getActiveSpawns()` includes the spawned object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Time trigger: multiple objects spawn at different timestamps",
+    "steps": [
+      "Step 1: Create an ObjectPool with objects: `[{ src: 'tree.png', slotType: 'midground', count: 3 }, { src: 'rock.png', slotType: 'near_fg', count: 2 }]`",
+      "Step 2: Initialize the pool",
+      "Step 3: Create SpawnManager with two spawnables: first at timeSeconds=1.0, second at timeSeconds=3.0",
+      "Step 4: Call update at sceneTime=0.5 — verify getActiveSpawns() is empty",
+      "Step 5: Call update at sceneTime=1.5 — verify only the first spawnable is active",
+      "Step 6: Call update at sceneTime=3.5 — verify both spawnables are active"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Camera position trigger: objects spawn when camera crosses the trigger position",
+    "steps": [
+      "Step 1: Create an ObjectPool with one object type, initialize it",
+      "Step 2: Create SpawnManager with spawnable: `{ spawnTrigger: { type: 'camera_position', position: [0, 0, -20] }, despawnBehindDistance: 15, spawnPosition: 'auto' }`",
+      "Step 3: Call update with camera at Vector3(0, 0, 5) (far from trigger) — verify object NOT spawned",
+      "Step 4: Call update with camera at Vector3(0, 0, -10) (approaching but not past) — verify NOT spawned",
+      "Step 5: Call update with camera at Vector3(0, 0, -20) (at trigger) — verify object IS spawned",
+      "Step 6: Call update with camera at Vector3(0, 0, -25) (past trigger) — verify object remains spawned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Camera position trigger: uses distance-based check, not axis-specific comparison",
+    "steps": [
+      "Step 1: Create SpawnManager with camera_position trigger at position [10, 0, -20]",
+      "Step 2: Call update with camera at Vector3(0, 0, 0) — verify NOT spawned (far from trigger)",
+      "Step 3: Call update with camera at Vector3(9, 0, -19) — verify spawned (close enough to trigger position)",
+      "Step 4: The trigger should fire when the camera is at or past the trigger position along the camera's travel direction, not based on exact coordinate match"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Frustum ahead trigger: maintains aheadCount objects ahead of camera",
+    "steps": [
+      "Step 1: Create ObjectPool with objects: `[{ src: 'tree.png', slotType: 'midground', count: 8 }]`, initialize it",
+      "Step 2: Create SpawnManager with spawnable: `{ spawnTrigger: { type: 'frustum_ahead', aheadDistance: 25, aheadCount: 4 }, despawnBehindDistance: 12 }`",
+      "Step 3: Call update with camera at origin looking down -Z axis",
+      "Step 4: Verify that at least `aheadCount` (4) objects exist ahead of the camera within `aheadDistance` (25) units",
+      "Step 5: Count the number of spawned objects that are within the ahead zone — verify the count equals aheadCount"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Frustum ahead trigger: objects replenish as camera moves forward",
+    "steps": [
+      "Step 1: Create ObjectPool with 8 midground objects, initialize",
+      "Step 2: Create SpawnManager with frustum_ahead trigger: aheadDistance=25, aheadCount=4",
+      "Step 3: Call update with camera at Vector3(0,0,0) looking -Z — note the spawned object count ahead",
+      "Step 4: Advance camera to Vector3(0,0,-30) and call update",
+      "Step 5: Verify that there are still aheadCount objects ahead of the camera (not fewer)",
+      "Step 6: Advance camera to Vector3(0,0,-60) and call update",
+      "Step 7: Verify the ahead count is still maintained at aheadCount"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Frustum ahead trigger: uses default aheadDistance=20 and aheadCount=5 when not specified",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable: `{ spawnTrigger: { type: 'frustum_ahead' }, despawnBehindDistance: 15 }` (no aheadDistance or aheadCount)",
+      "Step 2: Initialize pool with at least 10 objects",
+      "Step 3: Call update with camera at origin",
+      "Step 4: Count objects ahead of camera — verify count is approximately 5 (the default aheadCount)",
+      "Step 5: Measure the farthest spawned object — verify it is approximately 20 units ahead (the default aheadDistance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Despawn: objects are removed when they are despawnBehindDistance behind camera",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects, initialize",
+      "Step 2: Create SpawnManager with time trigger at t=0, despawnBehindDistance=12",
+      "Step 3: Call update at t=0 with camera at (0,0,5) looking -Z — objects spawn",
+      "Step 4: Note the positions of spawned objects (likely at negative Z)",
+      "Step 5: Advance camera forward past the objects to (0,0,-50), call update",
+      "Step 6: Verify that objects more than 12 units behind the camera have been despawned",
+      "Step 7: Verify `getActiveSpawns()` no longer includes the despawned objects"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Despawn: uses default despawnBehindDistance=15 when not specified",
+    "steps": [
+      "Step 1: Create SpawnableObject without specifying despawnBehindDistance (rely on default)",
+      "Step 2: Spawn objects at t=0 with camera at (0,0,5)",
+      "Step 3: Place camera at a known position behind spawned objects",
+      "Step 4: Verify objects are not despawned until they are >15 units behind camera",
+      "Step 5: Move camera further so objects are exactly 16 units behind — verify they are now despawned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Despawned objects return to the pool for reuse",
+    "steps": [
+      "Step 1: Create ObjectPool with objects: `[{ src: 'tree.png', slotType: 'midground', count: 3 }]`, initialize",
+      "Step 2: Create SpawnManager with frustum_ahead trigger (aheadCount=3, aheadDistance=20, despawnBehindDistance=10)",
+      "Step 3: Call update with camera at (0,0,0) — verify 3 objects spawned",
+      "Step 4: Move camera forward to (0,0,-40) — objects at original positions should be behind and get despawned",
+      "Step 5: Call update — verify the despawned objects have been returned to the pool (pool.getAvailableCount() increases or objects are re-spawned ahead)",
+      "Step 6: Verify new objects appear ahead of the camera, reusing the same pool meshes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Spawn animation plays when an object is spawned (fade from 0 to 1 opacity)",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable that has spawnAnimation: `{ opacity: [{ time: 0, value: 0 }, { time: 0.5, value: 1, easing: 'ease_in' }] }`",
+      "Step 2: Create a time trigger at t=2.0",
+      "Step 3: Call update at sceneTime=2.0 (spawn frame)",
+      "Step 4: Verify the spawned object's material.opacity is 0 (or near 0) at the instant of spawn",
+      "Step 5: Simulate several frames over 0.5 seconds (e.g., at sceneTime=2.1, 2.2, 2.3, 2.4, 2.5)",
+      "Step 6: Verify opacity increases over these frames",
+      "Step 7: At sceneTime=2.5 (0.5s after spawn), verify opacity is 1.0 (animation complete)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Despawn animation plays before the object returns to the pool",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable that has despawnAnimation: `{ opacity: [{ time: 0, value: 1 }, { time: 0.3, value: 0, easing: 'ease_out' }] }`",
+      "Step 2: Spawn an object at t=0",
+      "Step 3: Move camera forward so the object is behind the camera by despawnBehindDistance",
+      "Step 4: Verify the despawn animation triggers — the object should begin fading out",
+      "Step 5: Over the next 0.3 seconds of updates, verify opacity decreases from 1 to 0",
+      "Step 6: After the despawn animation completes, verify the object is fully returned to the pool"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Objects are never visibly popped in without animation when inside the visible frustum",
+    "steps": [
+      "Step 1: Create SpawnManager with a time trigger at t=1.0 and a spawnAnimation that fades from opacity 0 to 1 over 0.5s",
+      "Step 2: Position the camera so that the spawn location is within the camera's frustum",
+      "Step 3: Call update at sceneTime=1.0 (the spawn moment)",
+      "Step 4: Verify the object's mesh has `material.opacity = 0` immediately after spawning (not 1)",
+      "Step 5: Verify `material.transparent = true` is set on the mesh's material",
+      "Step 6: This confirms the object is invisible at spawn time and will animate in, preventing visible pop-in"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Objects are never visibly popped out without animation when inside the visible frustum",
+    "steps": [
+      "Step 1: Create SpawnManager with despawnAnimation that fades from 1 to 0 over 0.3s",
+      "Step 2: Spawn an object and let it become visible (animation completes)",
+      "Step 3: Move camera so object enters the despawn zone but is still technically within the camera frustum",
+      "Step 4: Verify the object begins its despawn animation rather than being instantly removed",
+      "Step 5: Only after the despawn animation duration (0.3s) has elapsed should the object be removed from the active list"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Spawn animation integrates with PlaneAnimator from OBJ-206",
+    "steps": [
+      "Step 1: Import `PlaneAnimator` from `src/scenes/plane-animator.ts`",
+      "Step 2: Create a SpawnManager with spawnAnimation containing position, opacity, and scale tracks",
+      "Step 3: The SpawnManager should internally use `PlaneAnimator` to evaluate the spawn animation state at each frame",
+      "Step 4: Call update at the spawn time",
+      "Step 5: Verify the PlaneAnimator's evaluate() output drives the object's mesh properties (position offset, opacity, scale)",
+      "Step 6: After the animation completes (beyond last keyframe), verify the object settles at the final keyframe values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Multiple spawn triggers can reference the same pool objects",
+    "steps": [
+      "Step 1: Create ObjectPool with objects: `[{ src: 'tree.png', slotType: 'midground', count: 6, id: 'trees' }]`",
+      "Step 2: Create SpawnManager with two spawnable entries, both referencing poolObjectId 'trees': first at time=1.0 with 3 objects, second at time=3.0 with 3 objects",
+      "Step 3: Call update at t=1.5 — verify 3 objects from the tree pool are active",
+      "Step 4: Call update at t=3.5 — verify 6 objects from the tree pool are active (both triggers have fired)",
+      "Step 5: Verify no errors or conflicts from two triggers sharing the same pool"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "SpawnManager integrates cleanly with ObjectPool.update() cycle",
+    "steps": [
+      "Step 1: Create an ObjectPool and a SpawnManager that wraps it",
+      "Step 2: Verify that calling SpawnManager.update() internally coordinates with the ObjectPool (e.g., uses the pool to acquire and release meshes)",
+      "Step 3: Call SpawnManager.update() for 60 frames (2 seconds at 30fps) with camera moving forward",
+      "Step 4: Verify that pool.getActiveCount() reflects the spawn/despawn state managed by SpawnManager",
+      "Step 5: Verify no Three.js scene graph corruption (all meshes are either in the scene or properly removed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "spawnPosition 'auto' uses the pool's placement logic to determine position",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable having `spawnPosition: 'auto'`",
+      "Step 2: Trigger a spawn via time trigger",
+      "Step 3: Verify the spawned object's mesh position is determined by the pool/slot placement system (not at [0,0,0])",
+      "Step 4: The position should be influenced by the slot type's placement parameters (baseY, xSpread, etc. from ObjectPool's SLOT_PLACEMENT)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "spawnPosition with explicit coordinates places the object at that exact position",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable having `spawnPosition: [5, 2, -10]`",
+      "Step 2: Trigger the spawn",
+      "Step 3: Verify the spawned object's mesh position is set to (5, 2, -10) in world space",
+      "Step 4: Verify the position is not modified by pool jitter or slot placement logic"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Spawn animation with position offset works correctly",
+    "steps": [
+      "Step 1: Create spawnable with spawnPosition: [0, 0, -10] and spawnAnimation with position track: `[{ time: 0, value: [0, -5, 0] }, { time: 1.0, value: [0, 0, 0] }]`",
+      "Step 2: Trigger spawn and call update at spawn time",
+      "Step 3: Verify the mesh position at spawn is base + offset = (0, -5, -10) (rising from below)",
+      "Step 4: At 0.5s after spawn, verify mesh is approximately at (0, -2.5, -10)",
+      "Step 5: At 1.0s after spawn, verify mesh is at (0, 0, -10) (animation complete)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Spawn animation with scale track works correctly",
+    "steps": [
+      "Step 1: Create spawnable with spawnAnimation with scale track: `[{ time: 0, value: 0 }, { time: 0.5, value: 1 }]`",
+      "Step 2: Trigger spawn",
+      "Step 3: At spawn time, verify mesh scale is (0, 0, 0) (invisible/collapsed)",
+      "Step 4: At 0.25s after spawn, verify mesh scale is approximately (0.5, 0.5, 0.5)",
+      "Step 5: At 0.5s after spawn, verify mesh scale is (1, 1, 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Spawn animation with easing: ease_in differs from linear at midpoint",
+    "steps": [
+      "Step 1: Create spawnable with spawnAnimation: `{ opacity: [{ time: 0, value: 0, easing: 'ease_in' }, { time: 1.0, value: 1 }] }`",
+      "Step 2: Trigger spawn",
+      "Step 3: At 0.5s after spawn (midpoint), evaluate the opacity",
+      "Step 4: Verify opacity is less than 0.5 (ease_in = quadratic, midpoint value = 0.25)",
+      "Step 5: Contrast with linear which would give exactly 0.5 at midpoint"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "SpawnManager uses PlaneAnimator internally for spawn animation evaluation",
+    "steps": [
+      "Step 1: Verify that `src/scenes/spawn-manager.ts` imports `PlaneAnimator` from `./plane-animator.js`",
+      "Step 2: Create a spawnable with a multi-track spawn animation (position + opacity + scale)",
+      "Step 3: Trigger the spawn",
+      "Step 4: Call update multiple times over the animation duration",
+      "Step 5: Verify that all tracks (position offset, opacity, scale) are applied to the mesh simultaneously",
+      "Step 6: Verify the animation state matches what PlaneAnimator.evaluate() would produce for the same time offsets"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "SpawnManager imports ObjectPool types from the correct module path",
+    "steps": [
+      "Step 1: Verify that `src/scenes/spawn-manager.ts` imports from `./object-pool.js` (the canonical location per OBJ-205)",
+      "Step 2: Verify it uses `ObjectPool`, `PooledObject`, or `PooledObjectDef` types from that import",
+      "Step 3: Verify it imports `PlaneAnimation` or `PlaneAnimator` from `./plane-animator.js`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "SpawnManager integrates with the manifest schema via a Zod schema for spawning config",
+    "steps": [
+      "Step 1: Verify that `src/scenes/spawn-manager.ts` exports a Zod schema (e.g., `SpawnTriggerSchema`, `SpawnableObjectSchema`, or `SpawningConfigSchema`)",
+      "Step 2: Verify the schema validates the spawning block from the manifest: `{ poolObjectId: string, spawnTrigger: SpawnTrigger, despawnBehindDistance?: number, spawnAnimation?: PlaneAnimation, despawnAnimation?: PlaneAnimation }`",
+      "Step 3: Parse a valid spawning config through the schema — verify it passes",
+      "Step 4: Parse an invalid config (e.g., missing poolObjectId) — verify it produces a Zod error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Manifest schema ObjectPoolConfigSchema accepts the 'spawning' array field",
+    "steps": [
+      "Step 1: Verify that the `ObjectPoolConfigSchema` in `src/manifest/schema.ts` (or the spawn-manager's exported schema) supports a `spawning` field that is an optional array of SpawnableObject configs",
+      "Step 2: Parse a full manifest scene with object_pool including a spawning array:",
+      "  ```json",
+      "  { \"enabled\": true, \"objects\": [{ \"src\": \"tree.png\", \"slotType\": \"midground\", \"count\": 8 }], \"spawning\": [{ \"poolObjectId\": \"trees\", \"spawnTrigger\": { \"type\": \"frustum_ahead\", \"aheadDistance\": 25, \"aheadCount\": 4 }, \"despawnBehindDistance\": 12 }] }",
+      "  ```",
+      "Step 3: Verify the parse succeeds without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Manifest spawning schema rejects invalid trigger types",
+    "steps": [
+      "Step 1: Attempt to parse a spawning config with `spawnTrigger: { type: 'invalid_trigger' }`",
+      "Step 2: Verify the Zod validation produces an error about the invalid trigger type",
+      "Step 3: Verify the error message indicates valid values: 'time', 'camera_position', 'frustum_ahead'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Manifest spawning schema provides defaults for omitted optional fields",
+    "steps": [
+      "Step 1: Parse a minimal spawning config: `{ poolObjectId: 'trees', spawnTrigger: { type: 'frustum_ahead' } }`",
+      "Step 2: Verify `despawnBehindDistance` defaults to 15",
+      "Step 3: Verify `spawnTrigger.aheadDistance` defaults to 20",
+      "Step 4: Verify `spawnTrigger.aheadCount` defaults to 5",
+      "Step 5: Verify `spawnPosition` defaults to 'auto'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "SpawnManager works correctly with the existing ObjectPool recycle mechanism",
+    "steps": [
+      "Step 1: Create an ObjectPool configured with recycleDistanceBehind=10 and spawnDistanceAhead=30",
+      "Step 2: Create a SpawnManager wrapping it with frustum_ahead trigger (aheadCount=4, despawnBehindDistance=12)",
+      "Step 3: Initialize pool, then run 100 frames of camera forward motion (advancing Z by 1 unit per frame)",
+      "Step 4: At each frame, call spawnManager.update()",
+      "Step 5: Verify no exceptions are thrown across all 100 frames",
+      "Step 6: Verify at the end that objects are still maintained ahead of the camera",
+      "Step 7: Verify getActiveSpawns() returns a consistent count (no object leaks)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Manifest validation for spawn animation references valid easing names",
+    "steps": [
+      "Step 1: Parse a spawning config with spawnAnimation containing easing: 'ease_in_out'",
+      "Step 2: Verify it passes validation",
+      "Step 3: Parse a spawning config with spawnAnimation containing easing: 'invalid_easing'",
+      "Step 4: Verify it fails validation with an appropriate error about the invalid easing name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Empty spawnables array: SpawnManager does nothing on update",
+    "steps": [
+      "Step 1: Create a SpawnManager with an empty spawnables array: `new SpawnManager(pool, [])`",
+      "Step 2: Call update 10 times with a moving camera",
+      "Step 3: Verify no exceptions are thrown",
+      "Step 4: Verify getActiveSpawns() returns an empty array every time"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Pool with insufficient objects for the requested spawn count",
+    "steps": [
+      "Step 1: Create ObjectPool with only 2 midground objects",
+      "Step 2: Create SpawnManager with frustum_ahead trigger requesting aheadCount=5",
+      "Step 3: Call update — the manager should spawn only as many as the pool can provide (2)",
+      "Step 4: Verify no exception is thrown",
+      "Step 5: Verify getActiveSpawns() count does not exceed the pool's total object count"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Camera reverses direction: spawn manager handles direction changes",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger",
+      "Step 2: Call update with camera moving forward (direction 0,0,-1) for 10 frames — objects spawn ahead",
+      "Step 3: Reverse camera direction to (0,0,1) and call update",
+      "Step 4: Verify that objects that were 'ahead' are now 'behind' and vice versa",
+      "Step 5: Verify new objects appear ahead in the new direction",
+      "Step 6: No crash or infinite loop occurs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Camera is stationary: no unnecessary spawning or despawning",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger (aheadCount=3)",
+      "Step 2: Call update with camera at fixed position (0,0,0) for 30 frames",
+      "Step 3: Verify the number of active spawns stabilizes after the first few frames",
+      "Step 4: Verify no objects are despawned (nothing moves behind the camera)",
+      "Step 5: Verify no excessive object creation/destruction (pool mesh count remains stable)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Time trigger with negative timeSeconds is handled gracefully",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable having `spawnTrigger: { type: 'time', timeSeconds: -1.0 }`",
+      "Step 2: Either the Zod schema rejects this input (timeSeconds must be >= 0), or",
+      "Step 3: If accepted, calling update at sceneTime=0 should already show the object as spawned (trigger time is in the past)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Camera position trigger with camera never reaching the position",
+    "steps": [
+      "Step 1: Create SpawnManager with camera_position trigger at [0, 0, -100]",
+      "Step 2: Call update 50 times with camera moving from (0,0,0) to (0,0,-50)",
+      "Step 3: Verify the objects are never spawned (camera never reaches Z=-100)",
+      "Step 4: Verify getActiveSpawns() remains empty"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Frustum ahead trigger with aheadCount=0: no objects should spawn",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger having aheadCount=0",
+      "Step 2: Call update multiple times",
+      "Step 3: Verify no objects are spawned",
+      "Step 4: Verify no exception is thrown"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Despawn with despawnBehindDistance=0: objects despawn immediately when behind camera",
+    "steps": [
+      "Step 1: Create SpawnManager with despawnBehindDistance=0",
+      "Step 2: Spawn objects at t=0 with camera at (0,0,5)",
+      "Step 3: Move camera forward just past the objects",
+      "Step 4: Call update — objects should be despawned immediately (they are behind camera with distance > 0)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Spawnable references a poolObjectId that doesn't exist in the pool",
+    "steps": [
+      "Step 1: Create ObjectPool with objects having no id field or with id 'actual_trees'",
+      "Step 2: Create SpawnManager with spawnable referencing poolObjectId: 'nonexistent_pool'",
+      "Step 3: The SpawnManager should either throw an error during construction or gracefully skip the unresolvable spawnable during update",
+      "Step 4: Verify a clear error message is produced indicating the poolObjectId could not be resolved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Very fast camera: objects may pass through the spawn zone",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger (aheadDistance=20, aheadCount=3)",
+      "Step 2: Call update with camera jumping from (0,0,0) to (0,0,-100) in a single frame",
+      "Step 3: Verify objects are still spawned ahead of the camera at the new position",
+      "Step 4: Verify no objects are left orphaned at the old position"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Pool with 1 object: should still spawn, despawn, and respawn correctly",
+    "steps": [
+      "Step 1: Create ObjectPool with `[{ src: 'lonely.png', slotType: 'midground', count: 1 }]`",
+      "Step 2: Create SpawnManager with frustum_ahead trigger (aheadCount=1, despawnBehindDistance=10)",
+      "Step 3: Call update at (0,0,0) — verify 1 object spawns ahead",
+      "Step 4: Move camera forward 30 units, call update — verify object is despawned and respawned ahead",
+      "Step 5: Repeat 3 more times — verify the single object continues to cycle correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Spawnable with no spawnAnimation: objects appear at full opacity without animation",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable that has NO spawnAnimation (undefined)",
+      "Step 2: Trigger the spawn via a time trigger",
+      "Step 3: Verify the object's mesh immediately has opacity=1 and scale=[1,1,1]",
+      "Step 4: Verify this constitutes an 'instant appear' — acceptable when object is outside the visible frustum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Spawnable with no despawnAnimation: objects are removed instantly",
+    "steps": [
+      "Step 1: Create SpawnManager with spawnable that has NO despawnAnimation (undefined)",
+      "Step 2: Spawn an object, then move camera past it by despawnBehindDistance",
+      "Step 3: Verify the object is removed from the active list in one update call",
+      "Step 4: This is acceptable because by the time an object is despawnBehindDistance behind the camera, it should be outside the frustum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Concurrent spawn and despawn animations don't conflict",
+    "steps": [
+      "Step 1: Create SpawnManager with two spawnables: one being despawned (moving behind camera) with despawnAnimation, one being spawned (time trigger) with spawnAnimation",
+      "Step 2: Set up timing so both animations are active at the same frame",
+      "Step 3: Call update — verify both animations progress independently",
+      "Step 4: Verify the despawning object's opacity decreases while the spawning object's opacity increases",
+      "Step 5: No interference between the two animation states"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Time trigger exactly at scene boundary (t=0 and t=duration)",
+    "steps": [
+      "Step 1: Create SpawnManager with time trigger at timeSeconds=0.0",
+      "Step 2: Call update at sceneTime=0.0 — verify object is spawned",
+      "Step 3: Create another SpawnManager with time trigger at timeSeconds=10.0 (assume 10s scene)",
+      "Step 4: Call update at sceneTime=10.0 — verify object is spawned",
+      "Step 5: This tests boundary conditions at scene start and end"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Multiple frustum_ahead triggers for different pool objects coexist",
+    "steps": [
+      "Step 1: Create ObjectPool with two object types: trees (count=4) and rocks (count=3)",
+      "Step 2: Create SpawnManager with two frustum_ahead triggers: trees (aheadCount=3, aheadDistance=20) and rocks (aheadCount=2, aheadDistance=15)",
+      "Step 3: Call update with camera at origin",
+      "Step 4: Verify 3 tree objects are spawned ahead within 20 units",
+      "Step 5: Verify 2 rock objects are spawned ahead within 15 units",
+      "Step 6: Move camera forward and verify both sets are maintained independently"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Time trigger: precise frame timing with sceneTime calculation",
+    "steps": [
+      "Step 1: Create SpawnManager with time trigger at timeSeconds=2.0",
+      "Step 2: At 30fps, frame 59 is sceneTime=1.9667 — call update, verify NOT spawned",
+      "Step 3: At frame 60, sceneTime=2.0 — call update, verify IS spawned",
+      "Step 4: This verifies the trigger fires at exactly the right frame boundary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Despawn animation duration prevents premature pool return",
+    "steps": [
+      "Step 1: Create spawnable with despawnAnimation of 1.0 second duration",
+      "Step 2: Spawn the object, then trigger despawn by moving camera past it",
+      "Step 3: At 0.5s into the despawn animation, verify the object is still in getActiveSpawns() (animation in progress)",
+      "Step 4: Verify the object's opacity is approximately 0.5 (midway through fade-out)",
+      "Step 5: At 1.0s after despawn trigger, verify the object is removed from getActiveSpawns()",
+      "Step 6: Verify the pool object is now available for re-spawning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Spawn animation correctly uses easing functions from OBJ-206",
+    "steps": [
+      "Step 1: Create spawnable with spawnAnimation: `{ opacity: [{ time: 0, value: 0, easing: 'ease_in_out_cubic' }, { time: 1.0, value: 1 }] }`",
+      "Step 2: Trigger spawn",
+      "Step 3: At t=0.5 (midpoint), evaluate opacity",
+      "Step 4: Verify the value matches ease_in_out_cubic at t=0.5: should be 4*(0.5)^3 = 0.5",
+      "Step 5: At t=0.25, verify the value is less than linear 0.25 (cubic ease-in portion)",
+      "Step 6: At t=0.75, verify the value is greater than linear 0.75 (cubic ease-out portion)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Frustum ahead: objects are placed at spread positions, not all at the same point",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger (aheadCount=4, aheadDistance=20)",
+      "Step 2: Call update with camera at origin looking down -Z",
+      "Step 3: Get positions of all 4 spawned objects",
+      "Step 4: Verify not all 4 objects are at the exact same position",
+      "Step 5: Verify objects are distributed along the camera's forward path (different Z values within the ahead zone)",
+      "Step 6: Verify objects have some lateral spread (different X values) based on slot type placement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "SpawnManager tracks spawn timestamps for animation timing",
+    "steps": [
+      "Step 1: Create spawnable with time trigger at t=3.0 and spawnAnimation duration of 1.0s",
+      "Step 2: Call update at sceneTime=3.0 — spawn occurs",
+      "Step 3: Call update at sceneTime=3.5 — animation should be at 50% (0.5s since spawn)",
+      "Step 4: Call update at sceneTime=4.0 — animation should be at 100% (1.0s since spawn)",
+      "Step 5: Verify the animation timing is relative to the spawn time, not absolute scene time"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Spawn trigger fires only once (not every frame after the trigger condition is met)",
+    "steps": [
+      "Step 1: Create SpawnManager with time trigger at t=1.0 for a pool with count=3",
+      "Step 2: Call update at t=1.0 — verify 3 objects are spawned",
+      "Step 3: Call update at t=1.1 — verify still exactly 3 objects are spawned (not 6)",
+      "Step 4: Call update at t=2.0 — verify still exactly 3 objects (trigger doesn't re-fire)",
+      "Step 5: This confirms the time trigger is a one-shot event, not a per-frame condition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Camera position trigger fires only once when camera crosses the position",
+    "steps": [
+      "Step 1: Create SpawnManager with camera_position trigger at [0, 0, -20]",
+      "Step 2: Move camera to (0, 0, -20) and call update — objects spawn",
+      "Step 3: Move camera to (0, 0, -21) and call update — verify no additional objects spawn",
+      "Step 4: Move camera back to (0, 0, -19) and forward again to (0, 0, -21) — verify no re-spawn (trigger already consumed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: spawn, animate, persist, despawn lifecycle",
+    "steps": [
+      "Step 1: Create ObjectPool with `[{ src: 'tree.png', slotType: 'midground', count: 5 }]` and initialize",
+      "Step 2: Create SpawnManager with spawnable: time trigger at t=1.0, spawnAnimation (opacity 0->1 over 0.5s), despawnAnimation (opacity 1->0 over 0.3s), despawnBehindDistance=15",
+      "Step 3: Frame loop t=0.0 to t=0.9 — verify no objects spawned",
+      "Step 4: At t=1.0 — spawn triggers, verify objects appear with opacity=0 (spawn animation start)",
+      "Step 5: At t=1.25 — opacity should be ~0.5 (midway through spawn animation)",
+      "Step 6: At t=1.5 — opacity should be 1.0 (spawn animation complete)",
+      "Step 7: At t=2.0 to t=5.0 — objects remain visible at full opacity, camera moves forward",
+      "Step 8: Camera moves far enough that objects are despawnBehindDistance behind — despawn animation begins",
+      "Step 9: Over the next 0.3s, opacity decreases from 1 to 0",
+      "Step 10: After despawn animation completes, objects are removed from activeSpawns and returned to pool",
+      "Step 11: Verify pool objects are available for reuse (getAvailableCount increases)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Comprehensive: frustum_ahead maintains density through 200 units of camera travel",
+    "steps": [
+      "Step 1: Create ObjectPool with `[{ src: 'tree.png', slotType: 'midground', count: 10 }]` and initialize",
+      "Step 2: Create SpawnManager with frustum_ahead trigger: aheadDistance=25, aheadCount=5, despawnBehindDistance=12",
+      "Step 3: Simulate camera moving from Z=0 to Z=-200 in 5-unit increments (40 steps)",
+      "Step 4: At each step, call spawnManager.update() with updated camera position and direction (0,0,-1)",
+      "Step 5: At each step, count objects that are ahead of the camera within aheadDistance",
+      "Step 6: Verify the ahead count is always >= aheadCount (5) after the initial setup frames",
+      "Step 7: Verify no more than count (10) meshes exist in total at any time",
+      "Step 8: Verify objects behind the camera by more than despawnBehindDistance are removed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Mixed trigger types in the same SpawnManager",
+    "steps": [
+      "Step 1: Create ObjectPool with 3 object types: trees (count=4), rocks (count=3), birds (count=2)",
+      "Step 2: Create SpawnManager with 3 spawnables: trees with frustum_ahead, rocks with camera_position at Z=-30, birds with time trigger at t=5.0",
+      "Step 3: At t=0, camera at origin: verify trees spawned ahead, rocks not spawned, birds not spawned",
+      "Step 4: At t=2, camera at Z=-30: verify rocks now spawned, birds still not spawned",
+      "Step 5: At t=5, camera at Z=-50: verify all three spawnable groups are active",
+      "Step 6: Move camera to Z=-100: verify trees maintain ahead count, earlier spawned items behind camera get despawned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "SpawnManager exports are available from the scenes barrel file",
+    "steps": [
+      "Step 1: Verify `src/scenes/index.ts` exports `SpawnManager` class",
+      "Step 2: Verify it exports `SpawnTrigger` type",
+      "Step 3: Verify it exports `SpawnableObject` type",
+      "Step 4: Import all three from `src/scenes/index.ts` in a test — verify no import errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Manifest spawning config with PlaneAnimation schema for spawn and despawn animations",
+    "steps": [
+      "Step 1: Parse a full spawning config with both spawnAnimation and despawnAnimation blocks:",
+      "  ```json",
+      "  {",
+      "    \"poolObjectId\": \"trees\",",
+      "    \"spawnTrigger\": { \"type\": \"time\", \"timeSeconds\": 2.0 },",
+      "    \"spawnAnimation\": { \"opacity\": [{ \"time\": 0, \"value\": 0 }, { \"time\": 0.5, \"value\": 1, \"easing\": \"ease_in\" }] },",
+      "    \"despawnAnimation\": { \"opacity\": [{ \"time\": 0, \"value\": 1 }, { \"time\": 0.3, \"value\": 0, \"easing\": \"ease_out\" }] }",
+      "  }",
+      "  ```",
+      "Step 2: Verify the parse succeeds",
+      "Step 3: Verify the spawnAnimation's opacity track has 2 entries",
+      "Step 4: Verify the despawnAnimation's opacity track has 2 entries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Frustum_ahead with aheadDistance less than despawnBehindDistance: no overlap conflict",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead: aheadDistance=10, despawnBehindDistance=20",
+      "Step 2: This means objects spawn close but take a long time to despawn",
+      "Step 3: Call update for 50 frames of forward camera motion",
+      "Step 4: Verify no crash and objects behave consistently",
+      "Step 5: Active count may be higher than aheadCount since despawn is slow"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Spawnable with spawnPosition as explicit coords outside the camera frustum",
+    "steps": [
+      "Step 1: Create SpawnManager with time trigger at t=0, spawnPosition: [100, 100, -100] (far outside any reasonable frustum)",
+      "Step 2: Call update — object spawns at the specified position",
+      "Step 3: Since it's outside the frustum, no visible pop-in occurs",
+      "Step 4: Verify the object exists in activeSpawns at the correct position"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "SpawnManager respects the pool's mesh reuse (doesn't create new meshes)",
+    "steps": [
+      "Step 1: Create ObjectPool with count=3, initialize it",
+      "Step 2: Count the total meshes in the THREE.Scene: `scene.children.length`",
+      "Step 3: Create SpawnManager and run 50 frames of spawn/despawn cycles",
+      "Step 4: Verify scene.children.length has not increased beyond the initial pool size",
+      "Step 5: SpawnManager must reuse existing pool meshes, not create new Three.js objects"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Vocabulary compliance: uses 'plane' not 'layer' in all source code",
+    "steps": [
+      "Step 1: Read the contents of `src/scenes/spawn-manager.ts`",
+      "Step 2: Search for the word 'layer' (case-insensitive) in variable names, comments, and type names",
+      "Step 3: Verify zero occurrences of 'layer' as a synonym for 'plane' (per seed Section 2 vocabulary)",
+      "Step 4: Verify the module consistently uses 'plane' or 'object' terminology"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "File placement: spawn-manager.ts is in src/scenes/ per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify `src/scenes/spawn-manager.ts` exists at this exact path",
+      "Step 2: Verify it is NOT at `src/engine/spawn-manager.ts` or `src/spawn-manager.ts` or any other location",
+      "Step 3: This matches the scenes directory where object-pool.ts and plane-animator.ts are located"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "SpawnManager uses no restricted dependencies (C-01 compliance)",
+    "steps": [
+      "Step 1: Read `src/scenes/spawn-manager.ts`",
+      "Step 2: Verify it only imports from: 'three', 'zod', local project modules (./object-pool, ./plane-animator, ../interpolation/easings), and standard Node.js modules",
+      "Step 3: Verify no imports from Remotion, Creatomate, Shotstack, or any commercial video framework"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "SpawnManager is deterministic: same inputs produce same spawn/despawn sequence",
+    "steps": [
+      "Step 1: Create a SpawnManager with frustum_ahead trigger and 5 pool objects",
+      "Step 2: Run a sequence of 30 updates with a linear camera path from (0,0,0) to (0,0,-60)",
+      "Step 3: Record the positions of all spawned objects at each update",
+      "Step 4: Reset the pool and SpawnManager state",
+      "Step 5: Run the exact same sequence of 30 updates",
+      "Step 6: Verify the recorded positions match between run 1 and run 2 (deterministic placement)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Spawnable with both spawnAnimation and despawnAnimation that overlap in time",
+    "steps": [
+      "Step 1: Create spawnable with very long spawnAnimation (2s) and short despawnBehindDistance (5)",
+      "Step 2: Spawn the object, then immediately move camera past it before spawn animation completes",
+      "Step 3: The object should transition from spawn animation to despawn animation",
+      "Step 4: Verify no crash and the despawn takes priority (or the animations compose gracefully)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Camera looking straight up: frustum_ahead should handle non-horizontal camera directions",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger",
+      "Step 2: Call update with camera direction pointing up: Vector3(0, 1, 0)",
+      "Step 3: Verify objects spawn above the camera (in the Y+ direction)",
+      "Step 4: Verify no NaN or division-by-zero errors from the perpendicular vector calculation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Zero-length camera direction vector doesn't crash SpawnManager",
+    "steps": [
+      "Step 1: Call spawnManager.update with cameraDirection = Vector3(0, 0, 0)",
+      "Step 2: Verify no NaN positions, no crashes, no infinite loops",
+      "Step 3: SpawnManager should either skip the update or handle the degenerate case gracefully"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Comprehensive: full manifest round-trip with spawning config",
+    "steps": [
+      "Step 1: Create a complete manifest JSON object with version '3.0', composition, and a scene that includes an object_pool with spawning array",
+      "Step 2: The manifest scene should use geometry 'stage', camera 'slow_push_forward'",
+      "Step 3: The spawning array should have entries for time, camera_position, and frustum_ahead triggers",
+      "Step 4: Parse the manifest through ManifestSchema",
+      "Step 5: Verify the parse succeeds",
+      "Step 6: Verify the spawning array is accessible as `result.scenes[0].object_pool.spawning`",
+      "Step 7: Verify each spawn trigger's fields are correctly parsed with proper defaults applied"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "PooledObjectDef 'id' field is used by SpawnManager to match poolObjectId",
+    "steps": [
+      "Step 1: Examine how ObjectPool from OBJ-205 identifies pool objects — it uses id format `pool_{slotType}_{src}_{index}`",
+      "Step 2: The OBJ-218 spec references poolObjectId as a string that 'references an object in the pool'",
+      "Step 3: Verify SpawnManager can match poolObjectId to pool objects, either by: (a) the generated id pattern, (b) a new 'id' field added to PooledObjectDef, or (c) matching by src/slotType combination",
+      "Step 4: Create a pool with `{ src: 'tree.png', slotType: 'midground', count: 5 }` and a spawnable with poolObjectId that correctly identifies this pool object group",
+      "Step 5: Verify the spawnable can acquire meshes from the matched pool objects"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "SpawnManager works with the manifest's PooledObjectDef that includes an 'id' field",
+    "steps": [
+      "Step 1: The spec's manifest example shows pool objects with an 'id' field: `{ \"src\": \"./images/tree.png\", \"slot_type\": \"midground\", \"count\": 8, \"id\": \"trees\" }`",
+      "Step 2: This 'id' field is not in the current OBJ-205 PooledObjectDefSchema",
+      "Step 3: Verify that the implementation adds an optional 'id' field to PooledObjectDef (or the manifest schema)",
+      "Step 4: Verify that SpawnManager uses this id to match `poolObjectId` in SpawnableObject",
+      "Step 5: Parse a PooledObjectDef with `id: 'trees'` through the Zod schema — verify it succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Spawn animation applies material.transparent = true when opacity < 1",
+    "steps": [
+      "Step 1: Create spawnable with spawnAnimation that starts at opacity 0",
+      "Step 2: Trigger spawn",
+      "Step 3: At spawn time, verify the mesh's `material.transparent` is set to `true`",
+      "Step 4: At animation completion (opacity=1), verify `material.transparent` remains true (or is set back to false as optimization)",
+      "Step 5: The key requirement: the mesh must render correctly at partial opacity during the animation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Despawn animation applies material opacity correctly on mesh",
+    "steps": [
+      "Step 1: Spawn an object, let it reach full opacity",
+      "Step 2: Trigger despawn with despawnAnimation: `{ opacity: [{ time: 0, value: 1 }, { time: 0.5, value: 0 }] }`",
+      "Step 3: At 0.25s into despawn animation, read the mesh's material.opacity",
+      "Step 4: Verify it is approximately 0.5 (linear interpolation midpoint)",
+      "Step 5: At 0.5s, verify material.opacity is 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Spawn animation with rotation track: mesh rotation is base + offset",
+    "steps": [
+      "Step 1: Create spawnable with spawnPosition: [0, 0, -10] and spawnAnimation: `{ rotation: [{ time: 0, value: [0, Math.PI, 0] }, { time: 1.0, value: [0, 0, 0] }] }`",
+      "Step 2: The mesh's base rotation should be applied from the pool/slot type defaults",
+      "Step 3: At spawn time, verify mesh rotation = baseRotation + [0, Math.PI, 0]",
+      "Step 4: At t=1.0 after spawn, verify mesh rotation = baseRotation + [0, 0, 0] = baseRotation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "SpawnManager handles the frustum_ahead trigger incrementally (not all at once)",
+    "steps": [
+      "Step 1: Create SpawnManager with frustum_ahead trigger: aheadCount=4, pool has 10 objects",
+      "Step 2: Call update once at frame 0",
+      "Step 3: Verify approximately 4 objects are ahead (the manager doesn't necessarily place all 4 in one frame)",
+      "Step 4: Call update for a few more frames with a stationary camera",
+      "Step 5: Verify the count converges to exactly aheadCount within a few frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Rapid spawn/despawn cycle stress test",
+    "steps": [
+      "Step 1: Create ObjectPool with 5 objects, SpawnManager with frustum_ahead (aheadCount=3, despawnBehindDistance=5, aheadDistance=10)",
+      "Step 2: Run 200 frames of camera motion, advancing Z by 2 units per frame (very fast travel)",
+      "Step 3: At each frame, call spawnManager.update()",
+      "Step 4: Verify no exceptions thrown across all 200 frames",
+      "Step 5: Verify no memory leaks: scene.children.length never exceeds initial pool size",
+      "Step 6: Verify at the end, objects are still ahead of camera (the system recovered from rapid motion)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "TypeScript compiles without errors",
+    "steps": [
+      "Step 1: Run `npx tsc --noEmit` on the project",
+      "Step 2: Verify `src/scenes/spawn-manager.ts` produces no type errors",
+      "Step 3: Verify the SpawnManager's integration with ObjectPool and PlaneAnimator has no type mismatches"
+    ],
+    "passes": true
+  }
+]

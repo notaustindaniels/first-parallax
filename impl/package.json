@@ -1,0 +1,47 @@
+{
+  "name": "depthkit",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "depthkit": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "npm run build:node && npm run build:page",
+    "build:node": "tsc -p tsconfig.build.json",
+    "build:page": "esbuild src/page/scene-renderer.js --bundle --format=iife --platform=browser --outdir=dist/page && cp src/page/index.html dist/page/index.html",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "express": "^5.2.1",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^24.6.1",
+    "three": "0.170.0",
+    "zod": "^3.24.4"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.14.0",
+    "@typescript-eslint/eslint-plugin": "^8.29.1",
+    "@typescript-eslint/parser": "^8.29.1",
+    "esbuild": "^0.25.2",
+    "eslint": "^9.24.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

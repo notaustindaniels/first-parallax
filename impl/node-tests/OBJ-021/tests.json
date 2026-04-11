@@ -1,0 +1,1143 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at correct path: src/scenes/geometries/flyover.ts",
+    "steps": [
+      "Step 1: Check that the file src/scenes/geometries/flyover.ts exists.",
+      "Step 2: Verify it is a TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports flyoverGeometry as a named export",
+    "steps": [
+      "Step 1: Import from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify that `flyoverGeometry` is a named export.",
+      "Step 3: Verify it is an object (not undefined or null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Barrel export index.ts re-exports flyoverGeometry",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/index.ts.",
+      "Step 2: Verify it contains an export statement for flyoverGeometry from './flyover.js' (or './flyover').",
+      "Step 3: Verify the export follows the pattern of existing geometries (stageGeometry, tunnelGeometry, canyonGeometry)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "flyoverGeometry imports SceneGeometry type from ./types.js",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify it imports `SceneGeometry` (or equivalent type) from './types.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "flyoverGeometry imports PLANE_ROTATIONS from ../../spatial/constants.js",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify it imports `PLANE_ROTATIONS` from '../../spatial/constants.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "flyoverGeometry imports registerGeometry from ./registry.js",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify it imports `registerGeometry` from './registry.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-29: Zero runtime dependencies beyond OBJ-005 types/registry and OBJ-003 constants",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify all import statements reference only './types.js', './registry.js', and '../../spatial/constants.js' (or equivalent barrel imports).",
+      "Step 3: Verify there are no imports from 'three', 'puppeteer', 'zod', or any other external package."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-01: flyoverGeometry.name is 'flyover'",
+    "steps": [
+      "Step 1: Import flyoverGeometry from the flyover module.",
+      "Step 2: Assert flyoverGeometry.name === 'flyover'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-02: flyoverGeometry.slots contains exactly 6 keys",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Get Object.keys(flyoverGeometry.slots).",
+      "Step 3: Assert the array has exactly 6 elements.",
+      "Step 4: Assert the keys are exactly: 'sky', 'ground', 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg' (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-03: Required slots are exactly sky and ground",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.required === true.",
+      "Step 3: Assert flyoverGeometry.slots.ground.required === true.",
+      "Step 4: Assert flyoverGeometry.slots.landmark_far.required === false.",
+      "Step 5: Assert flyoverGeometry.slots.landmark_left.required === false.",
+      "Step 6: Assert flyoverGeometry.slots.landmark_right.required === false.",
+      "Step 7: Assert flyoverGeometry.slots.near_fg.required === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-04: default_camera is 'slow_push_forward'",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.default_camera === 'slow_push_forward'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-05: default_camera appears in compatible_cameras",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.includes(flyoverGeometry.default_camera)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-06: compatible_cameras includes 'static' and 'gentle_float'",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.includes('static').",
+      "Step 3: Assert flyoverGeometry.compatible_cameras.includes('gentle_float')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-07: compatible_cameras includes 'slow_push_forward' and 'slow_pull_back'",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.includes('slow_push_forward').",
+      "Step 3: Assert flyoverGeometry.compatible_cameras.includes('slow_pull_back')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-08: compatible_cameras includes 'flyover_glide' (forward reference)",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.includes('flyover_glide')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-09: compatible_cameras does NOT include 'tunnel_push_forward'",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.includes('tunnel_push_forward') === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-10: compatible_cameras contains exactly 5 entries",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.compatible_cameras.length === 5.",
+      "Step 3: Verify the 5 entries are exactly: 'static', 'flyover_glide', 'slow_push_forward', 'slow_pull_back', 'gentle_float' (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-11: fog configuration is { color: '#b8c6d4', near: 20, far: 55 }",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.fog is defined (not undefined).",
+      "Step 3: Assert flyoverGeometry.fog.color === '#b8c6d4'.",
+      "Step 4: Assert flyoverGeometry.fog.near === 20.",
+      "Step 5: Assert flyoverGeometry.fog.far === 55."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-12: description is non-empty and describes aerial/bird's-eye perspective",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert typeof flyoverGeometry.description === 'string'.",
+      "Step 3: Assert flyoverGeometry.description.length > 0.",
+      "Step 4: Assert the description contains at least one of: 'aerial', 'bird', 'eye', 'flyover', 'ground plane', 'terrain' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-13: preferred_aspect is 'landscape'",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.preferred_aspect === 'landscape'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-14: ground slot uses PLANE_ROTATIONS.FLOOR rotation",
+    "steps": [
+      "Step 1: Import flyoverGeometry and PLANE_ROTATIONS from src/spatial/constants.js.",
+      "Step 2: Assert flyoverGeometry.slots.ground.rotation[0] === PLANE_ROTATIONS.FLOOR[0] (which is -Math.PI / 2).",
+      "Step 3: Assert flyoverGeometry.slots.ground.rotation[1] === PLANE_ROTATIONS.FLOOR[1] (which is 0).",
+      "Step 4: Assert flyoverGeometry.slots.ground.rotation[2] === PLANE_ROTATIONS.FLOOR[2] (which is 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "AC-15: All non-ground slots use FACING_CAMERA rotation [0, 0, 0]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each slot in ['sky', 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg']:",
+      "Step 3: Assert slot.rotation[0] === 0, slot.rotation[1] === 0, slot.rotation[2] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-16: Transparent flags - landmarks and near_fg are true, sky and ground are false",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.transparent === false.",
+      "Step 3: Assert flyoverGeometry.slots.ground.transparent === false.",
+      "Step 4: Assert flyoverGeometry.slots.landmark_far.transparent === true.",
+      "Step 5: Assert flyoverGeometry.slots.landmark_left.transparent === true.",
+      "Step 6: Assert flyoverGeometry.slots.landmark_right.transparent === true.",
+      "Step 7: Assert flyoverGeometry.slots.near_fg.transparent === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-17: fogImmune flags - sky and near_fg are true, all others false",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.fogImmune === true.",
+      "Step 3: Assert flyoverGeometry.slots.near_fg.fogImmune === true.",
+      "Step 4: Assert flyoverGeometry.slots.ground.fogImmune === false.",
+      "Step 5: Assert flyoverGeometry.slots.landmark_far.fogImmune === false.",
+      "Step 6: Assert flyoverGeometry.slots.landmark_left.fogImmune === false.",
+      "Step 7: Assert flyoverGeometry.slots.landmark_right.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-18: renderOrder values are sequential: sky(0), ground(1), landmark_far(2), landmark_left(3), landmark_right(3), near_fg(4)",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.renderOrder === 0.",
+      "Step 3: Assert flyoverGeometry.slots.ground.renderOrder === 1.",
+      "Step 4: Assert flyoverGeometry.slots.landmark_far.renderOrder === 2.",
+      "Step 5: Assert flyoverGeometry.slots.landmark_left.renderOrder === 3.",
+      "Step 6: Assert flyoverGeometry.slots.landmark_right.renderOrder === 3.",
+      "Step 7: Assert flyoverGeometry.slots.near_fg.renderOrder === 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Sky slot: position [0, 20, -50], size [130, 60]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.position deep equals [0, 20, -50].",
+      "Step 3: Assert flyoverGeometry.slots.sky.size deep equals [130, 60]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Ground slot: position [0, -4, -20], size [60, 80]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.ground.position deep equals [0, -4, -20].",
+      "Step 3: Assert flyoverGeometry.slots.ground.size deep equals [60, 80]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Landmark_far slot: position [0, 1, -35], size [12, 10]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_far.position deep equals [0, 1, -35].",
+      "Step 3: Assert flyoverGeometry.slots.landmark_far.size deep equals [12, 10]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Landmark_left slot: position [-10, 0, -20], size [10, 12]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_left.position deep equals [-10, 0, -20].",
+      "Step 3: Assert flyoverGeometry.slots.landmark_left.size deep equals [10, 12]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Landmark_right slot: position [10, 0, -20], size [10, 12]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_right.position deep equals [10, 0, -20].",
+      "Step 3: Assert flyoverGeometry.slots.landmark_right.size deep equals [10, 12]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Near_fg slot: position [0, 2, -2], size [20, 14]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.near_fg.position deep equals [0, 2, -2].",
+      "Step 3: Assert flyoverGeometry.slots.near_fg.size deep equals [20, 14]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-21: All slot description fields are non-empty strings",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each slot in flyoverGeometry.slots, assert typeof slot.description === 'string' and slot.description.length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-22: All slot size components are positive (> 0)",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each slot in flyoverGeometry.slots:",
+      "Step 3: Assert slot.size[0] > 0 and slot.size[1] > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-30: All PlaneSlot optional fields (renderOrder, transparent, fogImmune) are explicitly set on every slot",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each slot in flyoverGeometry.slots:",
+      "Step 3: Assert slot.renderOrder !== undefined.",
+      "Step 4: Assert slot.transparent !== undefined.",
+      "Step 5: Assert slot.fogImmune !== undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-31: All slot names match /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each key in Object.keys(flyoverGeometry.slots):",
+      "Step 3: Assert key matches the regex /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-26: Slot Z-positions decrease with depth: near_fg > landmarks > landmark_far > sky",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert near_fg Z (-2) > landmark_left Z (-20).",
+      "Step 3: Assert near_fg Z (-2) > landmark_right Z (-20).",
+      "Step 4: Assert landmark_left Z (-20) > landmark_far Z (-35).",
+      "Step 5: Assert landmark_far Z (-35) > sky Z (-50).",
+      "Step 6: Assert ground center Z (-20) is at -20."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-32: ground Y-position (-4) is below landmark_left and landmark_right Y-positions (0)",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.ground.position[1] === -4.",
+      "Step 3: Assert flyoverGeometry.slots.landmark_left.position[1] === 0.",
+      "Step 4: Assert flyoverGeometry.slots.landmark_right.position[1] === 0.",
+      "Step 5: Assert ground.position[1] < landmark_left.position[1].",
+      "Step 6: Assert ground.position[1] < landmark_right.position[1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-33: landmark_left.position[0] is the negation of landmark_right.position[0]",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_left.position[0] === -flyoverGeometry.slots.landmark_right.position[0].",
+      "Step 3: Specifically verify landmark_left X is -10 and landmark_right X is 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "AC-34: landmark_left.size equals landmark_right.size",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_left.size[0] === flyoverGeometry.slots.landmark_right.size[0].",
+      "Step 3: Assert flyoverGeometry.slots.landmark_left.size[1] === flyoverGeometry.slots.landmark_right.size[1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Lateral landmarks share the same renderOrder",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_left.renderOrder === flyoverGeometry.slots.landmark_right.renderOrder."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "AC-23: Sky size covers frustum visible area at Z-distance 55 from camera at Z=5",
+    "steps": [
+      "Step 1: Camera is at DEFAULT_CAMERA.position Z=5. Sky is at Z=-50. Distance = 55.",
+      "Step 2: With FOV=50 degrees: visible_height = 2 * 55 * tan(25 degrees) = 2 * 55 * 0.4663 ≈ 51.3.",
+      "Step 3: visible_width = 51.3 * (16/9) ≈ 91.1.",
+      "Step 4: Assert flyoverGeometry.slots.sky.size[0] (130) >= 91.1.",
+      "Step 5: Assert flyoverGeometry.slots.sky.size[1] (60) >= 51.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "AC-24: near_fg size covers frustum visible area at Z-distance 7 from camera at Z=5",
+    "steps": [
+      "Step 1: Camera is at DEFAULT_CAMERA.position Z=5. near_fg is at Z=-2. Distance = 7.",
+      "Step 2: With FOV=50 degrees: visible_height = 2 * 7 * tan(25 degrees) ≈ 6.53.",
+      "Step 3: visible_width = 6.53 * (16/9) ≈ 11.6.",
+      "Step 4: Assert flyoverGeometry.slots.near_fg.size[0] (20) >= 11.6.",
+      "Step 5: Assert flyoverGeometry.slots.near_fg.size[1] (14) >= 6.53."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "AC-19: validateGeometryDefinition returns empty error array",
+    "steps": [
+      "Step 1: Import flyoverGeometry and validateGeometryDefinition from the geometries module.",
+      "Step 2: Call validateGeometryDefinition(flyoverGeometry).",
+      "Step 3: Assert the result is an empty array (length === 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "AC-20 and AC-27: Self-registration via registerGeometry succeeds on import",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Import the flyover module (which triggers self-registration).",
+      "Step 3: Call getGeometry('flyover').",
+      "Step 4: Assert the returned geometry is defined and has name === 'flyover'.",
+      "Step 5: Verify all 6 slots are present in the returned geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "getGeometryNames includes 'flyover' after module import",
+    "steps": [
+      "Step 1: Import from the geometries barrel (which imports flyover.ts, triggering registration).",
+      "Step 2: Call getGeometryNames().",
+      "Step 3: Assert the result includes 'flyover'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns exactly ['ground', 'sky'] for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry and getRequiredSlotNames from the geometries module.",
+      "Step 2: Call getRequiredSlotNames(flyoverGeometry).",
+      "Step 3: Assert the result contains exactly 'ground' and 'sky' (2 items, order-independent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns exactly 4 optional slots for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry and getOptionalSlotNames from the geometries module.",
+      "Step 2: Call getOptionalSlotNames(flyoverGeometry).",
+      "Step 3: Assert the result contains exactly 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg' (4 items, order-independent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "getAllSlotNames returns all 6 slot names for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry and getAllSlotNames from the geometries module.",
+      "Step 2: Call getAllSlotNames(flyoverGeometry).",
+      "Step 3: Assert the result contains exactly 6 items: 'sky', 'ground', 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for all 5 compatible cameras",
+    "steps": [
+      "Step 1: Import flyoverGeometry and isCameraCompatible.",
+      "Step 2: Assert isCameraCompatible(flyoverGeometry, 'static') === true.",
+      "Step 3: Assert isCameraCompatible(flyoverGeometry, 'flyover_glide') === true.",
+      "Step 4: Assert isCameraCompatible(flyoverGeometry, 'slow_push_forward') === true.",
+      "Step 5: Assert isCameraCompatible(flyoverGeometry, 'slow_pull_back') === true.",
+      "Step 6: Assert isCameraCompatible(flyoverGeometry, 'gentle_float') === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "isCameraCompatible returns false for excluded cameras",
+    "steps": [
+      "Step 1: Import flyoverGeometry and isCameraCompatible.",
+      "Step 2: Assert isCameraCompatible(flyoverGeometry, 'tunnel_push_forward') === false.",
+      "Step 3: Assert isCameraCompatible(flyoverGeometry, 'lateral_track_left') === false.",
+      "Step 4: Assert isCameraCompatible(flyoverGeometry, 'crane_up') === false.",
+      "Step 5: Assert isCameraCompatible(flyoverGeometry, 'dramatic_push') === false.",
+      "Step 6: Assert isCameraCompatible(flyoverGeometry, 'nonexistent_camera') === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Duplicate registration throws error",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Import flyoverGeometry directly (not via barrel, to avoid auto-registration of other geometries).",
+      "Step 3: Call registerGeometry(flyoverGeometry) once (should succeed).",
+      "Step 4: Call registerGeometry(flyoverGeometry) a second time.",
+      "Step 5: Assert the second call throws an Error with message containing 'flyover' and 'already registered'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Registration after registry is locked throws error",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Register flyoverGeometry.",
+      "Step 3: Call getGeometry('flyover') to lock the registry.",
+      "Step 4: Create a dummy geometry with name 'dummy_test_geo' that passes validation.",
+      "Step 5: Call registerGeometry(dummyGeometry).",
+      "Step 6: Assert it throws an Error with message containing 'registry is locked'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Sky slot description mentions sky/atmosphere/horizon",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.description contains at least one of: 'sky', 'atmosphere', 'horizon' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Ground slot description mentions terrain/landscape/ground",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.ground.description contains at least one of: 'terrain', 'landscape', 'ground' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Landmark_far slot description mentions distant/landmark/horizon",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.landmark_far.description is a non-empty string referencing distance or landmarks."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Near_fg slot description mentions close/foreground/clouds/birds/particles",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.near_fg.description contains at least one of: 'close', 'foreground', 'cloud', 'bird', 'particle' (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "near_fg Y-position (2) is elevated above center for overhead elements",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.near_fg.position[1] === 2.",
+      "Step 3: Assert near_fg Y (2) > 0 (elevated above center, per D7)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Sky Y-position (20) is well above camera and ground",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.slots.sky.position[1] === 20.",
+      "Step 3: Assert sky Y (20) > ground Y (-4) + 20 units separation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Ground rotation uses the exact PLANE_ROTATIONS.FLOOR constant reference",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify the ground slot's rotation field references PLANE_ROTATIONS.FLOOR in the source code (not an inline numeric value)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "All non-ground rotations use PLANE_ROTATIONS.FACING_CAMERA or inline [0, 0, 0]",
+    "steps": [
+      "Step 1: Read the source file src/scenes/geometries/flyover.ts.",
+      "Step 2: For each non-ground slot (sky, landmark_far, landmark_left, landmark_right, near_fg), verify the rotation references PLANE_ROTATIONS.FACING_CAMERA or is [0, 0, 0] as const."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Module calls registerGeometry(flyoverGeometry) at module level",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify the file contains a call to registerGeometry(flyoverGeometry) at the module level (not inside a function).",
+      "Step 3: Verify this call is after the flyoverGeometry definition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Flyover accessible via barrel import from src/scenes/geometries/index.ts",
+    "steps": [
+      "Step 1: Import { flyoverGeometry } from the geometries barrel export.",
+      "Step 2: Assert flyoverGeometry is defined.",
+      "Step 3: Assert flyoverGeometry.name === 'flyover'.",
+      "Step 4: Assert Object.keys(flyoverGeometry.slots).length === 6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Ground plane extends far enough for slow_push_forward camera travel",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Ground is at Z=-20 with size [60, 80]. After FLOOR rotation, height(80) maps to Z-axis: Z ranges from -20 + 40 = +20 to -20 - 40 = -60.",
+      "Step 3: slow_push_forward camera travels from Z=5 to Z=-3 (8 units).",
+      "Step 4: The camera's deepest Z position is -3. The ground's far edge is at Z=-60 — distance 57 units ahead.",
+      "Step 5: Assert ground size[1] (80) / 2 = 40, plus ground Z center (-20) gives far edge at Z=-60, confirming coverage is ample."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Ground plane width covers lateral camera displacement from gentle_float",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Ground width is 60 (+/-30 units in X).",
+      "Step 3: gentle_float maximum X displacement is approximately 0.3 units.",
+      "Step 4: Assert 30 >> 0.3, confirming no lateral ground edge reveal is possible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Landmark bottom edges are at or below ground plane Y",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: landmark_far: Y=1, size height=10, bottom edge = 1 - 10/2 = -4. Assert -4 <= ground Y (-4).",
+      "Step 3: landmark_left: Y=0, size height=12, bottom edge = 0 - 12/2 = -6. Assert -6 <= ground Y (-4).",
+      "Step 4: landmark_right: Y=0, size height=12, bottom edge = 0 - 12/2 = -6. Assert -6 <= ground Y (-4)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "All compatible cameras position camera above ground Y=-4",
+    "steps": [
+      "Step 1: The flyover requires camera Y > -4 for ground occlusion to work (D4).",
+      "Step 2: DEFAULT_CAMERA.position Y is 0. All listed compatible cameras (static, slow_push_forward, slow_pull_back, gentle_float) use Y=0 or higher.",
+      "Step 3: gentle_float has max Y displacement of ~0.2 units, so minimum Y ≈ -0.2. Assert -0.2 > -4.",
+      "Step 4: This verifies the camera-above-ground invariant holds for all known compatible cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Manifest with only 2 required slots (sky, ground) is valid for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Count required slots: filter slots where required === true.",
+      "Step 3: Assert exactly 2 slots are required: 'sky' and 'ground'.",
+      "Step 4: A manifest providing only these 2 image slots satisfies the geometry's minimum requirement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Manifest with all 6 slots is also valid for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: All 6 slot names are valid PlaneSlot keys.",
+      "Step 3: A manifest providing all 6 image slots uses the geometry's full capability."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Asymmetric composition: landmark_left without landmark_right is valid",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert landmark_left.required === false.",
+      "Step 3: Assert landmark_right.required === false.",
+      "Step 4: Providing landmark_left but omitting landmark_right is valid since both are optional."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Using 'floor' instead of 'ground' is an invalid slot key for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert 'floor' is NOT a key in flyoverGeometry.slots.",
+      "Step 3: Assert 'ground' IS a key in flyoverGeometry.slots.",
+      "Step 4: This confirms the semantic distinction between flyover's 'ground' and stage's 'floor' (D1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Using 'subject' is an invalid slot key for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert 'subject' is NOT a key in flyoverGeometry.slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Using 'backdrop' is an invalid slot key for flyover",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert 'backdrop' is NOT a key in flyoverGeometry.slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Fog near (20) is far enough that nearby ground stays crisp",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Camera at Z=5. Nearest visible ground portion is approximately 11 units from camera (rough estimate based on frustum angle).",
+      "Step 3: Fog near=20. Assert 20 > 11, meaning the ground closest to the camera is not affected by fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Fog far (55) reaches approximately to the sky plane distance",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Sky is at Z=-50. Camera at Z=5. Distance = 55.",
+      "Step 3: Fog far=55. Assert fog.far (55) approximately equals sky distance (55).",
+      "Step 4: Since sky is fogImmune=true, fog reaching sky distance is intentional — it fades other elements but not the sky."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Flyover follows same source pattern as canyon.ts (type import, constants import, registration)",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify it imports SceneGeometry type from './types.js'.",
+      "Step 3: Verify it imports PLANE_ROTATIONS from '../../spatial/constants.js'.",
+      "Step 4: Verify it imports registerGeometry from './registry.js'.",
+      "Step 5: Verify it exports flyoverGeometry as a named const.",
+      "Step 6: Verify it calls registerGeometry(flyoverGeometry) at module level."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Slot position tuples use 'as const' for readonly type narrowing",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify slot position values use 'as const' assertions (e.g., [0, 20, -50] as const) following the pattern from canyon.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Slot size tuples use 'as const' for readonly type narrowing",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify slot size values use 'as const' assertions (e.g., [130, 60] as const) following the pattern from canyon.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Comprehensive: Full flyover geometry structure validation",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert name === 'flyover'.",
+      "Step 3: Assert description is non-empty string.",
+      "Step 4: Assert preferred_aspect === 'landscape'.",
+      "Step 5: Assert default_camera === 'slow_push_forward'.",
+      "Step 6: Assert compatible_cameras has 5 entries: static, flyover_glide, slow_push_forward, slow_pull_back, gentle_float.",
+      "Step 7: Assert fog === { color: '#b8c6d4', near: 20, far: 55 }.",
+      "Step 8: Assert slots has exactly 6 keys.",
+      "Step 9: Assert exactly 2 required slots (sky, ground).",
+      "Step 10: Assert exactly 4 optional slots (landmark_far, landmark_left, landmark_right, near_fg).",
+      "Step 11: Assert validateGeometryDefinition returns no errors.",
+      "Step 12: Assert registerGeometry succeeds (via self-registration on import)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Comprehensive: All sky slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert sky.position deep equals [0, 20, -50].",
+      "Step 3: Assert sky.rotation deep equals [0, 0, 0].",
+      "Step 4: Assert sky.size deep equals [130, 60].",
+      "Step 5: Assert sky.required === true.",
+      "Step 6: Assert sky.description is non-empty string mentioning sky.",
+      "Step 7: Assert sky.renderOrder === 0.",
+      "Step 8: Assert sky.transparent === false.",
+      "Step 9: Assert sky.fogImmune === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Comprehensive: All ground slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert ground.position deep equals [0, -4, -20].",
+      "Step 3: Assert ground.rotation deep equals [-Math.PI/2, 0, 0] (PLANE_ROTATIONS.FLOOR).",
+      "Step 4: Assert ground.size deep equals [60, 80].",
+      "Step 5: Assert ground.required === true.",
+      "Step 6: Assert ground.description is non-empty string mentioning terrain/landscape/ground.",
+      "Step 7: Assert ground.renderOrder === 1.",
+      "Step 8: Assert ground.transparent === false.",
+      "Step 9: Assert ground.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Comprehensive: All landmark_far slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert landmark_far.position deep equals [0, 1, -35].",
+      "Step 3: Assert landmark_far.rotation deep equals [0, 0, 0].",
+      "Step 4: Assert landmark_far.size deep equals [12, 10].",
+      "Step 5: Assert landmark_far.required === false.",
+      "Step 6: Assert landmark_far.description is non-empty string.",
+      "Step 7: Assert landmark_far.renderOrder === 2.",
+      "Step 8: Assert landmark_far.transparent === true.",
+      "Step 9: Assert landmark_far.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Comprehensive: All landmark_left slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert landmark_left.position deep equals [-10, 0, -20].",
+      "Step 3: Assert landmark_left.rotation deep equals [0, 0, 0].",
+      "Step 4: Assert landmark_left.size deep equals [10, 12].",
+      "Step 5: Assert landmark_left.required === false.",
+      "Step 6: Assert landmark_left.description is non-empty string mentioning 'left'.",
+      "Step 7: Assert landmark_left.renderOrder === 3.",
+      "Step 8: Assert landmark_left.transparent === true.",
+      "Step 9: Assert landmark_left.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive: All landmark_right slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert landmark_right.position deep equals [10, 0, -20].",
+      "Step 3: Assert landmark_right.rotation deep equals [0, 0, 0].",
+      "Step 4: Assert landmark_right.size deep equals [10, 12].",
+      "Step 5: Assert landmark_right.required === false.",
+      "Step 6: Assert landmark_right.description is non-empty string mentioning 'right'.",
+      "Step 7: Assert landmark_right.renderOrder === 3.",
+      "Step 8: Assert landmark_right.transparent === true.",
+      "Step 9: Assert landmark_right.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive: All near_fg slot properties are exactly as specified",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert near_fg.position deep equals [0, 2, -2].",
+      "Step 3: Assert near_fg.rotation deep equals [0, 0, 0].",
+      "Step 4: Assert near_fg.size deep equals [20, 14].",
+      "Step 5: Assert near_fg.required === false.",
+      "Step 6: Assert near_fg.description is non-empty string.",
+      "Step 7: Assert near_fg.renderOrder === 4.",
+      "Step 8: Assert near_fg.transparent === true.",
+      "Step 9: Assert near_fg.fogImmune === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "Comprehensive: Flyover geometry integrates correctly with OBJ-005 registry and utilities",
+    "steps": [
+      "Step 1: Reset registry via _resetRegistry().",
+      "Step 2: Import the geometries barrel to trigger all registrations.",
+      "Step 3: Call getGeometry('flyover') and assert it returns the flyover geometry.",
+      "Step 4: Call getGeometryNames() and assert it includes 'flyover'.",
+      "Step 5: Call getRequiredSlotNames(flyoverGeometry) and assert exactly ['ground', 'sky'].",
+      "Step 6: Call getOptionalSlotNames(flyoverGeometry) and assert exactly 4 optional slots.",
+      "Step 7: Call getAllSlotNames(flyoverGeometry) and assert exactly 6 slots.",
+      "Step 8: Call isCameraCompatible(flyoverGeometry, 'slow_push_forward') and assert true.",
+      "Step 9: Call isCameraCompatible(flyoverGeometry, 'tunnel_push_forward') and assert false.",
+      "Step 10: Call validateGeometryDefinition(flyoverGeometry) and assert empty errors array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Compatible cameras list entries all match /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: For each camera name in flyoverGeometry.compatible_cameras:",
+      "Step 3: Assert the name matches /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Geometry name 'flyover' matches /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.name matches /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Module exports flyoverSlotGuidance (or equivalent per-slot guidance)",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Check if the module exports a flyoverSlotGuidance object (following the pattern of tunnelSlotGuidance and canyonSlotGuidance).",
+      "Step 3: If exported, verify it has keys matching all 6 slot names: sky, ground, landmark_far, landmark_left, landmark_right, near_fg.",
+      "Step 4: If exported, verify each entry has 'name', 'promptGuidance', and 'expectsAlpha' fields.",
+      "Step 5: Note: The spec mentions prompt guidance is handled by PlaneSlot.description and downstream OBJ-071, but the pattern from existing geometries (tunnel, canyon) includes a separate guidance export. Either approach is acceptable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Fog color is a valid hex color matching #RRGGBB pattern",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.fog.color matches /^#[0-9a-fA-F]{6}$/.",
+      "Step 3: Assert flyoverGeometry.fog.color === '#b8c6d4' specifically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Fog near is non-negative and fog far > fog near",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert flyoverGeometry.fog.near >= 0.",
+      "Step 3: Assert flyoverGeometry.fog.far > flyoverGeometry.fog.near."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "integration",
+    "description": "Index barrel export includes flyoverSlotGuidance if the module exports it",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/index.ts.",
+      "Step 2: If flyover.ts exports a flyoverSlotGuidance, verify index.ts re-exports it.",
+      "Step 3: The export line should follow the pattern: export { flyoverGeometry, flyoverSlotGuidance } from './flyover.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Source file has descriptive module-level JSDoc comment",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify the file starts with or contains a JSDoc comment block describing OBJ-021 and the flyover geometry.",
+      "Step 3: The comment should mention 'flyover', 'aerial' or 'bird's-eye', and 'ground plane'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "Landmark_far bottom edge exactly meets ground plane Y",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: landmark_far Y center = 1, height = 10.",
+      "Step 3: Bottom edge = 1 - (10/2) = -4.",
+      "Step 4: Ground Y = -4.",
+      "Step 5: Assert landmark_far bottom edge (-4) === ground Y (-4) — exact alignment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "Lateral landmark bottom edges extend below ground (occluded by Z-buffer)",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: landmark_left Y center = 0, height = 12. Bottom edge = 0 - 6 = -6.",
+      "Step 3: landmark_right Y center = 0, height = 12. Bottom edge = 0 - 6 = -6.",
+      "Step 4: Ground Y = -4. Both lateral landmark bottom edges (-6) < ground Y (-4).",
+      "Step 5: This is intentional — the ground plane's Z-buffer occludes the below-ground portions from any camera position above Y=-4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "Lateral landmarks are at same Z-depth as ground center",
+    "steps": [
+      "Step 1: Import flyoverGeometry.",
+      "Step 2: Assert landmark_left.position[2] === -20.",
+      "Step 3: Assert landmark_right.position[2] === -20.",
+      "Step 4: Assert ground.position[2] === -20.",
+      "Step 5: All three share Z=-20, so landmarks visually emerge from the ground plane."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1368 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at correct path",
+    "steps": [
+      "Step 1: Verify the file `src/scenes/geometries/canyon.ts` exists.",
+      "Step 2: Verify the file is a TypeScript source file (not empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module imports SceneGeometry type from types.ts",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify the file contains an import of `SceneGeometry` from `./types.js` or `./types`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module imports PLANE_ROTATIONS from spatial constants",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify the file contains an import of `PLANE_ROTATIONS` from `../../spatial/constants.js` or `../../spatial/constants`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module imports registerGeometry from registry",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify the file contains an import of `registerGeometry` from `./registry.js` or `./registry`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module calls registerGeometry at module scope as a side effect (AC-20)",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify the file contains a top-level call to `registerGeometry(...)` outside of any function or class body.",
+      "Step 3: Verify the call is not wrapped in a conditional or try/catch that would prevent execution on import."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "integration",
+    "description": "Barrel export imports canyon module for side-effect registration",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify the barrel export contains an import or re-export referencing `./canyon` or `./canyon.js`.",
+      "Step 3: Verify that importing from `src/scenes/geometries/index.ts` would trigger the canyon module's side-effect registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "integration",
+    "description": "Canyon is retrievable from registry after barrel import (AC-01)",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `src/scenes/geometries/index.ts` to trigger all geometry registrations.",
+      "Step 3: Call `getGeometry('canyon')`.",
+      "Step 4: Verify the returned value is defined (not undefined).",
+      "Step 5: Verify the returned value's `name` property is exactly `'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Canyon geometry passes validateGeometryDefinition with zero errors (AC-02)",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import the canyon geometry definition from `src/scenes/geometries/canyon.ts`.",
+      "Step 3: Call `validateGeometryDefinition()` with the canyon geometry object.",
+      "Step 4: Verify the returned array is empty (zero validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Canyon geometry name is 'canyon'",
+    "steps": [
+      "Step 1: Import the canyon geometry definition from `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify the geometry's `name` property is exactly the string `'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Canyon geometry has exactly 6 slots (AC-03)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Get `Object.keys(canyonGeometry.slots)`.",
+      "Step 3: Verify the array has exactly 6 elements.",
+      "Step 4: Verify the keys are exactly: `sky`, `left_wall`, `right_wall`, `floor`, `end_wall`, `subject` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "getAllSlotNames returns all 6 slot names alphabetically",
+    "steps": [
+      "Step 1: Reset registry, import canyon geometry, call `getGeometry('canyon')`.",
+      "Step 2: Call `getAllSlotNames(canyonGeometry)` on the canyon geometry.",
+      "Step 3: Sort the result alphabetically.",
+      "Step 4: Verify the sorted result is exactly `['end_wall', 'floor', 'left_wall', 'right_wall', 'sky', 'subject']`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Required slots are sky, left_wall, right_wall, floor (AC-04)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.sky.required` is `true`.",
+      "Step 3: Verify `slots.left_wall.required` is `true`.",
+      "Step 4: Verify `slots.right_wall.required` is `true`.",
+      "Step 5: Verify `slots.floor.required` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Optional slots are end_wall and subject (AC-04)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.end_wall.required` is `false`.",
+      "Step 3: Verify `slots.subject.required` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "getRequiredSlotNames returns exactly 4 required slots alphabetically",
+    "steps": [
+      "Step 1: Import the canyon geometry and call `getRequiredSlotNames(canyonGeometry)`.",
+      "Step 2: Sort the result alphabetically.",
+      "Step 3: Verify the sorted result is exactly `['floor', 'left_wall', 'right_wall', 'sky']`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "getOptionalSlotNames returns exactly 2 optional slots alphabetically",
+    "steps": [
+      "Step 1: Import the canyon geometry and call `getOptionalSlotNames(canyonGeometry)`.",
+      "Step 2: Sort the result alphabetically.",
+      "Step 3: Verify the sorted result is exactly `['end_wall', 'subject']`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Sky slot rotation is CEILING-like (facing down) at [Math.PI/2, 0, 0] (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.sky.rotation`.",
+      "Step 3: Verify rotation is `[Math.PI / 2, 0, 0]` (horizontal plane facing downward).",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.CEILING` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Left wall rotation is [0, Math.PI/2, 0] facing right (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.left_wall.rotation`.",
+      "Step 3: Verify rotation is `[0, Math.PI / 2, 0]`.",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.LEFT_WALL` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Right wall rotation is [0, -Math.PI/2, 0] facing left (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.right_wall.rotation`.",
+      "Step 3: Verify rotation is `[0, -Math.PI / 2, 0]`.",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.RIGHT_WALL` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Floor rotation is [-Math.PI/2, 0, 0] facing up (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.floor.rotation`.",
+      "Step 3: Verify rotation is `[-Math.PI / 2, 0, 0]`.",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.FLOOR` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "End wall rotation is [0, 0, 0] facing camera (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.end_wall.rotation`.",
+      "Step 3: Verify rotation is `[0, 0, 0]`.",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.FACING_CAMERA` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Subject rotation is [0, 0, 0] facing camera (AC-05)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Access `slots.subject.rotation`.",
+      "Step 3: Verify rotation is `[0, 0, 0]`.",
+      "Step 4: Verify this matches `PLANE_ROTATIONS.FACING_CAMERA` from `src/spatial/constants.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Wall planes Z-extent near edge exceeds camera start by at least 2 units (AC-06)",
+    "steps": [
+      "Step 1: Import the canyon geometry and `DEFAULT_CAMERA` from spatial constants.",
+      "Step 2: For `left_wall`: compute the near edge Z = position[2] + size[0] / 2 (size[0] is the Z-extent after rotation).",
+      "Step 3: Verify the near edge Z value is >= DEFAULT_CAMERA.position[2] + 2 (i.e., >= 7).",
+      "Step 4: Repeat for `right_wall` — verify the same near edge Z condition.",
+      "Step 5: Compute the far edge Z = position[2] - size[0] / 2.",
+      "Step 6: Verify the far edge Z value is <= -45 for both walls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Floor Z-extent matches wall Z-extent (AC-07)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For `floor`: the Z-extent dimension is `size[1]` (after FLOOR rotation, the second size component maps to depth along Z).",
+      "Step 3: Compute floor near edge Z = position[2] + size[1] / 2.",
+      "Step 4: Compute left_wall near edge Z = position[2] + size[0] / 2.",
+      "Step 5: Verify floor near edge Z equals left_wall near edge Z.",
+      "Step 6: Compute floor far edge Z = position[2] - size[1] / 2.",
+      "Step 7: Compute left_wall far edge Z = position[2] - size[0] / 2.",
+      "Step 8: Verify floor far edge Z equals left_wall far edge Z."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Sky Z-extent matches wall Z-extent (AC-07)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For `sky`: after CEILING rotation (Math.PI/2 around X), the second size component (`size[1]`) maps to depth along Z.",
+      "Step 3: Compute sky near edge Z = position[2] + size[1] / 2.",
+      "Step 4: Compute left_wall near edge Z = position[2] + size[0] / 2.",
+      "Step 5: Verify sky near edge Z equals left_wall near edge Z.",
+      "Step 6: Compute sky far edge Z = position[2] - size[1] / 2.",
+      "Step 7: Compute left_wall far edge Z = position[2] - size[0] / 2.",
+      "Step 8: Verify sky far edge Z equals left_wall far edge Z."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Sky slot has fogImmune: true (AC-08)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.sky.fogImmune` is exactly `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "All non-sky slots have fogImmune false or undefined (AC-08)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.fogImmune` is `false` or `undefined`.",
+      "Step 3: Verify `slots.right_wall.fogImmune` is `false` or `undefined`.",
+      "Step 4: Verify `slots.floor.fogImmune` is `false` or `undefined`.",
+      "Step 5: Verify `slots.end_wall.fogImmune` is `false` or `undefined`.",
+      "Step 6: Verify `slots.subject.fogImmune` is `false` or `undefined`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Subject slot has transparent: true (AC-09)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.subject.transparent` is exactly `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "All structural slots have transparent false or undefined (AC-09)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.sky.transparent` is `false` or `undefined`.",
+      "Step 3: Verify `slots.left_wall.transparent` is `false` or `undefined`.",
+      "Step 4: Verify `slots.right_wall.transparent` is `false` or `undefined`.",
+      "Step 5: Verify `slots.floor.transparent` is `false` or `undefined`.",
+      "Step 6: Verify `slots.end_wall.transparent` is `false` or `undefined`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "compatible_cameras contains required presets (AC-10)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `compatible_cameras` includes `'slow_push_forward'`.",
+      "Step 3: Verify `compatible_cameras` includes `'crane_up'`.",
+      "Step 4: Verify `compatible_cameras` includes `'gentle_float'`.",
+      "Step 5: Verify `compatible_cameras` includes `'static'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "compatible_cameras contains dramatic_push",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `compatible_cameras` includes `'dramatic_push'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "compatible_cameras has exactly 5 entries",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `compatible_cameras.length` (or Array.from if readonly) is exactly 5.",
+      "Step 3: Verify the entries are exactly: `'slow_push_forward'`, `'crane_up'`, `'dramatic_push'`, `'gentle_float'`, `'static'` (in any order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "default_camera is 'slow_push_forward' (AC-11)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `default_camera` is exactly `'slow_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "default_camera is present in compatible_cameras (AC-11)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `compatible_cameras` includes the value of `default_camera`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "isCameraCompatible returns true for slow_push_forward",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'slow_push_forward')` returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "isCameraCompatible returns true for crane_up",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'crane_up')` returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "isCameraCompatible returns true for static",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'static')` returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "isCameraCompatible returns false for tunnel_push_forward (excluded camera)",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'tunnel_push_forward')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "isCameraCompatible returns false for lateral_track_left (excluded camera)",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'lateral_track_left')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "isCameraCompatible returns false for flyover_glide (excluded camera)",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'flyover_glide')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "isCameraCompatible returns false for dolly_zoom (excluded camera)",
+    "steps": [
+      "Step 1: Import the canyon geometry and `isCameraCompatible` from slot-utils.",
+      "Step 2: Verify `isCameraCompatible(canyonGeometry, 'dolly_zoom')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Fog is defined with valid values (AC-12)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `fog` is defined (not undefined).",
+      "Step 3: Verify `fog.near >= 0`.",
+      "Step 4: Verify `fog.far > fog.near`.",
+      "Step 5: Verify `fog.color` matches the regex `/^#[0-9a-fA-F]{6}$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Fog color is dark blue-gray '#1a1a2e'",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `fog.color` is exactly `'#1a1a2e'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Fog near is 15 and far is 48",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `fog.near` is `15`.",
+      "Step 3: Verify `fog.far` is `48`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Description is non-empty and describes canyon concept (AC-13)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `description` is a string.",
+      "Step 3: Verify `description.length > 0`.",
+      "Step 4: Verify the description contains at least one of: 'wall', 'canyon', 'gorge', 'corridor', 'narrow', or 'dramatic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "preferred_aspect is 'landscape' (AC-14)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `preferred_aspect` is exactly `'landscape'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings (AC-15)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each slot key in `slots`: verify `description` is a string and `description.length > 0`.",
+      "Step 3: Verify this for all 6 slots: sky, left_wall, right_wall, floor, end_wall, subject."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "All slot name fields match their key in the slots record (AC-16)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each key in `Object.keys(slots)`: if slots have a `name` property, verify `slots[key].name === key`.",
+      "Step 3: If the canyon implementation includes `name` on slot objects (per OBJ-007 DepthSlot), verify all 6 match their key."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "All slot names match /^[a-z][a-z0-9_]*$/ (AC-17)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each key in `Object.keys(slots)`: verify the key matches the regex `/^[a-z][a-z0-9_]*$/`.",
+      "Step 3: Verify for all 6 keys: `sky`, `left_wall`, `right_wall`, `floor`, `end_wall`, `subject`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "renderOrder values ensure correct draw ordering (AC-18)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.sky.renderOrder` is `0`.",
+      "Step 3: Verify `slots.left_wall.renderOrder` is `1`.",
+      "Step 4: Verify `slots.right_wall.renderOrder` is `1`.",
+      "Step 5: Verify `slots.floor.renderOrder` is `2`.",
+      "Step 6: Verify `slots.end_wall.renderOrder` is `3`.",
+      "Step 7: Verify `slots.subject.renderOrder` is `4`.",
+      "Step 8: Verify the ordering is: sky(0) < walls(1) < floor(2) < end_wall(3) < subject(4)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Left and right walls share equal renderOrder",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.renderOrder === slots.right_wall.renderOrder`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Wall gap equals floor width and end_wall width (AC-19)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Compute wall gap = `slots.right_wall.position[0] - slots.left_wall.position[0]` (should be positive, e.g. 4 - (-4) = 8).",
+      "Step 3: Get floor width = `slots.floor.size[0]`.",
+      "Step 4: Get end_wall width = `slots.end_wall.size[0]`.",
+      "Step 5: Verify wall gap equals floor width.",
+      "Step 6: Verify wall gap equals end_wall width."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Left wall position X is negative, right wall position X is positive and symmetric",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.position[0]` is negative.",
+      "Step 3: Verify `slots.right_wall.position[0]` is positive.",
+      "Step 4: Verify `Math.abs(slots.left_wall.position[0]) === Math.abs(slots.right_wall.position[0])`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Left and right walls have equal absolute X positions (symmetric canyon)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.position[0] === -slots.right_wall.position[0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Floor Y-position is negative (below camera default Y=0)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.floor.position[1]` is negative (less than 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Sky Y-position is at or above wall tops",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Compute wall top Y for left_wall: `left_wall.position[1] + left_wall.size[1] / 2` (wall center Y + half wall height).",
+      "Step 3: Verify `slots.sky.position[1]` is >= the computed wall top Y."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "End wall Z-position is more negative than subject Z-position",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.end_wall.position[2] < slots.subject.position[2]` (end_wall is further away)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Sky plane width is at least as wide as wall gap (AC-23)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Compute wall gap = `slots.right_wall.position[0] - slots.left_wall.position[0]`.",
+      "Step 3: Verify `slots.sky.size[0]` >= wall gap."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Sky position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.sky.position` is `[0, 12, -20]`.",
+      "Step 3: Verify `slots.sky.size` is `[12, 56]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Left wall position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.position` is `[-4, 3, -20]`.",
+      "Step 3: Verify `slots.left_wall.size` is `[56, 18]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Right wall position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.right_wall.position` is `[4, 3, -20]`.",
+      "Step 3: Verify `slots.right_wall.size` is `[56, 18]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Floor position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.floor.position` is `[0, -3, -20]`.",
+      "Step 3: Verify `slots.floor.size` is `[8, 56]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "End wall position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.end_wall.position` is `[0, 3, -48]`.",
+      "Step 3: Verify `slots.end_wall.size` is `[8, 18]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Subject position and size values match spec",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.subject.position` is `[0, -1, -10]`.",
+      "Step 3: Verify `slots.subject.size` is `[6, 6]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Wall height is 18 units for both walls",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.left_wall.size[1]` is `18`.",
+      "Step 3: Verify `slots.right_wall.size[1]` is `18`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "End wall height matches wall height",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.end_wall.size[1]` equals `slots.left_wall.size[1]` (both 18)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "All slot sizes have positive components",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each slot in `slots`: verify `size[0] > 0` and `size[1] > 0`.",
+      "Step 3: Verify this holds for all 6 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Slot promptGuidance fields are all non-empty strings (AC-21)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition or its slot guidance export.",
+      "Step 2: For each slot: verify there is a `promptGuidance` property that is a non-empty string.",
+      "Step 3: Verify this for all 6 slots: sky, left_wall, right_wall, floor, end_wall, subject.",
+      "Step 4: If promptGuidance is stored on the slot objects directly, check `slots[key].promptGuidance`. If stored as a separate export (like tunnelSlotGuidance), check that export."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Subject slot expectsAlpha is true (AC-22)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition or its slot guidance.",
+      "Step 2: Verify the `subject` slot's `expectsAlpha` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "All non-subject slots have expectsAlpha false (AC-22)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition or its slot guidance.",
+      "Step 2: Verify `sky` slot's `expectsAlpha` is `false`.",
+      "Step 3: Verify `left_wall` slot's `expectsAlpha` is `false`.",
+      "Step 4: Verify `right_wall` slot's `expectsAlpha` is `false`.",
+      "Step 5: Verify `floor` slot's `expectsAlpha` is `false`.",
+      "Step 6: Verify `end_wall` slot's `expectsAlpha` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Sky promptGuidance mentions sky or atmosphere",
+    "steps": [
+      "Step 1: Import the canyon slot guidance.",
+      "Step 2: Verify the sky slot's `promptGuidance` contains at least one of: 'sky', 'atmosphere', 'clouds', 'stars'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Left wall promptGuidance mentions wall or surface texture",
+    "steps": [
+      "Step 1: Import the canyon slot guidance.",
+      "Step 2: Verify the left_wall slot's `promptGuidance` contains at least one of: 'wall', 'surface', 'rock', 'cliff', 'vertical'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Floor promptGuidance mentions ground or surface",
+    "steps": [
+      "Step 1: Import the canyon slot guidance.",
+      "Step 2: Verify the floor slot's `promptGuidance` contains at least one of: 'ground', 'surface', 'path', 'floor', 'sand', 'rock'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Subject promptGuidance mentions transparent background",
+    "steps": [
+      "Step 1: Import the canyon slot guidance.",
+      "Step 2: Verify the subject slot's `promptGuidance` contains 'transparent'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "End wall promptGuidance mentions distant or terminus",
+    "steps": [
+      "Step 1: Import the canyon slot guidance.",
+      "Step 2: Verify the end_wall slot's `promptGuidance` contains at least one of: 'distant', 'terminus', 'end', 'vista', 'light'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Canyon geometry registered via getGeometry after direct import",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Dynamically import `src/scenes/geometries/canyon.ts` (triggering registration side effect).",
+      "Step 3: Call `getGeometry('canyon')`.",
+      "Step 4: Verify the returned value is defined.",
+      "Step 5: Verify the returned value's `name` is `'canyon'`.",
+      "Step 6: Verify the returned value has 6 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "Canyon appears in getGeometryNames after registration",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import `src/scenes/geometries/index.ts` to trigger all registrations.",
+      "Step 3: Call `getGeometryNames()`.",
+      "Step 4: Verify the returned array includes `'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Canyon geometry is in the full registry from getGeometryRegistry",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import barrel export to trigger registrations.",
+      "Step 3: Call `getGeometryRegistry()`.",
+      "Step 4: Verify the returned registry has a key `'canyon'`.",
+      "Step 5: Verify `registry.canyon.name === 'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "Canyon coexists with stage and tunnel in registry",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import barrel export to trigger all registrations.",
+      "Step 3: Call `getGeometryNames()`.",
+      "Step 4: Verify the array includes `'canyon'`, `'stage'`, and `'tunnel'`.",
+      "Step 5: Verify `getGeometry('canyon')` is defined.",
+      "Step 6: Verify `getGeometry('stage')` is defined.",
+      "Step 7: Verify `getGeometry('tunnel')` is defined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Canyon geometry is deeply frozen after registry read (immutability)",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import barrel export to trigger registrations.",
+      "Step 3: Retrieve the canyon geometry via `getGeometry('canyon')`.",
+      "Step 4: Attempt to assign `canyonGeo.slots.floor.position[0] = 999`.",
+      "Step 5: Verify a `TypeError` is thrown (or the value does not change if in non-strict mode).",
+      "Step 6: Verify `canyonGeo.slots.floor.position[0]` is still the original value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Canyon uses PLANE_ROTATIONS constants from OBJ-003",
+    "steps": [
+      "Step 1: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 2: Import the canyon geometry definition.",
+      "Step 3: Verify `slots.floor.rotation` matches `PLANE_ROTATIONS.FLOOR` (deep equality `[-Math.PI/2, 0, 0]`).",
+      "Step 4: Verify `slots.sky.rotation` matches `PLANE_ROTATIONS.CEILING` (deep equality `[Math.PI/2, 0, 0]`).",
+      "Step 5: Verify `slots.left_wall.rotation` matches `PLANE_ROTATIONS.LEFT_WALL` (deep equality `[0, Math.PI/2, 0]`).",
+      "Step 6: Verify `slots.right_wall.rotation` matches `PLANE_ROTATIONS.RIGHT_WALL` (deep equality `[0, -Math.PI/2, 0]`).",
+      "Step 7: Verify `slots.end_wall.rotation` matches `PLANE_ROTATIONS.FACING_CAMERA` (deep equality `[0, 0, 0]`).",
+      "Step 8: Verify `slots.subject.rotation` matches `PLANE_ROTATIONS.FACING_CAMERA` (deep equality `[0, 0, 0]`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "validatePlaneSlots passes with all 4 required canyon slots provided",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` from `src/spatial/depth-model.ts` and the canyon geometry.",
+      "Step 2: Create a planes record with keys `sky`, `left_wall`, `right_wall`, `floor`, each mapping to `undefined` (no overrides).",
+      "Step 3: Call `validatePlaneSlots(planes, canyonGeometry.slots, 'canyon')`.",
+      "Step 4: Verify `result.valid` is `true`.",
+      "Step 5: Verify `result.errors` is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "validatePlaneSlots passes with all 6 canyon slots provided",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` and the canyon geometry.",
+      "Step 2: Create a planes record with all 6 keys: `sky`, `left_wall`, `right_wall`, `floor`, `end_wall`, `subject`, each mapping to `undefined`.",
+      "Step 3: Call `validatePlaneSlots(planes, canyonGeometry.slots, 'canyon')`.",
+      "Step 4: Verify `result.valid` is `true`.",
+      "Step 5: Verify `result.errors` is empty.",
+      "Step 6: Verify `result.warnings` is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "validatePlaneSlots fails when required sky slot is missing",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` and the canyon geometry.",
+      "Step 2: Create a planes record with keys `left_wall`, `right_wall`, `floor` (missing `sky`).",
+      "Step 3: Call `validatePlaneSlots(planes, canyonGeometry.slots, 'canyon')`.",
+      "Step 4: Verify `result.valid` is `false`.",
+      "Step 5: Verify `result.errors` contains an error message mentioning `'sky'` and `'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "validatePlaneSlots fails when unknown slot key is provided for canyon",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` and the canyon geometry.",
+      "Step 2: Create a planes record with all 4 required keys plus an extra key `'ceiling'` (not a canyon slot).",
+      "Step 3: Call `validatePlaneSlots(planes, canyonGeometry.slots, 'canyon')`.",
+      "Step 4: Verify `result.valid` is `false`.",
+      "Step 5: Verify `result.errors` contains an error message mentioning `'ceiling'` as invalid for geometry `'canyon'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "validatePlaneSlots warns when optional end_wall is missing",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` and the canyon geometry.",
+      "Step 2: Create a planes record with all 4 required keys only (no `end_wall` or `subject`).",
+      "Step 3: Call `validatePlaneSlots(planes, canyonGeometry.slots, 'canyon')`.",
+      "Step 4: Verify `result.valid` is `true`.",
+      "Step 5: Verify `result.warnings` contains a warning mentioning `'end_wall'`.",
+      "Step 6: Verify `result.warnings` contains a warning mentioning `'subject'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "resolveSlotTransform works with canyon floor slot and no override",
+    "steps": [
+      "Step 1: Import `resolveSlotTransform` from `src/spatial/depth-model.ts` and the canyon geometry.",
+      "Step 2: Call `resolveSlotTransform(canyonGeometry.slots.floor, undefined)`.",
+      "Step 3: Verify the result has `position` matching the floor slot's default position `[0, -3, -20]`.",
+      "Step 4: Verify the result has `rotation` matching `[-Math.PI/2, 0, 0]`.",
+      "Step 5: Verify the result has `size` matching `[8, 56]`.",
+      "Step 6: Verify the result has `opacity` of `1.0`.",
+      "Step 7: Verify the result has `renderOrder` of `2`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "resolveSlotTransform correctly merges position override for canyon wall",
+    "steps": [
+      "Step 1: Import `resolveSlotTransform` and the canyon geometry.",
+      "Step 2: Call `resolveSlotTransform(canyonGeometry.slots.left_wall, { position: [-5, 3, -20] })`.",
+      "Step 3: Verify the result has `position` of `[-5, 3, -20]` (overridden).",
+      "Step 4: Verify the result has `rotation` from the default `[0, Math.PI/2, 0]` (not overridden).",
+      "Step 5: Verify the result has `size` from the default `[56, 18]` (not overridden)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Canyon does NOT have a ceiling slot (design decision D5)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.ceiling` is `undefined`.",
+      "Step 3: Verify `Object.keys(slots)` does not include `'ceiling'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Camera at start position Z=5 does not see wall near edges",
+    "steps": [
+      "Step 1: Import the canyon geometry and `DEFAULT_CAMERA` from spatial constants.",
+      "Step 2: The camera starts at Z=5 per DEFAULT_CAMERA.position.",
+      "Step 3: Compute left_wall near edge Z = `left_wall.position[2] + left_wall.size[0] / 2`.",
+      "Step 4: Verify the near edge Z > DEFAULT_CAMERA.position[2] (wall extends behind camera).",
+      "Step 5: Repeat for right_wall.",
+      "Step 6: Compute floor near edge Z = `floor.position[2] + floor.size[1] / 2`.",
+      "Step 7: Verify the floor near edge Z > DEFAULT_CAMERA.position[2]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Camera drift backward to Z=7 still has margin before wall edges",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Compute left_wall near edge Z = `left_wall.position[2] + left_wall.size[0] / 2`.",
+      "Step 3: Verify the near edge Z >= 8 (at least 1 unit margin from Z=7 camera drift).",
+      "Step 4: The spec says 3-unit safety margin from Z=5 camera start, meaning near edge at Z=8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "End wall at Z=-48 is past fog.far distance from camera start",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.end_wall.position[2]` is `-48`.",
+      "Step 3: Camera starts at Z=5, so distance to end wall = 5 - (-48) = 53.",
+      "Step 4: Verify `fog.far` is `48`.",
+      "Step 5: Verify the distance (53) exceeds `fog.far` (48), confirming end wall is past full fog density by default."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Subject Z-position is between camera start and end wall",
+    "steps": [
+      "Step 1: Import the canyon geometry and `DEFAULT_CAMERA`.",
+      "Step 2: Verify `slots.subject.position[2]` (e.g., -10) is less than `DEFAULT_CAMERA.position[2]` (5) — subject is ahead of camera.",
+      "Step 3: Verify `slots.subject.position[2]` is greater than `slots.end_wall.position[2]` (-48) — subject is closer than end wall."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "Subject Y-position is between floor and camera default Y",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `slots.subject.position[1]` is greater than `slots.floor.position[1]` (subject above floor).",
+      "Step 3: Verify `slots.subject.position[1]` is less than or equal to 0 (at or below default camera Y)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "All slot positions have finite numeric components",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each slot in `slots`: verify `position[0]`, `position[1]`, `position[2]` are all finite numbers (not NaN, not Infinity).",
+      "Step 3: Verify this for all 6 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "All slot rotations have finite numeric components",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each slot in `slots`: verify `rotation[0]`, `rotation[1]`, `rotation[2]` are all finite numbers.",
+      "Step 3: Verify this for all 6 slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "Canyon has no named module exports (AC-20 - registration is side effect only)",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Verify that any exported variable containing the canyon geometry definition is consistent with the pattern used by tunnel.ts and stage.ts (exporting the geometry object for direct reference in tests).",
+      "Step 3: Verify the module's primary purpose is the side-effect registration call to `registerGeometry()`.",
+      "Step 4: The geometry should be accessible via `getGeometry('canyon')` from the registry, not requiring direct import of a named export."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "Comprehensive: Canyon geometry complete structural validation",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import the canyon module to trigger registration.",
+      "Step 3: Call `getGeometry('canyon')` and verify it returns a defined geometry.",
+      "Step 4: Call `validateGeometryDefinition()` on the returned geometry and verify zero errors.",
+      "Step 5: Verify `name` is `'canyon'`.",
+      "Step 6: Verify exactly 6 slots exist: sky, left_wall, right_wall, floor, end_wall, subject.",
+      "Step 7: Verify 4 required slots: sky, left_wall, right_wall, floor.",
+      "Step 8: Verify 2 optional slots: end_wall, subject.",
+      "Step 9: Verify `default_camera` is `'slow_push_forward'` and is in `compatible_cameras`.",
+      "Step 10: Verify `fog` is defined with valid near/far/color.",
+      "Step 11: Verify `description` is non-empty.",
+      "Step 12: Verify `preferred_aspect` is `'landscape'`.",
+      "Step 13: Verify all slot names match `/^[a-z][a-z0-9_]*$/`.",
+      "Step 14: Verify all slot descriptions are non-empty.",
+      "Step 15: Verify all slot sizes have positive components."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "Comprehensive: Canyon spatial consistency validation",
+    "steps": [
+      "Step 1: Import the canyon geometry definition and `DEFAULT_CAMERA` from spatial constants.",
+      "Step 2: Verify left_wall X is negative and right_wall X is positive (walls on opposite sides).",
+      "Step 3: Verify walls are symmetric: `left_wall.position[0] === -right_wall.position[0]`.",
+      "Step 4: Compute wall gap = `right_wall.position[0] - left_wall.position[0]`.",
+      "Step 5: Verify floor width (`floor.size[0]`) equals wall gap.",
+      "Step 6: Verify end_wall width (`end_wall.size[0]`) equals wall gap.",
+      "Step 7: Verify sky width (`sky.size[0]`) >= wall gap.",
+      "Step 8: Verify floor Y < 0 (below camera).",
+      "Step 9: Verify sky Y >= wall center Y + wall height / 2 (at or above wall tops).",
+      "Step 10: Verify end_wall Z < subject Z (end wall further away).",
+      "Step 11: Verify wall Z-extent near edge > camera Z + 2 (safety margin).",
+      "Step 12: Verify wall Z-extent far edge <= -45."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Comprehensive: Canyon rotation correctness for all slots",
+    "steps": [
+      "Step 1: Import the canyon geometry and `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 2: Verify `sky.rotation` deep-equals `PLANE_ROTATIONS.CEILING` = `[Math.PI/2, 0, 0]`.",
+      "Step 3: Verify `left_wall.rotation` deep-equals `PLANE_ROTATIONS.LEFT_WALL` = `[0, Math.PI/2, 0]`.",
+      "Step 4: Verify `right_wall.rotation` deep-equals `PLANE_ROTATIONS.RIGHT_WALL` = `[0, -Math.PI/2, 0]`.",
+      "Step 5: Verify `floor.rotation` deep-equals `PLANE_ROTATIONS.FLOOR` = `[-Math.PI/2, 0, 0]`.",
+      "Step 6: Verify `end_wall.rotation` deep-equals `PLANE_ROTATIONS.FACING_CAMERA` = `[0, 0, 0]`.",
+      "Step 7: Verify `subject.rotation` deep-equals `PLANE_ROTATIONS.FACING_CAMERA` = `[0, 0, 0]`.",
+      "Step 8: Verify sky faces downward (not upward like floor).",
+      "Step 9: Verify left_wall and right_wall face inward toward each other (opposite Y rotations)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "Comprehensive: Canyon renderOrder, transparent, and fogImmune flags",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify renderOrder: sky=0, left_wall=1, right_wall=1, floor=2, end_wall=3, subject=4.",
+      "Step 3: Verify left_wall.renderOrder === right_wall.renderOrder (walls share draw order).",
+      "Step 4: Verify renderOrder increases from background to foreground: 0 < 1 < 2 < 3 < 4.",
+      "Step 5: Verify transparent: only subject is true, all others false/undefined.",
+      "Step 6: Verify fogImmune: only sky is true, all others false/undefined.",
+      "Step 7: Verify subject has both transparent=true and highest renderOrder (4).",
+      "Step 8: Verify sky has fogImmune=true and lowest renderOrder (0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "integration",
+    "description": "Comprehensive: Canyon integration with OBJ-007 validatePlaneSlots",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` and `resolveSlotTransform` from depth-model, and the canyon geometry.",
+      "Step 2: Validate with all 6 slots provided — verify valid=true, no errors, no warnings.",
+      "Step 3: Validate with only 4 required slots — verify valid=true, no errors, 2 warnings for missing optional slots.",
+      "Step 4: Validate with missing required `floor` — verify valid=false, error mentions 'floor'.",
+      "Step 5: Validate with unknown slot `ceiling` — verify valid=false, error mentions 'ceiling'.",
+      "Step 6: Resolve floor slot with no override — verify defaults match geometry definition.",
+      "Step 7: Resolve subject slot with position override `[1, 0, -8]` — verify position changed, other fields from defaults.",
+      "Step 8: Resolve left_wall with opacity override `0.5` — verify opacity=0.5, spatial values unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "edge_case",
+    "description": "Canyon walls extend sufficiently in all directions to avoid edge reveals",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Left wall: size is [56, 18], position is [-4, 3, -20]. After LEFT_WALL rotation, size[0]=56 maps to Z-extent.",
+      "Step 3: Wall spans Z from -20 + 28 = 8 to -20 - 28 = -48.",
+      "Step 4: Wall spans Y from 3 - 9 = -6 to 3 + 9 = 12.",
+      "Step 5: Verify Z near edge (8) > camera start Z (5) — wall extends behind camera.",
+      "Step 6: Verify Z far edge (-48) is deep enough for all compatible camera forward travel.",
+      "Step 7: Verify Y range [-6, 12] covers the camera's default Y (0) with margin in both directions.",
+      "Step 8: Right wall should have identical extents mirrored about X=0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "edge_case",
+    "description": "Floor extends fully between walls with matching dimensions",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Floor size is [8, 56], position is [0, -3, -20].",
+      "Step 3: After FLOOR rotation, size[0]=8 maps to X-extent, size[1]=56 maps to Z-extent.",
+      "Step 4: Floor X spans from -4 to +4 — matching wall X positions exactly.",
+      "Step 5: Floor Z spans from -20 + 28 = 8 to -20 - 28 = -48 — matching wall Z-extent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "edge_case",
+    "description": "No slot has a NaN or Infinity in any numeric field",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each slot: verify all 3 position components are finite.",
+      "Step 3: For each slot: verify all 3 rotation components are finite.",
+      "Step 4: For each slot: verify both size components are finite and positive.",
+      "Step 5: For each slot: verify renderOrder is a finite number.",
+      "Step 6: Verify fog.near and fog.far are finite numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "edge_case",
+    "description": "compatible_cameras entries all match slot naming pattern",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: For each entry in `compatible_cameras`: verify it matches `/^[a-z][a-z0-9_]*$/`.",
+      "Step 3: Verify all 5 entries pass: 'slow_push_forward', 'crane_up', 'dramatic_push', 'gentle_float', 'static'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "edge_case",
+    "description": "Geometry name 'canyon' matches slot naming regex pattern",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Import `isValidSlotName` from `src/spatial/depth-model.ts` (or use SLOT_NAME_PATTERN).",
+      "Step 3: Verify `'canyon'` matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "edge_case",
+    "description": "Attempting to register canyon twice throws duplicate error",
+    "steps": [
+      "Step 1: Reset the geometry registry via `_resetRegistry()`.",
+      "Step 2: Import the canyon module to trigger first registration.",
+      "Step 3: Attempt to call `registerGeometry()` with a geometry object having `name: 'canyon'`.",
+      "Step 4: Verify an Error is thrown.",
+      "Step 5: Verify the error message contains `'canyon'` and indicates duplicate registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "style",
+    "description": "Canyon distinguishes itself from tunnel by having sky instead of ceiling",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Import the tunnel geometry definition.",
+      "Step 3: Verify canyon has a `sky` slot but NOT a `ceiling` slot.",
+      "Step 4: Verify tunnel has a `ceiling` slot but NOT a `sky` slot (or has both differently).",
+      "Step 5: This confirms the canyon's defining spatial distinction: open sky above."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "style",
+    "description": "Canyon walls are taller than tunnel walls (dramatic vertical scale)",
+    "steps": [
+      "Step 1: Import both canyon and tunnel geometry definitions.",
+      "Step 2: Get canyon wall height: `canyonGeometry.slots.left_wall.size[1]`.",
+      "Step 3: Get tunnel wall height: `tunnelGeometry.slots.left_wall.size[1]`.",
+      "Step 4: Verify canyon wall height (18) is greater than tunnel wall height (6).",
+      "Step 5: This confirms the canyon provides more dramatic vertical scale."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "style",
+    "description": "Canyon fog color is not pure black (differs from tunnel)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify `fog.color` is NOT `'#000000'` (pure black).",
+      "Step 3: Verify `fog.color` is `'#1a1a2e'` (dark blue-gray per spec).",
+      "Step 4: This confirms D4: dark blue-gray suggests atmospheric haze, not underground void."
+    ],
+    "passes": true
+  },
+  {
+    "id": 111,
+    "category": "style",
+    "description": "Canyon wall center Y is shifted upward (more wall above than below camera)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Verify wall center Y (`left_wall.position[1]`) is positive (above camera default Y=0).",
+      "Step 3: Compute wall extent above camera: `wall.position[1] + wall.size[1]/2 - 0` (wall top minus camera Y).",
+      "Step 4: Compute wall extent below camera: `0 - (wall.position[1] - wall.size[1]/2)` (camera Y minus wall bottom).",
+      "Step 5: Verify wall extent above camera is greater than wall extent below camera.",
+      "Step 6: This confirms D2: more wall above us than below, matching human perception of canyons."
+    ],
+    "passes": true
+  },
+  {
+    "id": 112,
+    "category": "style",
+    "description": "Canyon is narrower than it is tall (dramatic vertical emphasis)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Compute canyon width = `right_wall.position[0] - left_wall.position[0]` (wall gap, e.g., 8).",
+      "Step 3: Get wall height = `left_wall.size[1]` (e.g., 18).",
+      "Step 4: Verify wall height > canyon width (vertical emphasis, narrow dramatic space)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 113,
+    "category": "style",
+    "description": "Subject is small relative to canyon walls (emphasizes environmental scale)",
+    "steps": [
+      "Step 1: Import the canyon geometry definition.",
+      "Step 2: Get subject size: `slots.subject.size` (e.g., [6, 6]).",
+      "Step 3: Get wall height: `slots.left_wall.size[1]` (e.g., 18).",
+      "Step 4: Verify subject height (6) is less than half the wall height (9), confirming the subject feels small relative to canyon walls."
+    ],
+    "passes": true
+  }
+]

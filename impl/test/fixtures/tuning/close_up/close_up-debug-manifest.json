@@ -1,0 +1,28 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "close_up_debug",
+      "duration": 13.0,
+      "start_time": 0.0,
+      "geometry": "close_up",
+      "camera": "debug_observer",
+      "camera_params": {
+        "visualize_camera": "gentle_float"
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      }
+    }
+  ]
+}

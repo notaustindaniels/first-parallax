@@ -1,0 +1,959 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "ParallelRenderer module exists at src/engine/parallel-renderer.ts",
+    "steps": [
+      "Step 1: Verify the file src/engine/parallel-renderer.ts exists",
+      "Step 2: Verify it can be imported without errors: import { ParallelRenderer } from '../src/engine/parallel-renderer.js'",
+      "Step 3: Verify the module also exports: ParallelRendererConfig, ParallelRendererResult, ParallelRenderProgress, ParallelRendererError, splitFrameRanges, concatenateChunks"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "ParallelRendererConfig interface includes all required fields",
+    "steps": [
+      "Step 1: Import ParallelRendererConfig from src/engine/parallel-renderer.ts",
+      "Step 2: Verify the type includes all OrchestratorConfig fields (manifest, registry, geometryRegistry, cameraRegistry, outputPath)",
+      "Step 3: Verify it adds a 'workers' field of type number (number of parallel instances, default: available CPU cores or 4)",
+      "Step 4: Verify it adds an optional 'tempDir' field of type string (directory for temporary chunk files)",
+      "Step 5: Verify it adds an optional 'onProgress' field typed as (progress: ParallelRenderProgress) => boolean | void",
+      "Step 6: Verify it adds an optional 'cleanupOnFailure' field of type boolean (default: true, whether to delete temp chunks on error)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "ParallelRenderProgress interface provides aggregate progress across workers",
+    "steps": [
+      "Step 1: Import ParallelRenderProgress from src/engine/parallel-renderer.ts",
+      "Step 2: Verify it has field 'totalFrames' (number): total frames across all chunks",
+      "Step 3: Verify it has field 'completedFrames' (number): sum of frames completed across all workers",
+      "Step 4: Verify it has field 'ratio' (number): completedFrames / totalFrames, range [0, 1]",
+      "Step 5: Verify it has field 'elapsedMs' (number): wall-clock time since parallel render started",
+      "Step 6: Verify it has field 'estimatedRemainingMs' (number): estimated time to completion",
+      "Step 7: Verify it has field 'throughputFps' (number): aggregate rendered fps across all workers",
+      "Step 8: Verify it has field 'workerProgress' (array of per-worker progress objects with fields: workerId, startFrame, endFrame, completedFrames, status)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "ParallelRendererResult interface includes output and performance metrics",
+    "steps": [
+      "Step 1: Import ParallelRendererResult from src/engine/parallel-renderer.ts",
+      "Step 2: Verify it has field 'outputPath' (string): absolute path to final MP4",
+      "Step 3: Verify it has field 'totalFrames' (number): total frames rendered across all workers",
+      "Step 4: Verify it has field 'totalDurationMs' (number): wall-clock time for entire parallel render",
+      "Step 5: Verify it has field 'renderDurationMs' (number): wall-clock time for the parallel frame rendering phase (excludes concat + audio mux)",
+      "Step 6: Verify it has field 'concatenationDurationMs' (number): time spent concatenating chunks",
+      "Step 7: Verify it has field 'videoDurationSeconds' (number): video duration in seconds",
+      "Step 8: Verify it has field 'workersUsed' (number): actual number of workers used",
+      "Step 9: Verify it has field 'chunkResults' (array): per-worker OrchestratorResult objects",
+      "Step 10: Verify it has field 'audioResult' (AudioMuxerResult | null): audio muxing result",
+      "Step 11: Verify it has field 'speedup' (number): ratio of single-instance estimated time to actual parallel time"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "ParallelRendererError class extends Error with appropriate error codes",
+    "steps": [
+      "Step 1: Import ParallelRendererError from src/engine/parallel-renderer.ts",
+      "Step 2: Verify ParallelRendererError extends Error",
+      "Step 3: Verify it has a readonly 'code' property with type union: 'MANIFEST_INVALID' | 'SPLIT_FAILED' | 'WORKER_FAILED' | 'CONCATENATION_FAILED' | 'AUDIO_MUX_FAILED' | 'CANCELLED' | 'INSUFFICIENT_FRAMES'",
+      "Step 4: Verify it has a readonly 'cause' property of type Error | undefined",
+      "Step 5: Verify it has a readonly 'workerId' property of type number | undefined (which worker failed, if applicable)",
+      "Step 6: Create new ParallelRendererError('WORKER_FAILED', 'Worker 2 crashed', { workerId: 2, cause: new Error('OOM') }). Verify code is 'WORKER_FAILED', workerId is 2, cause.message is 'OOM'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "splitFrameRanges correctly divides frames evenly among workers",
+    "steps": [
+      "Step 1: Import splitFrameRanges from src/engine/parallel-renderer.ts",
+      "Step 2: Call splitFrameRanges(100, 4) — 100 frames, 4 workers",
+      "Step 3: Verify it returns an array of 4 objects, each with { startFrame: number, endFrame: number, frameCount: number }",
+      "Step 4: Verify ranges are: [{startFrame:0,endFrame:24,frameCount:25}, {startFrame:25,endFrame:49,frameCount:25}, {startFrame:50,endFrame:74,frameCount:25}, {startFrame:75,endFrame:99,frameCount:25}]",
+      "Step 5: Verify the sum of all frameCount values equals 100",
+      "Step 6: Verify ranges are contiguous (each startFrame equals previous endFrame + 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "splitFrameRanges handles uneven division by distributing remainder frames",
+    "steps": [
+      "Step 1: Call splitFrameRanges(103, 4) — 103 frames, 4 workers",
+      "Step 2: Verify it returns 4 ranges",
+      "Step 3: Verify the sum of all frameCount values equals 103",
+      "Step 4: Verify ranges are contiguous with no gaps or overlaps",
+      "Step 5: Verify the difference between the largest and smallest chunk is at most 1 frame (balanced distribution)",
+      "Step 6: Verify the first 3 chunks have 26 frames each and the last has 25 (or similar balanced split)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "splitFrameRanges with a single worker returns the full range",
+    "steps": [
+      "Step 1: Call splitFrameRanges(1800, 1)",
+      "Step 2: Verify it returns an array of 1 range: [{startFrame:0, endFrame:1799, frameCount:1800}]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "splitFrameRanges clamps workers to totalFrames when workers > totalFrames",
+    "steps": [
+      "Step 1: Call splitFrameRanges(3, 8) — 3 frames, 8 workers",
+      "Step 2: Verify it returns 3 ranges (not 8), each with frameCount=1",
+      "Step 3: Verify ranges are: [{startFrame:0,endFrame:0,frameCount:1}, {startFrame:1,endFrame:1,frameCount:1}, {startFrame:2,endFrame:2,frameCount:1}]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "splitFrameRanges throws on invalid inputs",
+    "steps": [
+      "Step 1: Call splitFrameRanges(0, 4) — 0 frames",
+      "Step 2: Verify it throws ParallelRendererError with code 'INSUFFICIENT_FRAMES'",
+      "Step 3: Call splitFrameRanges(100, 0) — 0 workers",
+      "Step 4: Verify it throws an error (workers must be >= 1)",
+      "Step 5: Call splitFrameRanges(-1, 4) — negative frames",
+      "Step 6: Verify it throws an error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "splitFrameRanges with exactly 1 frame and 1 worker",
+    "steps": [
+      "Step 1: Call splitFrameRanges(1, 1)",
+      "Step 2: Verify it returns [{startFrame:0, endFrame:0, frameCount:1}]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "splitFrameRanges with large frame count (1800 frames, 4 workers)",
+    "steps": [
+      "Step 1: Call splitFrameRanges(1800, 4)",
+      "Step 2: Verify it returns 4 ranges, each with frameCount of 450",
+      "Step 3: Verify ranges are contiguous: [0-449, 450-899, 900-1349, 1350-1799]",
+      "Step 4: Verify sum of frameCount values is 1800"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "concatenateChunks function joins multiple MP4 files into a single MP4",
+    "steps": [
+      "Step 1: Import concatenateChunks from src/engine/parallel-renderer.ts",
+      "Step 2: Verify concatenateChunks has signature: (chunkPaths: string[], outputPath: string, options?: { ffmpegPath?: string }) => Promise<{ durationMs: number; ffmpegLog: string }>",
+      "Step 3: Create 3 small test MP4 files (each 0.5s at 10fps with solid colors using FFmpegEncoder directly)",
+      "Step 4: Call concatenateChunks([chunk1.mp4, chunk2.mp4, chunk3.mp4], output.mp4)",
+      "Step 5: Verify output.mp4 exists and is a valid MP4 (via ffprobe)",
+      "Step 6: Verify ffprobe reports the total duration is approximately 1.5 seconds",
+      "Step 7: Verify the result object has durationMs > 0 and non-empty ffmpegLog"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "concatenateChunks uses FFmpeg concat demuxer with stream copy (no re-encoding)",
+    "steps": [
+      "Step 1: Create 2 small test MP4 files with known H.264 settings",
+      "Step 2: Call concatenateChunks with the 2 files",
+      "Step 3: Verify the output MP4 has the same codec settings as the input chunks (H.264, same pixel format)",
+      "Step 4: Verify the concatenation was fast (< 2 seconds for small files), confirming stream copy rather than re-encoding"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "concatenateChunks throws on empty chunk list",
+    "steps": [
+      "Step 1: Call concatenateChunks([], 'output.mp4')",
+      "Step 2: Verify it throws ParallelRendererError with code 'CONCATENATION_FAILED'",
+      "Step 3: Verify the error message indicates no chunk files were provided"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "edge_case",
+    "description": "concatenateChunks throws when a chunk file does not exist",
+    "steps": [
+      "Step 1: Call concatenateChunks(['/nonexistent/chunk1.mp4', '/nonexistent/chunk2.mp4'], 'output.mp4')",
+      "Step 2: Verify it throws ParallelRendererError with code 'CONCATENATION_FAILED'",
+      "Step 3: Verify the error message or cause references the missing file"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "edge_case",
+    "description": "concatenateChunks with a single chunk file simply copies it",
+    "steps": [
+      "Step 1: Create 1 test MP4 file (0.5s at 10fps)",
+      "Step 2: Call concatenateChunks([chunk.mp4], output.mp4)",
+      "Step 3: Verify output.mp4 exists and is valid",
+      "Step 4: Verify output.mp4 has the same duration and properties as the input chunk"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "ParallelRenderer class instantiates with valid config",
+    "steps": [
+      "Step 1: Import ParallelRenderer from src/engine/parallel-renderer.ts",
+      "Step 2: Create a minimal ParallelRendererConfig with: manifest (valid single-scene manifest), registry, geometryRegistry, cameraRegistry, outputPath to a temp file, workers: 2",
+      "Step 3: Verify new ParallelRenderer(config) does not throw",
+      "Step 4: Verify the instance has a render() method returning Promise<ParallelRendererResult>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "ParallelRenderer.render() validates the manifest before spawning workers",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with an invalid manifest (missing required fields)",
+      "Step 2: Call render()",
+      "Step 3: Verify it throws ParallelRendererError with code 'MANIFEST_INVALID'",
+      "Step 4: Verify no temporary chunk files were created (validation fails before spawning workers)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "ParallelRenderer.render() computes total frame count and splits across workers",
+    "steps": [
+      "Step 1: Create a valid manifest with fps=10 and a single scene of 2.0s duration (20 frames total)",
+      "Step 2: Create ParallelRenderer with workers: 4",
+      "Step 3: Mock or spy on the internal worker spawning to observe the frame ranges assigned to each worker",
+      "Step 4: Verify 4 workers are spawned with frame ranges: [0-4], [5-9], [10-14], [15-19] (5 frames each)",
+      "Step 5: Verify the sum of all worker frame counts equals 20"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "ParallelRenderer reduces worker count when frames < workers",
+    "steps": [
+      "Step 1: Create a valid manifest with fps=10 and 0.2s duration (2 frames)",
+      "Step 2: Create ParallelRenderer with workers: 8",
+      "Step 3: Call render()",
+      "Step 4: Verify the result.workersUsed is 2 (clamped to frame count), not 8"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "ParallelRenderer.render() creates temporary chunk files in tempDir",
+    "steps": [
+      "Step 1: Create a valid manifest for a short render (0.5s at 10fps = 5 frames)",
+      "Step 2: Set tempDir to a known temporary directory",
+      "Step 3: Create ParallelRenderer with workers: 2",
+      "Step 4: Before render completes, verify temp chunk files are created in tempDir with pattern like 'chunk-0.mp4', 'chunk-1.mp4' or similar",
+      "Step 5: After successful render(), verify temp chunk files are cleaned up (deleted)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "ParallelRenderer.render() produces a valid MP4 for a single-scene manifest with 2 workers",
+    "steps": [
+      "Step 1: Create a test geometry with one slot (e.g., 'backdrop'). Register it in geometryRegistry",
+      "Step 2: Create a camera preset (e.g., 'static') that returns fixed position. Register in cameraRegistry",
+      "Step 3: Create a solid-color test image (320x240 PNG)",
+      "Step 4: Create a valid manifest: single scene, 1.0s duration, 10fps (10 frames), 320x240 resolution",
+      "Step 5: Create ParallelRenderer with workers: 2, gpu: false (software rendering)",
+      "Step 6: Call render()",
+      "Step 7: Verify result.outputPath exists on disk",
+      "Step 8: Run ffprobe on output. Verify codec is H.264, resolution is 320x240, duration is approximately 1.0 second",
+      "Step 9: Verify result.totalFrames === 10",
+      "Step 10: Verify result.workersUsed === 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "ParallelRenderer produces identical output to single-instance Orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest with a single scene, 1.0s at 10fps (10 frames), 320x240, one plane",
+      "Step 2: Render with standard Orchestrator to produce reference.mp4",
+      "Step 3: Render with ParallelRenderer (workers: 2) to produce parallel.mp4",
+      "Step 4: Run ffprobe on both files. Verify they have the same total frame count, duration, resolution, and codec",
+      "Step 5: Verify both files are valid MP4s that can be played"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "ParallelRenderer handles multi-scene manifest with transitions",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes, each 1.0s at 10fps, with a 0.3s crossfade transition between them, 320x240",
+      "Step 2: Create test images for both scenes",
+      "Step 3: Create ParallelRenderer with workers: 2",
+      "Step 4: Call render()",
+      "Step 5: Verify output MP4 exists and is valid via ffprobe",
+      "Step 6: Verify total duration is approximately 1.7 seconds (2.0s minus 0.3s overlap)",
+      "Step 7: Verify no visible glitch at the chunk boundary (transition frames are handled correctly)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Each worker renders its frame range using correct scene state for those frames",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene_1 from 0-0.5s and scene_2 from 0.5-1.0s, 10fps (10 frames total)",
+      "Step 2: Create ParallelRenderer with workers: 2",
+      "Step 3: Worker 0 renders frames 0-4 (scene_1's time range). Worker 1 renders frames 5-9 (scene_2's time range)",
+      "Step 4: Verify the output video transitions correctly between scenes at the boundary",
+      "Step 5: Verify no scene setup errors (each worker correctly sets up the scenes it needs)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Workers receive correct timestamp offsets for their frame range",
+    "steps": [
+      "Step 1: Create a manifest: 1 scene, 2.0s duration, 10fps (20 frames), using slow_push_forward camera",
+      "Step 2: Render with ParallelRenderer, workers: 2 (worker 0: frames 0-9, worker 1: frames 10-19)",
+      "Step 3: Verify worker 1's first frame shows camera state equivalent to t=0.5 (midpoint) of the camera path, not t=0.0",
+      "Step 4: This can be verified by checking that the concatenated output shows smooth continuous camera motion without a jump at the chunk boundary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "ParallelRenderer.render() progress callback reports aggregate progress",
+    "steps": [
+      "Step 1: Create a manifest: 1 scene, 1.0s, 10fps (10 frames), 320x240",
+      "Step 2: Create ParallelRenderer with workers: 2 and onProgress callback that records all progress events",
+      "Step 3: Call render()",
+      "Step 4: Verify onProgress was called multiple times during the render",
+      "Step 5: Verify the final progress event has ratio close to 1.0 and completedFrames equal to totalFrames",
+      "Step 6: Verify each progress event has workerProgress array with entries for each worker",
+      "Step 7: Verify throughputFps > 0 in progress events after the first few frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "ParallelRenderer cancellation via onProgress returning false",
+    "steps": [
+      "Step 1: Create a manifest: 1 scene, 2.0s, 10fps (20 frames), 320x240",
+      "Step 2: Create ParallelRenderer with workers: 2, onProgress returns false after completedFrames >= 5",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError with code 'CANCELLED'",
+      "Step 5: Verify all workers are terminated (no zombie Chromium processes)",
+      "Step 6: Verify temporary chunk files are cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "ParallelRenderer cleans up on worker failure",
+    "steps": [
+      "Step 1: Create a manifest referencing an image that exists for scene 1 but a deliberately corrupted/invalid image for scene 2",
+      "Step 2: Create ParallelRenderer with workers: 2, where worker 1 will encounter the bad image",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError with code 'WORKER_FAILED'",
+      "Step 5: Verify the error's workerId identifies which worker failed",
+      "Step 6: Verify all other workers are terminated (no orphaned browser processes)",
+      "Step 7: Verify temporary chunk files are cleaned up (cleanupOnFailure defaults to true)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "ParallelRenderer preserves temp chunks on failure when cleanupOnFailure is false",
+    "steps": [
+      "Step 1: Create a config that will cause worker 1 to fail (e.g., invalid image path)",
+      "Step 2: Set cleanupOnFailure: false, tempDir to a known directory",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError",
+      "Step 5: Verify any successfully-rendered chunk files still exist in tempDir for debugging"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles single-frame manifest gracefully",
+    "steps": [
+      "Step 1: Create a manifest with a single scene of duration 1/10 second at 10fps (1 frame)",
+      "Step 2: Create ParallelRenderer with workers: 4",
+      "Step 3: Call render()",
+      "Step 4: Verify result.workersUsed === 1 (only 1 frame, so only 1 worker)",
+      "Step 5: Verify output MP4 exists and is valid with approximately 1 frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "ParallelRenderer is not reusable -- render() can only be called once",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with a valid short manifest",
+      "Step 2: Call render() and let it complete successfully",
+      "Step 3: Call render() again",
+      "Step 4: Verify the second call throws ParallelRendererError with a message indicating the renderer has already been used"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "concatenateChunks produces MP4 with faststart flag",
+    "steps": [
+      "Step 1: Create 2 test chunk MP4 files",
+      "Step 2: Call concatenateChunks to merge them",
+      "Step 3: Run ffprobe -v quiet -show_format on the output file",
+      "Step 4: Verify the output is a valid MP4 with movflags+faststart (moov atom before mdat)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "ParallelRenderer.render() handles audio muxing after concatenation",
+    "steps": [
+      "Step 1: Create a valid manifest with composition.audio.src pointing to a short test WAV/MP3 file",
+      "Step 2: Create ParallelRenderer with workers: 2",
+      "Step 3: Call render()",
+      "Step 4: Verify the output MP4 has both video and audio streams (via ffprobe)",
+      "Step 5: Verify result.audioResult is not null",
+      "Step 6: Verify temporary video-only files (chunks and concatenated video) are cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "ParallelRenderer.render() without audio produces video-only output",
+    "steps": [
+      "Step 1: Create a valid manifest without composition.audio",
+      "Step 2: Create ParallelRenderer with workers: 2",
+      "Step 3: Call render()",
+      "Step 4: Verify the output MP4 has only a video stream (no audio via ffprobe)",
+      "Step 5: Verify result.audioResult is null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Each worker spawns its own independent Puppeteer browser instance",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with workers: 3 and a valid manifest (30 frames at 10fps)",
+      "Step 2: During render(), observe that 3 separate Chromium processes are spawned (can verify via process listing or by mocking PuppeteerBridge)",
+      "Step 3: After render() completes, verify all 3 browser processes are terminated (no zombie processes)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Each worker spawns its own independent FFmpeg process",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with workers: 2 and a valid manifest",
+      "Step 2: Verify that during rendering, 2 separate FFmpeg processes are active (each worker writes to its own chunk file)",
+      "Step 3: After rendering, a third FFmpeg process handles concatenation",
+      "Step 4: All FFmpeg processes are properly terminated after render() completes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Workers run concurrently, not sequentially",
+    "steps": [
+      "Step 1: Create a manifest with 20 frames at 10fps, 320x240",
+      "Step 2: Render with ParallelRenderer (workers: 2)",
+      "Step 3: Record the total renderDurationMs",
+      "Step 4: Render the same manifest with standard Orchestrator",
+      "Step 5: Record that renderDurationMs",
+      "Step 6: Verify the parallel render time is measurably less than the sequential render time (at least 20% faster with 2 workers), confirming workers run concurrently"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "ParallelRenderer.render() result includes speedup metric",
+    "steps": [
+      "Step 1: Create a valid manifest and render with ParallelRenderer (workers: 2)",
+      "Step 2: Verify result.speedup is a number > 0",
+      "Step 3: Verify result.speedup represents the ratio of estimated single-instance time to actual parallel time",
+      "Step 4: With 2 workers, speedup should be > 1.0 (assuming non-trivial frame count)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "ParallelRenderer defaults workers to a reasonable value when not specified",
+    "steps": [
+      "Step 1: Create a ParallelRendererConfig without specifying 'workers'",
+      "Step 2: Create ParallelRenderer with this config",
+      "Step 3: Verify the renderer uses a default worker count (e.g., Math.min(os.cpus().length, 4) or similar reasonable default)",
+      "Step 4: Verify the default is documented in the type definition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "ParallelRenderer defaults tempDir to os.tmpdir() when not specified",
+    "steps": [
+      "Step 1: Create a ParallelRendererConfig without specifying 'tempDir'",
+      "Step 2: Create ParallelRenderer and call render()",
+      "Step 3: Verify temporary chunk files are created in the system temp directory (or a subdirectory of it)",
+      "Step 4: Verify temporary files are cleaned up after successful render"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "ParallelRenderer passes gpu config to each worker's Orchestrator",
+    "steps": [
+      "Step 1: Create a ParallelRendererConfig with gpu: false",
+      "Step 2: Verify each worker's internal Orchestrator is configured with gpu: false",
+      "Step 3: Create a second ParallelRendererConfig with gpu: true",
+      "Step 4: Verify each worker's internal Orchestrator is configured with gpu: true"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "ParallelRenderer passes encoding settings to each worker's FFmpegEncoder",
+    "steps": [
+      "Step 1: Create a ParallelRendererConfig with encodingPreset: 'ultrafast' and crf: 18",
+      "Step 2: Render with ParallelRenderer (workers: 2)",
+      "Step 3: Verify each chunk MP4 was encoded with the specified preset and CRF (can inspect via ffprobe or verify chunk file properties)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "ParallelRenderer uses the same geometryRegistry and cameraRegistry for all workers",
+    "steps": [
+      "Step 1: Create geometryRegistry with a test geometry and cameraRegistry with a test camera preset",
+      "Step 2: Create a multi-scene manifest using these registries",
+      "Step 3: Render with ParallelRenderer (workers: 2)",
+      "Step 4: Verify both workers successfully resolve geometries and camera presets (no GEOMETRY_NOT_FOUND or CAMERA_NOT_FOUND errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles scene that spans multiple chunks correctly",
+    "steps": [
+      "Step 1: Create a manifest with 1 long scene (2.0s at 10fps = 20 frames)",
+      "Step 2: Render with ParallelRenderer (workers: 4, so each worker gets 5 frames)",
+      "Step 3: Each worker must set up the same scene since the single scene spans all chunks",
+      "Step 4: Verify the output shows smooth continuous camera motion across all chunk boundaries",
+      "Step 5: Verify no scene setup failures occur for any worker"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles transition frame that falls on a chunk boundary",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes, each 0.5s at 10fps, with a 0.2s crossfade. Total = 8 frames",
+      "Step 2: Render with workers: 2, so chunk boundary falls at frame 4",
+      "Step 3: If the crossfade spans frames 3-5, worker 0 and worker 1 both need both scenes active during their overlap frames",
+      "Step 4: Verify each worker correctly sets up the scenes needed for its frame range, including transition frames",
+      "Step 5: Verify the output shows a smooth crossfade with no glitch at the chunk boundary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles gap frames distributed across workers",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes with a gap between them (scene 1: 0-0.4s, scene 2: 0.6-1.0s at 10fps = 10 total frames)",
+      "Step 2: Render with workers: 2, so frames 0-4 go to worker 0, frames 5-9 to worker 1",
+      "Step 3: Frames 4-5 fall in the gap. Worker 0 renders frame 4 as gap (black). Worker 1 renders frame 5 as gap (black)",
+      "Step 4: Verify the output shows black frames during the gap period"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "concatenateChunks creates a proper FFmpeg concat list file",
+    "steps": [
+      "Step 1: Inspect the implementation of concatenateChunks",
+      "Step 2: Verify it creates a temporary concat list file in the format: 'file '/path/to/chunk0.mp4'\\nfile '/path/to/chunk1.mp4'\\n...'",
+      "Step 3: Verify it invokes FFmpeg with '-f concat -safe 0 -i concat_list.txt -c copy' flags",
+      "Step 4: Verify the temporary concat list file is cleaned up after concatenation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Chunk MP4 files are named with worker index for ordered concatenation",
+    "steps": [
+      "Step 1: Create ParallelRenderer with workers: 3 and a valid manifest",
+      "Step 2: Call render()",
+      "Step 3: Verify temporary chunk files follow a naming scheme that preserves order (e.g., 'chunk-000.mp4', 'chunk-001.mp4', 'chunk-002.mp4')",
+      "Step 4: Verify concatenateChunks receives the chunk paths in frame-order (not arbitrary order)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "ParallelRenderer result includes per-worker chunk results",
+    "steps": [
+      "Step 1: Create a valid manifest and render with ParallelRenderer (workers: 3)",
+      "Step 2: Verify result.chunkResults is an array of 3 OrchestratorResult objects",
+      "Step 3: Verify each chunk result has correct totalFrames matching its assigned frame range",
+      "Step 4: Verify the sum of all chunk totalFrames equals result.totalFrames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles Chromium launch failure in one worker",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with workers: 2",
+      "Step 2: Configure one worker to use an invalid chromiumPath so its browser launch fails",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError with code 'WORKER_FAILED'",
+      "Step 5: Verify the error identifies the failed worker",
+      "Step 6: Verify the other worker is also terminated cleanly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles FFmpeg failure in one worker",
+    "steps": [
+      "Step 1: Create a ParallelRenderer with workers: 2",
+      "Step 2: Configure one worker with an invalid ffmpegPath so its encoder fails",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError with code 'WORKER_FAILED'",
+      "Step 5: Verify the cause chain includes the original FFmpegEncoderError",
+      "Step 6: Verify all resources (browsers, processes) are cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "ParallelRenderer cleans up all resources on concatenation failure",
+    "steps": [
+      "Step 1: Create a ParallelRenderer that will successfully render all chunks",
+      "Step 2: Make the concatenation step fail (e.g., by invalidating the output directory after chunk rendering completes, or providing an unwritable outputPath)",
+      "Step 3: Verify it throws ParallelRendererError with code 'CONCATENATION_FAILED'",
+      "Step 4: Verify all browser processes are terminated",
+      "Step 5: Verify chunk files are cleaned up (if cleanupOnFailure is true)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "ParallelRenderer skipValidation flag is passed through to workers",
+    "steps": [
+      "Step 1: Create ParallelRenderer with skipValidation: true and a pre-validated manifest",
+      "Step 2: Call render()",
+      "Step 3: Verify workers do not perform manifest validation (they accept the manifest as-is)",
+      "Step 4: Verify the overall render still succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "ParallelRenderer debug flag enables console forwarding in all workers",
+    "steps": [
+      "Step 1: Create ParallelRenderer with debug: true",
+      "Step 2: Call render()",
+      "Step 3: Verify browser console messages from each worker are forwarded (can verify by checking for expected log output or by mocking console)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "ParallelRenderer works with different resolutions (landscape and portrait)",
+    "steps": [
+      "Step 1: Create a manifest at 320x240 (landscape). Render with ParallelRenderer (workers: 2). Verify output is 320x240 via ffprobe",
+      "Step 2: Create a manifest at 240x320 (portrait). Render with ParallelRenderer (workers: 2). Verify output is 240x320 via ffprobe"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "ParallelRenderer works with different fps values",
+    "steps": [
+      "Step 1: Create a manifest at 24fps, 1.0s duration (24 frames). Render with workers: 2",
+      "Step 2: Verify output MP4 reports 24fps via ffprobe",
+      "Step 3: Verify result.totalFrames === 24",
+      "Step 4: Create a manifest at 30fps, 1.0s duration (30 frames). Render with workers: 2",
+      "Step 5: Verify output MP4 reports 30fps via ffprobe",
+      "Step 6: Verify result.totalFrames === 30"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "ParallelRenderer chunk encoding settings match for seamless concatenation",
+    "steps": [
+      "Step 1: All worker chunks must use identical encoding parameters (same codec, CRF, pixel format, fps)",
+      "Step 2: Render a 2-scene manifest with workers: 2",
+      "Step 3: Before cleanup, inspect each chunk with ffprobe",
+      "Step 4: Verify all chunks have identical codec, pixel format, and fps settings",
+      "Step 5: Verify the concatenated output has the same codec settings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles concurrent renders of different manifests",
+    "steps": [
+      "Step 1: Create two separate ParallelRenderer instances with different manifests and different output paths",
+      "Step 2: Call render() on both concurrently (Promise.all)",
+      "Step 3: Verify both complete successfully without interfering with each other",
+      "Step 4: Verify each output file matches its respective manifest"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles tempDir that does not exist",
+    "steps": [
+      "Step 1: Create ParallelRenderer with tempDir set to a non-existent directory",
+      "Step 2: Call render()",
+      "Step 3: Verify the renderer either creates the directory automatically or throws a clear error indicating the tempDir does not exist"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "ParallelRenderer with workers: 1 behaves like single-instance Orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest with 10 frames",
+      "Step 2: Render with ParallelRenderer (workers: 1)",
+      "Step 3: Verify result.workersUsed === 1",
+      "Step 4: Verify the output is a valid MP4 with correct properties",
+      "Step 5: This should still go through the chunk-and-concatenate path, or optimize to use a single Orchestrator directly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "ParallelRenderer result concatenationDurationMs is populated",
+    "steps": [
+      "Step 1: Render a valid manifest with ParallelRenderer (workers: 2)",
+      "Step 2: Verify result.concatenationDurationMs is a number > 0",
+      "Step 3: Verify result.renderDurationMs does not include concatenation time",
+      "Step 4: Verify result.totalDurationMs >= result.renderDurationMs + result.concatenationDurationMs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "splitFrameRanges produces correct ranges for typical production scenario (1800 frames, 4 workers)",
+    "steps": [
+      "Step 1: Call splitFrameRanges(1800, 4)",
+      "Step 2: Verify 4 ranges returned, each with 450 frames",
+      "Step 3: Verify ranges: [{0,449,450}, {450,899,450}, {900,1349,450}, {1350,1799,450}]",
+      "Step 4: Call splitFrameRanges(1800, 8)",
+      "Step 5: Verify 8 ranges returned, each with 225 frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "ParallelRenderer assetsDir is passed to each worker for relative path resolution",
+    "steps": [
+      "Step 1: Create a manifest with relative image paths (e.g., './images/bg.png')",
+      "Step 2: Set assetsDir to a directory containing those images",
+      "Step 3: Render with ParallelRenderer (workers: 2)",
+      "Step 4: Verify each worker resolves image paths correctly against assetsDir",
+      "Step 5: Verify the render completes successfully"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "ParallelRenderer pre-flight image check runs once, not per-worker",
+    "steps": [
+      "Step 1: Create a manifest with one missing image file",
+      "Step 2: Create ParallelRenderer with workers: 4",
+      "Step 3: Call render()",
+      "Step 4: Verify it throws ParallelRendererError with code 'MANIFEST_INVALID' or a pre-flight error",
+      "Step 5: Verify no workers were spawned (image validation happened before worker creation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Worker internal Orchestrator uses frame range to render only its assigned frames",
+    "steps": [
+      "Step 1: The ParallelRenderer must configure each worker's Orchestrator to render only its frame range, not the entire manifest",
+      "Step 2: This may be implemented via a frameRange option on OrchestratorConfig, or by creating per-worker sub-manifests with adjusted timings",
+      "Step 3: Verify worker 0 of a 2-worker render (10 frames total) writes exactly 5 frames to its FFmpeg process",
+      "Step 4: Verify worker 1 writes exactly 5 frames to its FFmpeg process"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "ParallelRenderer output has movflags +faststart",
+    "steps": [
+      "Step 1: Render any valid manifest with ParallelRenderer",
+      "Step 2: Run ffprobe -v quiet -show_format on the output",
+      "Step 3: Verify the final output MP4 has faststart (moov atom before mdat)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "ParallelRenderer uses resolveFFmpegPath for all FFmpeg operations",
+    "steps": [
+      "Step 1: Verify the parallel renderer uses the same FFmpeg resolution as the standard encoder (resolveFFmpegPath from ffmpeg-encoder.ts)",
+      "Step 2: Verify the ffmpegPath config option is passed to both workers' FFmpegEncoders and the concatenation step",
+      "Step 3: When ffmpegPath is set to a custom path, verify all FFmpeg invocations use that path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles onProgress callback that throws",
+    "steps": [
+      "Step 1: Create ParallelRenderer with onProgress that throws an Error after a few frames",
+      "Step 2: Call render()",
+      "Step 3: Verify it throws ParallelRendererError with code 'CANCELLED'",
+      "Step 4: Verify the original error is available as cause",
+      "Step 5: Verify all workers are terminated and resources cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "ParallelRenderer handles output path in a directory that does not exist",
+    "steps": [
+      "Step 1: Set outputPath to '/nonexistent/dir/output.mp4'",
+      "Step 2: Call render()",
+      "Step 3: Verify it throws an appropriate error (either ParallelRendererError or the underlying FFmpeg/concat error)",
+      "Step 4: Verify all resources are cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "splitFrameRanges with 2 frames and 2 workers gives 1 frame each",
+    "steps": [
+      "Step 1: Call splitFrameRanges(2, 2)",
+      "Step 2: Verify it returns [{startFrame:0, endFrame:0, frameCount:1}, {startFrame:1, endFrame:1, frameCount:1}]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "ParallelRenderer correctly computes FrameClock total duration for frame splitting",
+    "steps": [
+      "Step 1: Create a manifest with 3 scenes: scene_1 (0-2s), scene_2 (2-5s), scene_3 (5-8s), at 10fps",
+      "Step 2: Total duration = 8s, totalFrames = 80",
+      "Step 3: Render with ParallelRenderer (workers: 4)",
+      "Step 4: Verify result.totalFrames === 80",
+      "Step 5: Verify each worker got 20 frames"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "ParallelRenderer end-to-end: 3-scene manifest with mixed geometries and 3 workers",
+    "steps": [
+      "Step 1: Register 2 test geometries (e.g., 'test_stage' with 1 slot, 'test_tunnel' with 2 slots)",
+      "Step 2: Register a static camera preset compatible with both geometries",
+      "Step 3: Create test images (solid colors, 320x240)",
+      "Step 4: Create manifest: scene_1 (test_stage, 0.5s), scene_2 (test_tunnel, 0.5s), scene_3 (test_stage, 0.5s), 10fps, cut transitions",
+      "Step 5: Render with ParallelRenderer (workers: 3, gpu: false)",
+      "Step 6: Verify output MP4 is valid, ~1.5 seconds, 320x240, H.264",
+      "Step 7: Verify result.totalFrames === 15",
+      "Step 8: Verify result.workersUsed === 3",
+      "Step 9: Verify result.chunkResults has 3 entries",
+      "Step 10: Verify all temp files are cleaned up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "ParallelRenderer with very large worker count (e.g., 100) clamps to frame count",
+    "steps": [
+      "Step 1: Create a manifest with 10 frames (1.0s at 10fps)",
+      "Step 2: Create ParallelRenderer with workers: 100",
+      "Step 3: Call render()",
+      "Step 4: Verify result.workersUsed <= 10 (clamped to number of frames)",
+      "Step 5: Verify render completes successfully"
+    ],
+    "passes": true
+  }
+]

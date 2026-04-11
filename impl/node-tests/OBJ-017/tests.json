@@ -1,0 +1,1069 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/manifest/validate-geometry.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript source file (not empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports GeometrySlotInfo interface",
+    "steps": [
+      "Step 1: Import `GeometrySlotInfo` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Create an object `{ required: true, description: 'Ground surface' }` and verify it satisfies the `GeometrySlotInfo` interface (TypeScript compiles without error).",
+      "Step 3: Verify GeometrySlotInfo has exactly two fields: `required: boolean` and `description: string`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports ValidatableGeometry interface",
+    "steps": [
+      "Step 1: Import `ValidatableGeometry` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Create an object `{ name: 'tunnel', slots: { floor: { required: true, description: 'Ground surface' } } }` and verify it satisfies the `ValidatableGeometry` interface.",
+      "Step 3: Verify ValidatableGeometry has exactly two fields: `name: string` and `slots: Record<string, GeometrySlotInfo>`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports GeometryResolver type",
+    "steps": [
+      "Step 1: Import `GeometryResolver` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Create a function `(name: string) => undefined` and verify it satisfies the `GeometryResolver` type.",
+      "Step 3: Create a function `(name: string) => ({ name: 'test', slots: {} })` and verify it satisfies the `GeometryResolver` type (returns ValidatableGeometry | undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports GeometryNameLister type",
+    "steps": [
+      "Step 1: Import `GeometryNameLister` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Create a function `() => ['stage', 'tunnel'] as const` and verify it satisfies the `GeometryNameLister` type (returns `readonly string[]`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports validateGeometrySlots function",
+    "steps": [
+      "Step 1: Import `validateGeometrySlots` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts three parameters: manifest (Manifest), resolveGeometry (GeometryResolver), listGeometryNames (GeometryNameLister).",
+      "Step 4: Verify it returns `ManifestError[]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Module exports validateSceneGeometrySlots function",
+    "steps": [
+      "Step 1: Import `validateSceneGeometrySlots` from `src/manifest/validate-geometry.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts four parameters: scene (Scene), sceneIndex (number), resolveGeometry (GeometryResolver), listGeometryNames (GeometryNameLister).",
+      "Step 4: Verify it returns `ManifestError[]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Module imports only types from OBJ-004 schema — zero runtime dependencies on OBJ-005",
+    "steps": [
+      "Step 1: Read the source of `src/manifest/validate-geometry.ts`.",
+      "Step 2: Verify it imports `Manifest`, `Scene`, and/or `ManifestError` from `./schema` (or `./schema.js`).",
+      "Step 3: Verify it does NOT import anything from `../../scenes/geometries` or any OBJ-005 module.",
+      "Step 4: Verify it does NOT import `three`, `puppeteer`, or any rendering library.",
+      "Step 5: Verify all imports from OBJ-004 are type-only imports (using `import type` or `type` keyword in import)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "integration",
+    "description": "ValidatableGeometry is structurally compatible with OBJ-004 GeometryRegistration",
+    "steps": [
+      "Step 1: Import `GeometryRegistration` from `src/manifest/schema.ts`.",
+      "Step 2: Import `ValidatableGeometry` from `src/manifest/validate-geometry.ts`.",
+      "Step 3: Create a `GeometryRegistration` object: `{ name: 'tunnel', slots: { floor: { required: true, description: 'Ground' } }, compatibleCameras: ['static'], defaultCamera: 'static' }`.",
+      "Step 4: Assign it to a variable typed as `ValidatableGeometry` — this must compile without error, because GeometryRegistration is a structural superset of ValidatableGeometry.",
+      "Step 5: Verify no type assertion or conversion is needed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "ValidatableGeometry is structurally compatible with OBJ-005 SceneGeometry",
+    "steps": [
+      "Step 1: Import `SceneGeometry` from `src/scenes/geometries/types.ts`.",
+      "Step 2: Import `ValidatableGeometry` from `src/manifest/validate-geometry.ts`.",
+      "Step 3: Create or use an existing `SceneGeometry` object (e.g., the tunnel geometry from the registry).",
+      "Step 4: Assign it to a variable typed as `ValidatableGeometry` — this must compile without error, because SceneGeometry's slots (PlaneSlot) structurally satisfy GeometrySlotInfo (both have `required: boolean` and `description: string`).",
+      "Step 5: Verify no type assertion or conversion is needed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Valid scene with all required slots — returns empty array",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry as `ValidatableGeometry` with 4 required slots (`floor`, `left_wall`, `right_wall`, `end_wall`) and 1 optional slot (`ceiling`).",
+      "Step 2: Create a `GeometryResolver` that returns the mock tunnel when called with 'tunnel', undefined otherwise.",
+      "Step 3: Create a `GeometryNameLister` returning `['tunnel']`.",
+      "Step 4: Create a Scene with `geometry: 'tunnel'` and `planes: { floor: { src: 'f.png' }, left_wall: { src: 'l.png' }, right_wall: { src: 'r.png' }, end_wall: { src: 'e.png' } }`.",
+      "Step 5: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 6: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Valid scene with all required + optional slots — returns empty array",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots and 1 optional `ceiling` slot.",
+      "Step 2: Create a Scene with `geometry: 'tunnel'` and all 5 slots provided in `planes`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Valid scene with required + some optional slots — returns empty array",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required and 1 optional (`ceiling`) slot.",
+      "Step 2: Create a Scene with `geometry: 'tunnel'` and 4 required slots plus `ceiling` in `planes`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Unknown geometry — returns UNKNOWN_GEOMETRY error",
+    "steps": [
+      "Step 1: Create a `GeometryResolver` that returns undefined for any name.",
+      "Step 2: Create a `GeometryNameLister` returning `['stage', 'tunnel']`.",
+      "Step 3: Create a Scene with `id: 'scene_001'`, `geometry: 'nonexistent'`.",
+      "Step 4: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 5: Verify the result contains exactly 1 error.",
+      "Step 6: Verify the error has `code: 'UNKNOWN_GEOMETRY'`.",
+      "Step 7: Verify the error has `path: 'scenes[0].geometry'`.",
+      "Step 8: Verify the error has `severity: 'error'`.",
+      "Step 9: Verify the error message contains `\"Scene 'scene_001' references unknown geometry 'nonexistent'\"` and `\"Registered geometries: stage, tunnel\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Unknown geometry with empty registry — message says no geometries registered",
+    "steps": [
+      "Step 1: Create a `GeometryResolver` that returns undefined for any name.",
+      "Step 2: Create a `GeometryNameLister` returning an empty array `[]`.",
+      "Step 3: Create a Scene with `id: 'scene_001'`, `geometry: 'tunnel'`.",
+      "Step 4: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 5: Verify the result contains exactly 1 error with `code: 'UNKNOWN_GEOMETRY'`.",
+      "Step 6: Verify the error message contains `\"No geometries are registered\"` and `\"Did you forget to import geometry modules before validation?\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Unknown geometry skips slot checks — early exit per D-03",
+    "steps": [
+      "Step 1: Create a `GeometryResolver` that returns undefined for any name.",
+      "Step 2: Create a `GeometryNameLister` returning `['stage']`.",
+      "Step 3: Create a Scene with `geometry: 'nonexistent'` and `planes: {}` (empty planes object).",
+      "Step 4: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 5: Verify the result contains exactly 1 error.",
+      "Step 6: Verify the single error has `code: 'UNKNOWN_GEOMETRY'`.",
+      "Step 7: Verify there are NO `MISSING_REQUIRED_SLOT` or `UNKNOWN_SLOT` errors in the result."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Missing one required slot — returns MISSING_REQUIRED_SLOT error",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots (`floor` with description 'Ground surface', `left_wall`, `right_wall`, `end_wall`) and 1 optional (`ceiling`).",
+      "Step 2: Create a Scene with `id: 'scene_001'`, `geometry: 'tunnel'`, and `planes` containing only `left_wall`, `right_wall`, and `end_wall` (missing `floor`).",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 1 error.",
+      "Step 5: Verify the error has `code: 'MISSING_REQUIRED_SLOT'`.",
+      "Step 6: Verify the error has `path: 'scenes[0].planes'`.",
+      "Step 7: Verify the error message contains `\"Scene 'scene_001'\"`, `\"geometry 'tunnel'\"`, `\"missing required plane slot 'floor'\"`, and `\"Ground surface\"` (the slot description)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Missing all required slots (empty planes) — one error per required slot",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots: `floor`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 2: Create a Scene with `id: 'scene_001'`, `geometry: 'tunnel'`, and `planes: {}`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 4 errors.",
+      "Step 5: Verify all 4 errors have `code: 'MISSING_REQUIRED_SLOT'`.",
+      "Step 6: Verify errors are sorted alphabetically by slot name: `end_wall`, `floor`, `left_wall`, `right_wall`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Missing multiple (not all) required slots — correct count and alphabetical order",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots.",
+      "Step 2: Create a Scene with `geometry: 'tunnel'` and `planes` containing only `floor`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 3 `MISSING_REQUIRED_SLOT` errors.",
+      "Step 5: Verify they are sorted alphabetically: `end_wall`, `left_wall`, `right_wall`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "One unknown slot — returns UNKNOWN_SLOT error with valid slot list",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with slots `floor`, `ceiling`, `left_wall`, `right_wall`, `end_wall`.",
+      "Step 2: Create a Scene with `id: 'scene_001'`, `geometry: 'tunnel'`, and all 4 required slots plus an extra `bogus` key in `planes`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 1 error.",
+      "Step 5: Verify the error has `code: 'UNKNOWN_SLOT'`.",
+      "Step 6: Verify the error has `path: 'scenes[0].planes.bogus'`.",
+      "Step 7: Verify the error message contains `\"Scene 'scene_001'\"`, `\"geometry 'tunnel'\"`, `\"unknown plane slot 'bogus'\"`, and lists all valid slot names (`ceiling, end_wall, floor, left_wall, right_wall` or comma-separated)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Multiple unknown slots — sorted alphabetically",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry.",
+      "Step 2: Create a Scene with all required slots plus two unknown keys: `foo` and `bar`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 2 `UNKNOWN_SLOT` errors.",
+      "Step 5: Verify they are sorted alphabetically: first `bar` then `foo`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Mixed: missing required slots + unknown slots — correct ordering",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots.",
+      "Step 2: Create a Scene with `planes: { floor: { src: 'f.png' }, foo: { src: 'x.png' } }` — missing 3 required slots (`end_wall`, `left_wall`, `right_wall`) and 1 unknown slot (`foo`).",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains 4 errors total (3 MISSING_REQUIRED_SLOT + 1 UNKNOWN_SLOT).",
+      "Step 5: Verify errors are ordered: first 3 `MISSING_REQUIRED_SLOT` (alphabetically: `end_wall`, `left_wall`, `right_wall`), then `UNKNOWN_SLOT` for `foo`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Optional slot omitted — no error produced",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots and 1 optional `ceiling`.",
+      "Step 2: Create a Scene with all 4 required slots but WITHOUT `ceiling`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Optional slot provided — no UNKNOWN_SLOT error",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required and 1 optional `ceiling`.",
+      "Step 2: Create a Scene with all 4 required slots plus the optional `ceiling`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array — `ceiling` is not treated as unknown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "Case-sensitive slot key matching — uppercase key is UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with `floor` as a required slot.",
+      "Step 2: Create a Scene with `planes: { Floor: { src: 'f.png' }, left_wall: { src: 'l.png' }, right_wall: { src: 'r.png' }, end_wall: { src: 'e.png' } }` (note capital 'F' in Floor).",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains an `UNKNOWN_SLOT` error for `Floor`.",
+      "Step 5: Verify the result contains a `MISSING_REQUIRED_SLOT` error for `floor`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Empty string key in planes — treated as UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry.",
+      "Step 2: Create a Scene with all required slots plus an empty-string key: `'': { src: 'x.png' }`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains an `UNKNOWN_SLOT` error for the empty string key.",
+      "Step 5: Verify the error path is `scenes[0].planes.` (the key appended after the dot is empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Geometry with single required slot (close_up) — valid when provided",
+    "steps": [
+      "Step 1: Define a mock `close_up` geometry with 1 required slot `subject` and no optional slots.",
+      "Step 2: Create a Scene with `planes: { subject: { src: 's.png' } }`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Geometry with single required slot — missing produces one error",
+    "steps": [
+      "Step 1: Define a mock `close_up` geometry with 1 required slot `subject`.",
+      "Step 2: Create a Scene with `planes: {}` (empty).",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains exactly 1 `MISSING_REQUIRED_SLOT` error for `subject`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Scene with only unknown slots — both UNKNOWN_SLOT and MISSING_REQUIRED_SLOT errors",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots.",
+      "Step 2: Create a Scene with `planes: { foo: { src: 'f.png' }, bar: { src: 'b.png' } }` — only unknown keys.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify the result contains 4 `MISSING_REQUIRED_SLOT` errors (all 4 required slots missing).",
+      "Step 5: Verify the result contains 2 `UNKNOWN_SLOT` errors (`bar` and `foo`).",
+      "Step 6: Verify total is 6 errors, ordered: MISSING_REQUIRED_SLOT alphabetically, then UNKNOWN_SLOT alphabetically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Error severity — all three error codes return severity 'error'",
+    "steps": [
+      "Step 1: Trigger an `UNKNOWN_GEOMETRY` error and verify `severity: 'error'`.",
+      "Step 2: Trigger a `MISSING_REQUIRED_SLOT` error and verify `severity: 'error'`.",
+      "Step 3: Trigger an `UNKNOWN_SLOT` error and verify `severity: 'error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Error code values are exact strings",
+    "steps": [
+      "Step 1: Trigger an UNKNOWN_GEOMETRY error and verify `code` is exactly the string `'UNKNOWN_GEOMETRY'` (not 'unknown_geometry' or 'UnknownGeometry').",
+      "Step 2: Trigger a MISSING_REQUIRED_SLOT error and verify `code` is exactly `'MISSING_REQUIRED_SLOT'`.",
+      "Step 3: Trigger an UNKNOWN_SLOT error and verify `code` is exactly `'UNKNOWN_SLOT'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "All returned errors have non-empty path, code, message, and valid severity",
+    "steps": [
+      "Step 1: Create a scenario that produces all 3 error types (use multiple scenes: one with unknown geometry, one with missing/unknown slots).",
+      "Step 2: Call `validateGeometrySlots` on the manifest.",
+      "Step 3: For every error in the result, verify: `path` is a non-empty string, `code` is a non-empty string, `message` is a non-empty string, and `severity` is `'error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Scene ID is included in all error messages",
+    "steps": [
+      "Step 1: Create a Scene with `id: 'my_unique_scene'` that triggers an `UNKNOWN_GEOMETRY` error.",
+      "Step 2: Verify the error message contains `\"Scene 'my_unique_scene'\"`.",
+      "Step 3: Create a Scene with `id: 'another_scene'` that triggers `MISSING_REQUIRED_SLOT`.",
+      "Step 4: Verify the error message contains `\"Scene 'another_scene'\"`.",
+      "Step 5: Create a Scene with `id: 'third_scene'` that triggers `UNKNOWN_SLOT`.",
+      "Step 6: Verify the error message contains `\"Scene 'third_scene'\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "UNKNOWN_GEOMETRY error path format — scenes[{i}].geometry",
+    "steps": [
+      "Step 1: Create a Scene at index 0 with unknown geometry.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 0, ...)`.",
+      "Step 3: Verify error path is `'scenes[0].geometry'`.",
+      "Step 4: Call `validateSceneGeometrySlots(scene, 3, ...)`.",
+      "Step 5: Verify error path is `'scenes[3].geometry'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "MISSING_REQUIRED_SLOT error path format — scenes[{i}].planes",
+    "steps": [
+      "Step 1: Define mock geometry, create a Scene at index 2 missing a required slot.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 2, ...)`.",
+      "Step 3: Verify error path is `'scenes[2].planes'` (pointing to the parent `planes` object, not the absent key)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "UNKNOWN_SLOT error path format — scenes[{i}].planes.{key}",
+    "steps": [
+      "Step 1: Define mock geometry, create a Scene at index 1 with an unknown slot `bogus`.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 1, ...)`.",
+      "Step 3: Verify error path is `'scenes[1].planes.bogus'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "UNKNOWN_GEOMETRY message format — lists registered geometries (comma-separated)",
+    "steps": [
+      "Step 1: Create a `GeometryNameLister` returning `['canyon', 'stage', 'tunnel']`.",
+      "Step 2: Create a Scene with `geometry: 'hallway'`.",
+      "Step 3: Call `validateSceneGeometrySlots` and capture the UNKNOWN_GEOMETRY error.",
+      "Step 4: Verify the message matches the template: `\"Scene '{scene.id}' references unknown geometry 'hallway'. Registered geometries: canyon, stage, tunnel.\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "MISSING_REQUIRED_SLOT message format — includes slot description",
+    "steps": [
+      "Step 1: Define a mock geometry with slot `floor` having `description: 'Ground surface'`.",
+      "Step 2: Create a Scene missing the `floor` slot.",
+      "Step 3: Call `validateSceneGeometrySlots` and capture the error.",
+      "Step 4: Verify the message matches: `\"Scene '{scene.id}' (geometry '{geo}') is missing required plane slot 'floor' (Ground surface).\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "UNKNOWN_SLOT message format — lists all valid slot names",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with slots `ceiling`, `end_wall`, `floor`, `left_wall`, `right_wall`.",
+      "Step 2: Create a Scene with an unknown slot `bogus`.",
+      "Step 3: Call `validateSceneGeometrySlots` and capture the UNKNOWN_SLOT error.",
+      "Step 4: Verify the message matches: `\"Scene '{scene.id}' (geometry 'tunnel') has unknown plane slot 'bogus'. Valid slots for 'tunnel': ceiling, end_wall, floor, left_wall, right_wall.\"`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "validateGeometrySlots — multi-scene, all valid returns empty array",
+    "steps": [
+      "Step 1: Define mock tunnel and stage geometries.",
+      "Step 2: Create a Manifest with 2 scenes: scene 0 using tunnel with all required slots, scene 1 using stage with all required slots.",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "validateGeometrySlots — multi-scene, one invalid produces errors only for that scene",
+    "steps": [
+      "Step 1: Define mock tunnel and stage geometries.",
+      "Step 2: Create a Manifest with scene 0 (tunnel, all valid) and scene 1 (stage, missing required `subject` slot).",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify the result contains errors only for scene 1.",
+      "Step 5: Verify no error paths start with `scenes[0]`.",
+      "Step 6: Verify error paths start with `scenes[1]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "validateGeometrySlots — multi-scene, both invalid produces errors for both",
+    "steps": [
+      "Step 1: Define mock tunnel and stage geometries.",
+      "Step 2: Create a Manifest with scene 0 (tunnel, missing `floor`) and scene 1 (stage, missing `subject`).",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify errors from both scenes are present.",
+      "Step 5: Verify scene 0 errors have paths starting with `scenes[0]`.",
+      "Step 6: Verify scene 1 errors have paths starting with `scenes[1]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "validateGeometrySlots — multi-scene with different geometries validates correct slots per geometry",
+    "steps": [
+      "Step 1: Define mock tunnel geometry (requires `floor`, `left_wall`, `right_wall`, `end_wall`) and stage geometry (requires `backdrop`, `subject`).",
+      "Step 2: Create a Manifest with scene 0 using tunnel and scene 1 using stage.",
+      "Step 3: Provide tunnel scene with `floor`, `left_wall`, `right_wall`, `end_wall` and stage scene with `backdrop`, `subject`.",
+      "Step 4: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 5: Verify empty array — each scene validated against its own geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "validateGeometrySlots — scene with unknown geometry + scene with missing slot — both errors returned independently",
+    "steps": [
+      "Step 1: Create a Manifest with scene 0 using `geometry: 'nonexistent'` and scene 1 (tunnel) missing `floor`.",
+      "Step 2: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 3: Verify there is an `UNKNOWN_GEOMETRY` error for scene 0.",
+      "Step 4: Verify there is a `MISSING_REQUIRED_SLOT` error for scene 1.",
+      "Step 5: Verify both errors are present in the result — scene 0's unknown geometry does not affect scene 1's validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Errors ordered by scene index across scenes",
+    "steps": [
+      "Step 1: Create a Manifest with 3 scenes, all having errors.",
+      "Step 2: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 3: Verify all errors for scene 0 appear before errors for scene 1.",
+      "Step 4: Verify all errors for scene 1 appear before errors for scene 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Error path uses zero-indexed array notation",
+    "steps": [
+      "Step 1: Create a Manifest with 3 scenes, each with an error.",
+      "Step 2: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 3: Verify error paths use `scenes[0]`, `scenes[1]`, `scenes[2]` — zero-indexed, not one-indexed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "validateGeometrySlots passes correct sceneIndex to per-scene validator",
+    "steps": [
+      "Step 1: Create a Manifest with 2 scenes — scene at array index 0 and scene at array index 1.",
+      "Step 2: Make scene at index 1 have an unknown geometry.",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify the UNKNOWN_GEOMETRY error path is `'scenes[1].geometry'` (not `scenes[0].geometry`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Function injection allows isolated testing with mock geometries",
+    "steps": [
+      "Step 1: Create a mock resolver that returns a test geometry with 1 required slot `test_slot`.",
+      "Step 2: Create a Scene using that geometry with `planes: { test_slot: { src: 't.png' } }`.",
+      "Step 3: Call `validateSceneGeometrySlots` with the mock resolver.",
+      "Step 4: Verify the result is an empty array.",
+      "Step 5: Verify no global registry was accessed — the function works entirely through the injected resolver."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Scene with planes: {} (empty object) — E-01",
+    "steps": [
+      "Step 1: Define a mock tunnel geometry with 4 required slots.",
+      "Step 2: Create a Scene with `planes: {}`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify exactly 4 `MISSING_REQUIRED_SLOT` errors — one per required slot.",
+      "Step 5: Verify NO `UNKNOWN_SLOT` errors (there are no keys to be unknown).",
+      "Step 6: Verify errors are sorted alphabetically by slot name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Geometry with no optional slots — all slots required, extra key is UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Define a mock geometry with 2 required slots `backdrop` and `subject`, both `required: true`, no optional slots.",
+      "Step 2: Create a Scene with `planes: { backdrop: { src: 'b.png' }, subject: { src: 's.png' }, extra: { src: 'e.png' } }`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify exactly 1 `UNKNOWN_SLOT` error for `extra`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Multiple scenes with the same geometry — each validated independently",
+    "steps": [
+      "Step 1: Define a mock stage geometry with required slots `backdrop` and `subject`.",
+      "Step 2: Create a Manifest with 2 scenes, both using `geometry: 'stage'`.",
+      "Step 3: Scene 0 has both required slots; Scene 1 is missing `subject`.",
+      "Step 4: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 5: Verify the result contains errors only for scene 1 — scene 0 is clean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Scene provides required slot + optional slot + unknown slot simultaneously",
+    "steps": [
+      "Step 1: Define a mock geometry with required slot `subject`, optional slot `near_fg`.",
+      "Step 2: Create a Scene with `planes: { subject: { src: 's.png' }, near_fg: { src: 'n.png' }, bogus: { src: 'b.png' } }`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify exactly 1 error: `UNKNOWN_SLOT` for `bogus`.",
+      "Step 5: Verify `subject` (required) causes no error.",
+      "Step 6: Verify `near_fg` (optional) causes no error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Deterministic error ordering within a scene — MISSING_REQUIRED_SLOT before UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Define a mock geometry with required slots `alpha`, `beta`, `gamma`.",
+      "Step 2: Create a Scene with only `alpha` and two unknown keys `zeta` and `delta`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify 4 errors total: 2 `MISSING_REQUIRED_SLOT` + 2 `UNKNOWN_SLOT`.",
+      "Step 5: Verify order: MISSING_REQUIRED_SLOT for `beta`, MISSING_REQUIRED_SLOT for `gamma`, UNKNOWN_SLOT for `delta`, UNKNOWN_SLOT for `zeta`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "MISSING_REQUIRED_SLOT errors have each slot's unique description",
+    "steps": [
+      "Step 1: Define a mock geometry with required slots: `floor` (description: 'Ground surface'), `end_wall` (description: 'Distant end of tunnel').",
+      "Step 2: Create a Scene with `planes: {}` — missing both.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Find the error for `end_wall` — verify message contains 'Distant end of tunnel'.",
+      "Step 5: Find the error for `floor` — verify message contains 'Ground surface'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Module does NOT produce INCOMPATIBLE_CAMERA — camera validation is out of scope",
+    "steps": [
+      "Step 1: Define a mock geometry. Create a Scene referencing the geometry but with any camera value.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 3: Verify no returned error has `code: 'INCOMPATIBLE_CAMERA'`.",
+      "Step 4: Verify the module does not inspect `scene.camera` at all (only `scene.geometry` and `scene.planes`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Module does NOT produce UNKNOWN_CAMERA",
+    "steps": [
+      "Step 1: Create a Scene with any camera value and a valid geometry.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 3: Verify no returned error has `code: 'UNKNOWN_CAMERA'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "validateGeometrySlots can be composed into validateManifestSemantics via function injection",
+    "steps": [
+      "Step 1: Import `createRegistry` from `src/manifest/schema.ts`.",
+      "Step 2: Import `validateGeometrySlots` from `src/manifest/validate-geometry.ts`.",
+      "Step 3: Create a registry and register a geometry.",
+      "Step 4: Create a manifest referencing that geometry with valid slots.",
+      "Step 5: Call `validateGeometrySlots(manifest, (name) => registry.geometries.get(name), () => [...registry.geometries.keys()])`.",
+      "Step 6: Verify the result is an empty array.",
+      "Step 7: Verify the bridge works without any type conversion — GeometryRegistration from OBJ-004's registry structurally satisfies ValidatableGeometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "validateGeometrySlots produces errors that match ManifestError shape",
+    "steps": [
+      "Step 1: Import `ManifestError` type from `src/manifest/schema.ts`.",
+      "Step 2: Call `validateGeometrySlots` with a manifest that triggers errors.",
+      "Step 3: Verify each returned object has all four ManifestError fields: `path: string`, `code: string`, `message: string`, `severity: 'error' | 'warning'`.",
+      "Step 4: Verify the objects can be assigned to `ManifestError[]` without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "GeometryResolver bridge from ManifestRegistry works correctly",
+    "steps": [
+      "Step 1: Create a `ManifestRegistry` using `createRegistry()`.",
+      "Step 2: Register a geometry with `registry.registerGeometry({ name: 'stage', slots: { backdrop: { required: true, description: 'Background' }, subject: { required: true, description: 'Primary subject' } }, compatibleCameras: ['static'], defaultCamera: 'static' })`.",
+      "Step 3: Create a `GeometryResolver` as `(name) => registry.geometries.get(name)`.",
+      "Step 4: Create a `GeometryNameLister` as `() => [...registry.geometries.keys()]`.",
+      "Step 5: Create a valid manifest with a stage scene providing both slots.",
+      "Step 6: Call `validateGeometrySlots(manifest, resolver, lister)` and verify empty array result.",
+      "Step 7: Modify the manifest to be missing `subject` slot and re-validate.",
+      "Step 8: Verify `MISSING_REQUIRED_SLOT` error is returned for `subject`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "comprehensive",
+    "description": "End-to-end: multi-scene manifest with mixed valid and invalid scenes",
+    "steps": [
+      "Step 1: Define 3 mock geometries: `tunnel` (requires floor, left_wall, right_wall, end_wall; optional ceiling), `stage` (requires backdrop, subject; optional floor), `close_up` (requires subject).",
+      "Step 2: Create a `GeometryResolver` that resolves all 3 geometries.",
+      "Step 3: Create a `GeometryNameLister` returning `['close_up', 'stage', 'tunnel']`.",
+      "Step 4: Build a 5-scene manifest: scene 0 = valid tunnel (all required), scene 1 = stage missing `subject`, scene 2 = unknown geometry `portal`, scene 3 = valid close_up, scene 4 = tunnel with unknown slot `bogus` plus all required.",
+      "Step 5: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 6: Verify scene 0 produces no errors.",
+      "Step 7: Verify scene 1 produces 1 `MISSING_REQUIRED_SLOT` for `subject`.",
+      "Step 8: Verify scene 2 produces 1 `UNKNOWN_GEOMETRY` error (no MISSING_REQUIRED_SLOT due to early exit).",
+      "Step 9: Verify scene 3 produces no errors.",
+      "Step 10: Verify scene 4 produces 1 `UNKNOWN_SLOT` for `bogus`.",
+      "Step 11: Verify total error count is 3.",
+      "Step 12: Verify errors are ordered by scene index: scene 1, scene 2, scene 4.",
+      "Step 13: Verify each error has non-empty path, code, message, and severity 'error'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "comprehensive",
+    "description": "End-to-end: manifest where every scene has a different type of error",
+    "steps": [
+      "Step 1: Define mock `tunnel` and `stage` geometries.",
+      "Step 2: Build a 3-scene manifest: scene 0 = unknown geometry 'portal', scene 1 = tunnel missing `floor` and `end_wall`, scene 2 = stage with unknown slots `bogus1` and `bogus2` plus all required.",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify scene 0: 1 UNKNOWN_GEOMETRY error, no slot errors.",
+      "Step 5: Verify scene 1: 2 MISSING_REQUIRED_SLOT errors for `end_wall` and `floor` (alphabetical).",
+      "Step 6: Verify scene 2: 2 UNKNOWN_SLOT errors for `bogus1` and `bogus2` (alphabetical).",
+      "Step 7: Verify total: 5 errors.",
+      "Step 8: Verify global ordering: scene 0 errors, then scene 1 errors, then scene 2 errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "comprehensive",
+    "description": "Slot description propagation end-to-end — all error messages are actionable",
+    "steps": [
+      "Step 1: Define a mock geometry with descriptive slot descriptions: `floor` = 'Ground surface extending into the distance', `end_wall` = 'Distant terminus plane at the vanishing point', `left_wall` = 'Left boundary surface'.",
+      "Step 2: Create a Scene missing all 3 required slots.",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: For each error, verify the message includes the specific slot description text.",
+      "Step 5: Verify `end_wall` error mentions 'Distant terminus plane at the vanishing point'.",
+      "Step 6: Verify `floor` error mentions 'Ground surface extending into the distance'.",
+      "Step 7: Verify `left_wall` error mentions 'Left boundary surface'.",
+      "Step 8: Verify each message also includes the scene ID and geometry name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "comprehensive",
+    "description": "Full validation pipeline: loadManifest with geometry errors via OBJ-004 composition",
+    "steps": [
+      "Step 1: This test verifies the integration point described in the spec. Import `loadManifest`, `createRegistry` from `src/manifest/loader.ts` and `src/manifest/schema.ts`.",
+      "Step 2: Create a registry and register a `tunnel` geometry with `compatibleCameras: ['tunnel_push_forward']`.",
+      "Step 3: Register a camera `tunnel_push_forward`.",
+      "Step 4: Build a raw manifest object with a tunnel scene missing the `floor` slot.",
+      "Step 5: Call `loadManifest(raw, registry)`.",
+      "Step 6: Verify the result is `{ success: false }` — the geometry error causes failure.",
+      "Step 7: Verify the errors array contains a `MISSING_REQUIRED_SLOT` error for `floor`.",
+      "Step 8: Verify the error path, code, and message match OBJ-017's format specifications."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Geometry resolver returns ValidatableGeometry with extra fields — structural subtyping works",
+    "steps": [
+      "Step 1: Create a resolver that returns an object with ValidatableGeometry fields plus extra fields (like `compatible_cameras`, `default_camera`, `fog`, `description`) — simulating a full SceneGeometry.",
+      "Step 2: Create a valid Scene for that geometry.",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: Verify it works correctly — extra fields are ignored, only `name` and `slots` are used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Resolver returning geometry with slots that have extra fields beyond GeometrySlotInfo",
+    "steps": [
+      "Step 1: Create a resolver returning a geometry whose slots have extra fields like `position`, `rotation`, `size`, `renderOrder`, `transparent` (simulating OBJ-005's PlaneSlot which is a superset of GeometrySlotInfo).",
+      "Step 2: Create a Scene providing all required slots.",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: Verify validation works correctly — only `required` and `description` fields are used from each slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Unknown geometry with a single registered geometry — message lists just one name",
+    "steps": [
+      "Step 1: Create a `GeometryNameLister` returning `['stage']`.",
+      "Step 2: Create a Scene with `geometry: 'tunnel'`.",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: Verify the UNKNOWN_GEOMETRY message contains `\"Registered geometries: stage\"` (just one name, no trailing comma)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Scene where all required slots provided but with wrong casing — produces both MISSING_REQUIRED_SLOT and UNKNOWN_SLOT",
+    "steps": [
+      "Step 1: Define a mock geometry with required slot `floor`.",
+      "Step 2: Create a Scene with `planes: { FLOOR: { src: 'f.png' } }` (all caps).",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: Verify `MISSING_REQUIRED_SLOT` for `floor` (lowercase not found).",
+      "Step 5: Verify `UNKNOWN_SLOT` for `FLOOR` (uppercase not recognized).",
+      "Step 6: Verify MISSING_REQUIRED_SLOT comes before UNKNOWN_SLOT in the result."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "validateGeometrySlots with single-scene manifest — works correctly",
+    "steps": [
+      "Step 1: Create a single-scene Manifest with a valid tunnel scene.",
+      "Step 2: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 3: Verify empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "validateSceneGeometrySlots — the sceneIndex parameter affects error path but not validation logic",
+    "steps": [
+      "Step 1: Create a Scene with missing required slot.",
+      "Step 2: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)` — verify error path is `scenes[0].planes`.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 5, resolver, lister)` — verify error path is `scenes[5].planes`.",
+      "Step 4: Verify both calls produce the same number and types of errors — only the path index differs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Geometry with many slots (10+) — all validated correctly",
+    "steps": [
+      "Step 1: Define a mock geometry with 10 slots: 6 required (`s1` through `s6`) and 4 optional (`o1` through `o4`).",
+      "Step 2: Create a Scene providing all 6 required slots plus 2 optional slots.",
+      "Step 3: Call `validateSceneGeometrySlots`.",
+      "Step 4: Verify empty array — all required present, optional slots accepted, no unknown.",
+      "Step 5: Now omit one required slot `s3` — verify exactly 1 MISSING_REQUIRED_SLOT error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "No module produces UNKNOWN_GEOMETRY/MISSING_REQUIRED_SLOT/UNKNOWN_SLOT except validate-geometry",
+    "steps": [
+      "Step 1: Read the source of `src/manifest/validate-geometry.ts`.",
+      "Step 2: Verify it contains the string literals `'UNKNOWN_GEOMETRY'`, `'MISSING_REQUIRED_SLOT'`, and `'UNKNOWN_SLOT'`.",
+      "Step 3: Search `src/manifest/loader.ts` for these three error code strings.",
+      "Step 4: Verify `loader.ts` does NOT directly emit these codes (they should only come via the `validateGeometrySlots` call). Note: loader.ts may still reference these codes if it calls validateGeometrySlots and spreads the result — that's fine. But it should not construct ManifestError objects with these codes inline."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "comprehensive",
+    "description": "TC-07 coverage: 20 deliberately broken manifests with geometry errors",
+    "steps": [
+      "Step 1: Define mock `tunnel` (4 required: floor, left_wall, right_wall, end_wall; 1 optional: ceiling) and `stage` (2 required: backdrop, subject; 1 optional: floor) geometries.",
+      "Step 2: Create 7 test manifests covering all geometry error scenarios: (a) unknown geometry name, (b) empty planes on tunnel, (c) missing 1 required slot, (d) missing all required slots on stage, (e) 1 unknown slot, (f) mixed missing + unknown, (g) unknown geometry with empty registry.",
+      "Step 3: For each manifest, call `validateGeometrySlots` and verify the specific error codes, paths, and messages produced.",
+      "Step 4: Verify every error message names the offending scene ID, geometry, and slot.",
+      "Step 5: Verify every error is actionable — missing slot errors include the slot description, unknown slot errors list valid alternatives.",
+      "Step 6: Verify no false positives — valid parts of each manifest produce no errors.",
+      "Step 7: Verify no false negatives — every deliberate error is caught."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Geometry name lister returns names in arbitrary order — UNKNOWN_GEOMETRY message still lists them",
+    "steps": [
+      "Step 1: Create a `GeometryNameLister` returning `['tunnel', 'stage', 'canyon']`.",
+      "Step 2: Trigger an UNKNOWN_GEOMETRY error.",
+      "Step 3: Verify the error message includes all three geometry names in the listed order (or some deterministic order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Scene with duplicate valid slot key — only one key exists in record so no error",
+    "steps": [
+      "Step 1: Note that JavaScript `Record` (object) cannot have duplicate keys. If `planes` has `{ floor: { src: 'a.png' }, floor: { src: 'b.png' } }`, the second overwrites the first.",
+      "Step 2: Create a Scene with a valid `planes` record and call `validateSceneGeometrySlots`.",
+      "Step 3: Verify the function handles this naturally (no duplicate errors). This test confirms the function doesn't have any duplicate-detection bugs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "validateGeometrySlots is a pure function — same input produces same output",
+    "steps": [
+      "Step 1: Create a manifest with 2 errors.",
+      "Step 2: Call `validateGeometrySlots` 3 times with identical inputs.",
+      "Step 3: Verify all 3 calls return identical results (same error count, same error objects in the same order).",
+      "Step 4: This confirms deterministic behavior per C-05."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "UNKNOWN_SLOT valid slots list includes both required and optional slot names",
+    "steps": [
+      "Step 1: Define a mock geometry with required `floor` and optional `ceiling`.",
+      "Step 2: Create a Scene with `planes: { floor: { src: 'f.png' }, bogus: { src: 'b.png' } }`.",
+      "Step 3: Call `validateSceneGeometrySlots` and capture the UNKNOWN_SLOT error.",
+      "Step 4: Verify the error message's valid slots list includes both `floor` and `ceiling` (required AND optional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Large manifest with 20 scenes — validates all correctly without performance issues",
+    "steps": [
+      "Step 1: Define a mock stage geometry.",
+      "Step 2: Build a manifest with 20 scenes, all using stage with valid slots.",
+      "Step 3: Call `validateGeometrySlots(manifest, resolver, lister)`.",
+      "Step 4: Verify the result is an empty array.",
+      "Step 5: Introduce an error in scene 15 (missing required slot).",
+      "Step 6: Verify only scene 15 has an error, with path `scenes[15].planes`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Geometry name in error message exactly matches scene.geometry field",
+    "steps": [
+      "Step 1: Create a Scene with `geometry: 'my_tunnel'`.",
+      "Step 2: Create a resolver that resolves `my_tunnel` to a geometry with 1 required slot.",
+      "Step 3: Omit the required slot from the scene.",
+      "Step 4: Verify the MISSING_REQUIRED_SLOT error message contains the exact string `\"geometry 'my_tunnel'\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Integration test: register real geometries from OBJ-005 registry and validate a manifest",
+    "steps": [
+      "Step 1: Import the geometry registry functions from `src/scenes/geometries/index.ts` (e.g., `getGeometry`, `getGeometryNames`).",
+      "Step 2: Import `validateGeometrySlots` from `src/manifest/validate-geometry.ts`.",
+      "Step 3: Create a `GeometryResolver` bridging to OBJ-005: `(name) => getGeometry(name)`.",
+      "Step 4: Create a `GeometryNameLister` bridging to OBJ-005: `() => getGeometryNames()`.",
+      "Step 5: Build a manifest with a scene using an actually registered geometry (e.g., 'tunnel' or 'stage') with correct slot assignments.",
+      "Step 6: Call `validateGeometrySlots(manifest, resolver, lister)` and verify empty array.",
+      "Step 7: Modify the manifest to have wrong slot keys and verify correct errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Integration test: loadManifest full pipeline includes geometry validation errors",
+    "steps": [
+      "Step 1: Import `loadManifest` from `src/manifest/loader.ts` and `createRegistry` from `src/manifest/schema.ts`.",
+      "Step 2: Create a registry, register a geometry `stage` with required slots `backdrop` and `subject`, register a compatible camera.",
+      "Step 3: Build a raw manifest that structurally passes Zod (valid types, version 3.0) but has the stage scene missing `subject` slot.",
+      "Step 4: Call `loadManifest(raw, registry)`.",
+      "Step 5: Verify the result has `success: false`.",
+      "Step 6: Verify the errors array includes a `MISSING_REQUIRED_SLOT` error for `subject`.",
+      "Step 7: Verify the error message follows OBJ-017's format (includes scene ID, geometry name, slot name, description)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "comprehensive",
+    "description": "Full E-02 edge case: scene with only unknown slots triggers both error types",
+    "steps": [
+      "Step 1: Define a mock geometry `stage` with required slots `backdrop` (description: 'Primary background') and `subject` (description: 'Primary subject').",
+      "Step 2: Create a Scene with `planes: { foo: { src: 'f.png' }, bar: { src: 'b.png' } }` — no valid keys at all.",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify 4 errors total.",
+      "Step 5: Verify 2 `MISSING_REQUIRED_SLOT` errors: `backdrop` and `subject` (alphabetically).",
+      "Step 6: Verify 2 `UNKNOWN_SLOT` errors: `bar` and `foo` (alphabetically).",
+      "Step 7: Verify ordering: MISSING_REQUIRED_SLOT errors first, then UNKNOWN_SLOT errors.",
+      "Step 8: Verify each MISSING_REQUIRED_SLOT includes the slot description.",
+      "Step 9: Verify each UNKNOWN_SLOT lists all valid slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "comprehensive",
+    "description": "Full E-03 edge case: scene with mix of required provided, required missing, optional provided, optional omitted, and unknown",
+    "steps": [
+      "Step 1: Define a geometry with required `floor` (desc: 'Ground'), required `end_wall` (desc: 'End'), optional `ceiling` (desc: 'Top'), optional `midground` (desc: 'Mid').",
+      "Step 2: Create a Scene with `planes: { floor: { src: 'f.png' }, ceiling: { src: 'c.png' }, unknown1: { src: 'u1.png' }, unknown2: { src: 'u2.png' } }` — floor (required, present), end_wall (required, MISSING), ceiling (optional, present), midground (optional, omitted), unknown1 and unknown2 (unknown).",
+      "Step 3: Call `validateSceneGeometrySlots(scene, 0, resolver, lister)`.",
+      "Step 4: Verify exactly 3 errors.",
+      "Step 5: Error 1: MISSING_REQUIRED_SLOT for `end_wall` (only missing required).",
+      "Step 6: Error 2: UNKNOWN_SLOT for `unknown1` (alphabetically before unknown2).",
+      "Step 7: Error 3: UNKNOWN_SLOT for `unknown2`.",
+      "Step 8: Verify `floor` (required, present) → no error.",
+      "Step 9: Verify `ceiling` (optional, present) → no error.",
+      "Step 10: Verify `midground` (optional, omitted) → no error."
+    ],
+    "passes": true
+  }
+]

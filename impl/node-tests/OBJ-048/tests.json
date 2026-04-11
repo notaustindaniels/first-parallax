@@ -1,0 +1,1576 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: src/engine/errors.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/engine/errors.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript module (not empty, contains export statements)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports ErrorCategory type",
+    "steps": [
+      "Step 1: Import `ErrorCategory` from `src/engine/errors.ts`.",
+      "Step 2: Verify `ErrorCategory` is a type that accepts the values: 'validation', 'asset', 'browser', 'render', 'encode', 'audio', 'cancelled', 'internal'.",
+      "Step 3: Verify that assigning an invalid string like 'unknown' to a variable of type ErrorCategory produces a TypeScript type error (compile-time check)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports ErrorReport interface with all required fields",
+    "steps": [
+      "Step 1: Import `ErrorReport` from `src/engine/errors.ts`.",
+      "Step 2: Create an object conforming to `ErrorReport` with all required fields: `success: false`, `category: 'validation'`, `code: 'MANIFEST_INVALID'`, `message: 'test'`, `validationErrors: []`, `frame: -1`, `detail: null`, `suggestions: []`.",
+      "Step 3: Verify the object compiles without TypeScript errors.",
+      "Step 4: Verify `success` field is typed as literal `false` (not `boolean`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports DegradationAction type and DegradationRule interface",
+    "steps": [
+      "Step 1: Import `DegradationAction` and `DegradationRule` from `src/engine/errors.ts`.",
+      "Step 2: Verify `DegradationAction` accepts 'fail' and 'warn'.",
+      "Step 3: Verify `DegradationRule` has fields `action: DegradationAction` and `fallback: string | null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports all required functions",
+    "steps": [
+      "Step 1: Import the following from `src/engine/errors.ts`: `classifyError`, `createErrorReport`, `createValidationErrorReport`, `createUnexpectedErrorReport`, `generateSuggestions`, `extractFFmpegLogTail`, `formatErrorReportJson`.",
+      "Step 2: Verify each import is a function (typeof === 'function')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports DEGRADATION_RULES constant",
+    "steps": [
+      "Step 1: Import `DEGRADATION_RULES` from `src/engine/errors.ts`.",
+      "Step 2: Verify it is a non-null object (typeof === 'object').",
+      "Step 3: Verify it is a Record<string, DegradationRule> — every value has `action` and `fallback` fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Module exports MANIFEST_CODE_TO_DEGRADATION constant",
+    "steps": [
+      "Step 1: Import `MANIFEST_CODE_TO_DEGRADATION` from `src/engine/errors.ts`.",
+      "Step 2: Verify it is a non-null object.",
+      "Step 3: Verify every value is a string that exists as a key in `DEGRADATION_RULES`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "classifyError maps MANIFEST_INVALID to 'validation' (AC-01)",
+    "steps": [
+      "Step 1: Import `classifyError` from `src/engine/errors.ts`.",
+      "Step 2: Call `classifyError('MANIFEST_INVALID')`.",
+      "Step 3: Verify the return value is `'validation'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "classifyError maps SCENE_SETUP_FAILED to 'asset' (AC-02)",
+    "steps": [
+      "Step 1: Call `classifyError('SCENE_SETUP_FAILED')`.",
+      "Step 2: Verify the return value is `'asset'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "classifyError maps BROWSER_LAUNCH_FAILED to 'browser' (AC-03)",
+    "steps": [
+      "Step 1: Call `classifyError('BROWSER_LAUNCH_FAILED')`.",
+      "Step 2: Verify the return value is `'browser'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "classifyError maps PAGE_INIT_FAILED to 'browser' (AC-04)",
+    "steps": [
+      "Step 1: Call `classifyError('PAGE_INIT_FAILED')`.",
+      "Step 2: Verify the return value is `'browser'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "classifyError maps RENDER_FAILED to 'render' (AC-05)",
+    "steps": [
+      "Step 1: Call `classifyError('RENDER_FAILED')`.",
+      "Step 2: Verify the return value is `'render'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "classifyError maps CAPTURE_FAILED to 'render' (AC-06)",
+    "steps": [
+      "Step 1: Call `classifyError('CAPTURE_FAILED')`.",
+      "Step 2: Verify the return value is `'render'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "classifyError maps ENCODE_FAILED to 'encode' (AC-07)",
+    "steps": [
+      "Step 1: Call `classifyError('ENCODE_FAILED')`.",
+      "Step 2: Verify the return value is `'encode'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "classifyError maps AUDIO_MUX_FAILED to 'audio' (AC-08)",
+    "steps": [
+      "Step 1: Call `classifyError('AUDIO_MUX_FAILED')`.",
+      "Step 2: Verify the return value is `'audio'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "classifyError maps CANCELLED to 'cancelled' (AC-09)",
+    "steps": [
+      "Step 1: Call `classifyError('CANCELLED')`.",
+      "Step 2: Verify the return value is `'cancelled'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "classifyError maps GEOMETRY_NOT_FOUND to 'validation' (AC-10)",
+    "steps": [
+      "Step 1: Call `classifyError('GEOMETRY_NOT_FOUND')`.",
+      "Step 2: Verify the return value is `'validation'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "classifyError maps CAMERA_NOT_FOUND to 'validation' (AC-11)",
+    "steps": [
+      "Step 1: Call `classifyError('CAMERA_NOT_FOUND')`.",
+      "Step 2: Verify the return value is `'validation'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "classifyError covers every OrchestratorErrorCode (AC-12)",
+    "steps": [
+      "Step 1: Define an array of all OrchestratorErrorCode values: ['MANIFEST_INVALID', 'BROWSER_LAUNCH_FAILED', 'PAGE_INIT_FAILED', 'SCENE_SETUP_FAILED', 'RENDER_FAILED', 'CAPTURE_FAILED', 'ENCODE_FAILED', 'AUDIO_MUX_FAILED', 'CANCELLED', 'GEOMETRY_NOT_FOUND', 'CAMERA_NOT_FOUND'].",
+      "Step 2: Call `classifyError()` for each code.",
+      "Step 3: Verify each returns a valid ErrorCategory string (one of: 'validation', 'asset', 'browser', 'render', 'encode', 'audio', 'cancelled', 'internal').",
+      "Step 4: Verify no call throws an exception."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "createErrorReport from MANIFEST_INVALID OrchestratorError (AC-13)",
+    "steps": [
+      "Step 1: Import `OrchestratorError` from `src/engine/orchestrator.ts` and `createErrorReport` from `src/engine/errors.ts`.",
+      "Step 2: Create mock ManifestError objects: `[{ path: 'scenes[0].geometry', code: 'UNKNOWN_GEOMETRY', message: 'Unknown geometry', severity: 'error' }]`.",
+      "Step 3: Create an `OrchestratorError` with code `'MANIFEST_INVALID'`, message `'Manifest validation failed'`, and `validationErrors` set to the mock errors.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify the result has `success: false`.",
+      "Step 6: Verify `category` is `'validation'`.",
+      "Step 7: Verify `code` is `'MANIFEST_INVALID'`.",
+      "Step 8: Verify `validationErrors` contains the mock ManifestError objects.",
+      "Step 9: Verify `frame` is `-1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "createErrorReport from ENCODE_FAILED with FFmpegEncoderError cause includes log tail (AC-14)",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderError` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Create a 30-line FFmpeg log string (each line like `'line N\\n'` for N=1..30).",
+      "Step 3: Create an `FFmpegEncoderError` with exitCode=1, the 30-line log, and framesWritten=42.",
+      "Step 4: Create an `OrchestratorError` with code `'ENCODE_FAILED'`, cause set to the FFmpegEncoderError.",
+      "Step 5: Call `createErrorReport(error)`.",
+      "Step 6: Verify `category` is `'encode'`.",
+      "Step 7: Verify `detail` is a non-null string containing text from the last 20 lines of the log (lines 11-30).",
+      "Step 8: Verify `detail` does NOT contain 'line 1' (the first line, which should be trimmed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "createErrorReport includes frame number when >= 0 (AC-15)",
+    "steps": [
+      "Step 1: Create an `OrchestratorError` with code `'RENDER_FAILED'`, frame=42.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `frame` is `42`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "createValidationErrorReport produces correct ErrorReport (AC-16)",
+    "steps": [
+      "Step 1: Create an array of ManifestError objects with varying codes and severities.",
+      "Step 2: Call `createValidationErrorReport(errors)`.",
+      "Step 3: Verify `success` is `false`.",
+      "Step 4: Verify `category` is `'validation'`.",
+      "Step 5: Verify `code` is `'MANIFEST_INVALID'`.",
+      "Step 6: Verify `validationErrors` is the full ManifestError array passed in.",
+      "Step 7: Verify `frame` is `-1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "createUnexpectedErrorReport from a plain Error (AC-17)",
+    "steps": [
+      "Step 1: Create a plain `Error('Something broke')`.",
+      "Step 2: Call `createUnexpectedErrorReport(error)`.",
+      "Step 3: Verify `success` is `false`.",
+      "Step 4: Verify `category` is `'internal'`.",
+      "Step 5: Verify `code` is `'INTERNAL_ERROR'`.",
+      "Step 6: Verify `message` contains 'Something broke'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport from a non-Error value (AC-18): null",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport(null)`.",
+      "Step 2: Verify `success` is `false`.",
+      "Step 3: Verify `category` is `'internal'`.",
+      "Step 4: Verify `message` contains 'null' (per EC-05: 'An unexpected error occurred (null)')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport from a string value (AC-18, EC-06)",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport('something broke')`.",
+      "Step 2: Verify `category` is `'internal'`.",
+      "Step 3: Verify `message` contains 'something broke'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "All ErrorReport objects are JSON-serializable (AC-19)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code MANIFEST_INVALID and validationErrors. Call createErrorReport().",
+      "Step 2: Create an OrchestratorError with code ENCODE_FAILED and an FFmpegEncoderError cause. Call createErrorReport().",
+      "Step 3: Create a report via createValidationErrorReport([...]).",
+      "Step 4: Create a report via createUnexpectedErrorReport(new Error('boom')).",
+      "Step 5: Create a report via createUnexpectedErrorReport(null).",
+      "Step 6: For each report, call `JSON.stringify(report)` and then `JSON.parse()` on the result.",
+      "Step 7: Verify none of the stringify/parse calls throw.",
+      "Step 8: Verify the parsed objects structurally match the original reports (no circular references, no functions, no class instances)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "generateSuggestions for MANIFEST_INVALID always includes validate command (AC-20)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'MANIFEST_INVALID' and empty validationErrors.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a string matching `\"Run 'depthkit validate <manifest>' to see all errors.\"`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "generateSuggestions for ENCODE_FAILED always includes FFmpeg version check (AC-21)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'ENCODE_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a string containing 'ffmpeg' (case-insensitive) about verifying FFmpeg installation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "generateSuggestions for BROWSER_LAUNCH_FAILED always includes Chromium install (AC-22)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'BROWSER_LAUNCH_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a string containing 'Chromium' or 'chrome' about installation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "generateSuggestions for RENDER_FAILED always includes --debug suggestion (AC-23)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a string containing '--debug'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "generateSuggestions for CANCELLED includes re-run suggestion (AC-24)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CANCELLED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a suggestion about re-running."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "generateSuggestions for ENCODE_FAILED with FFmpegEncoderError cause includes exit code (AC-25)",
+    "steps": [
+      "Step 1: Create an FFmpegEncoderError with exitCode=1, ffmpegLog='error output', framesWritten=0.",
+      "Step 2: Create an OrchestratorError with code 'ENCODE_FAILED', cause set to the FFmpegEncoderError.",
+      "Step 3: Call `generateSuggestions(error)`.",
+      "Step 4: Verify the returned array includes a string mentioning exit code 1 (e.g., 'exited with code 1')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "generateSuggestions for MANIFEST_INVALID with nested INVALID_JSON error includes JSON syntax suggestion (AC-26)",
+    "steps": [
+      "Step 1: Create ManifestError: `{ path: '', code: 'INVALID_JSON', message: 'Invalid JSON', severity: 'error' }`.",
+      "Step 2: Create an OrchestratorError with code 'MANIFEST_INVALID', validationErrors containing the INVALID_JSON error.",
+      "Step 3: Call `generateSuggestions(error)`.",
+      "Step 4: Verify the returned array includes a suggestion about JSON syntax (trailing commas, unquoted keys, missing brackets)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "generateSuggestions for MANIFEST_INVALID with UNKNOWN_GEOMETRY error includes geometry name check",
+    "steps": [
+      "Step 1: Create ManifestError with code 'UNKNOWN_GEOMETRY'.",
+      "Step 2: Create OrchestratorError with code 'MANIFEST_INVALID' and that validation error.",
+      "Step 3: Call `generateSuggestions(error)`.",
+      "Step 4: Verify suggestions include one about checking the geometry name against available list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "generateSuggestions for MANIFEST_INVALID with UNKNOWN_CAMERA error includes camera name check",
+    "steps": [
+      "Step 1: Create ManifestError with code 'UNKNOWN_CAMERA'.",
+      "Step 2: Create OrchestratorError with code 'MANIFEST_INVALID' and that validation error.",
+      "Step 3: Call `generateSuggestions(error)`.",
+      "Step 4: Verify suggestions include one about checking the camera name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "generateSuggestions for MANIFEST_INVALID with FILE_NOT_FOUND error includes path verification",
+    "steps": [
+      "Step 1: Create ManifestError with code 'FILE_NOT_FOUND'.",
+      "Step 2: Create OrchestratorError with code 'MANIFEST_INVALID' and that validation error.",
+      "Step 3: Call `generateSuggestions(error)`.",
+      "Step 4: Verify suggestions include one about verifying the manifest file path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "generateSuggestions for SCENE_SETUP_FAILED always includes image path verification",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about verifying image file paths."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "generateSuggestions for SCENE_SETUP_FAILED with 'timeout' in cause message includes network suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'SCENE_SETUP_FAILED' and cause `new Error('Request timeout waiting for texture')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about checking network connectivity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "generateSuggestions for BROWSER_LAUNCH_FAILED with ENOENT in cause message includes Docker suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'BROWSER_LAUNCH_FAILED' and cause `new Error('ENOENT: chrome not found')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about Docker/Chromium dependencies."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "generateSuggestions for PAGE_INIT_FAILED includes WebGL suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'PAGE_INIT_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about WebGL/SwiftShader support."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "generateSuggestions for CAPTURE_FAILED includes capture strategy suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CAPTURE_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about --debug or --capture-strategy."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "generateSuggestions for AUDIO_MUX_FAILED always includes audio file verification",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'AUDIO_MUX_FAILED'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about verifying the audio file (WAV or MP3)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "generateSuggestions for AUDIO_MUX_FAILED with ffprobe in cause message includes ffprobe suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'AUDIO_MUX_FAILED' and cause `new Error('ffprobe not found in PATH')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about ensuring ffprobe is installed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "generateSuggestions for GEOMETRY_NOT_FOUND includes registry consistency suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'GEOMETRY_NOT_FOUND'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about geometry registry consistency or importing geometry modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "generateSuggestions for CAMERA_NOT_FOUND includes registry consistency suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CAMERA_NOT_FOUND'.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about camera registry consistency or importing camera preset modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "generateSuggestions for ENCODE_FAILED with 'No such file or directory' in cause includes output directory suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'ENCODE_FAILED' and cause `new Error('No such file or directory: /nonexistent/path/out.mp4')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about ensuring the output directory exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "generateSuggestions returns at least one suggestion for every OrchestratorErrorCode",
+    "steps": [
+      "Step 1: For each OrchestratorErrorCode value, create an OrchestratorError with that code.",
+      "Step 2: Call `generateSuggestions(error)` for each.",
+      "Step 3: Verify each call returns an array with at least one suggestion string.",
+      "Step 4: Verify no suggestion is empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "extractFFmpegLogTail returns last 20 lines from a 25-line log (AC-27)",
+    "steps": [
+      "Step 1: Create a string with 25 lines: `'line 1\\nline 2\\n...line 25'`.",
+      "Step 2: Call `extractFFmpegLogTail(log, 20)`.",
+      "Step 3: Verify the result contains 'line 6' through 'line 25' (last 20 lines).",
+      "Step 4: Verify the result does NOT contain 'line 5' or earlier."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "extractFFmpegLogTail returns full log when shorter than maxLines (AC-28)",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('short\\nlog', 20)`.",
+      "Step 2: Verify the result contains both 'short' and 'log'.",
+      "Step 3: Verify the result has exactly 2 lines."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "extractFFmpegLogTail returns empty string for empty input (AC-29)",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('', 20)`.",
+      "Step 2: Verify the return value is `''` (empty string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "extractFFmpegLogTail defaults to 20 lines when maxLines not provided (AC-30)",
+    "steps": [
+      "Step 1: Create a string with 30 lines.",
+      "Step 2: Call `extractFFmpegLogTail(log)` without the maxLines argument.",
+      "Step 3: Verify the result contains exactly the last 20 lines.",
+      "Step 4: Verify the result does NOT contain the 10th line."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "extractFFmpegLogTail with a single-line log returns that line",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('only one line', 20)`.",
+      "Step 2: Verify the result is 'only one line'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "extractFFmpegLogTail with very long log (10,000+ lines) efficiently returns last 20 (EC-08)",
+    "steps": [
+      "Step 1: Create a string with 10,000 lines: lines numbered 1 through 10000.",
+      "Step 2: Call `extractFFmpegLogTail(log, 20)`.",
+      "Step 3: Verify the result contains 'line 9981' through 'line 10000'.",
+      "Step 4: Verify the result does NOT contain 'line 9980'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "DEGRADATION_RULES: every ManifestError code with severity 'error' maps to action 'fail' (AC-31)",
+    "steps": [
+      "Step 1: Define all ManifestError codes with severity 'error': SCHEMA_VALIDATION, UNKNOWN_GEOMETRY, UNKNOWN_CAMERA, INCOMPATIBLE_CAMERA, MISSING_REQUIRED_SLOT, UNKNOWN_SLOT, DUPLICATE_SCENE_ID, SCENE_OVERLAP, CROSSFADE_NO_ADJACENT, FILE_NOT_FOUND, FILE_READ_ERROR, INVALID_JSON.",
+      "Step 2: For each code, look up its degradation rule key via `MANIFEST_CODE_TO_DEGRADATION[code]`.",
+      "Step 3: For each degradation rule key, look up `DEGRADATION_RULES[key]`.",
+      "Step 4: Verify each has `action: 'fail'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "DEGRADATION_RULES: every ManifestError code with severity 'warning' maps to action 'warn' (AC-32)",
+    "steps": [
+      "Step 1: Define all ManifestError codes with severity 'warning': SCENE_GAP, SCENE_ORDER_MISMATCH, AUDIO_DURATION_MISMATCH, FOV_WITHOUT_SUPPORT.",
+      "Step 2: For each code, look up via `MANIFEST_CODE_TO_DEGRADATION[code]`.",
+      "Step 3: Look up the rule in `DEGRADATION_RULES`.",
+      "Step 4: Verify each has `action: 'warn'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "DEGRADATION_RULES per_plane_opacity_unsupported is 'warn' (AC-33)",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['per_plane_opacity_unsupported']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` is a non-null string describing the behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "DEGRADATION_RULES texture_load_failure is 'fail' (AC-34)",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['texture_load_failure']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "DEGRADATION_RULES contains all keys from the spec table",
+    "steps": [
+      "Step 1: Define the expected keys: 'manifest_structural_error', 'manifest_semantic_error', 'manifest_scene_gap_warning', 'manifest_scene_order_warning', 'manifest_audio_duration_mismatch', 'manifest_fov_without_support', 'optional_plane_slot_missing', 'per_plane_opacity_unsupported', 'required_plane_slot_missing', 'image_file_missing', 'texture_load_failure', 'http_texture_load_failure', 'ffmpeg_crash', 'chromium_crash', 'audio_file_missing_or_corrupt', 'onprogress_throws', 'unknown_manifest_keys'.",
+      "Step 2: Verify every expected key exists in `DEGRADATION_RULES`.",
+      "Step 3: Verify every entry has a valid `action` ('fail' or 'warn') and `fallback` (string or null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "DEGRADATION_RULES: 'fail' rules have null fallback, 'warn' rules have non-null fallback",
+    "steps": [
+      "Step 1: Iterate all entries in DEGRADATION_RULES.",
+      "Step 2: For each entry with `action: 'fail'`, verify `fallback` is `null`.",
+      "Step 3: For each entry with `action: 'warn'`, verify `fallback` is a non-empty string describing the fallback behavior."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION covers all manifest error codes from the spec",
+    "steps": [
+      "Step 1: Define the complete list of ManifestError codes: SCHEMA_VALIDATION, UNKNOWN_GEOMETRY, UNKNOWN_CAMERA, INCOMPATIBLE_CAMERA, MISSING_REQUIRED_SLOT, UNKNOWN_SLOT, DUPLICATE_SCENE_ID, SCENE_OVERLAP, CROSSFADE_NO_ADJACENT, SCENE_GAP, SCENE_ORDER_MISMATCH, AUDIO_DURATION_MISMATCH, FOV_WITHOUT_SUPPORT, FILE_NOT_FOUND, FILE_READ_ERROR, INVALID_JSON.",
+      "Step 2: Verify each code exists as a key in `MANIFEST_CODE_TO_DEGRADATION`.",
+      "Step 3: Verify each mapped value is a key that exists in `DEGRADATION_RULES`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "formatErrorReportJson produces valid JSON (AC-35)",
+    "steps": [
+      "Step 1: Create an ErrorReport via `createValidationErrorReport([{ path: 'scenes[0].geometry', code: 'UNKNOWN_GEOMETRY', message: 'Unknown geometry xyz', severity: 'error' }])`.",
+      "Step 2: Call `formatErrorReportJson(report)`.",
+      "Step 3: Verify the result is a string.",
+      "Step 4: Call `JSON.parse()` on the result.",
+      "Step 5: Verify parsing does not throw.",
+      "Step 6: Verify the parsed object has `success: false`, `category: 'validation'`, `code: 'MANIFEST_INVALID'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "formatErrorReportJson uses 2-space indentation (AC-36)",
+    "steps": [
+      "Step 1: Create any ErrorReport.",
+      "Step 2: Call `formatErrorReportJson(report)`.",
+      "Step 3: Verify the output string contains '\\n  ' (newline followed by exactly 2 spaces for first-level indentation).",
+      "Step 4: Verify the output is NOT a single-line JSON string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Cause chain: instanceof FFmpegEncoderError path extracts ffmpegLog and exitCode (AC-37)",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderError` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Create an FFmpegEncoderError with exitCode=2, ffmpegLog='Error: codec not found\\nFailed to open output', framesWritten=100.",
+      "Step 3: Create an OrchestratorError with code 'ENCODE_FAILED' and that FFmpegEncoderError as cause.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify `detail` is not null and contains text from the FFmpeg log.",
+      "Step 6: Verify `detail` or suggestions reference the exit code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Cause chain: duck-typing fallback extracts ffmpegLog from plain Error (AC-38)",
+    "steps": [
+      "Step 1: Create a plain `Error('FFmpeg failed')` and add a `ffmpegLog` property: `(error as any).ffmpegLog = 'Some ffmpeg output\\nError line'`.",
+      "Step 2: Create an OrchestratorError with code 'ENCODE_FAILED' and that plain Error as cause.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `detail` contains text extracted from the ffmpegLog property."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Cause chain: 3-level chain produces detail with all 3 messages separated by ' -> ' (AC-39)",
+    "steps": [
+      "Step 1: Create Error level3 = `new Error('root cause')`.",
+      "Step 2: Create Error level2 = `new Error('middle error', { cause: level3 })`.",
+      "Step 3: Create Error level1 = `new Error('top error', { cause: level2 })`.",
+      "Step 4: Create an OrchestratorError with code 'RENDER_FAILED' and level1 as cause.",
+      "Step 5: Call `createErrorReport(error)`.",
+      "Step 6: Verify `detail` contains 'top error', 'middle error', and 'root cause'.",
+      "Step 7: Verify `detail` uses ' -> ' as separator between messages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Cause chain: 7-level chain is truncated to 5 levels (EC-02, D-10)",
+    "steps": [
+      "Step 1: Create a chain of 7 nested Errors: each wrapping the next via `{ cause: ... }`.",
+      "Step 2: Create an OrchestratorError with code 'RENDER_FAILED' and the outermost Error as cause.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `detail` contains messages from the first 5 levels of the cause chain.",
+      "Step 5: Verify `detail` does NOT contain messages from levels 6 and 7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "OrchestratorError with no cause produces null detail (EC-01)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CANCELLED' and no cause.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `detail` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "MANIFEST_INVALID with zero validationErrors (EC-03)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'MANIFEST_INVALID', validationErrors: [].",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `validationErrors` is an empty array `[]`.",
+      "Step 4: Verify `detail` is `null`.",
+      "Step 5: Verify suggestions still include the validate command suggestion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "FFmpegEncoderError with empty ffmpegLog (EC-04)",
+    "steps": [
+      "Step 1: Create an FFmpegEncoderError with ffmpegLog='' and exitCode=1.",
+      "Step 2: Create an OrchestratorError with code 'ENCODE_FAILED' and that cause.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `detail` contains a message like 'FFmpeg failed but produced no log output.' or similar indication of empty log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport with an OrchestratorError (EC-07)",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 2: Call `createUnexpectedErrorReport(error)` (wrong function, but should not throw).",
+      "Step 3: Verify `category` is `'internal'` (not 'render').",
+      "Step 4: Verify the function does not throw.",
+      "Step 5: Verify a valid ErrorReport is returned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport with undefined",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport(undefined)`.",
+      "Step 2: Verify it returns a valid ErrorReport.",
+      "Step 3: Verify `category` is `'internal'`.",
+      "Step 4: Verify `code` is `'INTERNAL_ERROR'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport with a number",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport(42)`.",
+      "Step 2: Verify it returns a valid ErrorReport with `category: 'internal'`.",
+      "Step 3: Verify `message` contains '42' or a description of the value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "createUnexpectedErrorReport with an object (not Error)",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport({ foo: 'bar' })`.",
+      "Step 2: Verify it returns a valid ErrorReport with `category: 'internal'`.",
+      "Step 3: Verify the function does not throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Cause chain with circular reference is handled safely (EC-09, D-10)",
+    "steps": [
+      "Step 1: Create error1 = `new Error('error one')`.",
+      "Step 2: Create error2 = `new Error('error two', { cause: error1 })`.",
+      "Step 3: Manually set `(error1 as any).cause = error2` to create a circular reference.",
+      "Step 4: Create an OrchestratorError with code 'RENDER_FAILED' and error2 as cause.",
+      "Step 5: Call `createErrorReport(error)` — verify it does NOT hang or throw.",
+      "Step 6: Verify `detail` is a non-null string (may contain repeated messages).",
+      "Step 7: Verify the detail string terminates (5-level depth limit prevents infinite traversal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "createErrorReport for AUDIO_MUX_FAILED with AudioMuxerError cause extracts ffmpegLog (EC-12)",
+    "steps": [
+      "Step 1: Import `AudioMuxerError` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Create an AudioMuxerError with exitCode=1, ffmpegLog='Audio mux error\\nInvalid audio stream'.",
+      "Step 3: Create an OrchestratorError with code 'AUDIO_MUX_FAILED' and that AudioMuxerError as cause.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify `category` is `'audio'`.",
+      "Step 6: Verify `detail` contains text from the FFmpeg log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "ENCODE_FAILED where cause is NOT FFmpegEncoderError (EC-11)",
+    "steps": [
+      "Step 1: Create a plain Error('Output directory does not exist').",
+      "Step 2: Create an OrchestratorError with code 'ENCODE_FAILED' and that plain Error as cause.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `category` is `'encode'`.",
+      "Step 5: Verify `detail` contains the cause message chain.",
+      "Step 6: Verify suggestions still include the FFmpeg check suggestion (base suggestion for the code)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "createErrorReport non-validation errors have empty validationErrors array",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `validationErrors` is `[]` (empty array, not undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "createErrorReport for BROWSER_LAUNCH_FAILED populates correct category and code",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'BROWSER_LAUNCH_FAILED' and cause `new Error('Failed to launch the browser process')`.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'browser'`.",
+      "Step 4: Verify `code` is `'BROWSER_LAUNCH_FAILED'`.",
+      "Step 5: Verify `message` is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "createErrorReport includes suggestions from generateSuggestions",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'RENDER_FAILED'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `suggestions` is a non-empty array.",
+      "Step 4: Verify the suggestions match what `generateSuggestions(error)` would return independently."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "ErrorReport message field is always a non-empty string",
+    "steps": [
+      "Step 1: Create ErrorReports via all three creation functions with various inputs.",
+      "Step 2: For each report, verify `message` is a string with length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Concurrent ErrorReport creation is safe (EC-10)",
+    "steps": [
+      "Step 1: Create 100 different OrchestratorErrors with various codes.",
+      "Step 2: Call `createErrorReport()` for all 100 concurrently via `Promise.all(errors.map(e => Promise.resolve(createErrorReport(e))))`.",
+      "Step 3: Verify all 100 results are valid ErrorReports.",
+      "Step 4: Verify no shared mutable state corruption (each report has the correct category for its code)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Module correctly imports ManifestError type from src/manifest/schema.ts",
+    "steps": [
+      "Step 1: Import `ManifestError` from `src/manifest/schema.ts`.",
+      "Step 2: Import `createValidationErrorReport` from `src/engine/errors.ts`.",
+      "Step 3: Create a ManifestError: `{ path: 'scenes[0].geometry', code: 'UNKNOWN_GEOMETRY', message: 'test', severity: 'error' }`.",
+      "Step 4: Call `createValidationErrorReport([manifestError])`.",
+      "Step 5: Verify the result's `validationErrors[0]` is the same ManifestError object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Module correctly imports and detects OrchestratorError from src/engine/orchestrator.ts",
+    "steps": [
+      "Step 1: Import `OrchestratorError` from `src/engine/orchestrator.ts`.",
+      "Step 2: Import `createErrorReport` from `src/engine/errors.ts`.",
+      "Step 3: Create an OrchestratorError with code 'RENDER_FAILED', message 'Frame render failed', frame: 10.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify result has `code: 'RENDER_FAILED'`, `frame: 10`, `category: 'render'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "Module correctly imports and detects FFmpegEncoderError via instanceof",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderError` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Import `createErrorReport` from `src/engine/errors.ts`.",
+      "Step 3: Create an FFmpegEncoderError('encode failed', 1, 'error log text', 50).",
+      "Step 4: Create an OrchestratorError with code 'ENCODE_FAILED' and the FFmpegEncoderError as cause.",
+      "Step 5: Call `createErrorReport(error)`.",
+      "Step 6: Verify the report's `detail` contains FFmpeg log content (proving instanceof path was taken)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Module correctly imports and detects AudioMuxerError via instanceof",
+    "steps": [
+      "Step 1: Import `AudioMuxerError` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Create an AudioMuxerError('mux failed', 2, 'audio mux error log').",
+      "Step 3: Create an OrchestratorError with code 'AUDIO_MUX_FAILED' and the AudioMuxerError as cause.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify the report's `detail` contains audio mux error log content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "Module correctly imports PageProtocolError and PageErrorCode from protocol-types/page-protocol",
+    "steps": [
+      "Step 1: Import `PageProtocolError` from `src/engine/page-protocol.ts`.",
+      "Step 2: Create a PageProtocolError with code 'TEXTURE_LOAD_FAILED' and message 'Failed to load texture'.",
+      "Step 3: Create an OrchestratorError with code 'SCENE_SETUP_FAILED' and the PageProtocolError as cause.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify the report processes without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "integration",
+    "description": "DEGRADATION_RULES aligns with actual ManifestError codes from manifest/loader",
+    "steps": [
+      "Step 1: Import `MANIFEST_CODE_TO_DEGRADATION` and `DEGRADATION_RULES` from `src/engine/errors.ts`.",
+      "Step 2: Verify 'SCHEMA_VALIDATION' maps via MANIFEST_CODE_TO_DEGRADATION to a key with action 'fail'.",
+      "Step 3: Verify 'SCENE_GAP' maps to a key with action 'warn'.",
+      "Step 4: Verify 'UNKNOWN_GEOMETRY' maps to a key with action 'fail'.",
+      "Step 5: Verify 'AUDIO_DURATION_MISMATCH' maps to a key with action 'warn'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "createErrorReport for SCENE_SETUP_FAILED correctly classifies as 'asset'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'SCENE_SETUP_FAILED' and cause `new Error('Missing image: /path/to/image.png')`.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'asset'`.",
+      "Step 4: Verify `code` is `'SCENE_SETUP_FAILED'`.",
+      "Step 5: Verify `detail` contains the cause message about the missing image."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "createErrorReport for PAGE_INIT_FAILED correctly classifies as 'browser'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'PAGE_INIT_FAILED' and cause `new Error('WebGL context creation failed')`.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'browser'`.",
+      "Step 4: Verify `detail` contains the cause message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "createErrorReport for CAPTURE_FAILED correctly classifies as 'render'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CAPTURE_FAILED', frame: 100.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'render'`.",
+      "Step 4: Verify `frame` is `100`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "createErrorReport for CANCELLED correctly classifies as 'cancelled'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CANCELLED'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'cancelled'`.",
+      "Step 4: Verify `code` is `'CANCELLED'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "createErrorReport for GEOMETRY_NOT_FOUND correctly classifies as 'validation'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'GEOMETRY_NOT_FOUND'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'validation'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "createErrorReport for CAMERA_NOT_FOUND correctly classifies as 'validation'",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'CAMERA_NOT_FOUND'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify `category` is `'validation'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_structural_error is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_structural_error']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_semantic_error is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_semantic_error']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_scene_gap_warning is warn with correct fallback",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_scene_gap_warning']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` is `'Engine renders black frames during the gap'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_scene_order_warning is warn with correct fallback",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_scene_order_warning']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` is `'Engine sorts scenes by start_time internally'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "DEGRADATION_RULES optional_plane_slot_missing is warn",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['optional_plane_slot_missing']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` is a string mentioning slot not being created."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "DEGRADATION_RULES image_file_missing is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['image_file_missing']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "functional",
+    "description": "DEGRADATION_RULES ffmpeg_crash is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['ffmpeg_crash']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "functional",
+    "description": "DEGRADATION_RULES chromium_crash is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['chromium_crash']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "functional",
+    "description": "DEGRADATION_RULES audio_file_missing_or_corrupt is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['audio_file_missing_or_corrupt']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "functional",
+    "description": "DEGRADATION_RULES onprogress_throws is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['onprogress_throws']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "functional",
+    "description": "DEGRADATION_RULES unknown_manifest_keys is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['unknown_manifest_keys']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps SCHEMA_VALIDATION to manifest_structural_error",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['SCHEMA_VALIDATION']` equals `'manifest_structural_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps UNKNOWN_GEOMETRY to manifest_semantic_error",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['UNKNOWN_GEOMETRY']` equals `'manifest_semantic_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps SCENE_GAP to manifest_scene_gap_warning",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['SCENE_GAP']` equals `'manifest_scene_gap_warning'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps MISSING_REQUIRED_SLOT to required_plane_slot_missing",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['MISSING_REQUIRED_SLOT']` equals `'required_plane_slot_missing'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps FILE_NOT_FOUND to manifest_structural_error",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['FILE_NOT_FOUND']` equals `'manifest_structural_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 111,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps FILE_READ_ERROR to manifest_structural_error",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['FILE_READ_ERROR']` equals `'manifest_structural_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 112,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps INVALID_JSON to manifest_structural_error",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['INVALID_JSON']` equals `'manifest_structural_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 113,
+    "category": "functional",
+    "description": "Comprehensive: MANIFEST_INVALID with multiple validation error types produces complete ErrorReport",
+    "steps": [
+      "Step 1: Create ManifestError array with 4 errors: UNKNOWN_GEOMETRY, MISSING_REQUIRED_SLOT, INCOMPATIBLE_CAMERA, and INVALID_JSON.",
+      "Step 2: Create an OrchestratorError with code 'MANIFEST_INVALID' and those validationErrors.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `category` is `'validation'`.",
+      "Step 5: Verify `code` is `'MANIFEST_INVALID'`.",
+      "Step 6: Verify `validationErrors` has length 4.",
+      "Step 7: Verify all 4 error codes are present in the validationErrors array.",
+      "Step 8: Call `generateSuggestions(error)` and verify it includes suggestions for both UNKNOWN_GEOMETRY and INVALID_JSON.",
+      "Step 9: Verify the ErrorReport is JSON-serializable via `formatErrorReportJson()`.",
+      "Step 10: Parse the JSON and verify all fields survived round-trip."
+    ],
+    "passes": true
+  },
+  {
+    "id": 114,
+    "category": "functional",
+    "description": "Comprehensive: Full pipeline from FFmpegEncoderError to JSON ErrorReport",
+    "steps": [
+      "Step 1: Create a 50-line FFmpeg log string.",
+      "Step 2: Create an FFmpegEncoderError with exitCode=137, the log, and framesWritten=500.",
+      "Step 3: Create an OrchestratorError with code 'ENCODE_FAILED', frame=499, cause=ffmpegError.",
+      "Step 4: Call `createErrorReport(error)`.",
+      "Step 5: Verify `category` is `'encode'`, `code` is `'ENCODE_FAILED'`, `frame` is `499`.",
+      "Step 6: Verify `detail` contains FFmpeg log tail (last 20 lines of the 50-line log).",
+      "Step 7: Verify `suggestions` includes FFmpeg version check and exit code mention.",
+      "Step 8: Call `formatErrorReportJson(report)`.",
+      "Step 9: Parse the JSON and verify all fields are present and correct.",
+      "Step 10: Verify `validationErrors` is empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 115,
+    "category": "functional",
+    "description": "Comprehensive: Full pipeline from AudioMuxerError to JSON ErrorReport",
+    "steps": [
+      "Step 1: Create an AudioMuxerError with exitCode=1, ffmpegLog='Invalid data found when processing input\\nConversion failed!'.",
+      "Step 2: Create an OrchestratorError with code 'AUDIO_MUX_FAILED', cause=audioError.",
+      "Step 3: Call `createErrorReport(error)`.",
+      "Step 4: Verify `category` is `'audio'`.",
+      "Step 5: Verify `detail` contains FFmpeg log content.",
+      "Step 6: Verify `suggestions` includes audio file verification suggestion.",
+      "Step 7: Verify `frame` is `-1`.",
+      "Step 8: Call `formatErrorReportJson(report)` and verify valid JSON."
+    ],
+    "passes": true
+  },
+  {
+    "id": 116,
+    "category": "functional",
+    "description": "Comprehensive: createValidationErrorReport -> formatErrorReportJson round-trip",
+    "steps": [
+      "Step 1: Create 3 ManifestError objects with different codes, paths, messages, and severities.",
+      "Step 2: Call `createValidationErrorReport(errors)`.",
+      "Step 3: Verify the report has all 3 errors in `validationErrors`.",
+      "Step 4: Call `formatErrorReportJson(report)`.",
+      "Step 5: Parse the JSON string.",
+      "Step 6: Verify `success` is `false`.",
+      "Step 7: Verify `category` is `'validation'`.",
+      "Step 8: Verify `validationErrors` array has 3 elements with correct codes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 117,
+    "category": "functional",
+    "description": "Comprehensive: Degradation rules consistency check across all manifest error codes",
+    "steps": [
+      "Step 1: Define all 16 manifest error codes from the spec taxonomy.",
+      "Step 2: For each code, verify it exists in MANIFEST_CODE_TO_DEGRADATION.",
+      "Step 3: For each mapping, verify the target key exists in DEGRADATION_RULES.",
+      "Step 4: Group codes by expected severity: errors (SCHEMA_VALIDATION, UNKNOWN_GEOMETRY, UNKNOWN_CAMERA, INCOMPATIBLE_CAMERA, MISSING_REQUIRED_SLOT, UNKNOWN_SLOT, DUPLICATE_SCENE_ID, SCENE_OVERLAP, CROSSFADE_NO_ADJACENT, FILE_NOT_FOUND, FILE_READ_ERROR, INVALID_JSON) and warnings (SCENE_GAP, SCENE_ORDER_MISMATCH, AUDIO_DURATION_MISMATCH, FOV_WITHOUT_SUPPORT).",
+      "Step 5: Verify all error codes map to rules with `action: 'fail'`.",
+      "Step 6: Verify all warning codes map to rules with `action: 'warn'`.",
+      "Step 7: Verify no key in MANIFEST_CODE_TO_DEGRADATION maps to a non-existent DEGRADATION_RULES key."
+    ],
+    "passes": true
+  },
+  {
+    "id": 118,
+    "category": "functional",
+    "description": "Module does not define new error classes (D-01)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/errors.ts`.",
+      "Step 2: Verify it does NOT contain any `class ... extends Error` definitions.",
+      "Step 3: Verify it imports error classes from their originating modules (FFmpegEncoderError, AudioMuxerError, PageProtocolError) rather than defining them."
+    ],
+    "passes": true
+  },
+  {
+    "id": 119,
+    "category": "functional",
+    "description": "Module has no side effects on import (pure module)",
+    "steps": [
+      "Step 1: Import all exports from `src/engine/errors.ts`.",
+      "Step 2: Verify no console output, no filesystem changes, no network calls occurred during import.",
+      "Step 3: Verify all functions are pure — calling them multiple times with the same input produces the same output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 120,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_audio_duration_mismatch is warn with correct fallback",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_audio_duration_mismatch']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` contains text about engine using scene durations as specified."
+    ],
+    "passes": true
+  },
+  {
+    "id": 121,
+    "category": "functional",
+    "description": "DEGRADATION_RULES manifest_fov_without_support is warn with correct fallback",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['manifest_fov_without_support']`.",
+      "Step 2: Verify `action` is `'warn'`.",
+      "Step 3: Verify `fallback` contains text about FOV values being ignored."
+    ],
+    "passes": true
+  },
+  {
+    "id": 122,
+    "category": "functional",
+    "description": "DEGRADATION_RULES http_texture_load_failure is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['http_texture_load_failure']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 123,
+    "category": "functional",
+    "description": "DEGRADATION_RULES required_plane_slot_missing is fail",
+    "steps": [
+      "Step 1: Access `DEGRADATION_RULES['required_plane_slot_missing']`.",
+      "Step 2: Verify `action` is `'fail'`.",
+      "Step 3: Verify `fallback` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 124,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps SCENE_ORDER_MISMATCH to manifest_scene_order_warning",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['SCENE_ORDER_MISMATCH']` equals `'manifest_scene_order_warning'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 125,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps AUDIO_DURATION_MISMATCH to manifest_audio_duration_mismatch",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['AUDIO_DURATION_MISMATCH']` equals `'manifest_audio_duration_mismatch'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 126,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps FOV_WITHOUT_SUPPORT to manifest_fov_without_support",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['FOV_WITHOUT_SUPPORT']` equals `'manifest_fov_without_support'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 127,
+    "category": "functional",
+    "description": "MANIFEST_CODE_TO_DEGRADATION maps semantic error codes correctly",
+    "steps": [
+      "Step 1: Verify `MANIFEST_CODE_TO_DEGRADATION['UNKNOWN_CAMERA']` equals `'manifest_semantic_error'`.",
+      "Step 2: Verify `MANIFEST_CODE_TO_DEGRADATION['INCOMPATIBLE_CAMERA']` equals `'manifest_semantic_error'`.",
+      "Step 3: Verify `MANIFEST_CODE_TO_DEGRADATION['UNKNOWN_SLOT']` equals `'manifest_semantic_error'`.",
+      "Step 4: Verify `MANIFEST_CODE_TO_DEGRADATION['DUPLICATE_SCENE_ID']` equals `'manifest_semantic_error'`.",
+      "Step 5: Verify `MANIFEST_CODE_TO_DEGRADATION['SCENE_OVERLAP']` equals `'manifest_semantic_error'`.",
+      "Step 6: Verify `MANIFEST_CODE_TO_DEGRADATION['CROSSFADE_NO_ADJACENT']` equals `'manifest_semantic_error'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 128,
+    "category": "edge_case",
+    "description": "extractFFmpegLogTail with maxLines=0 returns empty string",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('line 1\\nline 2\\nline 3', 0)`.",
+      "Step 2: Verify the return value is `''` (empty string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 129,
+    "category": "edge_case",
+    "description": "extractFFmpegLogTail with maxLines=1 returns only the last line",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('line 1\\nline 2\\nline 3', 1)`.",
+      "Step 2: Verify the return value is `'line 3'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 130,
+    "category": "edge_case",
+    "description": "extractFFmpegLogTail handles trailing newline correctly",
+    "steps": [
+      "Step 1: Call `extractFFmpegLogTail('line 1\\nline 2\\nline 3\\n', 2)`.",
+      "Step 2: Verify the result contains 'line 2' and 'line 3'.",
+      "Step 3: Verify the result does NOT contain 'line 1'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 131,
+    "category": "functional",
+    "description": "createErrorReport message field uses the OrchestratorError's message",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'RENDER_FAILED' and message 'Frame 42 rendering failed due to WebGL context loss'.",
+      "Step 2: Call `createErrorReport(error)`.",
+      "Step 3: Verify the report's `message` field equals or contains 'Frame 42 rendering failed due to WebGL context loss'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 132,
+    "category": "functional",
+    "description": "Comprehensive: createUnexpectedErrorReport for all non-Error types",
+    "steps": [
+      "Step 1: Call `createUnexpectedErrorReport(null)` — verify valid ErrorReport.",
+      "Step 2: Call `createUnexpectedErrorReport(undefined)` — verify valid ErrorReport.",
+      "Step 3: Call `createUnexpectedErrorReport('string error')` — verify valid ErrorReport.",
+      "Step 4: Call `createUnexpectedErrorReport(42)` — verify valid ErrorReport.",
+      "Step 5: Call `createUnexpectedErrorReport(true)` — verify valid ErrorReport.",
+      "Step 6: Call `createUnexpectedErrorReport({ msg: 'obj' })` — verify valid ErrorReport.",
+      "Step 7: Call `createUnexpectedErrorReport([1, 2, 3])` — verify valid ErrorReport.",
+      "Step 8: For each report, verify `success: false`, `category: 'internal'`, `code: 'INTERNAL_ERROR'`.",
+      "Step 9: For each report, verify it is JSON-serializable via `formatErrorReportJson()`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 133,
+    "category": "functional",
+    "description": "createErrorReport for SCENE_SETUP_FAILED with 'network' in cause message includes network suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'SCENE_SETUP_FAILED' and cause `new Error('network error while fetching texture')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify the returned array includes a suggestion about checking network connectivity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 134,
+    "category": "functional",
+    "description": "createErrorReport for BROWSER_LAUNCH_FAILED with 'chrome' in cause message includes Docker suggestion",
+    "steps": [
+      "Step 1: Create an OrchestratorError with code 'BROWSER_LAUNCH_FAILED' and cause `new Error('Could not find chrome binary')`.",
+      "Step 2: Call `generateSuggestions(error)`.",
+      "Step 3: Verify suggestions include one about Docker/Chromium dependencies."
+    ],
+    "passes": true
+  },
+  {
+    "id": 135,
+    "category": "functional",
+    "description": "Test file placement: test file at test/unit/engine/errors.test.ts",
+    "steps": [
+      "Step 1: Verify that the test file `test/unit/engine/errors.test.ts` exists.",
+      "Step 2: Verify it imports from `src/engine/errors.ts`.",
+      "Step 3: Verify it contains vitest test cases (uses `describe`, `it`, or `test` from vitest)."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,819 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Manifest generation module exists at the expected file path",
+    "steps": [
+      "Step 1: Verify that a manifest generation module exists at src/generation/ or src/manifest/generate.ts (the implementer chooses the exact path).",
+      "Step 2: Verify the module exports a function for generating a manifest from a topic and duration (e.g., generateManifest or similar).",
+      "Step 3: Verify the module exports a function or constant for the system prompt used with the Claude API."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "The generation function accepts topic, duration, and optional configuration",
+    "steps": [
+      "Step 1: Import the manifest generation function.",
+      "Step 2: Verify it accepts at minimum: topic (string), duration (number in seconds), and an optional config/options object.",
+      "Step 3: Verify the config/options object supports at least: aspectRatio ('landscape' | 'portrait'), fps (number), and an optional style hint (string).",
+      "Step 4: Verify the function returns a Promise (is async)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "System prompt includes the complete geometry reference as context",
+    "steps": [
+      "Step 1: Import the system prompt (or prompt builder function) from the generation module.",
+      "Step 2: Verify the system prompt contains references to all verified geometries: 'stage', 'tunnel', 'canyon', 'flyover'.",
+      "Step 3: For each verified geometry, verify the prompt includes the required slot names: stage (backdrop, floor, subject), tunnel (floor, left_wall, right_wall, end_wall), canyon (sky, left_wall, right_wall, floor), flyover (sky, ground).",
+      "Step 4: Verify the prompt includes optional slot names for each geometry (e.g., stage: sky, midground, near_fg; tunnel: ceiling; canyon: end_wall, subject; flyover: landmark_far, landmark_left, landmark_right, near_fg).",
+      "Step 5: Verify the prompt does NOT instruct the LLM to use stub/unverified geometries (diorama, portal, panorama, close_up) as primary choices — these may be mentioned as 'pending' but should not be recommended."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "System prompt includes the camera reference with compatibility rules",
+    "steps": [
+      "Step 1: Verify the system prompt references all verified camera presets: static, slow_push_forward, slow_pull_back, gentle_float, lateral_track_left, lateral_track_right, tunnel_push_forward, flyover_glide.",
+      "Step 2: Verify the prompt includes compatible geometry lists for each camera, matching the registered compatibility data.",
+      "Step 3: Verify the prompt includes default cameras for each geometry: stage -> slow_push_forward, tunnel -> tunnel_push_forward, canyon -> slow_push_forward, flyover -> slow_push_forward.",
+      "Step 4: Verify the prompt emphasizes that camera-geometry compatibility must be respected and that the geometry's compatible cameras list is authoritative."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "System prompt includes the manifest schema requirements",
+    "steps": [
+      "Step 1: Verify the prompt specifies version must be '3.0'.",
+      "Step 2: Verify the prompt documents composition fields: width, height, fps.",
+      "Step 3: Verify the prompt documents required scene fields: id, duration, start_time, geometry, camera, planes.",
+      "Step 4: Verify the prompt documents scene ID format: alphanumeric + underscore only (regex /^[a-zA-Z0-9_]+$/).",
+      "Step 5: Verify the prompt documents transition types (cut, crossfade, dip_to_black) and adjacency rules (crossfade requires adjacent scenes).",
+      "Step 6: Verify the prompt documents easing options: linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "System prompt includes image generation guidance per slot type",
+    "steps": [
+      "Step 1: Verify the prompt includes guidance for generating image prompts for different slot types.",
+      "Step 2: Verify subjects/near_fg slots are noted as requiring transparent backgrounds.",
+      "Step 3: Verify backdrop/sky/floor/ground slots are noted as NOT requiring transparency.",
+      "Step 4: Verify the prompt includes guidance on prompt style (e.g., 'wide atmospheric', 'isolated on transparent background', 'top-down texture')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "System prompt instructs output format as valid JSON matching ManifestSchema",
+    "steps": [
+      "Step 1: Verify the prompt explicitly instructs the LLM to output valid JSON.",
+      "Step 2: Verify the prompt includes a complete annotated example manifest or references one.",
+      "Step 3: Verify the prompt instructs that the output must pass Zod validation from the depthkit manifest schema.",
+      "Step 4: Verify the prompt includes instructions about scene timing (start_time, duration) and how overlapping transitions work."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Geometry selection logic maps topic semantics to appropriate geometries",
+    "steps": [
+      "Step 1: Verify the system prompt or generation logic includes guidance for mapping topic types to geometries.",
+      "Step 2: Verify enclosed/corridor topics (caves, hallways, tunnels) are mapped to 'tunnel'.",
+      "Step 3: Verify landscape/aerial topics (travel, geography, maps) are mapped to 'flyover'.",
+      "Step 4: Verify narrow dramatic spaces (canyons, alleys, gorges) are mapped to 'canyon'.",
+      "Step 5: Verify general subject-focused topics (people, animals, products) default to 'stage'.",
+      "Step 6: Verify the guidance suggests using multiple geometries across scenes for variety in longer videos."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Camera selection logic respects compatibility constraints",
+    "steps": [
+      "Step 1: Verify the prompt or logic instructs that tunnel_push_forward is only used with tunnel geometry.",
+      "Step 2: Verify flyover_glide is only used with flyover geometry.",
+      "Step 3: Verify lateral_track_left/right are NOT used with tunnel or canyon geometries.",
+      "Step 4: Verify slow_push_forward is recommended as the default for stage, canyon, and flyover.",
+      "Step 5: Verify the prompt does NOT suggest using stub cameras (dramatic_push, crane_up, dolly_zoom) unless they are registered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Duration-based scene splitting logic divides total duration into reasonable scene lengths",
+    "steps": [
+      "Step 1: Verify the generation prompt or logic includes guidance that scenes should be 5-15 seconds each.",
+      "Step 2: Verify a 60-second video is expected to produce approximately 4-8 scenes.",
+      "Step 3: Verify a 30-second video produces approximately 3-5 scenes.",
+      "Step 4: Verify the prompt instructs that scene start_times should be contiguous or overlapping at transition boundaries.",
+      "Step 5: Verify the total of all scene durations (accounting for transition overlaps) approximates the requested total duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Generated manifests pass structural Zod validation (parseManifest)",
+    "steps": [
+      "Step 1: Create a mock Claude API response that returns a manifest JSON for topic 'deep sea creatures' at 45 seconds.",
+      "Step 2: Parse the mock response JSON.",
+      "Step 3: Call parseManifest() from src/manifest/loader.ts with the parsed manifest.",
+      "Step 4: Verify parseManifest returns success: true with no errors.",
+      "Step 5: Verify the manifest has version '3.0', valid composition (width/height/fps), and at least one scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Generated manifests pass semantic validation (loadManifest with full registry)",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Call initRegistries() to get the full RegistryBundle with all registered geometries and cameras.",
+      "Step 3: Create a mock manifest that uses verified geometries (stage, tunnel) with compatible cameras (slow_push_forward, tunnel_push_forward) and correct plane slot keys.",
+      "Step 4: Call loadManifest(manifest, registryBundle.manifestRegistry).",
+      "Step 5: Verify the result has success: true.",
+      "Step 6: Verify the result has no errors (only warnings are acceptable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "System prompt includes transition authoring rules",
+    "steps": [
+      "Step 1: Verify the prompt explains that crossfade requires an adjacent scene (cannot be transition_in on first scene or transition_out on last).",
+      "Step 2: Verify the prompt suggests dip_to_black for first scene's transition_in and last scene's transition_out.",
+      "Step 3: Verify the prompt explains that overlapping scenes require compatible transitions with duration >= overlap.",
+      "Step 4: Verify the prompt recommends crossfade duration of 0.5-1.0 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Prompt builder dynamically incorporates topic and duration parameters",
+    "steps": [
+      "Step 1: Call the prompt builder or generation function with topic='space exploration' and duration=60.",
+      "Step 2: Verify the user prompt (not system prompt) includes the topic 'space exploration'.",
+      "Step 3: Verify the user prompt includes the duration '60' seconds.",
+      "Step 4: Call again with topic='cooking basics' and duration=30.",
+      "Step 5: Verify the user prompt now includes 'cooking basics' and '30'.",
+      "Step 6: Verify the system prompt remains the same between calls (topic-independent)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Prompt builder handles landscape vs portrait aspect ratio",
+    "steps": [
+      "Step 1: Call the prompt builder with aspectRatio='landscape'.",
+      "Step 2: Verify the prompt instructs the LLM to use width=1920, height=1080.",
+      "Step 3: Call the prompt builder with aspectRatio='portrait'.",
+      "Step 4: Verify the prompt instructs the LLM to use width=1080, height=1920.",
+      "Step 5: Call without specifying aspectRatio.",
+      "Step 6: Verify it defaults to landscape (1920x1080)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Prompt builder handles fps parameter",
+    "steps": [
+      "Step 1: Call the prompt builder with fps=24.",
+      "Step 2: Verify the prompt instructs the LLM to use fps=24.",
+      "Step 3: Call without specifying fps.",
+      "Step 4: Verify it defaults to 30 fps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Generated scene IDs are unique and match the required pattern",
+    "steps": [
+      "Step 1: Examine the system prompt or generation logic for instructions about scene IDs.",
+      "Step 2: Verify the prompt instructs that each scene ID must match /^[a-zA-Z0-9_]+$/.",
+      "Step 3: Verify the prompt instructs that IDs must be unique across all scenes.",
+      "Step 4: Verify the prompt suggests a naming convention (e.g., 'scene_001', 'scene_002' or descriptive like 'intro', 'exploration', 'conclusion')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "System prompt includes anti-patterns from the seed",
+    "steps": [
+      "Step 1: Verify the prompt warns against placing text on parallax planes (AP-07).",
+      "Step 2: Verify the prompt warns against using raw XYZ coordinates (AP-03).",
+      "Step 3: Verify the prompt warns against specifying position_override/rotation_override unless absolutely necessary (AP-08).",
+      "Step 4: Verify the prompt instructs that subject/near_fg slots require transparent backgrounds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Generation function handles audio parameter in the manifest",
+    "steps": [
+      "Step 1: Call the generation function or prompt builder with an audio source path.",
+      "Step 2: Verify the generated prompt includes instruction to add audio to the composition.",
+      "Step 3: Verify the prompt instructs that scene durations should align with audio duration.",
+      "Step 4: Call without audio and verify the composition.audio field is either omitted or not mentioned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "integration",
+    "description": "Generation module imports from OBJ-004 manifest schema types",
+    "steps": [
+      "Step 1: Verify the generation module imports Manifest type from src/manifest/schema.ts.",
+      "Step 2: Verify the module imports or references ManifestSchema, loadManifest, or parseManifest from the manifest system.",
+      "Step 3: Verify the generated output is typed as Manifest (or the function's return type references the Manifest type)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "Generation module uses SKILL.md content (OBJ-071) as knowledge base for the prompt",
+    "steps": [
+      "Step 1: Verify the system prompt content is consistent with docs/skill/geometry-reference.md for all verified geometries.",
+      "Step 2: Verify the prompt content is consistent with docs/skill/camera-reference.md for all verified cameras.",
+      "Step 3: Verify slot names in the prompt match exactly what the registered geometries define (e.g., flyover uses 'ground' not 'floor').",
+      "Step 4: Verify fog descriptions or transparency requirements in the prompt match the SKILL.md content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "Generated manifest validates against the full initRegistries() bundle",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts and loadManifest from src/manifest/loader.ts.",
+      "Step 2: Create a sample manifest that the generation logic would produce for a 'nature documentary' topic at 45 seconds.",
+      "Step 3: The manifest should use at least 2 different geometries (e.g., stage and flyover).",
+      "Step 4: Call loadManifest(manifest, initRegistries().manifestRegistry).",
+      "Step 5: Verify result.success is true.",
+      "Step 6: Verify there are no errors (result.errors should not exist or be empty).",
+      "Step 7: If warnings exist, verify they are only non-critical (SCENE_GAP, SCENE_ORDER_MISMATCH, AUDIO_DURATION_MISMATCH)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "Prompt references only registered geometry names that exist in the geometry registry",
+    "steps": [
+      "Step 1: Import getGeometryNames from src/scenes/geometries/registry.ts.",
+      "Step 2: Call getGeometryNames() to get the list of registered geometry names.",
+      "Step 3: Extract all geometry names referenced as recommended/available in the system prompt.",
+      "Step 4: Verify every geometry name recommended in the prompt exists in the registered list.",
+      "Step 5: Specifically verify 'stage', 'tunnel', 'canyon', 'flyover' are all in both the prompt and registry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "Prompt references only registered camera names that exist in the camera registry",
+    "steps": [
+      "Step 1: Import the camera registry (listCameraPathNames or equivalent from src/camera/).",
+      "Step 2: Get the list of registered camera preset names.",
+      "Step 3: Extract all camera names referenced as recommended/available in the system prompt.",
+      "Step 4: Verify every camera name recommended in the prompt exists in the registered list.",
+      "Step 5: Verify stub cameras (dramatic_push, crane_up, dolly_zoom) are either excluded or marked as unavailable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Example manifest in the prompt is valid JSON that passes full validation",
+    "steps": [
+      "Step 1: Extract the example manifest JSON from the system prompt.",
+      "Step 2: Parse it with JSON.parse() to verify it is syntactically valid.",
+      "Step 3: Import initRegistries and loadManifest.",
+      "Step 4: Call loadManifest(parsedExample, initRegistries().manifestRegistry).",
+      "Step 5: Verify the result has success: true with no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Multi-scene manifest generation produces valid scene timing",
+    "steps": [
+      "Step 1: Create a mock generated manifest with 5 scenes totaling approximately 60 seconds.",
+      "Step 2: Verify each scene has start_time >= 0 and duration > 0.",
+      "Step 3: Verify scenes are ordered by ascending start_time.",
+      "Step 4: For consecutive scenes with crossfade transitions, verify the overlap equals the minimum of the two transition durations.",
+      "Step 5: Import computeTotalDuration from src/manifest/loader.ts and verify computeTotalDuration(manifest) is approximately 60 seconds (within ±5 seconds).",
+      "Step 6: Verify no SCENE_OVERLAP errors when validated against the registry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Generation correctly handles first and last scene transition constraints",
+    "steps": [
+      "Step 1: Verify the system prompt instructs that the first scene should use dip_to_black or cut for transition_in (never crossfade).",
+      "Step 2: Verify the prompt instructs that the last scene should use dip_to_black or cut for transition_out (never crossfade).",
+      "Step 3: Create a mock 3-scene manifest following these rules.",
+      "Step 4: Validate with loadManifest and verify no CROSSFADE_NO_ADJACENT errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Plane slot keys in generated manifest match geometry requirements exactly",
+    "steps": [
+      "Step 1: Create a mock generated manifest with a stage scene.",
+      "Step 2: Verify the stage scene's planes include all required slots: 'backdrop', 'floor', 'subject'.",
+      "Step 3: Verify any additional slots are from the stage's optional set: 'sky', 'midground', 'near_fg'.",
+      "Step 4: Create a mock generated manifest with a tunnel scene.",
+      "Step 5: Verify the tunnel scene's planes include all required slots: 'floor', 'left_wall', 'right_wall', 'end_wall'.",
+      "Step 6: Verify any additional slots are from the tunnel's optional set: 'ceiling'.",
+      "Step 7: Create a mock generated manifest with a flyover scene.",
+      "Step 8: Verify the flyover scene uses 'ground' (not 'floor') as the slot name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Image source paths in generated manifest follow a consistent naming convention",
+    "steps": [
+      "Step 1: Examine a mock generated manifest's plane src values.",
+      "Step 2: Verify each src path follows a pattern like './images/{scene_id}_{slot_name}.png' or similar consistent convention.",
+      "Step 3: Verify no two different planes across scenes share the same src path (unless intentionally reused).",
+      "Step 4: Verify all src paths are non-empty strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Generation handles very short duration (5 seconds)",
+    "steps": [
+      "Step 1: Create a generation request for topic='simple title card' with duration=5.",
+      "Step 2: Verify the prompt or logic produces at least 1 scene.",
+      "Step 3: Verify the single scene's duration is approximately 5 seconds.",
+      "Step 4: Verify no crossfade transitions are used (since there's only one scene or very limited scenes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Generation handles very long duration (300 seconds / 5 minutes)",
+    "steps": [
+      "Step 1: Verify the prompt or generation logic can handle duration=300.",
+      "Step 2: Verify the guidance suggests an appropriate number of scenes (approximately 20-40 for a 5-minute video).",
+      "Step 3: Verify the prompt includes geometry variety guidance for longer videos.",
+      "Step 4: Verify scene IDs remain unique even with many scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Generation prompt handles topics with special characters",
+    "steps": [
+      "Step 1: Call the prompt builder with topic='Ancient Rome & Greek Philosophy: A \"Comparative\" Study'.",
+      "Step 2: Verify the topic is properly included in the user prompt without breaking JSON or prompt structure.",
+      "Step 3: Verify the generated manifest (if mock-tested) still passes validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Generation handles portrait mode with geometry preference awareness",
+    "steps": [
+      "Step 1: Call with aspectRatio='portrait' (1080x1920).",
+      "Step 2: Verify the prompt or logic notes that tunnel, canyon, and flyover prefer landscape orientation.",
+      "Step 3: Verify that stage geometry is suggested as a safe choice for portrait mode.",
+      "Step 4: Verify that if tunnel/canyon/flyover are used in portrait, the prompt acknowledges this is less optimal."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "System prompt produces well-structured image prompts per slot",
+    "steps": [
+      "Step 1: Verify the system prompt includes guidance that backdrop/sky images should be 'wide, atmospheric, no foreground elements'.",
+      "Step 2: Verify guidance for floor/ground images suggests 'top-down texture' or 'tileable surface'.",
+      "Step 3: Verify guidance for subject images specifies 'isolated on transparent background, PNG with alpha'.",
+      "Step 4: Verify guidance for near_fg images specifies 'particles, bokeh, or frame edges on transparent background'.",
+      "Step 5: Verify guidance for wall images (left_wall, right_wall) suggests 'vertical surface texture, seamless edges'.",
+      "Step 6: Verify guidance for end_wall suggests 'distant view, vanishing point backdrop'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Camera params guidance in the prompt includes speed and easing recommendations",
+    "steps": [
+      "Step 1: Verify the prompt explains that speed=1.0 is the default and lower values slow the motion.",
+      "Step 2: Verify the prompt recommends ease_in_out as the default easing for most cameras.",
+      "Step 3: Verify the prompt explains that tunnel_push_forward defaults to ease_in_out_cubic.",
+      "Step 4: Verify the prompt notes that camera_params is optional and defaults are reasonable for most scenes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "The generation module exports a function to build just the Claude API messages (system + user)",
+    "steps": [
+      "Step 1: Verify the module exports a function that returns structured message arrays suitable for the Anthropic Claude API.",
+      "Step 2: Verify the messages include a system prompt (or system message) with the full reference context.",
+      "Step 3: Verify the messages include a user message with the specific topic, duration, and preferences.",
+      "Step 4: Verify the message format is compatible with the Anthropic SDK's messages.create() API (role: 'user'/'assistant' for messages, separate system parameter)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "JSON extraction from Claude API response handles code fences",
+    "steps": [
+      "Step 1: Verify the module includes a utility to extract JSON from a Claude API text response.",
+      "Step 2: Test with a response containing ```json\\n{...}\\n``` code fences — verify JSON is correctly extracted.",
+      "Step 3: Test with a response containing raw JSON (no code fences) — verify JSON is correctly extracted.",
+      "Step 4: Test with a response containing ```\\n{...}\\n``` (no json language tag) — verify JSON is correctly extracted.",
+      "Step 5: Test with a response containing explanatory text before and after JSON — verify only the JSON is extracted."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "JSON extraction handles malformed or missing JSON in response",
+    "steps": [
+      "Step 1: Test with a response containing no JSON at all (plain text) — verify it throws or returns an error.",
+      "Step 2: Test with a response containing invalid/broken JSON — verify it throws or returns a parse error.",
+      "Step 3: Verify the error message is actionable (indicates what went wrong with the response)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Post-generation validation pipeline catches and reports manifest errors",
+    "steps": [
+      "Step 1: Verify there is a validation step after manifest generation that runs loadManifest().",
+      "Step 2: Test with a manifest that has an unknown geometry — verify the error is surfaced with an actionable message.",
+      "Step 3: Test with a manifest that has an incompatible camera-geometry pair — verify INCOMPATIBLE_CAMERA error is surfaced.",
+      "Step 4: Test with a manifest missing a required slot — verify MISSING_REQUIRED_SLOT is surfaced.",
+      "Step 5: Verify the validation uses the real registry (initRegistries()) not a mock."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "System prompt handles the style hint parameter for cinematic control",
+    "steps": [
+      "Step 1: Call the prompt builder with style='cinematic documentary'.",
+      "Step 2: Verify the user prompt includes the style hint.",
+      "Step 3: Call with style='energetic social media'.",
+      "Step 4: Verify the user prompt includes the different style hint.",
+      "Step 5: Call without style — verify the prompt works without it (no error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "All geometry slot names in the prompt match the actual registered geometry definitions",
+    "steps": [
+      "Step 1: Import getGeometryRegistry from src/scenes/geometries/registry.ts.",
+      "Step 2: For the 'stage' geometry, get its actual slot names from the registry.",
+      "Step 3: Verify the prompt's stage section lists exactly the same required slots.",
+      "Step 4: Repeat for 'tunnel' — verify required slots match: floor, left_wall, right_wall, end_wall.",
+      "Step 5: Repeat for 'canyon' — verify required slots match: sky, left_wall, right_wall, floor.",
+      "Step 6: Repeat for 'flyover' — verify required slots match: sky, ground (not 'floor')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Compatible cameras in the prompt match the actual geometry registrations",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts.",
+      "Step 2: Get the manifestRegistry and look up the 'stage' geometry registration.",
+      "Step 3: Verify the prompt's compatible cameras for stage match the registration's compatibleCameras list.",
+      "Step 4: Repeat for 'tunnel' — verify compatible cameras match.",
+      "Step 5: Repeat for 'canyon' — verify compatible cameras match.",
+      "Step 6: Repeat for 'flyover' — verify compatible cameras match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Generated manifest uses correct scene timing with transition overlaps",
+    "steps": [
+      "Step 1: Create a mock 4-scene manifest following the prompt's instructions, with 1.0s crossfade transitions between scenes.",
+      "Step 2: Verify scene 1 starts at 0, scene 2 starts at (scene1.duration - 1.0), etc.",
+      "Step 3: Import computeTotalDuration and verify it returns the expected total.",
+      "Step 4: Validate with loadManifest and verify no SCENE_OVERLAP errors.",
+      "Step 5: Verify no SCENE_GAP warnings (scenes should be continuous with crossfade overlaps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Prompt includes vocabulary compliance (uses 'plane' not 'layer', 'scene geometry' not 'layout template')",
+    "steps": [
+      "Step 1: Search the system prompt text for the word 'layer' used as a synonym for plane — should not appear (except in 'HUD Layer' which is the correct usage).",
+      "Step 2: Search for 'layout template' — should not appear. 'Scene geometry' is the correct term.",
+      "Step 3: Search for 'z-level' — should not appear. 'Depth slot' is the correct term.",
+      "Step 4: Verify the prompt uses 'plane' consistently when referring to the mesh objects in the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Generation output includes image prompt suggestions alongside the manifest",
+    "steps": [
+      "Step 1: Verify the system prompt instructs the LLM to generate both the manifest JSON and image generation prompts for each plane.",
+      "Step 2: Verify the instructions specify that image prompts should be contextual to the topic and slot type.",
+      "Step 3: Verify the instructions specify whether image prompts should be embedded in the manifest's plane src field, in a separate section, or in metadata."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "System prompt handles single-scene manifests correctly",
+    "steps": [
+      "Step 1: Verify the prompt instructs that a single-scene manifest is valid.",
+      "Step 2: Verify guidance states that a single-scene manifest cannot use crossfade for transition_in or transition_out.",
+      "Step 3: Create a mock single-scene manifest following the prompt guidance.",
+      "Step 4: Validate with loadManifest and verify success with no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Prompt includes the complete annotated example from SKILL.md or equivalent",
+    "steps": [
+      "Step 1: Verify the system prompt includes a multi-scene example manifest (at least 3 scenes).",
+      "Step 2: Verify the example uses at least 2 different geometries.",
+      "Step 3: Verify the example demonstrates transitions (at least one crossfade and one dip_to_black).",
+      "Step 4: Verify the example demonstrates camera_params usage.",
+      "Step 5: Verify the example shows proper scene timing with overlaps at crossfade boundaries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Generation module does not import or depend on rendering engine internals",
+    "steps": [
+      "Step 1: Read the generation module's import statements.",
+      "Step 2: Verify it does NOT import from src/engine/ (orchestrator, puppeteer-bridge, ffmpeg-encoder, etc.).",
+      "Step 3: Verify it only imports from src/manifest/ (schema types, loader for validation) and optionally src/registry.ts.",
+      "Step 4: This ensures AP-04 compliance: manifest generation is separate from rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Generation module is importable from the library entry point or has a clear public API",
+    "steps": [
+      "Step 1: Verify the generation module can be imported from a well-known path (e.g., src/generation/index.ts or src/manifest/generate.ts).",
+      "Step 2: Verify the module's public exports are clearly defined (generation function, prompt builder, JSON extractor).",
+      "Step 3: Verify TypeScript compilation succeeds with no type errors in the module."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Complete end-to-end: prompt + mock response + validation pipeline",
+    "steps": [
+      "Step 1: Import the prompt builder and JSON extractor from the generation module.",
+      "Step 2: Build the prompt for topic='jazz history', duration=45, aspectRatio='landscape', fps=30.",
+      "Step 3: Verify the system prompt is a non-empty string containing geometry and camera references.",
+      "Step 4: Verify the user prompt contains 'jazz history' and '45'.",
+      "Step 5: Create a mock Claude API response containing a valid 4-scene manifest with stage and tunnel geometries, proper slot assignments, proper camera selections, proper transitions.",
+      "Step 6: Extract JSON from the mock response using the JSON extractor.",
+      "Step 7: Import initRegistries and loadManifest.",
+      "Step 8: Validate the extracted manifest: loadManifest(manifest, initRegistries().manifestRegistry).",
+      "Step 9: Verify result.success is true with no errors.",
+      "Step 10: Verify computeTotalDuration(manifest) is approximately 45 seconds.",
+      "Step 11: Verify all scene IDs are unique and match /^[a-zA-Z0-9_]+$/.",
+      "Step 12: Verify the manifest has version '3.0' and composition.width=1920, composition.height=1080, composition.fps=30."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Prompt builder rejects invalid duration (zero or negative)",
+    "steps": [
+      "Step 1: Call the prompt builder or generation function with duration=0.",
+      "Step 2: Verify it throws an error or returns an error result.",
+      "Step 3: Call with duration=-10.",
+      "Step 4: Verify it throws an error or returns an error result.",
+      "Step 5: Verify the error message clearly indicates the duration must be positive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Prompt builder rejects empty topic",
+    "steps": [
+      "Step 1: Call the prompt builder with topic='' (empty string).",
+      "Step 2: Verify it throws an error or returns an error result.",
+      "Step 3: Verify the error message indicates a topic is required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Prompt builder rejects invalid fps values",
+    "steps": [
+      "Step 1: Call with fps=0 — verify it throws or returns error.",
+      "Step 2: Call with fps=121 — verify it throws or returns error.",
+      "Step 3: Call with fps=23.976 (non-integer) — verify it throws or returns error.",
+      "Step 4: Call with fps=24 — verify it succeeds.",
+      "Step 5: Call with fps=30 — verify it succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "System prompt size is reasonable for LLM context window usage",
+    "steps": [
+      "Step 1: Build the full system prompt.",
+      "Step 2: Measure its character count.",
+      "Step 3: Verify it is under 50,000 characters (approximately 12,000-15,000 tokens) — leaving room for user message and response.",
+      "Step 4: Verify it is at least 5,000 characters (contains substantial reference material, not just a stub)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "System prompt includes fog configuration guidance per geometry",
+    "steps": [
+      "Step 1: Verify the prompt mentions that geometries have default fog settings.",
+      "Step 2: Verify it notes that fog enhances depth perception in the 2.5D scene.",
+      "Step 3: Verify the prompt does NOT instruct the LLM to set fog directly in the manifest (fog is a geometry property, not a manifest field)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Generation logic suggests appropriate geometry variety for multi-scene videos",
+    "steps": [
+      "Step 1: Verify the prompt encourages using diverse geometries across scenes in longer videos.",
+      "Step 2: Verify the prompt suggests starting with stage as a safe default and mixing in tunnel/canyon/flyover for variety.",
+      "Step 3: Verify the prompt does not mandate variety for short videos (1-2 scenes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Prompt includes camera speed guidance relevant to scene duration",
+    "steps": [
+      "Step 1: Verify the prompt suggests that longer scenes may benefit from slower camera speeds (speed < 1.0).",
+      "Step 2: Verify the prompt notes that shorter scenes work well with default speed (1.0).",
+      "Step 3: Verify the prompt explains that speed=0.5 halves the camera displacement and speed=2.0 doubles it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Generation module TypeScript compiles without errors",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (npx tsc --noEmit) on the project.",
+      "Step 2: Verify there are no type errors in the generation module files.",
+      "Step 3: Verify the module's exports are correctly typed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Generation handles canyon geometry with required and optional slots correctly",
+    "steps": [
+      "Step 1: Verify the prompt documents canyon required slots: sky, left_wall, right_wall, floor.",
+      "Step 2: Verify the prompt documents canyon optional slots: end_wall, subject.",
+      "Step 3: Create a mock canyon scene with only required slots — verify it passes validation.",
+      "Step 4: Create a mock canyon scene with required + optional subject slot — verify the prompt notes subject requires transparent background.",
+      "Step 5: Verify canyon's compatible cameras in the prompt match: slow_push_forward, crane_up, dramatic_push, gentle_float, static."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Generation handles flyover geometry with correct slot name 'ground' (not 'floor')",
+    "steps": [
+      "Step 1: Verify the prompt explicitly uses 'ground' as the flyover slot name, not 'floor'.",
+      "Step 2: Create a mock flyover scene with planes: { sky: {...}, ground: {...} }.",
+      "Step 3: Validate with loadManifest — verify success.",
+      "Step 4: Create a mock flyover scene with planes: { sky: {...}, floor: {...} } (wrong name).",
+      "Step 5: Validate — verify it produces UNKNOWN_SLOT for 'floor' and MISSING_REQUIRED_SLOT for 'ground'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Prompt correctly handles the lateral_track / canyon compatibility asymmetry",
+    "steps": [
+      "Step 1: Verify the prompt does NOT recommend lateral_track_left or lateral_track_right for canyon geometry.",
+      "Step 2: Verify canyon's compatible cameras list in the prompt does not include lateral tracks.",
+      "Step 3: Create a mock manifest with canyon geometry + lateral_track_left camera.",
+      "Step 4: Validate with loadManifest — verify it produces INCOMPATIBLE_CAMERA error.",
+      "Step 5: This confirms the prompt aligns with the authoritative geometry compatibility list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "System prompt specifies that plane opacity and scale defaults are acceptable",
+    "steps": [
+      "Step 1: Verify the prompt explains that plane opacity defaults to 1.0 and scale defaults to 1.0.",
+      "Step 2: Verify the prompt instructs that these fields can be omitted from the manifest for normal usage.",
+      "Step 3: Verify the prompt notes opacity can be set to create semi-transparent overlays."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Generation handles topics that suggest geometry not yet verified",
+    "steps": [
+      "Step 1: Call with topic='close-up portrait of a famous artist' — a topic naturally suited to close_up geometry.",
+      "Step 2: Verify the prompt instructs the LLM to use stage geometry as a fallback when close_up is not yet verified.",
+      "Step 3: Verify the generated manifest does not reference unverified geometry names.",
+      "Step 4: Validate the manifest and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Prompt includes metadata field guidance",
+    "steps": [
+      "Step 1: Verify the prompt mentions the optional metadata field at the top level of the manifest.",
+      "Step 2: Verify it explains metadata is ignored by the engine but can be used for pipeline integration.",
+      "Step 3: Verify it does not mandate specific metadata keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Unit tests exist and pass for the generation module",
+    "steps": [
+      "Step 1: Verify test files exist for the generation module (e.g., test/unit/generation/ or test/unit/manifest/generate.test.ts).",
+      "Step 2: Run the tests via npx vitest run (or the project's test runner) for the generation module.",
+      "Step 3: Verify all tests pass.",
+      "Step 4: Verify tests cover at minimum: prompt building, JSON extraction, input validation, and mock manifest validation."
+    ],
+    "passes": true
+  }
+]

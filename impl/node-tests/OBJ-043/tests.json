@@ -1,0 +1,1083 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "HUD type definitions exist in src/engine/hud-types.ts with HUDElement, HUDAnchor, HUDStyle interfaces",
+    "steps": [
+      "Step 1: Verify file src/engine/hud-types.ts exists",
+      "Step 2: Verify it exports a HUDAnchor type that is a union of string literals: 'top-left' | 'top-center' | 'top-right' | 'center-left' | 'center' | 'center-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'",
+      "Step 3: Verify it exports a HUDStyle interface with optional fields: fontFamily (string), fontSize (number), fontWeight (string), color (string), backgroundColor (string), padding (string), borderRadius (number), opacity (number), textAlign (string), maxWidth (number), lineHeight (number), textShadow (string)",
+      "Step 4: Verify it exports a HUDElement interface with fields: id (string, required), content (string, required), anchor (HUDAnchor, optional, default 'bottom-center'), offsetX (number, optional), offsetY (number, optional), style (HUDStyle, optional)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "HUD type definitions are JSON-serializable (no functions, no class instances, no Three.js types)",
+    "steps": [
+      "Step 1: Read src/engine/hud-types.ts",
+      "Step 2: Verify no field in HUDElement, HUDStyle, or any related interface has a function type",
+      "Step 3: Verify no import from 'three' or any browser-only library exists in the file",
+      "Step 4: Create a sample HUDElement object and verify JSON.stringify(JSON.parse(JSON.stringify(obj))) round-trips correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "HUDLayerConfig interface defines the setup payload for HUD elements on a scene",
+    "steps": [
+      "Step 1: Verify src/engine/hud-types.ts exports a HUDLayerConfig interface",
+      "Step 2: Verify HUDLayerConfig has field elements: HUDElement[] (required)",
+      "Step 3: Verify HUDLayerConfig has field viewportWidth: number (required)",
+      "Step 4: Verify HUDLayerConfig has field viewportHeight: number (required)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Manifest schema supports optional hud field on scenes via HUDElementSchema",
+    "steps": [
+      "Step 1: Read src/manifest/schema.ts",
+      "Step 2: Verify a HUDElementSchema Zod schema is exported that validates HUD element objects",
+      "Step 3: Verify the HUDElementSchema requires 'id' (non-empty string) and 'content' (string)",
+      "Step 4: Verify HUDElementSchema has optional 'anchor' field constrained to the 9 anchor positions",
+      "Step 5: Verify HUDElementSchema has optional 'style' field using a HUDStyleSchema",
+      "Step 6: Verify SceneSchema now includes an optional 'hud' field that is z.array(HUDElementSchema).optional()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "HUDStyleSchema validates style properties with correct types and constraints",
+    "steps": [
+      "Step 1: Import HUDStyleSchema from src/manifest/schema.ts",
+      "Step 2: Verify parsing {} succeeds (all fields optional)",
+      "Step 3: Verify parsing { fontSize: 24, color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.7)' } succeeds",
+      "Step 4: Verify parsing { fontSize: -1 } fails (fontSize must be positive)",
+      "Step 5: Verify parsing { opacity: 1.5 } fails (opacity must be 0-1)",
+      "Step 6: Verify parsing { opacity: 0 } succeeds (opacity 0 is valid)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "HUDElementSchema validates required id and content fields",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse { id: 'title1', content: 'Hello World' } — verify success",
+      "Step 3: Parse { content: 'Hello World' } (missing id) — verify failure with path containing 'id'",
+      "Step 4: Parse { id: '', content: 'Hello World' } (empty id) — verify failure",
+      "Step 5: Parse { id: 'title1' } (missing content) — verify failure with path containing 'content'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "HUDElementSchema validates anchor field against allowed values",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse with anchor: 'top-left' — verify success",
+      "Step 3: Parse with anchor: 'center' — verify success",
+      "Step 4: Parse with anchor: 'bottom-right' — verify success",
+      "Step 5: Parse with anchor: 'invalid-anchor' — verify failure",
+      "Step 6: Parse without anchor field — verify success (anchor is optional)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Manifest with hud elements on a scene parses and validates successfully",
+    "steps": [
+      "Step 1: Import validateManifest from src/manifest/loader.ts (or the validation function)",
+      "Step 2: Create a valid manifest with one scene containing hud: [{ id: 'title', content: 'Episode 1', anchor: 'top-center', style: { fontSize: 48, color: '#ffffff' } }]",
+      "Step 3: Validate the manifest — verify success: true",
+      "Step 4: Verify the parsed manifest's scenes[0].hud array has exactly 1 element",
+      "Step 5: Verify the parsed HUD element has id: 'title', content: 'Episode 1', anchor: 'top-center'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Manifest without hud field on scenes still validates (hud is optional)",
+    "steps": [
+      "Step 1: Create a valid manifest with scenes that have no 'hud' field",
+      "Step 2: Validate the manifest — verify success: true",
+      "Step 3: Verify scenes[0].hud is undefined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Manifest with empty hud array validates successfully",
+    "steps": [
+      "Step 1: Create a valid manifest with one scene containing hud: []",
+      "Step 2: Validate the manifest — verify success: true",
+      "Step 3: Verify scenes[0].hud is an empty array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "HUD element offsetX and offsetY are optional numbers",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse { id: 'x', content: 'y', offsetX: 10, offsetY: -20 } — verify success",
+      "Step 3: Parse { id: 'x', content: 'y', offsetX: 0, offsetY: 0 } — verify success",
+      "Step 4: Parse { id: 'x', content: 'y' } (no offsets) — verify success",
+      "Step 5: Parse { id: 'x', content: 'y', offsetX: 'abc' } — verify failure (must be number)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Page-side HUD manager module exists at src/page/hud-manager.js",
+    "steps": [
+      "Step 1: Verify file src/page/hud-manager.js exists",
+      "Step 2: Verify it exports a setupHUD function that accepts (elements, viewportWidth, viewportHeight)",
+      "Step 3: Verify it exports a teardownHUD function that removes all HUD elements from the DOM",
+      "Step 4: Verify it exports a updateHUDElement function that accepts (elementId, updates) for per-frame updates",
+      "Step 5: Verify it exports a getActiveHUDElements function that returns the current HUD element IDs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "scene-renderer.js imports and exposes HUD manager functions on window.depthkit",
+    "steps": [
+      "Step 1: Read src/page/scene-renderer.js",
+      "Step 2: Verify it imports setupHUD, teardownHUD, updateHUDElement from './hud-manager.js'",
+      "Step 3: Verify window.depthkit exposes setupHUD, teardownHUD, updateHUDElement, getActiveHUDElements methods"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "esbuild bundles hud-manager.js into the page bundle via scene-renderer.js imports",
+    "steps": [
+      "Step 1: Run npm run build",
+      "Step 2: Verify dist/page/scene-renderer.js exists and is > 500KB (Three.js included)",
+      "Step 3: Verify the built bundle contains HUD-related code (search for 'setupHUD' or 'hud-container' string in the bundle)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "setupHUD creates a container div with id 'depthkit-hud-container' positioned absolutely over the canvas",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the depthkit page, call window.depthkit.init({ width: 1920, height: 1080 })",
+      "Step 2: Call window.depthkit.setupHUD({ elements: [{ id: 'test', content: 'Hello' }], viewportWidth: 1920, viewportHeight: 1080 })",
+      "Step 3: Query the DOM for #depthkit-hud-container — verify it exists",
+      "Step 4: Verify the container has CSS: position: absolute, top: 0, left: 0, width: 1920px, height: 1080px, pointer-events: none, overflow: hidden",
+      "Step 5: Verify the container's z-index is higher than the canvas (e.g., z-index: 1 or greater)",
+      "Step 6: Verify the container contains a child element for the 'test' HUD element"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "setupHUD creates individual HUD element divs with correct data attributes",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'title1', content: 'Title Text' }, { id: 'subtitle1', content: 'Subtitle' }]",
+      "Step 3: Query DOM for elements with data-hud-id='title1' — verify exactly one exists",
+      "Step 4: Query DOM for elements with data-hud-id='subtitle1' — verify exactly one exists",
+      "Step 5: Verify both elements are children of #depthkit-hud-container"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "HUD element renders text content correctly",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'msg', content: 'Hello World' }]",
+      "Step 3: Query the HUD element by data-hud-id='msg'",
+      "Step 4: Verify its textContent or innerHTML equals 'Hello World'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "HUD element anchor 'top-left' positions element at top-left of viewport",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (1920x1080)",
+      "Step 2: Call setupHUD with elements: [{ id: 'tl', content: 'TL', anchor: 'top-left' }]",
+      "Step 3: Get the computed style of the HUD element",
+      "Step 4: Verify the element is positioned near top: 0 and left: 0 (using CSS position absolute/flexbox with appropriate alignment)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "HUD element anchor 'bottom-center' positions element at bottom-center of viewport (default)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (1920x1080)",
+      "Step 2: Call setupHUD with elements: [{ id: 'bc', content: 'Bottom Center' }] — no anchor specified, default is 'bottom-center'",
+      "Step 3: Get the bounding rect of the HUD element via getBoundingClientRect()",
+      "Step 4: Verify the element's horizontal center is approximately at viewport width / 2 (960px)",
+      "Step 5: Verify the element's bottom edge is near the viewport bottom (1080px)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "HUD element anchor 'center' positions element at center of viewport",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (1920x1080)",
+      "Step 2: Call setupHUD with elements: [{ id: 'c', content: 'Center', anchor: 'center' }]",
+      "Step 3: Get the bounding rect of the HUD element",
+      "Step 4: Verify the element's center is approximately at (960, 540)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "All 9 anchor positions produce elements at correct viewport locations",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600 for easy math)",
+      "Step 2: Call setupHUD with 9 elements, one for each anchor: 'top-left', 'top-center', 'top-right', 'center-left', 'center', 'center-right', 'bottom-left', 'bottom-center', 'bottom-right'",
+      "Step 3: For each element, get its bounding rect via getBoundingClientRect()",
+      "Step 4: Verify top-* elements have their top edge near 0 (within a small margin for padding)",
+      "Step 5: Verify bottom-* elements have their bottom edge near 600",
+      "Step 6: Verify *-left elements have their left edge near 0",
+      "Step 7: Verify *-right elements have their right edge near 800",
+      "Step 8: Verify *-center (horizontal) elements have their horizontal center near 400",
+      "Step 9: Verify center-* (vertical) elements have their vertical center near 300"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "HUD element offsetX and offsetY shift the element from its anchor position",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Call setupHUD with elements: [{ id: 'offset', content: 'Offset', anchor: 'top-left', offsetX: 50, offsetY: 30 }]",
+      "Step 3: Get the bounding rect of the HUD element",
+      "Step 4: Verify the element's left edge is approximately at 50px (offset from left)",
+      "Step 5: Verify the element's top edge is approximately at 30px (offset from top)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "HUD element style.fontSize applies correct font size",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'Styled', style: { fontSize: 48 } }]",
+      "Step 3: Get the computed style of the HUD element",
+      "Step 4: Verify font-size is '48px'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "HUD element style.color applies correct text color",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'White Text', style: { color: '#ffffff' } }]",
+      "Step 3: Get the computed style color of the HUD element",
+      "Step 4: Verify color is 'rgb(255, 255, 255)' (or equivalent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "HUD element style.backgroundColor applies background behind text",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'BG', style: { backgroundColor: 'rgba(0,0,0,0.7)' } }]",
+      "Step 3: Get the computed background-color of the HUD element",
+      "Step 4: Verify background-color includes an alpha component (e.g., rgba(0, 0, 0, 0.7))"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "HUD element style.opacity sets CSS opacity on the element",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'Semi', style: { opacity: 0.5 } }]",
+      "Step 3: Get the computed opacity of the HUD element",
+      "Step 4: Verify opacity is '0.5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "HUD element style.fontFamily applies custom font family",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'Font', style: { fontFamily: 'Arial, sans-serif' } }]",
+      "Step 3: Get the computed font-family of the HUD element",
+      "Step 4: Verify font-family includes 'Arial'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "HUD element style.maxWidth constrains element width",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (1920x1080)",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'A very long text string that should wrap because of maxWidth constraint', style: { maxWidth: 300 } }]",
+      "Step 3: Get the bounding rect of the HUD element",
+      "Step 4: Verify the element's width is at most 300px"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "HUD element style.textShadow applies text shadow for readability",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 's', content: 'Shadow', style: { textShadow: '2px 2px 4px rgba(0,0,0,0.8)' } }]",
+      "Step 3: Get the computed text-shadow of the HUD element",
+      "Step 4: Verify text-shadow is applied (non-empty/non-none)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Default HUD element style applies reasonable defaults when no style is specified",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'def', content: 'Default Style' }] — no style field",
+      "Step 3: Get the computed style of the HUD element",
+      "Step 4: Verify color is white or near-white (default text color for readability on dark backgrounds)",
+      "Step 5: Verify font-size is a reasonable default (e.g., 24px or similar)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "teardownHUD removes all HUD elements and the container from the DOM",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'a', content: 'A' }, { id: 'b', content: 'B' }]",
+      "Step 3: Verify #depthkit-hud-container exists and has 2 child elements",
+      "Step 4: Call window.depthkit.teardownHUD()",
+      "Step 5: Verify #depthkit-hud-container is removed from the DOM (querySelector returns null)",
+      "Step 6: Call window.depthkit.getActiveHUDElements() — verify it returns an empty array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "teardownHUD is idempotent — calling when no HUD exists is a no-op",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call window.depthkit.teardownHUD() without having called setupHUD",
+      "Step 3: Verify no error is thrown",
+      "Step 4: Verify #depthkit-hud-container does not exist"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "setupHUD tears down previous HUD before setting up new one",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'first', content: 'First' }]",
+      "Step 3: Verify element with data-hud-id='first' exists",
+      "Step 4: Call setupHUD with elements: [{ id: 'second', content: 'Second' }]",
+      "Step 5: Verify element with data-hud-id='first' no longer exists",
+      "Step 6: Verify element with data-hud-id='second' exists",
+      "Step 7: Verify there is exactly one #depthkit-hud-container in the DOM"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "updateHUDElement changes opacity of an existing HUD element",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'fade', content: 'Fading', style: { opacity: 1.0 } }]",
+      "Step 3: Verify initial opacity is '1'",
+      "Step 4: Call window.depthkit.updateHUDElement('fade', { opacity: 0.3 })",
+      "Step 5: Get the computed opacity of the element — verify it is '0.3'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "updateHUDElement changes content of an existing HUD element",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'dynamic', content: 'Original' }]",
+      "Step 3: Verify textContent is 'Original'",
+      "Step 4: Call window.depthkit.updateHUDElement('dynamic', { content: 'Updated' })",
+      "Step 5: Verify textContent is now 'Updated'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "getActiveHUDElements returns array of currently active HUD element IDs",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call getActiveHUDElements() before any setup — verify returns empty array []",
+      "Step 3: Call setupHUD with elements: [{ id: 'a', content: 'A' }, { id: 'b', content: 'B' }]",
+      "Step 4: Call getActiveHUDElements() — verify returns ['a', 'b'] (order matches setup order)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "HUD container has pointer-events: none so it doesn't interfere with canvas interaction",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'pe', content: 'No Click' }]",
+      "Step 3: Get the computed pointer-events of #depthkit-hud-container",
+      "Step 4: Verify pointer-events is 'none'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "PageProtocol exposes setupHUD and teardownHUD methods for Node-side orchestration",
+    "steps": [
+      "Step 1: Read src/engine/page-protocol.ts",
+      "Step 2: Verify PageProtocol class has an async setupHUD(config: HUDLayerConfig): Promise<void> method",
+      "Step 3: Verify PageProtocol class has an async teardownHUD(): Promise<void> method",
+      "Step 4: Verify PageProtocol class has an async updateHUDElement(elementId: string, updates: { opacity?: number; content?: string }): Promise<void> method"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "HUDLayerConfig type is importable from protocol-types.ts or hud-types.ts",
+    "steps": [
+      "Step 1: Verify HUDLayerConfig can be imported from src/engine/hud-types.ts",
+      "Step 2: Verify HUDElement can be imported from src/engine/hud-types.ts",
+      "Step 3: Verify these types are re-exported from src/engine/protocol-types.ts for protocol consumers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "viewport-png capture strategy captures HUD elements along with the canvas",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge with width: 320, height: 240",
+      "Step 2: Initialize the page via PageProtocol",
+      "Step 3: Set up a simple scene with a colored mesh (e.g., red plane)",
+      "Step 4: Render a frame so the canvas has content",
+      "Step 5: Call setupHUD with a visible element: { id: 'overlay', content: 'TEST', style: { fontSize: 48, color: '#00ff00', backgroundColor: '#0000ff' } }",
+      "Step 6: Create a FrameCapture with strategy 'viewport-png'",
+      "Step 7: Capture a frame",
+      "Step 8: Verify the captured PNG buffer is valid (PNG magic bytes)",
+      "Step 9: Decode the PNG and verify pixels at the HUD element's approximate location contain blue (background) or green (text) — not just the scene's red mesh color. This confirms the HUD overlay was captured."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "canvas-png capture strategy does NOT capture HUD elements (canvas only)",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge with width: 320, height: 240",
+      "Step 2: Initialize the page and set up a scene with a red mesh",
+      "Step 3: Render a frame",
+      "Step 4: Call setupHUD with a large visible element: { id: 'overlay', content: 'OVERLAY', anchor: 'center', style: { fontSize: 72, color: '#00ff00', backgroundColor: '#0000ff' } }",
+      "Step 5: Create a FrameCapture with strategy 'canvas-png'",
+      "Step 6: Capture a frame",
+      "Step 7: Verify the captured PNG does NOT contain the HUD element's colors (blue/green) — it should only contain the canvas content (red mesh and black background)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "HUD elements persist across renderFrame calls (not cleared by Three.js render)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Set up a scene and call setupHUD with elements: [{ id: 'persistent', content: 'Still Here' }]",
+      "Step 3: Call renderComposite (render a frame) — the Three.js scene renders",
+      "Step 4: Verify the HUD element still exists in the DOM after the render",
+      "Step 5: Call renderComposite again (second frame)",
+      "Step 6: Verify the HUD element still exists in the DOM after the second render",
+      "Step 7: Verify textContent is still 'Still Here'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "HUD setup and teardown integrates with scene lifecycle (setup scene -> setup HUD -> teardown HUD -> teardown scene)",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge, create PageProtocol, initialize page",
+      "Step 2: Set up a scene via protocol.setupScene()",
+      "Step 3: Set up HUD via protocol.setupHUD() with title element",
+      "Step 4: Render a frame — verify no errors",
+      "Step 5: Tear down HUD via protocol.teardownHUD()",
+      "Step 6: Verify HUD elements are removed",
+      "Step 7: Tear down scene via protocol.teardownScene()",
+      "Step 8: Verify no errors throughout the lifecycle"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Multiple HUD elements render simultaneously without overlap issues",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (1920x1080)",
+      "Step 2: Call setupHUD with 3 elements at different anchors: top-center title, center subtitle, bottom-center caption",
+      "Step 3: Get bounding rects of all 3 elements",
+      "Step 4: Verify none of the elements overlap (their bounding rects do not intersect)",
+      "Step 5: Verify all 3 have distinct positions matching their respective anchors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "HUD elements render correctly at different viewport sizes (1920x1080 vs 1080x1920 portrait)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page at 1920x1080",
+      "Step 2: Setup HUD with element at 'bottom-center'",
+      "Step 3: Get bounding rect — verify bottom edge near 1080 and horizontal center near 960",
+      "Step 4: Tear down, dispose, re-init at 1080x1920 (portrait)",
+      "Step 5: Setup HUD with same element at 'bottom-center'",
+      "Step 6: Get bounding rect — verify bottom edge near 1920 and horizontal center near 540"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "setupHUD with empty elements array creates container but no child elements",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: []",
+      "Step 3: Verify #depthkit-hud-container exists",
+      "Step 4: Verify it has zero child elements",
+      "Step 5: Call getActiveHUDElements() — verify returns empty array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "updateHUDElement with non-existent element ID is handled gracefully",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'exists', content: 'Yes' }]",
+      "Step 3: Call updateHUDElement('nonexistent', { opacity: 0.5 })",
+      "Step 4: Verify no error is thrown (graceful no-op) OR verify a specific error is thrown with a descriptive message"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "HUD element with empty string content renders without error",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'empty', content: '' }]",
+      "Step 3: Verify the element exists in the DOM",
+      "Step 4: Verify textContent is ''"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "HUD element with very long text wraps within viewport boundaries",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Call setupHUD with elements: [{ id: 'long', content: 'This is a very long piece of text that should automatically wrap within the viewport boundaries without overflowing or causing layout issues in the depthkit rendering engine HUD overlay system', anchor: 'center' }]",
+      "Step 3: Get bounding rect of the HUD element",
+      "Step 4: Verify the element's right edge does not exceed 800px (viewport width)",
+      "Step 5: Verify the element's bottom edge does not exceed 600px (viewport height)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "HUD element with special characters (HTML entities) renders safely without XSS",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'special', content: '<script>alert(1)</script> & \"quotes\" <b>bold</b>' }]",
+      "Step 3: Verify the element's textContent shows the raw text including the tags as literal text",
+      "Step 4: Verify no script execution occurred (content was properly escaped/sanitized)",
+      "Step 5: Verify the element's innerHTML does NOT contain unescaped <script> tags"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "HUD element with multiline content (newlines) renders with line breaks",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'multi', content: 'Line 1\\nLine 2\\nLine 3' }]",
+      "Step 3: Get the bounding rect of the element",
+      "Step 4: Verify the element's height is greater than a single line of text (content wraps to multiple lines)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "HUD element with negative offsets positions element outside normal anchor position",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Call setupHUD with elements: [{ id: 'neg', content: 'Negative', anchor: 'bottom-right', offsetX: -100, offsetY: -50 }]",
+      "Step 3: Get bounding rect of the HUD element",
+      "Step 4: Verify the element is shifted 100px left and 50px up from the bottom-right anchor"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "HUD elements with duplicate IDs — second element with same ID replaces or errors",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'dup', content: 'First' }, { id: 'dup', content: 'Second' }]",
+      "Step 3: Verify either: (a) an error is thrown about duplicate IDs, OR (b) only one element with data-hud-id='dup' exists and it shows 'Second' (last wins)",
+      "Step 4: Verify no DOM corruption occurred"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "setupHUD before init() throws appropriate error",
+    "steps": [
+      "Step 1: Launch Puppeteer, load the page but do NOT call init()",
+      "Step 2: Call window.depthkit.setupHUD({ elements: [{ id: 'x', content: 'y' }], viewportWidth: 1920, viewportHeight: 1080 })",
+      "Step 3: Verify an error is thrown indicating the renderer is not initialized"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "HUD element with opacity 0 is present in DOM but not visible",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'invisible', content: 'Hidden', style: { opacity: 0 } }]",
+      "Step 3: Verify the element exists in the DOM (querySelector finds it)",
+      "Step 4: Verify computed opacity is '0'",
+      "Step 5: getActiveHUDElements() still returns ['invisible'] — the element is tracked even at opacity 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "HUD style with borderRadius applies rounded corners",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'rounded', content: 'Rounded', style: { backgroundColor: '#333', borderRadius: 8, padding: '10px' } }]",
+      "Step 3: Get the computed border-radius of the element",
+      "Step 4: Verify border-radius is '8px'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "HUD style with lineHeight applies correct line spacing",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'lh', content: 'Line Height Test', style: { lineHeight: 2.0 } }]",
+      "Step 3: Get the computed line-height of the element",
+      "Step 4: Verify line-height reflects the 2.0 value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Full render pipeline with HUD: setup scene, setup HUD, render frames, capture with viewport-png, encode to MP4",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge (320x240), create PageProtocol, initialize page",
+      "Step 2: Set up a scene with a colored plane mesh via protocol.setupScene()",
+      "Step 3: Set up HUD with a title element at 'top-center': { id: 'title', content: 'Test Video', style: { fontSize: 24, color: '#ffffff' } }",
+      "Step 4: Create FrameCapture with 'viewport-png' strategy",
+      "Step 5: Create FFmpegEncoder (if available) or just capture 5 frames",
+      "Step 6: For each of 5 frames: call protocol.renderFrame() then capture.capture()",
+      "Step 7: Verify all 5 captured frames are valid PNG buffers",
+      "Step 8: Verify capture stats show captureCount: 5",
+      "Step 9: Tear down HUD, tear down scene, close bridge"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "HUD per-frame opacity animation simulates fade-in effect",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Setup HUD with element: { id: 'fade', content: 'Fading In', style: { opacity: 0 } }",
+      "Step 3: For frames 0-4, update opacity: frame 0 -> 0.0, frame 1 -> 0.25, frame 2 -> 0.5, frame 3 -> 0.75, frame 4 -> 1.0",
+      "Step 4: For each frame, call updateHUDElement('fade', { opacity: value }), then render",
+      "Step 5: After frame 2, verify computed opacity is '0.5'",
+      "Step 6: After frame 4, verify computed opacity is '1'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "HUD teardown and re-setup works correctly during scene transitions",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge, create PageProtocol, initialize page",
+      "Step 2: Set up scene A with HUD showing 'Scene A Title'",
+      "Step 3: Render a frame — verify HUD shows 'Scene A Title'",
+      "Step 4: Tear down HUD for scene A transition",
+      "Step 5: Set up scene B",
+      "Step 6: Set up new HUD showing 'Scene B Title'",
+      "Step 7: Render a frame — verify HUD shows 'Scene B Title' and 'Scene A Title' is gone"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "HUD container overflow is hidden to prevent elements from extending beyond viewport",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Call setupHUD with elements that would extend beyond viewport",
+      "Step 3: Verify #depthkit-hud-container has overflow: hidden",
+      "Step 4: Verify no scrollbars appear on the page"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "HUD elements use box-sizing: border-box for predictable sizing",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'box', content: 'Box', style: { padding: '20px', maxWidth: 200 } }]",
+      "Step 3: Get the computed box-sizing of the element",
+      "Step 4: Verify box-sizing is 'border-box'",
+      "Step 5: Get bounding rect — verify width is at most 200px (padding included)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "HUD element style.textAlign controls text alignment",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'align', content: 'Centered Text', style: { textAlign: 'center', maxWidth: 300 } }]",
+      "Step 3: Get the computed text-align of the element",
+      "Step 4: Verify text-align is 'center'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "HUD element style.fontWeight applies bold/normal weight",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'bold', content: 'Bold Text', style: { fontWeight: 'bold' } }]",
+      "Step 3: Get the computed font-weight of the element",
+      "Step 4: Verify font-weight is 'bold' or '700'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "HUD element with only style overrides and minimal content renders correctly",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'min', content: '.', style: { fontSize: 12, color: '#ff0000', backgroundColor: '#00ff00', opacity: 0.8, padding: '5px', borderRadius: 4, fontWeight: '300', textAlign: 'right', maxWidth: 50, lineHeight: 1.5, textShadow: '1px 1px black', fontFamily: 'monospace' } }]",
+      "Step 3: Verify the element exists",
+      "Step 4: Verify at least fontSize, color, backgroundColor, and opacity are applied correctly from computed styles"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Manifest schema rejects hud elements with invalid style properties",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse { id: 'x', content: 'y', style: { fontSize: 'abc' } } — verify failure (fontSize must be number)",
+      "Step 3: Parse { id: 'x', content: 'y', style: { opacity: 2.0 } } — verify failure (opacity must be 0-1)",
+      "Step 4: Parse { id: 'x', content: 'y', style: { borderRadius: -5 } } — verify failure (borderRadius must be non-negative)",
+      "Step 5: Parse { id: 'x', content: 'y', style: { unknownProp: true } } — verify failure (strict schema)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Manifest schema rejects hud element with anchor value not in the allowed set",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse { id: 'x', content: 'y', anchor: 'top' } — verify failure (not a valid anchor)",
+      "Step 3: Parse { id: 'x', content: 'y', anchor: 'left' } — verify failure",
+      "Step 4: Parse { id: 'x', content: 'y', anchor: '' } — verify failure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "AP-07 compliance: HUD elements are NOT part of the Three.js scene graph",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Set up a scene via setupScene()",
+      "Step 3: Set up HUD with elements: [{ id: 'hud_test', content: 'Not in 3D' }]",
+      "Step 4: Query window.depthkit.scene.children to get all Three.js objects",
+      "Step 5: Verify none of the scene children represent HUD elements (HUD is pure HTML/CSS, not Three.js meshes)",
+      "Step 6: Verify the HUD element exists in the HTML DOM, not in the Three.js scene graph"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "HUD elements are not affected by Three.js camera changes (viewport-pinned per seed vocabulary)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Setup HUD with element at 'top-left': { id: 'pinned', content: 'Pinned' }",
+      "Step 3: Get bounding rect of the element — record position (pos1)",
+      "Step 4: Call renderFrame with camera moved to position [10, 5, -20] and lookAt [0, 0, -50]",
+      "Step 5: Get bounding rect of the element again — record position (pos2)",
+      "Step 6: Verify pos1 equals pos2 — the HUD element did not move despite camera change"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "dispose() cleans up HUD elements along with Three.js resources",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Set up a scene and HUD elements",
+      "Step 3: Call window.depthkit.dispose()",
+      "Step 4: Verify #depthkit-hud-container is removed from the DOM",
+      "Step 5: Verify getActiveHUDElements returns empty array or throws appropriate error",
+      "Step 6: Verify isInitialized() returns false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "HUD element with padding style applies CSS padding correctly",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'padded', content: 'Padded', style: { padding: '10px 20px', backgroundColor: '#333' } }]",
+      "Step 3: Get the computed padding of the element",
+      "Step 4: Verify padding-top is '10px' and padding-left is '20px' (or combined padding matches '10px 20px')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "HUD element with zero fontSize still creates element (no division by zero or crash)",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'tiny', content: 'Tiny', style: { fontSize: 0 } }]",
+      "Step 3: Verify the element exists in the DOM without errors",
+      "Step 4: Verify computed font-size is '0px'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "HUD element with unicode content (emoji, CJK, RTL) renders without error",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD with elements: [{ id: 'unicode', content: 'Hello World! Bonjour le monde!' }]",
+      "Step 3: Verify the element's textContent contains the unicode characters",
+      "Step 4: Verify no JavaScript errors occurred"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "index.html body allows absolute positioning for HUD container alongside canvas",
+    "steps": [
+      "Step 1: Read src/page/index.html",
+      "Step 2: Verify the body element allows both the canvas and absolutely positioned elements (position: relative on body, or canvas and HUD container both absolutely positioned)",
+      "Step 3: Verify the CSS does not prevent absolutely positioned children from rendering over the canvas"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "HUD type exports include HUDElementUpdate interface for updateHUDElement parameter",
+    "steps": [
+      "Step 1: Read src/engine/hud-types.ts",
+      "Step 2: Verify it exports a HUDElementUpdate interface with optional fields: opacity (number), content (string)",
+      "Step 3: Verify these are the only updatable fields (matching updateHUDElement's capabilities)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "PageProtocol.setupHUD calls window.depthkit.setupHUD via bridge.evaluate and succeeds",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge, create PageProtocol, initialize page",
+      "Step 2: Import HUDLayerConfig type from hud-types.ts",
+      "Step 3: Create config: { elements: [{ id: 'proto', content: 'Protocol Test' }], viewportWidth: 320, viewportHeight: 240 }",
+      "Step 4: Call protocol.setupHUD(config) — verify it resolves without error",
+      "Step 5: Verify page has #depthkit-hud-container with the HUD element via bridge.evaluate"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "PageProtocol.teardownHUD calls window.depthkit.teardownHUD and removes elements",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge, create PageProtocol, initialize page",
+      "Step 2: Set up HUD via protocol with elements",
+      "Step 3: Call protocol.teardownHUD() — verify it resolves without error",
+      "Step 4: Verify #depthkit-hud-container is gone via bridge.evaluate"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "integration",
+    "description": "PageProtocol.updateHUDElement calls page-side updateHUDElement for opacity changes",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge, create PageProtocol, initialize page",
+      "Step 2: Set up HUD with element { id: 'upd', content: 'Update Me', style: { opacity: 1.0 } }",
+      "Step 3: Call protocol.updateHUDElement('upd', { opacity: 0.5 }) — verify resolves without error",
+      "Step 4: Query the element's opacity via bridge.evaluate — verify it is '0.5'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "PageProtocol.setupHUD when not initialized throws PageProtocolError",
+    "steps": [
+      "Step 1: Launch PuppeteerBridge (do NOT initialize page)",
+      "Step 2: Create PageProtocol",
+      "Step 3: Call protocol.setupHUD(...) — verify it throws an error",
+      "Step 4: Verify the error indicates the page is not initialized"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "HUD container dimensions match the viewport dimensions passed to setupHUD",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page at 1280x720",
+      "Step 2: Call setupHUD with viewportWidth: 1280, viewportHeight: 720",
+      "Step 3: Get the computed width and height of #depthkit-hud-container",
+      "Step 4: Verify width is '1280px' and height is '720px'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "HUD element style with very large fontSize doesn't crash rendering",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page (800x600)",
+      "Step 2: Call setupHUD with elements: [{ id: 'huge', content: 'BIG', style: { fontSize: 500 } }]",
+      "Step 3: Verify no error is thrown",
+      "Step 4: Verify the element exists in the DOM",
+      "Step 5: Verify the text is clipped by the container's overflow: hidden"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Manifest with multiple scenes having different HUD elements validates",
+    "steps": [
+      "Step 1: Create a manifest with 2 scenes: scene_001 has hud: [{ id: 'title', content: 'Title' }], scene_002 has hud: [{ id: 'caption', content: 'Caption', anchor: 'bottom-center' }]",
+      "Step 2: Validate the manifest — verify success",
+      "Step 3: Verify scenes[0].hud[0].id === 'title'",
+      "Step 4: Verify scenes[1].hud[0].id === 'caption'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Manifest with scene having both planes and hud elements validates",
+    "steps": [
+      "Step 1: Create a valid manifest with a scene that has both planes: { backdrop: { src: 'test.png' } } and hud: [{ id: 'overlay', content: 'Over Planes' }]",
+      "Step 2: Validate the manifest — verify success",
+      "Step 3: Verify both planes and hud are present in the parsed result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Multiple setupHUD calls in sequence don't leak DOM elements",
+    "steps": [
+      "Step 1: Launch Puppeteer, load and init the page",
+      "Step 2: Call setupHUD 10 times in sequence, each with a different element",
+      "Step 3: After each call, count total #depthkit-hud-container elements in the DOM",
+      "Step 4: Verify there is always exactly 1 container (previous ones are cleaned up)",
+      "Step 5: Verify document.querySelectorAll('[data-hud-id]').length equals the count from the most recent setup call only"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "HUD schema rejects unknown top-level fields on HUD elements (strict mode)",
+    "steps": [
+      "Step 1: Import HUDElementSchema from src/manifest/schema.ts",
+      "Step 2: Parse { id: 'x', content: 'y', unknownField: 'value' } — verify failure due to strict mode",
+      "Step 3: Parse { id: 'x', content: 'y', animation: 'fade' } — verify failure (animation not a valid field)"
+    ],
+    "passes": true
+  }
+]

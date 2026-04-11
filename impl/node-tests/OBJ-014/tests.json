@@ -1,0 +1,1271 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Module file exists at correct path per seed Section 4.5",
+    "steps": [
+      "Step 1: Check that the file `src/engine/audio-muxer.ts` exists on disk.",
+      "Step 2: Verify the file is non-empty and contains TypeScript source code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports DurationStrategy type",
+    "steps": [
+      "Step 1: Import `DurationStrategy` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify it can be used as a type annotation accepting 'match_shortest', 'match_audio', 'match_video', and 'error'.",
+      "Step 3: Verify TypeScript compilation succeeds with a variable typed as `DurationStrategy` assigned each of the four valid values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports AudioMuxerConfig interface",
+    "steps": [
+      "Step 1: Import `AudioMuxerConfig` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Create an object conforming to `AudioMuxerConfig` with required fields: `videoPath`, `audioPath`, `outputPath`.",
+      "Step 3: Verify optional fields `durationStrategy`, `toleranceMs`, `volume`, `audioBitrate`, `ffmpegPath` are accepted.",
+      "Step 4: Verify TypeScript compilation succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports AudioMuxerResult interface",
+    "steps": [
+      "Step 1: Import `AudioMuxerResult` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify the interface includes fields: `outputPath` (string), `durationSeconds` (number), `videoCodecAction` ('copy' | 'reencode'), `audioCodecAction` ('copy' | 'encode'), `durationMs` (number), `ffmpegLog` (string).",
+      "Step 3: Verify TypeScript compilation succeeds with a mock object matching all fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports MediaProbeResult interface",
+    "steps": [
+      "Step 1: Import `MediaProbeResult` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify the interface includes: `durationSeconds` (number), `formatName` (string), `hasVideo` (boolean), `hasAudio` (boolean), optional `audioCodec` (string), optional `audioSampleRate` (number).",
+      "Step 3: Verify TypeScript compilation succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports AudioMuxerError class extending Error",
+    "steps": [
+      "Step 1: Import `AudioMuxerError` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Instantiate `new AudioMuxerError('test message', 1, 'log output')`.",
+      "Step 3: Verify the instance is an `instanceof Error`.",
+      "Step 4: Verify `error.name === 'AudioMuxerError'`.",
+      "Step 5: Verify `error.message === 'test message'`.",
+      "Step 6: Verify `error.exitCode === 1`.",
+      "Step 7: Verify `error.ffmpegLog === 'log output'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Module exports DURATION_EQUAL_THRESHOLD_MS constant equal to 50",
+    "steps": [
+      "Step 1: Import `DURATION_EQUAL_THRESHOLD_MS` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify `DURATION_EQUAL_THRESHOLD_MS === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Module exports muxAudio function",
+    "steps": [
+      "Step 1: Import `muxAudio` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify `typeof muxAudio === 'function'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Module exports probeMedia function",
+    "steps": [
+      "Step 1: Import `probeMedia` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify `typeof probeMedia === 'function'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Module exports resolveFFprobePath function",
+    "steps": [
+      "Step 1: Import `resolveFFprobePath` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify `typeof resolveFFprobePath === 'function'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "resolveFFprobePath returns a valid path when ffprobe-static or system ffprobe is available (AC-23)",
+    "steps": [
+      "Step 1: Call `resolveFFprobePath()` with no arguments.",
+      "Step 2: Verify it returns a string (the resolved ffprobe path).",
+      "Step 3: Verify the returned path points to an executable that responds to `ffprobe -version` with exit code 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "resolveFFprobePath respects explicit ffprobePath argument",
+    "steps": [
+      "Step 1: Determine the system ffprobe path via `which ffprobe` or from ffprobe-static.",
+      "Step 2: Call `resolveFFprobePath(undefined, knownFfprobePath)`.",
+      "Step 3: Verify the returned path equals the explicit path provided."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "resolveFFprobePath respects FFPROBE_PATH environment variable",
+    "steps": [
+      "Step 1: Save current value of `process.env.FFPROBE_PATH`.",
+      "Step 2: Set `process.env.FFPROBE_PATH` to the known valid ffprobe path.",
+      "Step 3: Call `resolveFFprobePath()`.",
+      "Step 4: Verify the returned path matches the env var value.",
+      "Step 5: Restore the original env var value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "resolveFFprobePath throws AudioMuxerError when no ffprobe binary found (AC-24)",
+    "steps": [
+      "Step 1: Call `resolveFFprobePath('/nonexistent/ffprobe', '/also/nonexistent')` with env var FFPROBE_PATH unset and ffprobe-static resolution mocked to fail.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'ffprobe'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "resolveFFprobePath tries co-located path with resolved FFmpeg binary (D-08 step 4)",
+    "steps": [
+      "Step 1: Resolve the FFmpeg binary path via OBJ-013's `resolveFFmpegPath()`.",
+      "Step 2: Determine the directory of the FFmpeg binary.",
+      "Step 3: If an ffprobe binary exists in the same directory, call `resolveFFprobePath(ffmpegPath)` with no explicit ffprobe path.",
+      "Step 4: Verify the resolved path is a working ffprobe binary co-located with FFmpeg."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "probeMedia returns correct metadata for a video-only MP4 (AC-04)",
+    "steps": [
+      "Step 1: Create a short video-only MP4 using OBJ-013's FFmpegEncoder: 30 solid-color PNG frames at 1920x1080, 30fps. Save to a temp path.",
+      "Step 2: Call `probeMedia(videoOnlyPath)`.",
+      "Step 3: Verify `result.hasVideo === true`.",
+      "Step 4: Verify `result.hasAudio === false`.",
+      "Step 5: Verify `result.durationSeconds` is approximately 1.0 (within 0.1s tolerance).",
+      "Step 6: Verify `result.formatName` contains 'mp4' or 'mov'.",
+      "Step 7: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "probeMedia returns correct metadata for a WAV file (AC-02)",
+    "steps": [
+      "Step 1: Generate a 1-second WAV file using FFmpeg: `ffmpeg -f lavfi -i sine=frequency=440:duration=1 -ar 44100 test.wav`. Save to temp path.",
+      "Step 2: Call `probeMedia(wavPath)`.",
+      "Step 3: Verify `result.hasVideo === false`.",
+      "Step 4: Verify `result.hasAudio === true`.",
+      "Step 5: Verify `result.audioCodec` contains 'pcm' (e.g., 'pcm_s16le').",
+      "Step 6: Verify `result.audioSampleRate === 44100`.",
+      "Step 7: Verify `result.durationSeconds` is approximately 1.0 (within 0.1s tolerance).",
+      "Step 8: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "probeMedia returns correct metadata for an MP3 file (AC-03)",
+    "steps": [
+      "Step 1: Generate a 1-second MP3 file using FFmpeg: first create WAV then convert to MP3 with `-c:a libmp3lame -b:a 128k`. Save to temp path.",
+      "Step 2: Call `probeMedia(mp3Path)`.",
+      "Step 3: Verify `result.hasVideo === false`.",
+      "Step 4: Verify `result.hasAudio === true`.",
+      "Step 5: Verify `result.audioCodec` contains 'mp3'.",
+      "Step 6: Verify `result.durationSeconds` is approximately 1.0 (within 0.2s tolerance for MP3 framing).",
+      "Step 7: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "probeMedia throws AudioMuxerError for nonexistent file (AC-05)",
+    "steps": [
+      "Step 1: Call `probeMedia('/nonexistent/path/to/file.mp4')`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the file path '/nonexistent/path/to/file.mp4'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "probeMedia uses ffprobe with JSON output format and no shell invocation",
+    "steps": [
+      "Step 1: Generate a 1-second WAV file in a temp directory.",
+      "Step 2: Call `probeMedia(wavPath)`.",
+      "Step 3: Verify the function returns successfully (implying it correctly parses ffprobe JSON output).",
+      "Step 4: Verify `result.formatName` is a non-empty string.",
+      "Step 5: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "Volume validation: volume 0.0 does not throw",
+    "steps": [
+      "Step 1: Create valid video-only MP4 (30 frames, 30fps, 1920x1080) at temp path.",
+      "Step 2: Create valid 1-second WAV file at temp path.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, volume: 0.0 })`.",
+      "Step 4: Verify the call resolves successfully (does not throw).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "Volume validation: volume 1.0 does not throw",
+    "steps": [
+      "Step 1: Create valid video-only MP4 and 1-second WAV in temp directory.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 3: Verify the call resolves successfully.",
+      "Step 4: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "edge_case",
+    "description": "Volume validation: volume 5.0 does not throw",
+    "steps": [
+      "Step 1: Create valid video-only MP4 and 1-second WAV in temp directory.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, volume: 5.0 })`.",
+      "Step 3: Verify the call resolves successfully.",
+      "Step 4: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "Volume validation: volume -0.1 throws AudioMuxerError synchronously (AC-16)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: 'any.mp4', audioPath: 'any.wav', outputPath: 'out.mp4', volume: -0.1 })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'volume'.",
+      "Step 4: Verify the rejection occurs before any async probing work (error is thrown synchronously or very early in the promise chain, before any ffprobe spawning)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "Volume validation: volume 5.1 throws AudioMuxerError (AC-16)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: 'any.mp4', audioPath: 'any.wav', outputPath: 'out.mp4', volume: 5.1 })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'volume'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Output path collision: outputPath equals videoPath throws AudioMuxerError (AC-22)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: '/tmp/video.mp4', audioPath: '/tmp/audio.wav', outputPath: '/tmp/video.mp4' })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'must differ'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "Output path collision: outputPath equals audioPath throws AudioMuxerError (AC-22)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: '/tmp/video.mp4', audioPath: '/tmp/audio.wav', outputPath: '/tmp/audio.wav' })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'must differ'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "Output path collision detection uses path.resolve for relative path normalization (AC-22)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: './test/video.mp4', audioPath: './test/audio.wav', outputPath: 'test/video.mp4' })` where both videoPath and outputPath resolve to the same absolute path.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains the string 'must differ'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "muxAudio throws when videoPath has no video stream (AC-17)",
+    "steps": [
+      "Step 1: Create a 1-second WAV file at temp path (this is an audio-only file).",
+      "Step 2: Create another 1-second WAV file as audioPath.",
+      "Step 3: Call `muxAudio({ videoPath: wavPath, audioPath: audioWavPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 5: Verify the error message contains 'no video stream'.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "muxAudio throws when audioPath has no audio stream (AC-18)",
+    "steps": [
+      "Step 1: Create a video-only MP4 at temp path (30 frames, 30fps).",
+      "Step 2: Create another video-only MP4 as audioPath.",
+      "Step 3: Call `muxAudio({ videoPath: videoMp4, audioPath: anotherVideoMp4, outputPath: tempOutput })`.",
+      "Step 4: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 5: Verify the error message contains 'no audio stream'.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Mux video-only MP4 with MP3, volume 1.0: stream copy for both (AC-06)",
+    "steps": [
+      "Step 1: Create a video-only MP4 using OBJ-013's FFmpegEncoder: 30 solid-color PNG frames at 1920x1080, 30fps (~1 second).",
+      "Step 2: Generate a 1-second MP3 file using FFmpeg.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: mp3Path, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file with `probeMedia(tempOutput)`.",
+      "Step 6: Verify `hasVideo === true` and `hasAudio === true`.",
+      "Step 7: Verify the audio codec contains 'mp3' (stream-copied, not re-encoded).",
+      "Step 8: Verify `result.audioCodecAction === 'copy'`.",
+      "Step 9: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 10: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Mux video-only MP4 with WAV, volume 1.0: WAV re-encoded to AAC (AC-07)",
+    "steps": [
+      "Step 1: Create a video-only MP4: 30 frames at 1920x1080, 30fps.",
+      "Step 2: Generate a 1-second WAV file using FFmpeg.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `hasVideo === true` and `hasAudio === true`.",
+      "Step 7: Verify the audio codec is 'aac' (re-encoded from WAV).",
+      "Step 8: Verify `result.audioCodecAction === 'encode'`.",
+      "Step 9: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 10: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Mux video + MP3 with volume 0.5: audio re-encoded to AAC (AC-08)",
+    "steps": [
+      "Step 1: Create a video-only MP4: 30 frames at 1920x1080, 30fps.",
+      "Step 2: Generate a 1-second MP3 file.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: mp3Path, outputPath: tempOutput, volume: 0.5 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify the audio codec is 'aac' (re-encoded due to volume adjustment).",
+      "Step 7: Verify `result.audioCodecAction === 'encode'`.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AudioMuxerResult includes all required fields after successful mux (AC-14)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 30fps) and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 3: Verify `result.outputPath` is a string equal to the resolved tempOutput path.",
+      "Step 4: Verify `result.durationSeconds` is a number greater than 0.",
+      "Step 5: Verify `result.videoCodecAction` is 'copy' or 'reencode'.",
+      "Step 6: Verify `result.audioCodecAction` is 'copy' or 'encode'.",
+      "Step 7: Verify `result.durationMs` is a number greater than 0 (wall-clock time).",
+      "Step 8: Verify `result.ffmpegLog` is a non-empty string.",
+      "Step 9: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Output MP4 includes -movflags +faststart (AC-15)",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 3: Probe the output file using ffprobe: `ffprobe -v quiet -print_format json -show_format tempOutput`.",
+      "Step 4: Verify the output format shows characteristics consistent with faststart (moov atom before mdat). This can be verified by checking the probe succeeds and the format is 'mov,mp4,m4a,3gp,3g2,mj2'.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "durationStrategy defaults to 'match_audio' when not specified",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1s) and a matching-duration WAV file (~1s).",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })` with no durationStrategy specified.",
+      "Step 3: Verify the call succeeds (default 'match_audio' strategy is used).",
+      "Step 4: Verify the output duration is approximately equal to the audio duration.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "durationStrategy 'error' succeeds when durations within toleranceMs (AC-10)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s, 30 frames at 30fps).",
+      "Step 2: Create a WAV file of approximately 1.05s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'error', toleranceMs: 100 })`.",
+      "Step 4: Verify the call resolves successfully (50ms delta < 100ms tolerance).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "durationStrategy 'error' throws when durations exceed toleranceMs (AC-09)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s, 30 frames at 30fps).",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'error', toleranceMs: 100 })`.",
+      "Step 4: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 5: Verify the error message contains both duration values (approximately '1' and '2').",
+      "Step 6: Verify the error message contains the tolerance value.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "durationStrategy 'match_shortest' with 1s video + 2s audio produces ~1s output (AC-11)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_shortest' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `result.durationSeconds` is approximately 1.0 (within 0.1s tolerance, matching the shorter input).",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "durationStrategy 'match_shortest' with 2s video + 1s audio produces ~1s output",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~2.0s (60 frames at 30fps).",
+      "Step 2: Create a WAV file of 1.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_shortest' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `result.durationSeconds` is approximately 1.0 (within 0.15s tolerance).",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "durationStrategy 'match_audio' with video shorter than audio (by > DURATION_EQUAL_THRESHOLD_MS): tpad applied, video re-encoded (AC-12)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'reencode'` (tpad filter forced re-encoding).",
+      "Step 6: Probe the output file.",
+      "Step 7: Verify `result.durationSeconds` is approximately 2.0 (matching audio, within 0.1s tolerance).",
+      "Step 8: Verify the output has both video and audio streams.",
+      "Step 9: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "durationStrategy 'match_audio' with durations within DURATION_EQUAL_THRESHOLD_MS: video copy preserved (AC-26)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of ~1.0s duration (matching within 50ms).",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'copy'` (no tpad needed, within threshold).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "durationStrategy 'match_audio' with video longer than audio: truncated to audio duration",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~2.0s (60 frames at 30fps).",
+      "Step 2: Create a WAV file of 1.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'copy'` (no tpad needed, just -t truncation).",
+      "Step 6: Probe the output file.",
+      "Step 7: Verify `result.durationSeconds` is approximately 1.0 (matching audio, within 0.15s tolerance).",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "durationStrategy 'match_video' with audio shorter than video: output matches video duration (AC-13)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~2.0s (60 frames at 30fps).",
+      "Step 2: Create a WAV file of 1.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_video' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `result.durationSeconds` is approximately 2.0 (matching video, within 0.1s tolerance).",
+      "Step 7: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "durationStrategy 'match_video' with audio longer than video: output matches video duration (AC-25)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_video' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `result.durationSeconds` is approximately 1.0 (matching video, within 0.15s tolerance).",
+      "Step 7: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Works with 1080x1920 portrait video (AC-20)",
+    "steps": [
+      "Step 1: Create a video-only MP4 at 1080x1920 (portrait): 30 frames at 30fps.",
+      "Step 2: Create a 1-second WAV file.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `hasVideo === true` and `hasAudio === true`.",
+      "Step 7: Verify the video dimensions via ffprobe are 1080x1920.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Works with 1920x1080 landscape video (AC-20)",
+    "steps": [
+      "Step 1: Create a video-only MP4 at 1920x1080 (landscape): 30 frames at 30fps.",
+      "Step 2: Create a 1-second WAV file.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify `hasVideo === true` and `hasAudio === true`.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Intermediate video-only MP4 is NOT deleted by muxAudio (AC-21)",
+    "steps": [
+      "Step 1: Create a video-only MP4 at temp path.",
+      "Step 2: Create a 1-second WAV file at temp path.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify the file at `videoPath` still exists on disk (using fs.existsSync or equivalent).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "FFmpeg is spawned via child_process.spawn with array arguments, not shell string (AC-19)",
+    "steps": [
+      "Step 1: Review the implementation of `muxAudio()` in `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify that FFmpeg is invoked using `child_process.spawn()` (or `child_process.execFile()`) with arguments as an array, not `child_process.exec()` with a shell string.",
+      "Step 3: Verify no `{ shell: true }` option is passed to the spawn call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Default audioBitrate is '192k' when not specified",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })` with no audioBitrate specified.",
+      "Step 3: Verify the call succeeds.",
+      "Step 4: Verify the ffmpegLog in the result contains '192k' or verify the output audio bitrate is approximately 192kbps via ffprobe.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Custom audioBitrate is respected when specified",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput, audioBitrate: '128k' })`.",
+      "Step 3: Verify the call succeeds.",
+      "Step 4: Verify the ffmpegLog in the result contains '128k' or verify the output audio bitrate is approximately 128kbps.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Volume 0.0 produces silent audio (muted output)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 30fps).",
+      "Step 2: Create a 1-second WAV file with a sine tone.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, volume: 0.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.audioCodecAction === 'encode'` (volume filter forces re-encoding).",
+      "Step 6: Probe the output file and verify it has an audio stream.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Audio file with unusual codec (AAC) is treated as 'needs re-encoding' (D-04)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 30fps).",
+      "Step 2: Create a 1-second AAC audio file using FFmpeg: `ffmpeg -f lavfi -i sine=frequency=440:duration=1 -c:a aac -b:a 128k test.m4a`.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: aacPath, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.audioCodecAction === 'encode'` (non-MP3/non-PCM codec gets re-encoded).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Audio file with multiple streams: only first audio stream is mapped (D-11)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 30fps).",
+      "Step 2: Create an audio file with multiple audio streams if feasible, or create a standard WAV.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Probe the output and verify it has exactly one video stream and one audio stream.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Very short audio (< 1 second) works normally",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~0.5s (15 frames at 30fps).",
+      "Step 2: Create a WAV file of 0.5s duration: `ffmpeg -f lavfi -i sine=frequency=440:duration=0.5 -ar 44100 short.wav`.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: shortWavPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify the output file exists and has both video and audio streams.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Video file does not exist throws AudioMuxerError before FFmpeg (Edge Case 1)",
+    "steps": [
+      "Step 1: Create a valid 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath: '/nonexistent/video.mp4', audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 3: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 4: Verify the error message contains the nonexistent video path.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Audio file does not exist throws AudioMuxerError before FFmpeg (Edge Case 2)",
+    "steps": [
+      "Step 1: Create a valid video-only MP4.",
+      "Step 2: Call `muxAudio({ videoPath: videoMp4, audioPath: '/nonexistent/audio.wav', outputPath: tempOutput })`.",
+      "Step 3: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 4: Verify the error message contains the nonexistent audio path.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "durationStrategy 'error' default toleranceMs is 100",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s).",
+      "Step 2: Create a WAV file of ~1.08s (within 100ms tolerance).",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'error' })` without specifying toleranceMs.",
+      "Step 4: Verify the call resolves successfully (delta < default 100ms tolerance).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "tpad and volume filter coexist in same invocation (Edge Case 21)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio', volume: 0.5 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'reencode'` (tpad applied).",
+      "Step 6: Verify `result.audioCodecAction === 'encode'` (volume filter applied).",
+      "Step 7: Probe the output and verify duration is approximately 2.0s.",
+      "Step 8: Verify the output has both video and audio streams.",
+      "Step 9: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Imports resolveFFmpegPath from OBJ-013's ffmpeg-encoder module",
+    "steps": [
+      "Step 1: Read `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify it imports `resolveFFmpegPath` from `./ffmpeg-encoder.ts` or the `src/engine/ffmpeg-encoder` module.",
+      "Step 3: Verify the import is used (not dead code) in the ffprobe co-location resolution or for muxing FFmpeg path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Consumes video-only MP4 produced by OBJ-013's FFmpegEncoder",
+    "steps": [
+      "Step 1: Import `FFmpegEncoder` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Import `muxAudio` from `src/engine/audio-muxer.ts`.",
+      "Step 3: Create a video-only MP4 using FFmpegEncoder: instantiate, start, write 30 PNG frames (1920x1080, 30fps), finalize.",
+      "Step 4: Create a 1-second WAV file.",
+      "Step 5: Call `muxAudio({ videoPath: encoderResult.outputPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 6: Verify the call resolves successfully.",
+      "Step 7: Probe the output and verify it has both video (H.264) and audio streams.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "durationSeconds in result comes from post-mux probe (not computed from inputs)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s) and a matching WAV file (~1.0s).",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 3: Verify `result.durationSeconds` is a positive number.",
+      "Step 4: Independently probe the output file with `probeMedia(tempOutput)`.",
+      "Step 5: Verify the `result.durationSeconds` from muxAudio approximately equals `probeResult.durationSeconds` (within 0.05s, confirming it was derived from actual output file probing).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "ffmpegLog in result is capped at last 1MB of FFmpeg stderr",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 3: Verify `result.ffmpegLog` is a string.",
+      "Step 4: Verify `result.ffmpegLog.length <= 1024 * 1024` (1MB cap).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "muxAudio uses -map 0:v:0 -map 1:a:0 for explicit stream selection (D-11)",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 3: Verify the result's ffmpegLog or review the source code to confirm `-map 0:v:0 -map 1:a:0` flags are in the FFmpeg argument array.",
+      "Step 4: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "muxAudio always passes -y flag to overwrite without prompting (D-06/D-09)",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Create a dummy file at tempOutput path (so output file already exists).",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call resolves successfully (existing file overwritten without prompt).",
+      "Step 5: Verify the output file is a valid MP4 with video and audio.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "probeMedia handles corrupt/empty file gracefully",
+    "steps": [
+      "Step 1: Create an empty file at a temp path.",
+      "Step 2: Call `probeMedia(emptyFilePath)`.",
+      "Step 3: Verify the call rejects with an `AudioMuxerError` (ffprobe cannot parse empty file).",
+      "Step 4: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "AudioMuxerError has correct name property",
+    "steps": [
+      "Step 1: Instantiate `new AudioMuxerError('test', null, '')`.",
+      "Step 2: Verify `error.name === 'AudioMuxerError'`.",
+      "Step 3: Verify `error instanceof Error === true`.",
+      "Step 4: Verify the error can be caught in a try/catch and identified by its `name` property."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "AudioMuxerError stores exitCode as null when process did not exit normally",
+    "steps": [
+      "Step 1: Instantiate `new AudioMuxerError('test', null, 'log')`.",
+      "Step 2: Verify `error.exitCode === null`.",
+      "Step 3: Instantiate `new AudioMuxerError('test', 1, 'log')`.",
+      "Step 4: Verify `error.exitCode === 1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "ffprobe-static dependency is in package.json",
+    "steps": [
+      "Step 1: Read `package.json`.",
+      "Step 2: Verify `ffprobe-static` is listed in `dependencies` (not just devDependencies).",
+      "Step 3: Verify the license of ffprobe-static is MIT (compatible with C-01)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Audio codec detection uses probeMedia result, not file extension (D-04)",
+    "steps": [
+      "Step 1: Create a WAV file but give it a .mp3 extension (rename).",
+      "Step 2: Create a video-only MP4.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: renamedWavAsMP3, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.audioCodecAction === 'encode'` (WAV detected by ffprobe codec, not by .mp3 extension, so it's re-encoded).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "FFmpeg failure during muxing surfaces as AudioMuxerError with stderr log",
+    "steps": [
+      "Step 1: Create a valid video-only MP4.",
+      "Step 2: Create a text file (not actual audio) at a temp path with .wav extension.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: fakeWavPath, outputPath: tempOutput })`.",
+      "Step 4: Verify the call rejects (either during probing or during FFmpeg muxing).",
+      "Step 5: Verify the rejection is an `AudioMuxerError`.",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "match_audio with video longer uses -t flag and preserves -c:v copy",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~2.0s (60 frames at 30fps).",
+      "Step 2: Create a WAV file of 1.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio' })`.",
+      "Step 4: Verify `result.videoCodecAction === 'copy'` (truncation via -t does not require re-encoding).",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify output duration is approximately 1.0s (matches audio).",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "End-to-end: OBJ-013 encode -> OBJ-014 mux -> playable MP4 with audio and video",
+    "steps": [
+      "Step 1: Import `FFmpegEncoder` from `src/engine/ffmpeg-encoder.ts` and `muxAudio`, `probeMedia` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Create FFmpegEncoder with config: 1920x1080, 30fps, 'png' format, tempVideoPath.",
+      "Step 3: Start the encoder, write 90 solid-color PNG frames (3 seconds of video), finalize.",
+      "Step 4: Generate a 3-second WAV file using FFmpeg spawn.",
+      "Step 5: Call `muxAudio({ videoPath: encoderResult.outputPath, audioPath: wavPath, outputPath: finalOutput, durationStrategy: 'match_audio' })`.",
+      "Step 6: Verify the call resolves successfully.",
+      "Step 7: Probe the final output.",
+      "Step 8: Verify `hasVideo === true`, `hasAudio === true`.",
+      "Step 9: Verify duration is approximately 3.0s.",
+      "Step 10: Verify the intermediate video-only MP4 still exists.",
+      "Step 11: Clean up all temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "match_shortest is idempotent for equal-duration inputs",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of ~1.0s.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_shortest' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 6: Probe output and verify duration is approximately 1.0s.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "match_video is idempotent for equal-duration inputs",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s (30 frames at 30fps).",
+      "Step 2: Create a WAV file of ~1.0s.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_video' })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 6: Probe output and verify duration is approximately 1.0s.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Output path parent directory must exist (FFmpeg error surfaces as AudioMuxerError)",
+    "steps": [
+      "Step 1: Create a video-only MP4 and a 1-second WAV file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: '/nonexistent/dir/output.mp4' })`.",
+      "Step 3: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 4: Verify the error has a non-empty ffmpegLog.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "probeMedia parses ffprobe JSON output correctly for video-only MP4 with stream details",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 1920x1080, 30fps).",
+      "Step 2: Call `probeMedia(videoPath)`.",
+      "Step 3: Verify `result.durationSeconds` is a finite positive number.",
+      "Step 4: Verify `result.formatName` is a non-empty string.",
+      "Step 5: Verify `result.hasVideo === true`.",
+      "Step 6: Verify `result.hasAudio === false`.",
+      "Step 7: Verify `result.audioCodec` is undefined (no audio stream).",
+      "Step 8: Verify `result.audioSampleRate` is undefined (no audio stream).",
+      "Step 9: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "probeMedia returns audioSampleRate for WAV file",
+    "steps": [
+      "Step 1: Create a 1-second WAV file at 48000 Hz sample rate: `ffmpeg -f lavfi -i sine=frequency=440:duration=1 -ar 48000 test48k.wav`.",
+      "Step 2: Call `probeMedia(wavPath)`.",
+      "Step 3: Verify `result.audioSampleRate === 48000`.",
+      "Step 4: Clean up temp file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "durationStrategy 'error' with exactly matching durations succeeds",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s, 30 frames at 30fps).",
+      "Step 2: Create a WAV file of exactly 1.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'error', toleranceMs: 100 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "durationStrategy 'error' with toleranceMs 0 rejects any mismatch",
+    "steps": [
+      "Step 1: Create a video-only MP4 (~1.0s, 30 frames at 30fps).",
+      "Step 2: Create a WAV file of slightly different duration (e.g., 1.05s).",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'error', toleranceMs: 0 })`.",
+      "Step 4: Verify the call rejects with an `AudioMuxerError` (even small mismatch exceeds 0ms tolerance).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "muxAudio is a standalone async function, not a class (D-02)",
+    "steps": [
+      "Step 1: Import `muxAudio` from `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify `typeof muxAudio === 'function'`.",
+      "Step 3: Verify `muxAudio` is NOT a class (cannot use `new muxAudio()` — it should throw TypeError if attempted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "When video re-encoding is needed (tpad), uses -c:v libx264 -preset ultrafast -crf 18 (D-03)",
+    "steps": [
+      "Step 1: Create a video-only MP4 of ~1.0s.",
+      "Step 2: Create a WAV file of 2.0s duration.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput, durationStrategy: 'match_audio' })`.",
+      "Step 4: Verify `result.videoCodecAction === 'reencode'`.",
+      "Step 5: Probe the output file.",
+      "Step 6: Verify the output video codec is H.264 (h264).",
+      "Step 7: Verify the output file is a valid, playable MP4.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Deterministic output: same inputs produce consistent results (TC-06)",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames, 30fps) and a 1-second MP3 file.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath: mp3Path, outputPath: output1, volume: 1.0 })` to produce first output.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: mp3Path, outputPath: output2, volume: 1.0 })` to produce second output.",
+      "Step 4: Both use stream copy for video and audio.",
+      "Step 5: Read both output files as buffers.",
+      "Step 6: Compare the buffers — when both video and audio are stream-copied, output should be byte-identical or nearly so (container metadata may differ slightly).",
+      "Step 7: At minimum, verify both outputs have the same file size within a small tolerance (e.g., 100 bytes) and the same probed duration.",
+      "Step 8: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "WAV file with PCM float format (pcm_f32le) is detected and re-encoded",
+    "steps": [
+      "Step 1: Create a WAV file with float PCM: `ffmpeg -f lavfi -i sine=frequency=440:duration=1 -c:a pcm_f32le -ar 44100 float.wav`.",
+      "Step 2: Call `probeMedia(floatWavPath)`.",
+      "Step 3: Verify `result.audioCodec` contains 'pcm' (e.g., 'pcm_f32le').",
+      "Step 4: Create a video-only MP4.",
+      "Step 5: Call `muxAudio({ videoPath, audioPath: floatWavPath, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 6: Verify `result.audioCodecAction === 'encode'` (PCM always re-encoded to AAC).",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "FLAC audio input is treated as needs-re-encoding (Edge Case 20)",
+    "steps": [
+      "Step 1: Create a 1-second FLAC file: `ffmpeg -f lavfi -i sine=frequency=440:duration=1 -c:a flac test.flac`.",
+      "Step 2: Create a video-only MP4.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: flacPath, outputPath: tempOutput, volume: 1.0 })`.",
+      "Step 4: Verify the call resolves successfully.",
+      "Step 5: Verify `result.audioCodecAction === 'encode'`.",
+      "Step 6: Probe output and verify audio codec is 'aac'.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "No explicit -ar flag is set; FFmpeg preserves input sample rate (D-04 rationale)",
+    "steps": [
+      "Step 1: Create a WAV file at 48000 Hz sample rate.",
+      "Step 2: Create a video-only MP4.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath: wavPath, outputPath: tempOutput })`.",
+      "Step 4: Probe the output file.",
+      "Step 5: Verify the audio sample rate in the output is 48000 Hz (preserved from input).",
+      "Step 6: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Validation order: volume checked before probing (synchronous early validation)",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: '/nonexistent.mp4', audioPath: '/nonexistent.wav', outputPath: '/tmp/out.mp4', volume: 10.0 })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains 'volume' (not a file-not-found error, confirming volume is validated first)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Validation order: output path collision checked before probing",
+    "steps": [
+      "Step 1: Call `muxAudio({ videoPath: '/tmp/same.mp4', audioPath: '/tmp/audio.wav', outputPath: '/tmp/same.mp4' })`.",
+      "Step 2: Verify the call rejects with an `AudioMuxerError`.",
+      "Step 3: Verify the error message contains 'must differ' (not a file-not-found error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "match_audio with video shorter by exactly DURATION_EQUAL_THRESHOLD_MS boundary",
+    "steps": [
+      "Step 1: This is a logic test. If DURATION_EQUAL_THRESHOLD_MS is 50, create a scenario where |videoDuration - audioDuration| * 1000 is exactly 50ms.",
+      "Step 2: Call `muxAudio` with `durationStrategy: 'match_audio'`.",
+      "Step 3: Verify that at exactly 50ms difference, the behavior falls within the threshold (no tpad, -c:v copy preserved).",
+      "Step 4: Verify `result.videoCodecAction === 'copy'`.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "match_audio with video shorter by just over DURATION_EQUAL_THRESHOLD_MS triggers tpad",
+    "steps": [
+      "Step 1: Create scenario where video is shorter than audio by ~100ms (clearly over 50ms threshold).",
+      "Step 2: Call `muxAudio` with `durationStrategy: 'match_audio'`.",
+      "Step 3: Verify `result.videoCodecAction === 'reencode'` (tpad triggered because delta > 50ms).",
+      "Step 4: Verify output duration approximately matches audio duration.",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "probeMedia called on output file after mux to populate durationSeconds (D-07)",
+    "steps": [
+      "Step 1: Create a video-only MP4 and 1-second WAV.",
+      "Step 2: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 3: Verify `result.durationSeconds` is a positive finite number.",
+      "Step 4: Verify `result.durationSeconds` is roughly 1.0 (consistent with input durations, not zero or NaN).",
+      "Step 5: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "durationMs in result measures wall-clock muxing time",
+    "steps": [
+      "Step 1: Create a video-only MP4 (30 frames) and 1-second WAV.",
+      "Step 2: Record start time before calling muxAudio.",
+      "Step 3: Call `muxAudio({ videoPath, audioPath, outputPath: tempOutput })`.",
+      "Step 4: Record end time after resolving.",
+      "Step 5: Verify `result.durationMs` is a positive number.",
+      "Step 6: Verify `result.durationMs` is roughly consistent with (endTime - startTime) ± 100ms.",
+      "Step 7: Clean up temp files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "Module uses ESM imports consistent with project 'type: module' (OBJ-001)",
+    "steps": [
+      "Step 1: Read `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify all imports use ESM syntax (`import ... from ...`), not CommonJS `require()`.",
+      "Step 3: Exception: `createRequire` from `node:module` is permitted for ffprobe-static resolution, similar to OBJ-013's D-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "File placed at correct path: src/engine/audio-muxer.ts",
+    "steps": [
+      "Step 1: Verify the implementation file exists at `src/engine/audio-muxer.ts`.",
+      "Step 2: Verify it is NOT placed at `src/audio-muxer.ts` or any other path.",
+      "Step 3: Verify it can be imported from the expected module path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "Uses vocabulary 'plane' not 'layer' in any comments or identifiers (AP-06)",
+    "steps": [
+      "Step 1: Read `src/engine/audio-muxer.ts`.",
+      "Step 2: Search for the word 'layer' in the file (case insensitive).",
+      "Step 3: Verify 'layer' does not appear as a domain term (it may appear in 'HUD layer' references from the seed, but not as a synonym for 'plane')."
+    ],
+    "passes": true
+  }
+]

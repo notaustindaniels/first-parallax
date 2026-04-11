@@ -1,0 +1,1020 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Source file exists at correct path per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify the file `src/engine/ffmpeg-encoder.ts` exists.",
+      "Step 2: Verify the file is not a stub (does not consist solely of `export {};`).",
+      "Step 3: Verify the file contains substantial implementation code (>100 lines)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports FrameFormat type",
+    "steps": [
+      "Step 1: Import from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify that the `FrameFormat` type is exported.",
+      "Step 3: Verify that `FrameFormat` is a union of `'png' | 'rgba'` (checked via TypeScript compilation of a test file that assigns both literal values to a `FrameFormat` variable and rejects `'bmp'`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports H264Preset type",
+    "steps": [
+      "Step 1: Import from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify that the `H264Preset` type is exported.",
+      "Step 3: Verify that all nine preset values are valid: `'ultrafast'`, `'superfast'`, `'veryfast'`, `'faster'`, `'fast'`, `'medium'`, `'slow'`, `'slower'`, `'veryslow'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports FFmpegEncoderConfig interface",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderConfig` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify the interface has required fields: `outputPath` (string), `width` (number), `height` (number), `fps` (number).",
+      "Step 3: Verify optional fields exist: `frameFormat` (FrameFormat), `preset` (H264Preset), `crf` (number), `pixelFormat` (string), `deterministic` (boolean), `ffmpegPath` (string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports FFmpegEncoderResult interface",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderResult` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify the interface has fields: `outputPath` (string), `frameCount` (number), `durationMs` (number), `ffmpegLog` (string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports FFmpegEncoderError class extending Error",
+    "steps": [
+      "Step 1: Import `FFmpegEncoderError` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Instantiate: `new FFmpegEncoderError('test', 1, 'log', 5)`.",
+      "Step 3: Verify the instance is an `instanceof Error`.",
+      "Step 4: Verify `error.name` is `'FFmpegEncoderError'`.",
+      "Step 5: Verify `error.message` is `'test'`.",
+      "Step 6: Verify `error.exitCode` is `1`.",
+      "Step 7: Verify `error.ffmpegLog` is `'log'`.",
+      "Step 8: Verify `error.framesWritten` is `5`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "FFmpegEncoderError supports null exitCode",
+    "steps": [
+      "Step 1: Instantiate `new FFmpegEncoderError('test', null, 'log', 0)`.",
+      "Step 2: Verify `error.exitCode` is `null`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Module exports FFmpegEncoder class",
+    "steps": [
+      "Step 1: Import `FFmpegEncoder` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify `FFmpegEncoder` is a class (typeof FFmpegEncoder is 'function' and it has a prototype).",
+      "Step 3: Verify it can be constructed with a valid config: `new FFmpegEncoder({ outputPath: '/tmp/test.mp4', width: 1920, height: 1080, fps: 30 })`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Module exports resolveFFmpegPath function",
+    "steps": [
+      "Step 1: Import `resolveFFmpegPath` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify `resolveFFmpegPath` is a function.",
+      "Step 3: Verify it accepts an optional string parameter and returns a Promise."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "FFmpegEncoder has required methods: start, writeFrame, finalize, abort",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` instance with valid config.",
+      "Step 2: Verify `encoder.start` is a function.",
+      "Step 3: Verify `encoder.writeFrame` is a function.",
+      "Step 4: Verify `encoder.finalize` is a function.",
+      "Step 5: Verify `encoder.abort` is a function."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "FFmpegEncoder has framesWritten and isActive readonly properties",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` instance with valid config.",
+      "Step 2: Verify `encoder.framesWritten` is `0` before any operations.",
+      "Step 3: Verify `encoder.isActive` is `false` before `start()` is called."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "resolveFFmpegPath returns a valid path when ffmpeg-static is installed (AC-02)",
+    "steps": [
+      "Step 1: Call `resolveFFmpegPath()` with no arguments.",
+      "Step 2: Verify the returned Promise resolves to a string.",
+      "Step 3: Verify the resolved path is a non-empty string.",
+      "Step 4: Verify the resolved path points to an existing file (use `fs.accessSync`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "resolveFFmpegPath prefers FFMPEG_PATH env var over ffmpeg-static (AC-15)",
+    "steps": [
+      "Step 1: Call `resolveFFmpegPath()` to get the ffmpeg-static path and store it.",
+      "Step 2: Set `process.env.FFMPEG_PATH` to the ffmpeg-static path (or any known valid FFmpeg binary path).",
+      "Step 3: Call `resolveFFmpegPath()` again.",
+      "Step 4: Verify the returned path matches the value of `process.env.FFMPEG_PATH`.",
+      "Step 5: Restore the original `process.env.FFMPEG_PATH` value (or delete it)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "resolveFFmpegPath prefers explicit path over env var and ffmpeg-static",
+    "steps": [
+      "Step 1: Call `resolveFFmpegPath()` to get any valid FFmpeg path.",
+      "Step 2: Call `resolveFFmpegPath(validPath)` with that path as the explicit argument.",
+      "Step 3: Verify the returned path matches the explicit argument exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "edge_case",
+    "description": "resolveFFmpegPath throws FFmpegEncoderError when no FFmpeg found (AC-03)",
+    "steps": [
+      "Step 1: Set `process.env.FFMPEG_PATH` to `/nonexistent/path/ffmpeg`.",
+      "Step 2: Call `resolveFFmpegPath('/also/nonexistent/ffmpeg')` (explicit path that doesn't exist).",
+      "Step 3: Verify the Promise rejects with an `FFmpegEncoderError`.",
+      "Step 4: Verify the error message contains 'FFmpeg binary not found'.",
+      "Step 5: Restore `process.env.FFMPEG_PATH`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "resolveFFmpegPath validates the binary by running ffmpeg -version",
+    "steps": [
+      "Step 1: Call `resolveFFmpegPath()` successfully.",
+      "Step 2: Verify the resolved binary is executable by spawning `ffmpeg -version` with the returned path.",
+      "Step 3: Verify the child process exits with code 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "FFmpegEncoder start() spawns FFmpeg process and sets isActive to true",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-start.mp4', width: 320, height: 240, fps: 30 }`.",
+      "Step 2: Verify `encoder.isActive` is `false`.",
+      "Step 3: Call `await encoder.start()`.",
+      "Step 4: Verify `encoder.isActive` is `true`.",
+      "Step 5: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Config defaults: frameFormat defaults to 'png', preset to 'medium', crf to 23, pixelFormat to 'yuv420p'",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with minimal config: `{ outputPath: '$TMPDIR/test-defaults.mp4', width: 320, height: 240, fps: 30 }` (no optional fields).",
+      "Step 2: Call `await encoder.start()`.",
+      "Step 3: Create a minimal valid 320x240 PNG buffer (solid color).",
+      "Step 4: Write 10 frames via `encoder.writeFrame(pngBuffer)`.",
+      "Step 5: Call `const result = await encoder.finalize()`.",
+      "Step 6: Run `ffprobe` on the output and verify: codec is H.264, pixel format is yuv420p.",
+      "Step 7: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "PNG encode: 30 frames at 1920x1080 30fps produces valid MP4 (AC-04)",
+    "steps": [
+      "Step 1: Generate a solid-color PNG buffer at 1920x1080 (red, or any color). Construct the PNG programmatically using Buffer + zlib (PNG signature, IHDR, IDAT, IEND).",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-png-1080p.mp4', width: 1920, height: 1080, fps: 30, frameFormat: 'png' }`.",
+      "Step 3: Call `await encoder.start()`.",
+      "Step 4: Write 30 frames via `encoder.writeFrame(pngBuffer)` in a loop.",
+      "Step 5: Call `const result = await encoder.finalize()`.",
+      "Step 6: Verify the output file exists at the specified path.",
+      "Step 7: Run `ffprobe -v quiet -print_format json -show_streams -show_format` on the output.",
+      "Step 8: Verify ffprobe reports: video codec is `h264`, width is `1920`, height is `1080`, pixel format is `yuv420p`.",
+      "Step 9: Verify duration is approximately 1 second (30 frames / 30 fps).",
+      "Step 10: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "RGBA encode: 30 frames at 1920x1080 produces valid MP4 (AC-05)",
+    "steps": [
+      "Step 1: Create a raw RGBA buffer of size `1920 * 1080 * 4` bytes (solid blue: R=0, G=0, B=255, A=255).",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-rgba-1080p.mp4', width: 1920, height: 1080, fps: 30, frameFormat: 'rgba' }`.",
+      "Step 3: Call `await encoder.start()`.",
+      "Step 4: Write 30 frames via `encoder.writeFrame(rgbaBuffer)` in a loop.",
+      "Step 5: Call `const result = await encoder.finalize()`.",
+      "Step 6: Verify the output file exists.",
+      "Step 7: Run `ffprobe` on the output.",
+      "Step 8: Verify ffprobe reports: video codec is `h264`, width is `1920`, height is `1080`, pixel format is `yuv420p`.",
+      "Step 9: Verify duration is approximately 1 second.",
+      "Step 10: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Portrait mode: 1080x1920 (9:16) produces valid MP4 (AC-14)",
+    "steps": [
+      "Step 1: Create a solid-color PNG buffer at 1080x1920.",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-portrait.mp4', width: 1080, height: 1920, fps: 30, frameFormat: 'png' }`.",
+      "Step 3: Call `await encoder.start()`, write 30 frames, call `await encoder.finalize()`.",
+      "Step 4: Run `ffprobe` on the output.",
+      "Step 5: Verify ffprobe reports width `1080` and height `1920`.",
+      "Step 6: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "24fps encoding produces correct duration",
+    "steps": [
+      "Step 1: Create a solid-color PNG buffer at 320x240.",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-24fps.mp4', width: 320, height: 240, fps: 24, frameFormat: 'png' }`.",
+      "Step 3: Call `await encoder.start()`, write 24 frames, call `await encoder.finalize()`.",
+      "Step 4: Run `ffprobe` on the output and verify duration is approximately 1 second.",
+      "Step 5: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "finalize() returns correct FFmpegEncoderResult (AC-09)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config targeting a temp file, 320x240, 30fps, png format.",
+      "Step 2: Start, write 30 PNG frames, finalize.",
+      "Step 3: Verify `result.outputPath` matches the config's `outputPath`.",
+      "Step 4: Verify `result.frameCount` is `30`.",
+      "Step 5: Verify `result.durationMs` is a positive number (greater than 0).",
+      "Step 6: Verify `result.ffmpegLog` is a non-empty string.",
+      "Step 7: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "framesWritten increments correctly during encoding",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Verify `encoder.framesWritten` is `0`.",
+      "Step 4: Write one PNG frame. Verify `encoder.framesWritten` is `1`.",
+      "Step 5: Write four more PNG frames. Verify `encoder.framesWritten` is `5`.",
+      "Step 6: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "isActive transitions through lifecycle states correctly",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: Verify `encoder.isActive` is `false` (before start).",
+      "Step 3: `await encoder.start()`.",
+      "Step 4: Verify `encoder.isActive` is `true` (after start).",
+      "Step 5: Write a few PNG frames.",
+      "Step 6: Verify `encoder.isActive` is still `true` (during encoding).",
+      "Step 7: `await encoder.finalize()`.",
+      "Step 8: Verify `encoder.isActive` is `false` (after finalize)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "isActive becomes false after abort()",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Verify `encoder.isActive` is `true`.",
+      "Step 4: Call `encoder.abort()`.",
+      "Step 5: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "writeFrame() before start() rejects with FFmpegEncoderError (AC-06)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: Create a valid PNG buffer.",
+      "Step 3: Call `encoder.writeFrame(pngBuffer)` without calling `start()` first.",
+      "Step 4: Verify the Promise rejects with an `FFmpegEncoderError`.",
+      "Step 5: Verify the error message indicates the encoder has not been started."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "writeFrame() after finalize() rejects with FFmpegEncoderError (AC-07)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write a few valid PNG frames.",
+      "Step 4: `await encoder.finalize()`.",
+      "Step 5: Call `encoder.writeFrame(pngBuffer)`.",
+      "Step 6: Verify the Promise rejects with an `FFmpegEncoderError`.",
+      "Step 7: Verify the error message indicates the encoder has already been finalized."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Double start() throws FFmpegEncoderError",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Call `encoder.start()` again.",
+      "Step 4: Verify the second call rejects with `FFmpegEncoderError`.",
+      "Step 5: Verify the error message contains 'already started'.",
+      "Step 6: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "RGBA buffer size validation: wrong size rejects with FFmpegEncoderError (AC-08)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-rgba-size.mp4', width: 320, height: 240, fps: 30, frameFormat: 'rgba' }`.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Create a buffer of size 100 bytes (incorrect: expected is 320 * 240 * 4 = 307200).",
+      "Step 4: Call `encoder.writeFrame(wrongSizeBuffer)`.",
+      "Step 5: Verify it rejects with `FFmpegEncoderError`.",
+      "Step 6: Verify the error message contains both the expected size (`307200`) and the actual size (`100`).",
+      "Step 7: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "RGBA buffer size validation: correctly-sized buffer does not throw size error",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-rgba-correct.mp4', width: 320, height: 240, fps: 30, frameFormat: 'rgba' }`.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Create a buffer of exactly `320 * 240 * 4 = 307200` bytes.",
+      "Step 4: Call `await encoder.writeFrame(correctBuffer)`. Verify it resolves without error.",
+      "Step 5: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Zero frames written then finalize() rejects with FFmpegEncoderError",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Call `encoder.finalize()` immediately (no frames written).",
+      "Step 4: Verify it rejects with `FFmpegEncoderError`.",
+      "Step 5: Verify the error message mentions no frames or zero frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "abort() is idempotent (AC-11)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Call `encoder.abort()` — should not throw.",
+      "Step 4: Call `encoder.abort()` again — should not throw.",
+      "Step 5: Call `encoder.abort()` a third time — should not throw.",
+      "Step 6: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "abort() after finalize() is idempotent",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`, write a few PNG frames, `await encoder.finalize()`.",
+      "Step 3: Call `encoder.abort()` — should not throw.",
+      "Step 4: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "abort() does not delete partial output file (D-13, AC-11)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config outputPath at a known temp path.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write 5 PNG frames.",
+      "Step 4: Call `encoder.abort()`.",
+      "Step 5: Verify the output file (or partial file) still exists at the outputPath. (If FFmpeg hasn't written yet, verify no deletion attempt was made — the file may or may not exist depending on FFmpeg buffering, but the encoder must NOT have called `fs.unlink` or similar.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Corrupted PNG data causes finalize() to reject with FFmpegEncoderError",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-corrupt.mp4', width: 320, height: 240, fps: 30, frameFormat: 'png' }`.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Create a buffer with random/garbage bytes (e.g., `Buffer.from('this is not a png')`).",
+      "Step 4: Write 5 of these garbage buffers via `writeFrame()`.",
+      "Step 5: Call `encoder.finalize()`.",
+      "Step 6: Verify it rejects with `FFmpegEncoderError`.",
+      "Step 7: Verify the error has a non-zero `exitCode`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Output MP4 has faststart movflags (AC-13)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder`, write 30 PNG frames at 320x240 30fps, finalize.",
+      "Step 2: Run `ffprobe -v quiet -print_format json -show_format` on the output.",
+      "Step 3: Verify the format includes `mov,mp4` in the `format_name` field.",
+      "Step 4: Alternatively, verify the file is playable as a progressive MP4 — the moov atom should be at the beginning of the file. (Can verify by reading first bytes and checking for 'ftyp' atom at the start, or by checking ffprobe output.)",
+      "Step 5: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Custom CRF value is applied",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config including `crf: 18`.",
+      "Step 2: Write 30 PNG frames at 320x240, finalize.",
+      "Step 3: Create another `FFmpegEncoder` with config including `crf: 40`.",
+      "Step 4: Write 30 identical PNG frames at 320x240, finalize.",
+      "Step 5: Verify both produce valid MP4 files.",
+      "Step 6: Verify the CRF-18 file is larger than the CRF-40 file (lower CRF = higher quality = larger file).",
+      "Step 7: Clean up both output files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Custom preset value is applied",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config including `preset: 'ultrafast'`.",
+      "Step 2: Write 30 PNG frames at 320x240, finalize.",
+      "Step 3: Verify the output is a valid MP4 (ffprobe shows h264 codec).",
+      "Step 4: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "deterministic mode adds -threads 1 (D-09)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config including `deterministic: true`.",
+      "Step 2: Write 30 PNG frames at 320x240, finalize.",
+      "Step 3: Verify the output is a valid MP4.",
+      "Step 4: Verify the ffmpegLog (from the result) does not indicate a threading error.",
+      "Step 5: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "deterministic mode produces identical video streams across runs",
+    "steps": [
+      "Step 1: Create a solid-color PNG buffer at 320x240.",
+      "Step 2: Create an `FFmpegEncoder` with `deterministic: true`, write 30 frames, finalize to `$TMPDIR/det-run1.mp4`.",
+      "Step 3: Create another `FFmpegEncoder` with identical config and `deterministic: true`, write the same 30 frames, finalize to `$TMPDIR/det-run2.mp4`.",
+      "Step 4: Compare the two files. They should be byte-identical or extremely close in size.",
+      "Step 5: If byte comparison is used, note that container metadata timestamps may differ. Extract just the video stream bytes via `ffmpeg -i file -c copy -an -f h264 pipe:1` and compare those.",
+      "Step 6: Clean up both output files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "FFmpeg is spawned via child_process.spawn with array args, not shell string (AC-16)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify that `child_process.spawn()` (or `spawn` from `child_process`) is used to launch FFmpeg.",
+      "Step 3: Verify that arguments are passed as an array (second argument to `spawn()`), not concatenated into a shell string.",
+      "Step 4: Verify there is no use of `child_process.exec()` or `child_process.execSync()` for the main FFmpeg encoding process."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "FFmpeg argument array for PNG format matches D-02 normative spec (AC-17)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Identify the code that builds the FFmpeg argument array for `frameFormat: 'png'`.",
+      "Step 3: Verify the following flags are present in order: `-y`, `-f image2pipe`, `-framerate {fps}`, `-i pipe:0`, `-c:v libx264`, `-preset {preset}`, `-crf {crf}`, `-pix_fmt {pixelFormat}`, `-movflags +faststart`, then `{outputPath}`.",
+      "Step 4: Verify `-threads 1` is conditionally included only when `deterministic: true`.",
+      "Step 5: Verify there is NO output `-r` flag (critical for C-03 deterministic frame correspondence)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "FFmpeg argument array for RGBA format matches D-02 normative spec (AC-17)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Identify the code that builds the FFmpeg argument array for `frameFormat: 'rgba'`.",
+      "Step 3: Verify the following flags are present in order: `-y`, `-f rawvideo`, `-pix_fmt rgba`, `-s {width}x{height}`, `-framerate {fps}`, `-i pipe:0`, `-c:v libx264`, `-preset {preset}`, `-crf {crf}`, `-pix_fmt {pixelFormat}`, `-movflags +faststart`, then `{outputPath}`.",
+      "Step 4: Verify `-threads 1` is conditionally included only when `deterministic: true`.",
+      "Step 5: Verify there is NO output `-r` flag."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "-y flag is always passed (D-06)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` that writes to `$TMPDIR/test-overwrite.mp4`.",
+      "Step 2: Write 10 PNG frames, finalize. Verify success.",
+      "Step 3: Create another `FFmpegEncoder` writing to the SAME output path.",
+      "Step 4: Write 10 PNG frames, finalize. Verify success (no deadlock from FFmpeg prompting about overwrite).",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Backpressure handling: writeFrame awaits drain when buffer is full (AC-12)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify the `writeFrame()` implementation checks the return value of `stream.write(data)`.",
+      "Step 3: Verify that when `stream.write()` returns `false`, the implementation creates a Promise that resolves on the `drain` event.",
+      "Step 4: Verify the Promise returned by `writeFrame()` does not resolve until after the drain event fires (or write returns true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Large batch: 300 frames encode without memory issues",
+    "steps": [
+      "Step 1: Create a solid-color PNG buffer at 640x480.",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/test-300frames.mp4', width: 640, height: 480, fps: 30, frameFormat: 'png' }`.",
+      "Step 3: Write 300 frames in a loop, awaiting each `writeFrame()` call.",
+      "Step 4: Call `await encoder.finalize()`.",
+      "Step 5: Verify `result.frameCount` is `300`.",
+      "Step 6: Run `ffprobe` and verify duration is approximately 10 seconds (300/30).",
+      "Step 7: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "FFmpeg process crash mid-encode is detected by writeFrame",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write 2 valid PNG frames.",
+      "Step 4: Kill the FFmpeg child process externally (this may need to be simulated by writing garbage to cause FFmpeg to exit, or by testing that if the process exits, the next writeFrame rejects).",
+      "Step 5: Attempt to write another frame.",
+      "Step 6: Verify `writeFrame()` rejects with `FFmpegEncoderError`.",
+      "Step 7: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Non-zero FFmpeg exit code surfaces in finalize() (AC-10)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config that specifies an invalid pixelFormat, e.g., `pixelFormat: 'nonexistent_format_xyz'`.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write a valid PNG frame.",
+      "Step 4: Call `encoder.finalize()`.",
+      "Step 5: Verify it rejects with `FFmpegEncoderError`.",
+      "Step 6: Verify the error's `exitCode` is not null and not 0.",
+      "Step 7: Verify the error's `ffmpegLog` is a non-empty string containing FFmpeg's stderr output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Pending writeFrame drain + FFmpeg crash resolves the pending promise",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify that the implementation handles the case where `writeFrame()` is awaiting a `drain` event when FFmpeg crashes (the child process exits).",
+      "Step 3: Verify that stdin `error` or `close` events reject any pending `writeFrame()` promise rather than leaving it hanging forever.",
+      "Step 4: This can be verified by code inspection: look for event listeners on stdin 'error'/'close' that reject a stored pending promise."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Stderr buffer is capped at 1MB",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify there is a mechanism to limit stderr accumulation (ring buffer, truncation, or size check).",
+      "Step 3: Verify the cap is approximately 1MB (1,048,576 bytes or similar).",
+      "Step 4: Verify the implementation retains the LAST (most recent) content when the buffer is full, not the first."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "ffmpegLog in result contains FFmpeg stderr output",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder`, write 10 PNG frames at 320x240, finalize.",
+      "Step 2: Verify `result.ffmpegLog` is a non-empty string.",
+      "Step 3: Verify `result.ffmpegLog` contains typical FFmpeg output markers (e.g., 'libx264' or 'encoder' or 'frame=' or 'Output')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Custom ffmpegPath config option is used",
+    "steps": [
+      "Step 1: Call `resolveFFmpegPath()` to get a known valid FFmpeg path.",
+      "Step 2: Create an `FFmpegEncoder` with config including `ffmpegPath: validPath`.",
+      "Step 3: `await encoder.start()`, write 10 PNG frames, `await encoder.finalize()`.",
+      "Step 4: Verify encoding succeeds and output is a valid MP4.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Invalid ffmpegPath causes start() to reject",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with config including `ffmpegPath: '/nonexistent/ffmpeg'`.",
+      "Step 2: Call `encoder.start()`.",
+      "Step 3: Verify it rejects with `FFmpegEncoderError`.",
+      "Step 4: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "FFmpegEncoder is importable from the module path specified in seed Section 4.5",
+    "steps": [
+      "Step 1: Verify that `import { FFmpegEncoder, FFmpegEncoderError, resolveFFmpegPath } from '../src/engine/ffmpeg-encoder.js'` resolves without error in a test file.",
+      "Step 2: Verify all three named exports are defined and not undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "FFmpegEncoderConfig and FFmpegEncoderResult types are importable",
+    "steps": [
+      "Step 1: In a TypeScript test file, import `FFmpegEncoderConfig` and `FFmpegEncoderResult` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify that a config object matching `FFmpegEncoderConfig` compiles without error.",
+      "Step 3: Verify that a result object matching `FFmpegEncoderResult` compiles without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "FrameFormat and H264Preset types are importable",
+    "steps": [
+      "Step 1: In a TypeScript test file, import `FrameFormat` and `H264Preset` from `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify a variable typed as `FrameFormat` accepts `'png'` and `'rgba'`.",
+      "Step 3: Verify a variable typed as `H264Preset` accepts all nine preset values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Output MP4 is video-only (no audio stream) per D-04",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder`, write 30 PNG frames, finalize.",
+      "Step 2: Run `ffprobe -v quiet -print_format json -show_streams` on the output.",
+      "Step 3: Verify there is exactly 1 stream and it has `codec_type: 'video'`.",
+      "Step 4: Verify there are no audio streams in the output.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "resolveFFmpegPath uses ffmpeg-static package when no explicit path or env var (D-05)",
+    "steps": [
+      "Step 1: Save and delete `process.env.FFMPEG_PATH` if it exists.",
+      "Step 2: Call `resolveFFmpegPath()` with no arguments.",
+      "Step 3: Verify the returned path contains 'ffmpeg-static' or points to the ffmpeg-static binary location in node_modules.",
+      "Step 4: Restore the original env var."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "ESM import of ffmpeg-static works or falls back to createRequire (D-10)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Verify there is either a direct ESM import of `ffmpeg-static` (e.g., `import ffmpegStatic from 'ffmpeg-static'`), or a `createRequire` fallback pattern (e.g., `import { createRequire } from 'node:module'`).",
+      "Step 3: Verify that the resolution logic handles import failures gracefully and proceeds to the next source."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Output file path with spaces works correctly (D-11)",
+    "steps": [
+      "Step 1: Create a temp directory with a space in the name: `$TMPDIR/depthkit test output/`.",
+      "Step 2: Create an `FFmpegEncoder` with `outputPath: '$TMPDIR/depthkit test output/video.mp4'`.",
+      "Step 3: Write 10 PNG frames at 320x240, finalize.",
+      "Step 4: Verify the output file exists at the path with spaces.",
+      "Step 5: Verify the MP4 is valid via ffprobe.",
+      "Step 6: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "writeFrame after abort rejects",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Call `encoder.abort()`.",
+      "Step 4: Call `encoder.writeFrame(pngBuffer)`.",
+      "Step 5: Verify it rejects with `FFmpegEncoderError`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "finalize after abort rejects or handles gracefully",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write 5 PNG frames.",
+      "Step 4: Call `encoder.abort()`.",
+      "Step 5: Call `encoder.finalize()`.",
+      "Step 6: Verify it rejects with `FFmpegEncoderError` (the process has been killed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "No output -r flag is set (critical for C-03 deterministic frame correspondence)",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Identify the FFmpeg argument construction code.",
+      "Step 3: Verify there is no '-r' argument in the output arguments (after '-i pipe:0').",
+      "Step 4: Verify there is a '-framerate' argument in the input arguments (before '-i pipe:0')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Encoder produces correct frame count with various fps values",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` at 320x240, fps=15, PNG format.",
+      "Step 2: Write 45 frames, finalize.",
+      "Step 3: Run `ffprobe` and verify duration is approximately 3 seconds (45/15).",
+      "Step 4: Verify `result.frameCount` is 45.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Encoder constructor does not spawn any process",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: Verify `encoder.isActive` is `false`.",
+      "Step 3: Verify `encoder.framesWritten` is `0`.",
+      "Step 4: Verify no side effects occurred (no files created, no processes spawned).",
+      "Step 5: Do NOT call start(), finalize(), or abort() — just construct and let it be garbage collected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "abort() before start() does not throw",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with valid config.",
+      "Step 2: Call `encoder.abort()`.",
+      "Step 3: Verify it does not throw.",
+      "Step 4: Verify `encoder.isActive` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "PNG format does not validate buffer size (unlike RGBA)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with `frameFormat: 'png'`, 320x240.",
+      "Step 2: `await encoder.start()`.",
+      "Step 3: Write a very small valid PNG buffer (e.g., 1x1 pixel PNG, ~67 bytes).",
+      "Step 4: Verify `writeFrame()` does NOT reject with a buffer size error (PNG frames are self-describing, so any size PNG is accepted by the encoder — FFmpeg's image2pipe demuxer handles dimension mismatches).",
+      "Step 5: Call `encoder.abort()` to clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Module uses depthkit vocabulary: no use of 'layer' where 'plane' should be used",
+    "steps": [
+      "Step 1: Read the source of `src/engine/ffmpeg-encoder.ts`.",
+      "Step 2: Search for the word 'layer' in comments and string literals.",
+      "Step 3: Verify that 'layer' is not used where the seed vocabulary mandates 'plane'. (Note: 'layer' may appear in FFmpeg-specific contexts which is acceptable.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Small resolution encoding works (e.g., 160x120)",
+    "steps": [
+      "Step 1: Create a solid-color PNG at 160x120.",
+      "Step 2: Create an `FFmpegEncoder` with 160x120 at 30fps.",
+      "Step 3: Write 30 frames, finalize.",
+      "Step 4: Verify output is valid MP4 with correct dimensions via ffprobe.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Odd resolution encoding works (e.g., 1919x1079) or handles gracefully",
+    "steps": [
+      "Step 1: Create a solid-color PNG at 1919x1079 (odd width and height).",
+      "Step 2: Create an `FFmpegEncoder` at 1919x1079, 30fps, PNG format.",
+      "Step 3: Attempt to write 10 frames and finalize.",
+      "Step 4: H.264 requires even dimensions. Verify either: (a) encoding succeeds (FFmpeg auto-pads), or (b) an `FFmpegEncoderError` is thrown with a descriptive message from FFmpeg's stderr.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "End-to-end PNG pipeline: construct, start, write many frames, finalize, verify",
+    "steps": [
+      "Step 1: Create a helper function that generates a solid-color PNG buffer at a given resolution.",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/e2e-png.mp4', width: 640, height: 480, fps: 30, frameFormat: 'png', preset: 'ultrafast', crf: 23 }`.",
+      "Step 3: `await encoder.start()`.",
+      "Step 4: Verify `encoder.isActive` is `true` and `encoder.framesWritten` is `0`.",
+      "Step 5: Write 90 frames (3 seconds) with alternating colors (frame 0-29 red, 30-59 green, 60-89 blue).",
+      "Step 6: Verify `encoder.framesWritten` is `90` after the loop.",
+      "Step 7: `const result = await encoder.finalize()`.",
+      "Step 8: Verify `encoder.isActive` is `false`.",
+      "Step 9: Verify `result.frameCount` is `90`.",
+      "Step 10: Verify `result.durationMs > 0`.",
+      "Step 11: Verify `result.outputPath` matches the config.",
+      "Step 12: Verify `result.ffmpegLog` is non-empty.",
+      "Step 13: Run `ffprobe` on output: verify h264, 640x480, yuv420p, ~3 second duration.",
+      "Step 14: Clean up the output file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "End-to-end RGBA pipeline: construct, start, write, finalize, verify",
+    "steps": [
+      "Step 1: Create a raw RGBA buffer of `640 * 480 * 4` bytes, solid green (R=0, G=255, B=0, A=255).",
+      "Step 2: Create an `FFmpegEncoder` with config: `{ outputPath: '$TMPDIR/e2e-rgba.mp4', width: 640, height: 480, fps: 30, frameFormat: 'rgba', preset: 'ultrafast' }`.",
+      "Step 3: `await encoder.start()`.",
+      "Step 4: Write 60 frames (2 seconds).",
+      "Step 5: `const result = await encoder.finalize()`.",
+      "Step 6: Verify `result.frameCount` is `60`.",
+      "Step 7: Run `ffprobe`: verify h264, 640x480, yuv420p, ~2 second duration.",
+      "Step 8: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Output MP4 is playable (valid container structure)",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder`, write 30 PNG frames at 640x480, finalize.",
+      "Step 2: Run `ffprobe -v error -show_entries format=format_name,duration -of csv=p=0` on the output.",
+      "Step 3: Verify ffprobe does not output any error messages.",
+      "Step 4: Verify format_name includes 'mp4' or 'mov'.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Writing a single frame and finalizing produces valid output",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with 320x240, 30fps, PNG format.",
+      "Step 2: Start, write 1 frame, finalize.",
+      "Step 3: Verify `result.frameCount` is `1`.",
+      "Step 4: Verify the output file exists and is a valid MP4 via ffprobe.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "RGBA format with exact 1x1 pixel buffer works",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder` with `{ width: 2, height: 2, fps: 30, frameFormat: 'rgba' }` (2x2 to ensure even dimensions for h264).",
+      "Step 2: Create a buffer of exactly `2 * 2 * 4 = 16` bytes.",
+      "Step 3: Start, write 30 frames, finalize.",
+      "Step 4: Verify the output is valid.",
+      "Step 5: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Multiple sequential encodes to different files work independently",
+    "steps": [
+      "Step 1: Create encoder A targeting `$TMPDIR/seq-a.mp4`, write 10 PNG frames, finalize.",
+      "Step 2: Create encoder B targeting `$TMPDIR/seq-b.mp4`, write 20 PNG frames, finalize.",
+      "Step 3: Verify A's result has `frameCount: 10`.",
+      "Step 4: Verify B's result has `frameCount: 20`.",
+      "Step 5: Verify both output files exist and are valid.",
+      "Step 6: Clean up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Encoder instance is not reusable after finalize",
+    "steps": [
+      "Step 1: Create an `FFmpegEncoder`, start, write 10 frames, finalize.",
+      "Step 2: Call `encoder.start()` again.",
+      "Step 3: Verify it rejects with `FFmpegEncoderError` indicating the encoder has already been used or already started."
+    ],
+    "passes": true
+  }
+]

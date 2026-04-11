@@ -1,0 +1,727 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Portal geometry file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/portal.ts` exists.",
+      "Step 2: Verify the file is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Portal geometry module exports portalGeometry constant",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify that the module exports a named export `portalGeometry`.",
+      "Step 3: Verify `portalGeometry` is an object (not undefined or null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Portal geometry has correct name field",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.name` equals `'portal'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Portal geometry has non-empty description",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.description` is a non-empty string.",
+      "Step 3: Verify the description mentions concentric frames/planes or 'looking through layers' effect, indicating the portal concept."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Portal geometry conforms to SceneGeometry interface",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry` has all required SceneGeometry fields: `name` (string), `slots` (Record<string, PlaneSlot>), `compatible_cameras` (readonly string[]), `default_camera` (string), `description` (string).",
+      "Step 3: Verify `portalGeometry.fog` is either undefined or a valid FogConfig object with `color` (hex string), `near` (number >= 0), `far` (number > near).",
+      "Step 4: Verify `portalGeometry.preferred_aspect` is either undefined or one of 'landscape', 'portrait', 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Portal geometry self-registers via registerGeometry on import",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Import `src/scenes/geometries/portal.ts` (which triggers self-registration).",
+      "Step 3: Call `getGeometry('portal')` from the registry.",
+      "Step 4: Verify the returned value is defined and equals the `portalGeometry` export.",
+      "Step 5: Verify `getGeometryNames()` includes `'portal'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Portal geometry passes validateGeometryDefinition with no errors",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Call `validateGeometryDefinition(portalGeometry)`.",
+      "Step 4: Verify the returned array is empty (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Portal geometry defines concentric frame slots at increasing Z-depth",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Identify all slots that represent concentric frames (e.g., frame_outer, frame_mid, frame_inner, or similar naming).",
+      "Step 3: Verify there are at least 3 concentric frame-type slots.",
+      "Step 4: Verify each successive frame slot has a more negative Z-position (deeper into the scene) than the previous, creating the concentric 'looking through layers' effect.",
+      "Step 5: Verify all frame slots use FACING_CAMERA rotation ([0, 0, 0]) since they are concentric frames viewed head-on."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Portal geometry has at least one required slot",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(portalGeometry)`.",
+      "Step 4: Verify the returned array has at least one entry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "All slot names follow naming convention",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Get all slot keys from `portalGeometry.slots`.",
+      "Step 3: Verify each slot key matches the pattern `/^[a-z][a-z0-9_]*$/`.",
+      "Step 4: Verify no slot key uses hyphens, uppercase letters, leading digits, or leading underscores."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Each slot has a non-empty description",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Iterate over all slots in `portalGeometry.slots`.",
+      "Step 3: Verify each slot's `description` field is a non-empty string.",
+      "Step 4: Verify each description meaningfully describes the slot's visual role (not generic placeholder text)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Each slot has positive size components",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Iterate over all slots in `portalGeometry.slots`.",
+      "Step 3: Verify each slot's `size[0]` (width) is greater than 0.",
+      "Step 4: Verify each slot's `size[1]` (height) is greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Each slot has valid position with finite components",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Iterate over all slots in `portalGeometry.slots`.",
+      "Step 3: Verify each slot's `position` is a 3-element array [x, y, z] where all components are finite numbers (not NaN, not Infinity)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Each slot has valid rotation with finite components",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Iterate over all slots in `portalGeometry.slots`.",
+      "Step 3: Verify each slot's `rotation` is a 3-element array [rx, ry, rz] where all components are finite numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Portal geometry uses PLANE_ROTATIONS constants from OBJ-003",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: Verify that frame/concentric slots use `PLANE_ROTATIONS.FACING_CAMERA` ([0, 0, 0]) for their rotation, since portal frames face the camera head-on."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Portal geometry compatible_cameras is non-empty and contains default_camera",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.compatible_cameras` is a non-empty array.",
+      "Step 3: Verify `portalGeometry.default_camera` is a string included in `portalGeometry.compatible_cameras`.",
+      "Step 4: Verify all entries in `compatible_cameras` match `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Portal geometry default_camera is appropriate for forward push effect",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.default_camera` is a camera preset name that implies forward motion (e.g., 'slow_push_forward', 'dramatic_push', or similar push-through preset).",
+      "Step 3: The seed specifies the portal effect is 'Camera pushes through them', so the default camera should support forward Z-axis movement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Portal geometry includes slow_push_forward in compatible cameras",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify that `portalGeometry.compatible_cameras` includes `'slow_push_forward'`, which is the most common forward-push camera preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Portal geometry includes static camera in compatible cameras",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify that `portalGeometry.compatible_cameras` includes `'static'`, since all geometries should support a static camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Portal geometry frame slots decrease in size at increasing depth",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Collect all frame/concentric slots sorted by Z-position (most negative Z last).",
+      "Step 3: Verify that slots farther from the camera (more negative Z) have smaller size dimensions, creating the visual effect of concentric frames receding into depth.",
+      "Step 4: This creates the 'looking through layers' effect where each successive frame appears smaller and further away."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Portal geometry has a backdrop or distant slot at the deepest Z-position",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Find the slot with the most negative Z-position.",
+      "Step 3: Verify this deepest slot represents a backdrop, vista, or terminus visible through all the concentric frames.",
+      "Step 4: Verify this slot is marked as `required: true` since it provides the focal point visible through the portal frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Portal geometry renderOrder values increase from back to front",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Sort all slots by Z-position (most negative first = farthest).",
+      "Step 3: Verify that the `renderOrder` values are non-decreasing from farthest to nearest, ensuring correct draw ordering for transparency compositing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Portal geometry frame slots are marked as transparent",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Identify the frame slots (concentric frames that the camera pushes through).",
+      "Step 3: Verify each frame slot has `transparent: true`, since frame images need alpha channels to show the layers behind them.",
+      "Step 4: The backdrop/deepest slot may have `transparent: false` since it fills the view behind all frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Portal geometry fog configuration is present and valid",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.fog` is defined (portal scenes benefit from fog to enhance depth).",
+      "Step 3: Verify `portalGeometry.fog.color` matches `/^#[0-9a-fA-F]{6}$/`.",
+      "Step 4: Verify `portalGeometry.fog.near` is >= 0.",
+      "Step 5: Verify `portalGeometry.fog.far` is > `portalGeometry.fog.near`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Portal geometry fog far extends beyond the deepest slot",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Find the most negative Z-position among all slots.",
+      "Step 3: Compute the distance from the default camera position ([0, 0, 5]) to that deepest slot.",
+      "Step 4: Verify `portalGeometry.fog.far` is at least as large as this distance, so the deepest slot is within the fog range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Portal geometry preferred_aspect is set",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify `portalGeometry.preferred_aspect` is defined and is one of 'landscape', 'portrait', or 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Portal geometry slot name field matches slot key",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Note: PlaneSlot interface from OBJ-005 does not have a `name` field (unlike DepthSlot from OBJ-007), so this test verifies that slot keys in the Record match the naming convention and are used consistently.",
+      "Step 3: Iterate over `Object.entries(portalGeometry.slots)` and verify each key matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Portal geometry has between 3 and 8 total slots",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Count the total number of slots via `Object.keys(portalGeometry.slots).length`.",
+      "Step 3: Verify the count is at least 3 (minimum for a portal: at least a backdrop and 2 frames, or similar concentric layers) and no more than 8 (seed TC-01 says 3-5 planes handle 90% of cases; portal might use more but should stay reasonable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Portal geometry all slots are within the camera frustum",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 3: For each slot, compute the distance from the default camera position [0, 0, 5] to the slot's Z-position.",
+      "Step 4: Verify the distance is between `DEFAULT_CAMERA.near` (0.1) and `DEFAULT_CAMERA.far` (100) for all slots.",
+      "Step 5: This ensures no slot is clipped by the near or far planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Portal geometry frame slots are centered on the camera axis",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Identify the concentric frame slots.",
+      "Step 3: Verify each frame slot has position X=0 and Y approximately 0 (centered on the camera's view axis), since concentric frames should be aligned to the camera's line of sight for the looking-through-layers effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Portal slot guidance export exists with matching keys",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Check if the module exports a `portalSlotGuidance` constant (following the pattern of tunnelSlotGuidance, canyonSlotGuidance, flyoverSlotGuidance).",
+      "Step 3: If exported, verify `portalSlotGuidance` is an object where each key matches a key in `portalGeometry.slots`.",
+      "Step 4: If exported, verify each entry has `promptGuidance` (non-empty string) and `expectsAlpha` (boolean) fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Portal geometry is exported from the barrel index",
+    "steps": [
+      "Step 1: Import `{ portalGeometry }` from `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify the import is not undefined.",
+      "Step 3: Verify `portalGeometry.name` equals `'portal'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Portal geometry registers alongside other geometries without conflict",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import all geometries from `src/scenes/geometries/index.ts` (triggers all self-registrations).",
+      "Step 3: Call `getGeometryNames()` and verify it includes 'portal' alongside 'stage', 'tunnel', 'canyon', 'flyover', 'diorama'.",
+      "Step 4: Verify `getGeometry('portal')` returns the portal geometry definition.",
+      "Step 5: Verify no registration error was thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Portal geometry slots are compatible with slot-utils functions",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `getRequiredSlotNames`, `getOptionalSlotNames`, `getAllSlotNames`, `isCameraCompatible` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Verify `getRequiredSlotNames(portalGeometry)` returns an array of strings.",
+      "Step 4: Verify `getOptionalSlotNames(portalGeometry)` returns an array of strings.",
+      "Step 5: Verify `getAllSlotNames(portalGeometry)` returns an array whose length equals `Object.keys(portalGeometry.slots).length`.",
+      "Step 6: Verify `isCameraCompatible(portalGeometry, portalGeometry.default_camera)` returns `true`.",
+      "Step 7: Verify `isCameraCompatible(portalGeometry, 'nonexistent_camera')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Portal geometry PlaneSlot fields extend PlaneTransform from OBJ-003",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: For each slot in `portalGeometry.slots`, verify it has `position` (Vec3), `rotation` (EulerRotation), and `size` (Size2D) fields — the PlaneTransform base fields from OBJ-003.",
+      "Step 3: Verify each slot also has the PlaneSlot extension fields: `required` (boolean), `description` (string)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Portal geometry slots work with validatePlaneSlots from OBJ-007",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `validatePlaneSlots` from `src/spatial/depth-model.ts`.",
+      "Step 3: Construct a `planes` map with all required slots of the portal geometry, each with `undefined` override.",
+      "Step 4: Convert `portalGeometry.slots` to the SlotSet format expected by `validatePlaneSlots` (if necessary).",
+      "Step 5: Call `validatePlaneSlots(planes, slotSet, 'portal')`.",
+      "Step 6: Verify the result has `valid: true` and empty `errors` array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Portal geometry validates missing required slots correctly",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `validatePlaneSlots` from `src/spatial/depth-model.ts`.",
+      "Step 3: Construct a `planes` map that omits one required slot from the portal geometry.",
+      "Step 4: Call `validatePlaneSlots(planes, slotSet, 'portal')`.",
+      "Step 5: Verify the result has `valid: false` with an error message naming the missing required slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Portal geometry validates unknown slot keys correctly",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `validatePlaneSlots` from `src/spatial/depth-model.ts`.",
+      "Step 3: Construct a `planes` map with all required slots plus an extra unknown key `'nonexistent_slot'`.",
+      "Step 4: Call `validatePlaneSlots(planes, slotSet, 'portal')`.",
+      "Step 5: Verify the result has `valid: false` with an error message naming `'nonexistent_slot'` as invalid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Portal geometry resolveSlotTransform works with default values",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `resolveSlotTransform` from `src/spatial/depth-model.ts`.",
+      "Step 3: Pick the first required slot from the portal geometry.",
+      "Step 4: Convert the PlaneSlot to a DepthSlot-compatible format (or use it directly if compatible).",
+      "Step 5: Call `resolveSlotTransform(slot, undefined)` with no override.",
+      "Step 6: Verify the returned `ResolvedSlot` has position, rotation, and size matching the slot's defaults, opacity of 1.0, and renderOrder from the slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Portal geometry does not use reserved slot names with wrong semantics",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Check if any reserved slot names are used: 'sky', 'backdrop', 'back_wall', 'floor', 'ceiling', 'left_wall', 'right_wall', 'end_wall', 'midground', 'subject', 'near_fg'.",
+      "Step 3: For any reserved name that IS used, verify its spatial role matches the OBJ-005 semantic contract (e.g., if 'floor' is used, verify it has FLOOR rotation).",
+      "Step 4: Portal-specific custom slot names (like 'frame_outer', 'frame_inner', etc.) are allowed without cross-geometry semantic constraints."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Portal geometry slot Z-positions are all within reasonable range",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: For each slot, extract the Z-position component.",
+      "Step 3: Verify all Z-positions are negative (slots are in front of the camera at z=5, meaning into the scene).",
+      "Step 4: Verify no Z-position is more negative than -60 (reasonable depth range given DEFAULT_CAMERA.far = 100).",
+      "Step 5: Verify no Z-position is greater than 4.9 (must not be behind or at the default camera position z=5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Portal geometry near_fg slot (if present) does not clip the near plane during forward push",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Find the slot closest to the camera (least negative Z-position).",
+      "Step 3: Compute the distance from default camera at [0, 0, 5] to that slot's Z-position.",
+      "Step 4: Verify this distance is at least 1.0 world units, providing a safety buffer for camera forward motion before near-plane clipping would occur."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Portal geometry handles the case where fogImmune is set on backdrop slot",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Find the deepest backdrop/vista slot (the one visible through all frames).",
+      "Step 3: Verify that if `fogImmune` is set on this slot, it is set to `true` (the backdrop should remain vivid at extreme distance, not fade with fog). OR if fogImmune is false/undefined, verify that the fog.far is set such that the backdrop is still partially visible (not fully fogged out)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Portal geometry with only required slots provided still makes visual sense",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Get all required slot names.",
+      "Step 4: Verify the required slots alone form a coherent portal scene — at minimum, there should be a backdrop visible through at least 2 concentric frame layers.",
+      "Step 5: Verify that removing all optional slots does not leave a geometry with only one visible plane (which would defeat the parallax purpose)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Portal geometry slot sizes do not exceed 200 world units in any dimension",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Iterate over all slots and check size[0] and size[1].",
+      "Step 3: Verify no dimension exceeds 200 world units (a reasonable upper bound; the default camera frustum at z=-50 is about 50x28 units)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Portal geometry creates a convincing 'looking through layers' depth arrangement",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Extract all frame-type slots (concentric frames) and sort them by Z-depth.",
+      "Step 3: Verify the Z-spacing between consecutive frames is at least 3 world units (enough separation for the perspective camera to create visible parallax between layers).",
+      "Step 4: Verify the nearest frame slot is at Z >= -10 (close enough to camera for dramatic foreground framing).",
+      "Step 5: Verify the deepest frame slot is at Z <= -20 (deep enough for visible depth recession).",
+      "Step 6: Verify the backdrop/vista slot is deeper than all frame slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "style",
+    "description": "Portal geometry frame slot sizes create visual nesting effect",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Sort frame slots from nearest to farthest (by Z-position).",
+      "Step 3: For each consecutive pair of frame slots (near to far), verify the farther slot's size is smaller in both dimensions.",
+      "Step 4: This ensures frames visually nest inside each other when viewed from the camera, creating the portal layering effect.",
+      "Step 5: Verify the outermost (nearest) frame is large enough to fill or nearly fill the camera viewport at its Z-distance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "style",
+    "description": "Portal geometry backdrop slot is large enough to fill the view through all frames",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `computePlaneSize` (or `computeFrustumRect`) from `src/spatial/math.ts`.",
+      "Step 3: Find the backdrop/deepest slot.",
+      "Step 4: Compute the visible area at the backdrop's Z-distance from the camera (camera at z=5, FOV=50, aspect=16/9).",
+      "Step 5: Verify the backdrop slot's size is at least as large as the visible area in both dimensions (i.e., it fills the view, preventing edge reveal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "style",
+    "description": "Portal geometry uses dark or atmospheric fog color",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: If fog is defined, verify the fog color is appropriate for a portal/dreamlike scene (dark colors like '#000000', '#0d0d1a', '#1a0d2e', etc. — not white or bright colors that would wash out the dream-like effect)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Portal geometry file follows existing geometry module pattern",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify the file imports `SceneGeometry` type from `'./types.js'`.",
+      "Step 3: Verify the file imports `PLANE_ROTATIONS` from `'../../spatial/constants.js'`.",
+      "Step 4: Verify the file imports `registerGeometry` from `'./registry.js'`.",
+      "Step 5: Verify the file exports a `const portalGeometry: SceneGeometry` definition.",
+      "Step 6: Verify the file calls `registerGeometry(portalGeometry)` at module level (self-registration pattern).",
+      "Step 7: Verify the file has a JSDoc comment at the top describing OBJ-023 and the portal concept."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Portal geometry uses 'as const' for tuple literals",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify that position, rotation, and size tuple literals use `as const` assertions, following the pattern of other geometry files (e.g., `[0, 0, -30] as const`).",
+      "Step 3: This ensures TypeScript infers readonly tuple types compatible with Vec3, EulerRotation, and Size2D."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Portal geometry index.ts barrel export includes portal with comment",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify there is an export statement for `portalGeometry` from `'./portal.js'`.",
+      "Step 3: Verify there is a comment indicating OBJ-023 portal geometry (following the pattern: `// OBJ-023: Portal scene geometry (triggers self-registration on import)`).",
+      "Step 4: If `portalSlotGuidance` is exported from portal.ts, verify it is also re-exported from index.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Portal geometry comprehensive end-to-end validation and registration workflow",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import the portal geometry module (triggers self-registration).",
+      "Step 3: Verify `getGeometry('portal')` returns the portal geometry definition.",
+      "Step 4: Run `validateGeometryDefinition(portalGeometry)` and verify no errors.",
+      "Step 5: Verify `getRequiredSlotNames(portalGeometry)` returns at least 2 required slots.",
+      "Step 6: Verify `getAllSlotNames(portalGeometry)` returns the complete set of slot names.",
+      "Step 7: Verify `isCameraCompatible(portalGeometry, portalGeometry.default_camera)` is true.",
+      "Step 8: For each slot, verify: position has 3 finite components, rotation has 3 finite components, size has 2 positive components, description is non-empty, required is a boolean.",
+      "Step 9: Verify frame slots are at increasing Z-depth with decreasing sizes.",
+      "Step 10: Verify the fog configuration is valid (if present).",
+      "Step 11: Verify portal geometry is accessible via barrel import from `src/scenes/geometries/index.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Portal geometry slot count includes both frame and non-frame slots",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Categorize slots into frame slots (concentric layers the camera pushes through) and non-frame slots (backdrop, subject, or foreground elements).",
+      "Step 3: Verify there are at least 3 frame-type slots (minimum for a convincing portal layering effect).",
+      "Step 4: Verify there is at least 1 non-frame slot (the backdrop/vista visible through the frames)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Portal geometry does not duplicate any slot names from other registered geometries in conflicting ways",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: If the portal geometry uses any slot names also used by other geometries (e.g., 'subject', 'backdrop', 'near_fg'), verify the name usage is semantically consistent with the OBJ-005 reserved name table.",
+      "Step 3: Portal-specific names (e.g., 'frame_outer', 'frame_mid', 'frame_inner') should not conflict with any reserved names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Portal geometry frozen after registry read prevents mutation",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import portal geometry (triggers registration).",
+      "Step 3: Call `getGeometry('portal')` to lock the registry and get the frozen geometry.",
+      "Step 4: Attempt to mutate `result.slots[firstSlotKey].position[0] = 999`.",
+      "Step 5: Verify a TypeError is thrown (deep freeze prevents mutation).",
+      "Step 6: Attempt to mutate `result.description = 'hacked'`.",
+      "Step 7: Verify a TypeError is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Portal geometry cannot be registered twice",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import portal geometry (triggers first registration).",
+      "Step 3: Attempt to call `registerGeometry(portalGeometry)` again.",
+      "Step 4: Verify an Error is thrown with a message containing `'portal'` and indicating duplicate registration (e.g., 'Geometry 'portal' is already registered')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Portal geometry compatible_cameras does not include tunnel-specific presets",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Verify that `portalGeometry.compatible_cameras` does NOT include `'tunnel_push_forward'` (tunnel-specific camera not appropriate for portal geometry).",
+      "Step 3: Verify that `portalGeometry.compatible_cameras` does NOT include `'flyover_glide'` (flyover-specific camera not appropriate for portal geometry)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "style",
+    "description": "Portal geometry Z-spacing creates visible parallax between frames at FOV=50",
+    "steps": [
+      "Step 1: Import `portalGeometry` from `src/scenes/geometries/portal.ts`.",
+      "Step 2: Import `computeFrustumRect` from `src/spatial/math.ts`.",
+      "Step 3: For each pair of adjacent frame slots, compute the visible area difference at their respective Z-distances from camera at [0,0,5] with FOV=50 and aspect 16/9.",
+      "Step 4: Verify the visible area differs by at least 10% between adjacent frames, ensuring the perspective camera produces noticeable parallax separation between layers.",
+      "Step 5: This validates the core portal effect: each frame layer moves at a different apparent speed during camera push."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Portal geometry total slot count brings registered geometry count to 6",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import all geometries from `src/scenes/geometries/index.ts`.",
+      "Step 3: Call `getGeometryNames()` and verify it returns exactly 6 entries: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal'.",
+      "Step 4: This confirms portal is the 6th geometry implementation in the codebase."
+    ],
+    "passes": true
+  }
+]

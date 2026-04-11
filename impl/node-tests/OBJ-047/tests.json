@@ -1,0 +1,1278 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "src/registry.ts exists and exports initRegistries function and RegistryBundle type",
+    "steps": [
+      "Step 1: Verify the file src/registry.ts exists.",
+      "Step 2: Import { initRegistries } from '../src/registry.js' and verify it is a function.",
+      "Step 3: Verify that RegistryBundle can be imported as a type from '../src/registry.js'.",
+      "Step 4: Call initRegistries() and verify it returns an object with properties: manifestRegistry, geometryRegistry, cameraRegistry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "src/cli/registry-init.ts re-exports initRegistries and RegistryBundle from src/registry.ts",
+    "steps": [
+      "Step 1: Import { initRegistries } from '../src/cli/registry-init.js'.",
+      "Step 2: Verify it is a function (not undefined).",
+      "Step 3: Call initRegistries() from this import and verify it returns a valid RegistryBundle with all three registries.",
+      "Step 4: Verify the function is the exact same reference as the one exported from '../src/registry.js' (or produces identical results)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "src/api.ts exists and exports render and renderFile functions",
+    "steps": [
+      "Step 1: Verify the file src/api.ts exists.",
+      "Step 2: Import { render, renderFile } from '../src/api.js'.",
+      "Step 3: Verify render is an async function (typeof render === 'function').",
+      "Step 4: Verify renderFile is an async function (typeof renderFile === 'function')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "src/api.ts exports all specified types: RenderOptions, RenderHooks, RenderOverrides, SceneEvent, FrameEvent, RenderResult",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports type { RenderOptions, RenderHooks, RenderOverrides, SceneEvent, FrameEvent, RenderResult } from '../src/api.js'.",
+      "Step 2: Verify the file compiles without errors using tsc --noEmit.",
+      "Step 3: Write type assertions that verify the structure of each type matches the spec (e.g., RenderOptions has manifest, outputPath, assetsDir, overrides, hooks, gpu, encodingPreset, crf, captureStrategy, ffmpegPath, chromiumPath, debug, skipValidation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "src/index.ts exists and re-exports all public API surface",
+    "steps": [
+      "Step 1: Verify the file src/index.ts exists and is non-empty.",
+      "Step 2: Import { render, renderFile } from '../src/index.js' and verify both are functions.",
+      "Step 3: Import { Orchestrator, OrchestratorError } from '../src/index.js' and verify Orchestrator is a constructor function and OrchestratorError is a class.",
+      "Step 4: Import { initRegistries } from '../src/index.js' and verify it is a function.",
+      "Step 5: Verify these imports all resolve without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "src/index.ts re-exports types from dependency modules (OrchestratorConfig, RenderProgress, H264Preset, CaptureStrategy, Manifest, ManifestError)",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports type { OrchestratorConfig, OrchestratorResult, OrchestratorErrorCode, RenderProgress } from '../src/index.js'.",
+      "Step 2: Add imports for type { H264Preset } from '../src/index.js'.",
+      "Step 3: Add imports for type { CaptureStrategy } from '../src/index.js'.",
+      "Step 4: Add imports for type { Manifest, ManifestError } from '../src/index.js'.",
+      "Step 5: Add imports for type { RegistryBundle } from '../src/index.js'.",
+      "Step 6: Verify the file compiles without errors using tsc --noEmit."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "initRegistries() returns a RegistryBundle with populated registries",
+    "steps": [
+      "Step 1: Import { initRegistries } from '../src/registry.js'.",
+      "Step 2: Call const bundle = initRegistries().",
+      "Step 3: Verify bundle.manifestRegistry is defined and has geometries and cameras Maps.",
+      "Step 4: Verify bundle.geometryRegistry is defined and contains at least one geometry (e.g., 'stage' or 'tunnel').",
+      "Step 5: Verify bundle.cameraRegistry is defined and contains at least one camera preset (e.g., 'static').",
+      "Step 6: Verify bundle.manifestRegistry.geometries.size > 0.",
+      "Step 7: Verify bundle.manifestRegistry.cameras.size > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "initRegistries() is idempotent - multiple calls return equivalent registries",
+    "steps": [
+      "Step 1: Import { initRegistries } from '../src/registry.js'.",
+      "Step 2: Call const bundle1 = initRegistries().",
+      "Step 3: Call const bundle2 = initRegistries().",
+      "Step 4: Verify bundle1.manifestRegistry.geometries.size === bundle2.manifestRegistry.geometries.size.",
+      "Step 5: Verify bundle1.manifestRegistry.cameras.size === bundle2.manifestRegistry.cameras.size.",
+      "Step 6: Verify the same geometry names are registered in both bundles.",
+      "Step 7: Verify the same camera preset names are registered in both bundles."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "render() with valid manifest object produces a valid MP4 file (AC-01)",
+    "steps": [
+      "Step 1: Import { render } from '../src/api.js' (or '../src/index.js').",
+      "Step 2: Create a minimal valid manifest object: version '3.0', composition with width 320, height 240, fps 10, one scene with a registered geometry (e.g., 'stage'), a compatible camera, duration 0.5s, start_time 0, and planes with paths to valid test images.",
+      "Step 3: Create test images (solid color PNGs, e.g., 320x240) in a temporary directory for each required slot of the chosen geometry.",
+      "Step 4: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>' }).",
+      "Step 5: Verify the returned RenderResult.outputPath points to the file and the file exists.",
+      "Step 6: Run ffprobe on the output file and verify it reports H.264 encoding with resolution 320x240."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "render() with a JSON string manifest parses and renders successfully (AC-03)",
+    "steps": [
+      "Step 1: Create a valid manifest object (same as test 9).",
+      "Step 2: Convert it to a JSON string via JSON.stringify(manifest).",
+      "Step 3: Call render({ manifest: jsonString, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>' }).",
+      "Step 4: Verify the promise resolves with a RenderResult.",
+      "Step 5: Verify the output MP4 file exists at the specified path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "renderFile() reads a manifest JSON file and produces the same result as render() (AC-02)",
+    "steps": [
+      "Step 1: Create a valid manifest object and write it as JSON to a temp file at '<tmpdir>/manifest.json'.",
+      "Step 2: Create test images in '<tmpdir>/images/' matching the manifest's plane paths.",
+      "Step 3: Call renderFile('<tmpdir>/manifest.json', { outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 4: Verify the promise resolves with a RenderResult.",
+      "Step 5: Verify '<tmpdir>/output.mp4' exists and is a valid MP4.",
+      "Step 6: Verify RenderResult.outputPath matches '<tmpdir>/output.mp4'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "render() does not mutate the input manifest object when overrides are provided (AC-04)",
+    "steps": [
+      "Step 1: Create a valid manifest object with composition width 320, height 240, fps 10.",
+      "Step 2: Deep clone the manifest to preserve original values: const originalSnapshot = JSON.parse(JSON.stringify(manifest)).",
+      "Step 3: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>', overrides: { width: 160, height: 120 } }).",
+      "Step 4: After render completes, verify manifest.composition.width === 320 (unchanged).",
+      "Step 5: Verify manifest.composition.height === 240 (unchanged).",
+      "Step 6: Verify JSON.stringify(manifest) === JSON.stringify(originalSnapshot) — the object was not mutated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "render() works without the caller passing any registries (AC-05)",
+    "steps": [
+      "Step 1: Import { render } from '../src/api.js'.",
+      "Step 2: Create a valid manifest using a known registered geometry (e.g., 'stage') and compatible camera.",
+      "Step 3: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>' }) — no registry arguments.",
+      "Step 4: Verify the promise resolves successfully with a RenderResult.",
+      "Step 5: Verify the output MP4 file exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Registry is cached: calling render() twice does not re-initialize registries (AC-06)",
+    "steps": [
+      "Step 1: Create a spy or counter mechanism on the initRegistries function (e.g., by importing the module and tracking calls).",
+      "Step 2: Call render() with a valid manifest and outputPath '<tmpdir>/output1.mp4'.",
+      "Step 3: Call render() again with a valid manifest and outputPath '<tmpdir>/output2.mp4'.",
+      "Step 4: Verify that initRegistries() was called at most once (the second call uses the cached bundle).",
+      "Step 5: Verify both output files exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "initRegistries is exported from src/index.ts for direct access (AC-07)",
+    "steps": [
+      "Step 1: Import { initRegistries } from '../src/index.js'.",
+      "Step 2: Verify typeof initRegistries === 'function'.",
+      "Step 3: Call initRegistries() and verify the result has manifestRegistry, geometryRegistry, and cameraRegistry properties."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "render() with overrides: { width: 1280, height: 720 } produces a 1280x720 MP4 (AC-08)",
+    "steps": [
+      "Step 1: Create a valid manifest with composition width 320, height 240.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>', overrides: { width: 1280, height: 720 } }).",
+      "Step 3: Verify the RenderResult resolves successfully.",
+      "Step 4: Run ffprobe on the output file and verify it reports width=1280 and height=720."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "render() with overrides: { fps: 24 } produces a 24fps MP4 (AC-09)",
+    "steps": [
+      "Step 1: Create a valid manifest with composition fps 10.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>', overrides: { fps: 24 } }).",
+      "Step 3: Verify the RenderResult resolves successfully.",
+      "Step 4: Run ffprobe on the output file and verify the frame rate is approximately 24fps.",
+      "Step 5: Verify RenderResult.durationSeconds is calculated using the overridden fps (totalFrames / 24)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "render() with overrides: { width: 1281 } throws MANIFEST_INVALID with even dimension message (AC-10)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { width: 1281 } }).",
+      "Step 3: Verify the promise rejects.",
+      "Step 4: Verify the rejection error is an OrchestratorError (or has code property).",
+      "Step 5: Verify error.code === 'MANIFEST_INVALID'.",
+      "Step 6: Verify the error message contains a reference to 'even' (e.g., 'positive even integer')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "render() with overrides: { height: 721 } throws MANIFEST_INVALID for odd height",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { height: 721 } }).",
+      "Step 3: Verify the promise rejects with OrchestratorError code 'MANIFEST_INVALID'.",
+      "Step 4: Verify the error message mentions even dimensions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "render() with overrides: { fps: 0 } throws MANIFEST_INVALID (AC-11)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { fps: 0 } }).",
+      "Step 3: Verify the promise rejects with OrchestratorError code 'MANIFEST_INVALID'.",
+      "Step 4: Verify the error message mentions the valid fps range (1-120)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "edge_case",
+    "description": "render() with overrides: { fps: 200 } throws MANIFEST_INVALID (AC-11)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { fps: 200 } }).",
+      "Step 3: Verify the promise rejects with OrchestratorError code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "edge_case",
+    "description": "render() with overrides: { width: -100 } throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { width: -100 } }).",
+      "Step 3: Verify the promise rejects with OrchestratorError code 'MANIFEST_INVALID'.",
+      "Step 4: Verify the error message references 'positive even integer'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "edge_case",
+    "description": "render() with overrides: { width: 0 } throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', overrides: { width: 0 } }).",
+      "Step 3: Verify the promise rejects with OrchestratorError code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "render() with empty overrides object applies no changes",
+    "steps": [
+      "Step 1: Create a valid manifest with width 320, height 240, fps 10.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>', overrides: {} }).",
+      "Step 3: Verify the promise resolves successfully.",
+      "Step 4: Run ffprobe on output and verify dimensions are 320x240.",
+      "Step 5: Verify no error was thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "render() with overrides: { width: 1920 } matching manifest values is a no-op",
+    "steps": [
+      "Step 1: Create a valid manifest with width 1920.",
+      "Step 2: Call render({ manifest, outputPath: '<tmpdir>/output.mp4', assetsDir: '<tmpdir>', overrides: { width: 1920 } }).",
+      "Step 3: Verify the promise resolves successfully without error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "hooks.onFrameRendered is called once per frame with correct FrameEvent fields (AC-12)",
+    "steps": [
+      "Step 1: Create a valid manifest with 0.5s duration at 10fps (5 frames).",
+      "Step 2: Create an array to collect FrameEvent objects.",
+      "Step 3: Call render({ manifest, outputPath, assetsDir, hooks: { onFrameRendered: (event) => { events.push(event); } } }).",
+      "Step 4: Verify events.length === 5.",
+      "Step 5: Verify events[0].frame === 0 and events[4].frame === 4.",
+      "Step 6: Verify events[0].totalFrames === 5 and events[4].totalFrames === 5.",
+      "Step 7: Verify events[4].percent is approximately 100 (within floating point tolerance).",
+      "Step 8: Verify each event has elapsedMs >= 0, estimatedRemainingMs >= 0, throughputFps > 0, and activeSceneIds is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "hooks.onFrameRendered returning false cancels the render (AC-13)",
+    "steps": [
+      "Step 1: Create a valid manifest with 1.0s duration at 10fps (10 frames).",
+      "Step 2: Create a hook that returns false after frame 2: onFrameRendered: (e) => e.frame >= 2 ? false : undefined.",
+      "Step 3: Call render({ manifest, outputPath, assetsDir, hooks: { onFrameRendered } }).",
+      "Step 4: Verify the promise rejects.",
+      "Step 5: Verify the rejection error has code 'CANCELLED'.",
+      "Step 6: Verify the output file does not exist (partial output deleted)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "hooks.onSceneStart fires on first frame of each scene in a 2-scene cut manifest (AC-14)",
+    "steps": [
+      "Step 1: Create a valid 2-scene manifest with cut transitions. Scene 1: start_time 0, duration 0.5s. Scene 2: start_time 0.5, duration 0.5s. fps=10 (total 10 frames).",
+      "Step 2: Create arrays to collect SceneEvent objects for onSceneStart and onSceneEnd.",
+      "Step 3: Call render with hooks: { onSceneStart, onSceneEnd, onFrameRendered }.",
+      "Step 4: Verify onSceneStart was called exactly twice.",
+      "Step 5: Verify the first onSceneStart event has sceneId matching scene 1's id and sceneIndex 0.",
+      "Step 6: Verify the second onSceneStart event has sceneId matching scene 2's id and sceneIndex 1.",
+      "Step 7: Verify each SceneEvent has totalScenes === 2, and correct geometry, camera, startTime, duration fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "hooks.onSceneEnd fires when scene becomes inactive in a 2-scene cut manifest (AC-15)",
+    "steps": [
+      "Step 1: Create a valid 2-scene manifest with cut transitions (same as test 28).",
+      "Step 2: Collect onSceneEnd events.",
+      "Step 3: Call render with hooks: { onSceneEnd }.",
+      "Step 4: Verify onSceneEnd was called twice (once for each scene).",
+      "Step 5: Verify the first onSceneEnd event has sceneId matching scene 1's id.",
+      "Step 6: Verify the first onSceneEnd fires at the frame where scene 1 leaves activeSceneIds (i.e., the first frame of scene 2)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "hooks.onSceneEnd fires for the last scene after render loop completes (AC-16)",
+    "steps": [
+      "Step 1: Create a single-scene manifest with duration 0.3s at 10fps (3 frames).",
+      "Step 2: Collect all onSceneStart and onSceneEnd events.",
+      "Step 3: Call render with hooks.",
+      "Step 4: Verify onSceneStart was called exactly once.",
+      "Step 5: Verify onSceneEnd was called exactly once.",
+      "Step 6: Verify onSceneEnd's sceneId matches the single scene's id."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "hooks.onSceneStart fires correctly during crossfade transitions (AC-17)",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with a crossfade transition of 0.2s. Scene 1: start_time 0, duration 0.5s, transition_out: { type: 'crossfade', duration: 0.2 }. Scene 2: start_time 0.3, duration 0.5s, transition_in: { type: 'crossfade', duration: 0.2 }. fps=10.",
+      "Step 2: Collect onSceneStart events with their associated frame numbers (by also tracking onFrameRendered).",
+      "Step 3: Call render with hooks.",
+      "Step 4: Verify onSceneStart fires for scene 2 on the first overlap frame (the frame at or after start_time 0.3s).",
+      "Step 5: Verify onSceneStart for scene 1 fires at frame 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "hooks.onComplete is called with RenderResult before promise resolves (AC-18)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Create a variable to capture the onComplete result.",
+      "Step 3: Call render with hooks: { onComplete: (result) => { capturedResult = result; } }.",
+      "Step 4: Await the promise and capture its resolved value.",
+      "Step 5: Verify capturedResult is defined.",
+      "Step 6: Verify capturedResult.outputPath === resolvedResult.outputPath.",
+      "Step 7: Verify capturedResult.totalFrames === resolvedResult.totalFrames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "hooks.onError is called with error before promise rejects (AC-19)",
+    "steps": [
+      "Step 1: Create an invalid manifest (e.g., missing required fields).",
+      "Step 2: Create a variable to capture the onError error.",
+      "Step 3: Call render({ manifest: invalidManifest, outputPath, hooks: { onError: (err) => { capturedError = err; } } }).",
+      "Step 4: Verify the promise rejects.",
+      "Step 5: Verify capturedError is defined.",
+      "Step 6: Verify capturedError is an Error instance.",
+      "Step 7: Verify capturedError has a code property (matching the rejection error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "hooks.onComplete throwing is swallowed - promise still resolves with result (AC-20)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Spy on console.error.",
+      "Step 3: Call render with hooks: { onComplete: () => { throw new Error('onComplete boom'); } }.",
+      "Step 4: Verify the promise resolves (does NOT reject).",
+      "Step 5: Verify the resolved RenderResult is valid (has outputPath, totalFrames).",
+      "Step 6: Verify console.error was called (the swallowed error was logged)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "hooks.onError throwing is swallowed - promise still rejects with original error (AC-21)",
+    "steps": [
+      "Step 1: Create an invalid manifest to trigger an error.",
+      "Step 2: Spy on console.error.",
+      "Step 3: Call render with hooks: { onError: () => { throw new Error('onError boom'); } }.",
+      "Step 4: Verify the promise rejects.",
+      "Step 5: Verify the rejection error is the original OrchestratorError (not the 'onError boom' error).",
+      "Step 6: Verify console.error was called with the swallowed error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "render() works with no hooks provided (AC-22)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir }) — no hooks property.",
+      "Step 3: Verify the promise resolves with a valid RenderResult.",
+      "Step 4: Verify the output file exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "render() works with hooks: {} (empty hooks object)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir, hooks: {} }).",
+      "Step 3: Verify the promise resolves with a valid RenderResult."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "RenderResult.durationSeconds equals totalFrames / fps (AC-23)",
+    "steps": [
+      "Step 1: Create a manifest with fps 10 and duration 0.5s (5 frames).",
+      "Step 2: Call render() and await the result.",
+      "Step 3: Verify result.totalFrames === 5.",
+      "Step 4: Verify result.durationSeconds === result.totalFrames / 10 (i.e., 0.5).",
+      "Step 5: Verify result.durationSeconds is the video content duration, not the wall-clock render time."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "RenderResult.warnings is a string array from OrchestratorResult.warnings (AC-24)",
+    "steps": [
+      "Step 1: Create a manifest that triggers at least one warning (e.g., a manifest with scenes not in start_time order, which triggers SCENE_ORDER_MISMATCH).",
+      "Step 2: Call render() and await the result.",
+      "Step 3: Verify result.warnings is an array.",
+      "Step 4: Verify each element in result.warnings is a string (not a ManifestError object).",
+      "Step 5: Verify result.raw.warnings is an array of ManifestError objects (the full detail is preserved in raw)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "RenderResult.hasAudio is true when manifest has audio, false otherwise (AC-25)",
+    "steps": [
+      "Step 1: Create a manifest without composition.audio.",
+      "Step 2: Call render() and verify result.hasAudio === false.",
+      "Step 3: Create a manifest with composition.audio pointing to a valid audio file.",
+      "Step 4: Call render() and verify result.hasAudio === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "RenderResult.raw is the full OrchestratorResult (AC-26)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render() and await the result.",
+      "Step 3: Verify result.raw is defined.",
+      "Step 4: Verify result.raw.outputPath is a string.",
+      "Step 5: Verify result.raw.totalFrames is a number.",
+      "Step 6: Verify result.raw.captureStats is defined.",
+      "Step 7: Verify result.raw.encoderResult is defined.",
+      "Step 8: Verify result.raw.rendererInfo is defined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "RenderResult includes totalDurationMs, renderDurationMs, and averageFrameMs timing fields",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render() and await the result.",
+      "Step 3: Verify result.totalDurationMs is a positive number.",
+      "Step 4: Verify result.renderDurationMs is a positive number.",
+      "Step 5: Verify result.averageFrameMs is a positive number.",
+      "Step 6: Verify result.renderDurationMs <= result.totalDurationMs (render is a subset of total)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "render() with invalid manifest object throws MANIFEST_INVALID (AC-27)",
+    "steps": [
+      "Step 1: Call render({ manifest: { invalid: true }, outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 2: Verify the promise rejects.",
+      "Step 3: Verify the error has code 'MANIFEST_INVALID'.",
+      "Step 4: Verify no browser was launched (error occurs before rendering)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "render() with invalid JSON string throws MANIFEST_INVALID with SyntaxError cause",
+    "steps": [
+      "Step 1: Call render({ manifest: 'not json {', outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 2: Verify the promise rejects with an error.",
+      "Step 3: Verify error.code === 'MANIFEST_INVALID'.",
+      "Step 4: Verify error.cause is a SyntaxError (or the error message indicates JSON parse failure)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "render() with a file-path-like string suggests renderFile() in error message",
+    "steps": [
+      "Step 1: Call render({ manifest: './manifest.json', outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 2: Verify the promise rejects with code 'MANIFEST_INVALID'.",
+      "Step 3: Verify the error message contains 'renderFile' (the hint text)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "render() with a JSON array string fails validation without file path hint",
+    "steps": [
+      "Step 1: Call render({ manifest: '[1,2,3]', outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 2: Verify the promise rejects with code 'MANIFEST_INVALID'.",
+      "Step 3: Verify the error message does NOT contain 'renderFile' (the string starts with '[', so no hint)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "render() with manifest as null/undefined/number passes to validation which rejects",
+    "steps": [
+      "Step 1: Call render({ manifest: null, outputPath: '<tmpdir>/output.mp4' }). Verify rejects with MANIFEST_INVALID.",
+      "Step 2: Call render({ manifest: undefined, outputPath: '<tmpdir>/output.mp4' }). Verify rejects with MANIFEST_INVALID.",
+      "Step 3: Call render({ manifest: 42, outputPath: '<tmpdir>/output.mp4' }). Verify rejects with MANIFEST_INVALID."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "renderFile() with non-existent file path throws MANIFEST_INVALID (AC-28)",
+    "steps": [
+      "Step 1: Call renderFile('/nonexistent/path/manifest.json', { outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 2: Verify the promise rejects.",
+      "Step 3: Verify the error has code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "All OrchestratorError codes from OBJ-035 are preserved through the Library API (AC-29)",
+    "steps": [
+      "Step 1: Import { OrchestratorError } from '../src/index.js'.",
+      "Step 2: Create an OrchestratorError with code 'MANIFEST_INVALID' and verify error.code === 'MANIFEST_INVALID'.",
+      "Step 3: Create an OrchestratorError with code 'BROWSER_LAUNCH_FAILED' and verify error.code === 'BROWSER_LAUNCH_FAILED'.",
+      "Step 4: Create an OrchestratorError with code 'CANCELLED' and verify error.code === 'CANCELLED'.",
+      "Step 5: Verify errors thrown by render() are instances of OrchestratorError (not wrapped in a different error type)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Package exports: render, renderFile, Orchestrator, OrchestratorError, initRegistries all importable from src/index.ts (AC-30)",
+    "steps": [
+      "Step 1: Import { render, renderFile, Orchestrator, OrchestratorError, initRegistries } from '../src/index.js'.",
+      "Step 2: Verify render is a function.",
+      "Step 3: Verify renderFile is a function.",
+      "Step 4: Verify Orchestrator is a function (constructor).",
+      "Step 5: Verify OrchestratorError is a function (class).",
+      "Step 6: Verify initRegistries is a function."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Package type exports: all specified types importable from src/index.ts (AC-31)",
+    "steps": [
+      "Step 1: Create a TypeScript file that imports the following types from '../src/index.js': RenderOptions, RenderResult, RenderHooks, FrameEvent, SceneEvent, Manifest, RegistryBundle, ManifestError, H264Preset, CaptureStrategy.",
+      "Step 2: Use each type in a type annotation to verify it's resolvable (e.g., const x: RenderOptions = {} as RenderOptions).",
+      "Step 3: Compile the file with tsc --noEmit and verify zero type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "src/registry.ts exports initRegistries and RegistryBundle; src/cli/registry-init.ts re-exports from it (AC-32)",
+    "steps": [
+      "Step 1: Import { initRegistries } from '../src/registry.js' and verify it is a function.",
+      "Step 2: Import { initRegistries as cliInit } from '../src/cli/registry-init.js' and verify it is a function.",
+      "Step 3: Verify both functions return RegistryBundles with the same structure.",
+      "Step 4: Verify the same geometry names appear in both bundles.",
+      "Step 5: Verify the same camera preset names appear in both bundles."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "CLI backward compatibility: registry-init.ts re-export does not break existing CLI imports (AC-33)",
+    "steps": [
+      "Step 1: Import { initRegistries, RegistryBundle } from '../src/cli/registry-init.js'.",
+      "Step 2: Call initRegistries() and verify it returns a valid RegistryBundle.",
+      "Step 3: Verify the bundle contains at least the geometries that the CLI would use (e.g., 'stage', 'tunnel').",
+      "Step 4: Verify the bundle contains at least the camera presets the CLI would use (e.g., 'static', 'slow_push_forward')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "renderFile() defaults assetsDir to manifest file's parent directory (AC-34)",
+    "steps": [
+      "Step 1: Create a temp directory '<tmpdir>/project/'.",
+      "Step 2: Create '<tmpdir>/project/images/' and place test images there.",
+      "Step 3: Create a manifest at '<tmpdir>/project/manifest.json' that references './images/bg.png' as a plane src.",
+      "Step 4: Call renderFile('<tmpdir>/project/manifest.json', { outputPath: '<tmpdir>/output.mp4' }) — no assetsDir.",
+      "Step 5: Verify the render succeeds (images resolved relative to '<tmpdir>/project/').",
+      "Step 6: Verify the output MP4 exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "renderFile() with existing file containing invalid JSON throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Write 'not valid json {{{' to a temp file at '<tmpdir>/bad.json'.",
+      "Step 2: Call renderFile('<tmpdir>/bad.json', { outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 3: Verify the promise rejects with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "renderFile() with valid JSON but invalid manifest throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Write JSON.stringify({ foo: 'bar' }) to '<tmpdir>/invalid-manifest.json'.",
+      "Step 2: Call renderFile('<tmpdir>/invalid-manifest.json', { outputPath: '<tmpdir>/output.mp4' }).",
+      "Step 3: Verify the promise rejects with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "FrameEvent contains correct ratio and percent values",
+    "steps": [
+      "Step 1: Create a manifest with 0.5s at 10fps (5 frames).",
+      "Step 2: Collect all FrameEvents via onFrameRendered hook.",
+      "Step 3: For each event, verify event.ratio === (event.frame + 1) / event.totalFrames (matching RenderProgress.ratio computation).",
+      "Step 4: For each event, verify event.percent === event.ratio * 100.",
+      "Step 5: Verify the last event has percent approximately 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "FrameEvent contains activeSceneIds array",
+    "steps": [
+      "Step 1: Create a single-scene manifest.",
+      "Step 2: Collect FrameEvents via onFrameRendered.",
+      "Step 3: Verify each event.activeSceneIds is an array.",
+      "Step 4: Verify each event.activeSceneIds contains the single scene's ID.",
+      "Step 5: Verify event.activeSceneIds.length === 1 for all frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "SceneEvent contains pre-computed fields: sceneIndex, totalScenes, geometry, camera, startTime, duration",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with known geometry, camera, start_time, and duration values.",
+      "Step 2: Collect onSceneStart events.",
+      "Step 3: Verify the first event has sceneIndex 0, totalScenes 2, geometry matching scene 1's geometry, camera matching scene 1's camera, startTime matching scene 1's start_time, duration matching scene 1's duration.",
+      "Step 4: Verify the second event has sceneIndex 1, totalScenes 2, and fields matching scene 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Only onSceneStart hook provided - internal onProgress IS wired for scene tracking",
+    "steps": [
+      "Step 1: Create a 2-scene manifest.",
+      "Step 2: Collect onSceneStart events only (no onFrameRendered, no onSceneEnd).",
+      "Step 3: Call render with hooks: { onSceneStart }.",
+      "Step 4: Verify onSceneStart was called twice (once per scene).",
+      "Step 5: Verify the render completes successfully."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Only onComplete hook - internal onProgress is NOT wired",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Create a variable to capture the onComplete result.",
+      "Step 3: Call render with hooks: { onComplete: (result) => { captured = result; } }.",
+      "Step 4: Verify the render completes successfully.",
+      "Step 5: Verify captured is defined and has outputPath."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "onFrameRendered throwing is treated as cancellation",
+    "steps": [
+      "Step 1: Create a valid manifest with 10 frames.",
+      "Step 2: Create onFrameRendered that throws on frame 3: (e) => { if (e.frame === 3) throw new Error('hook error'); }.",
+      "Step 3: Also provide onError hook to capture the error.",
+      "Step 4: Call render with these hooks.",
+      "Step 5: Verify the promise rejects with code 'CANCELLED'.",
+      "Step 6: Verify onError was called before rejection."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Gap frames between scenes trigger onSceneEnd and onSceneStart correctly",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with a gap between them. Scene 1: start_time 0, duration 0.3s. Scene 2: start_time 0.6, duration 0.3s. fps=10. This creates frames 3-5 as gap frames.",
+      "Step 2: Collect onSceneStart and onSceneEnd events with their frame context.",
+      "Step 3: Call render with hooks.",
+      "Step 4: Verify onSceneEnd fires for scene 1 when its frames end (around frame 3).",
+      "Step 5: Verify onSceneStart fires for scene 2 when it begins (around frame 6).",
+      "Step 6: Verify FrameEvents during the gap have empty activeSceneIds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Concurrent render() calls work independently with shared cached registries",
+    "steps": [
+      "Step 1: Create two different valid manifests with different scenes.",
+      "Step 2: Launch both render() calls concurrently with Promise.all([render(opts1), render(opts2)]).",
+      "Step 3: Use different output paths for each.",
+      "Step 4: Verify both promises resolve successfully.",
+      "Step 5: Verify both output MP4 files exist.",
+      "Step 6: Verify the two files are different (different sizes or checksums)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Hook invocation order for a 2-scene render: onSceneStart(s1) -> frames -> onSceneEnd(s1) -> onSceneStart(s2) -> frames -> onSceneEnd(s2) -> onComplete",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with cut transitions.",
+      "Step 2: Create an event log array that records all hook invocations in order with type and data.",
+      "Step 3: Provide all hooks: onSceneStart, onSceneEnd, onFrameRendered, onComplete.",
+      "Step 4: Call render and await completion.",
+      "Step 5: Verify the log starts with onSceneStart for scene 1.",
+      "Step 6: Verify onFrameRendered entries follow for scene 1's frames.",
+      "Step 7: Verify onSceneEnd for scene 1 appears before or at the same time as onSceneStart for scene 2.",
+      "Step 8: Verify onFrameRendered entries for scene 2's frames follow.",
+      "Step 9: Verify onSceneEnd for scene 2 appears.",
+      "Step 10: Verify the last entry is onComplete."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Cancellation via onFrameRendered triggers onError hook",
+    "steps": [
+      "Step 1: Create a valid manifest with 10 frames.",
+      "Step 2: Create onFrameRendered that returns false at frame 3.",
+      "Step 3: Create an onError hook that captures the error.",
+      "Step 4: Call render with both hooks.",
+      "Step 5: Verify the promise rejects.",
+      "Step 6: Verify the onError hook was called with an error that has code 'CANCELLED'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "RenderOptions.gpu defaults to false (software rendering)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render without specifying gpu option.",
+      "Step 3: Verify the render completes successfully (software WebGL).",
+      "Step 4: Verify the result is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "RenderOptions.debug option is forwarded to orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir, debug: true }).",
+      "Step 3: Verify the render completes without error.",
+      "Step 4: Verify the result is valid (debug mode does not break rendering)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "render() with skipValidation: true and valid manifest works",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir, skipValidation: true }).",
+      "Step 3: Verify the render completes successfully."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "render() correctly passes encodingPreset and crf to the orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir, encodingPreset: 'ultrafast', crf: 28 }).",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify the output MP4 exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "render() correctly passes captureStrategy option to the orchestrator",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir, captureStrategy: 'viewport-png' }).",
+      "Step 3: Verify the render completes successfully."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "RenderOptions.assetsDir defaults to process.cwd() when not specified",
+    "steps": [
+      "Step 1: Create a valid manifest with image paths relative to the current working directory.",
+      "Step 2: Place test images in the current working directory.",
+      "Step 3: Call render({ manifest, outputPath }) — no assetsDir specified.",
+      "Step 4: Verify the render either succeeds (if images found) or fails with SCENE_SETUP_FAILED referencing the cwd-based paths (confirming cwd was used as the base)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "render() with overrides applying only width (no height) uses manifest height",
+    "steps": [
+      "Step 1: Create a valid manifest with width 320, height 240.",
+      "Step 2: Call render with overrides: { width: 640 } (only width, no height).",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Run ffprobe and verify output is 640x240 (width overridden, height from manifest)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "render() with overrides: { fps: 1 } is valid (minimum fps)",
+    "steps": [
+      "Step 1: Create a valid manifest with duration 1s.",
+      "Step 2: Call render with overrides: { fps: 1 }.",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Verify RenderResult.totalFrames === 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "render() with overrides: { fps: 120 } is valid (maximum fps)",
+    "steps": [
+      "Step 1: Create a valid manifest with duration 0.1s.",
+      "Step 2: Call render with overrides: { fps: 120 }.",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Verify RenderResult.totalFrames === 12 (0.1 * 120)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "render() with overrides: { fps: 121 } throws MANIFEST_INVALID (over maximum)",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render with overrides: { fps: 121 }.",
+      "Step 3: Verify the promise rejects with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "File placement: src/index.ts, src/api.ts, src/registry.ts exist at correct paths",
+    "steps": [
+      "Step 1: Verify src/index.ts exists and is non-empty.",
+      "Step 2: Verify src/api.ts exists and is non-empty.",
+      "Step 3: Verify src/registry.ts exists and is non-empty.",
+      "Step 4: Verify src/cli/registry-init.ts still exists (backward compat shim)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "package.json main/exports field points to compiled src/index.ts output",
+    "steps": [
+      "Step 1: Read package.json.",
+      "Step 2: Verify the 'main' field is 'dist/index.js' (or similar path pointing to the compiled index).",
+      "Step 3: Verify the entry point aligns with src/index.ts as the source."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Override resolution integration: render with 160x120 override produces correct output via ffprobe",
+    "steps": [
+      "Step 1: Create a manifest with width 320, height 240, fps 10, single scene 0.3s.",
+      "Step 2: Create test images.",
+      "Step 3: Call render({ manifest, outputPath, assetsDir, overrides: { width: 160, height: 120 } }).",
+      "Step 4: Run ffprobe on the output.",
+      "Step 5: Verify ffprobe reports width=160, height=120."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "renderFile integration: manifest referencing images relative to its own directory resolves correctly",
+    "steps": [
+      "Step 1: Create directory structure: '<tmpdir>/myproject/images/'.",
+      "Step 2: Create test images in '<tmpdir>/myproject/images/'.",
+      "Step 3: Create manifest at '<tmpdir>/myproject/scene.json' referencing './images/bg.png'.",
+      "Step 4: Call renderFile('<tmpdir>/myproject/scene.json', { outputPath: '<tmpdir>/result.mp4' }).",
+      "Step 5: Verify the render succeeds.",
+      "Step 6: Verify '<tmpdir>/result.mp4' exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "renderFile with explicit assetsDir overrides the default dirname behavior",
+    "steps": [
+      "Step 1: Create '<tmpdir>/manifests/scene.json' referencing './images/bg.png'.",
+      "Step 2: Create '<tmpdir>/assets/images/bg.png' (images in a different directory from the manifest).",
+      "Step 3: Call renderFile('<tmpdir>/manifests/scene.json', { outputPath: '<tmpdir>/out.mp4', assetsDir: '<tmpdir>/assets' }).",
+      "Step 4: Verify the render succeeds (images resolved from assetsDir, not manifest dir)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "FrameEvent.elapsedMs increases monotonically across frames",
+    "steps": [
+      "Step 1: Create a manifest with 5 frames.",
+      "Step 2: Collect FrameEvents.",
+      "Step 3: Verify events[i].elapsedMs <= events[i+1].elapsedMs for all consecutive pairs.",
+      "Step 4: Verify events[0].elapsedMs >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "FrameEvent.estimatedRemainingMs decreases toward 0 as frames progress",
+    "steps": [
+      "Step 1: Create a manifest with 5 frames.",
+      "Step 2: Collect FrameEvents.",
+      "Step 3: Verify events[events.length - 1].estimatedRemainingMs === 0 (last frame).",
+      "Step 4: Verify estimatedRemainingMs is non-negative for all events."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "FrameEvent.throughputFps is a positive number",
+    "steps": [
+      "Step 1: Create a manifest with 5 frames.",
+      "Step 2: Collect FrameEvents.",
+      "Step 3: Verify each event.throughputFps > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Two onSceneStart in quick succession during crossfade overlap",
+    "steps": [
+      "Step 1: Create a 2-scene manifest with crossfade transition. Scene 1 and Scene 2 overlap.",
+      "Step 2: Collect onSceneStart events.",
+      "Step 3: Verify onSceneStart fires for scene 1 (frame 0).",
+      "Step 4: Verify onSceneStart fires for scene 2 during the overlap window.",
+      "Step 5: At no point during the crossfade does onSceneEnd fire for scene 1 (it's still active).",
+      "Step 6: onSceneEnd for scene 1 fires only when scene 1 fully leaves activeSceneIds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "render() constructs Orchestrator with correct config mapping",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render() with all optional fields specified: gpu: true, encodingPreset: 'ultrafast', crf: 28, captureStrategy: 'viewport-png', debug: true.",
+      "Step 3: Verify the render completes (all options are forwarded without error).",
+      "Step 4: Verify the result is valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "edge_case",
+    "description": "render() with manifest as a valid JSON string starting with whitespace",
+    "steps": [
+      "Step 1: Create a valid manifest object.",
+      "Step 2: Convert to JSON string with leading whitespace: '  \\n  ' + JSON.stringify(manifest).",
+      "Step 3: Call render({ manifest: paddedJson, outputPath, assetsDir }).",
+      "Step 4: Verify the render succeeds (JSON.parse handles leading whitespace)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "render() with string manifest not starting with { or [ triggers file path hint",
+    "steps": [
+      "Step 1: Call render({ manifest: 'manifest.json', outputPath }).",
+      "Step 2: Verify rejection with code 'MANIFEST_INVALID'.",
+      "Step 3: Verify message includes 'renderFile'.",
+      "Step 4: Call render({ manifest: '/absolute/path.json', outputPath }).",
+      "Step 5: Verify rejection also includes 'renderFile' hint.",
+      "Step 6: Call render({ manifest: 'C:\\\\path\\\\manifest.json', outputPath }).",
+      "Step 7: Verify rejection includes 'renderFile' hint (does not start with { or [)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "render() deep copies manifest before applying overrides — original composition untouched",
+    "steps": [
+      "Step 1: Create a manifest with composition { width: 320, height: 240, fps: 10 }.",
+      "Step 2: Store references: const origComp = manifest.composition.",
+      "Step 3: Call render with overrides: { width: 640, height: 480, fps: 30 }.",
+      "Step 4: After render, verify manifest.composition === origComp (same reference, not replaced).",
+      "Step 5: Verify manifest.composition.width === 320, height === 240, fps === 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "integration",
+    "description": "End-to-end render with audio file produces MP4 with audio stream",
+    "steps": [
+      "Step 1: Create a valid manifest with composition.audio.src pointing to a valid WAV or MP3 file.",
+      "Step 2: Create test images for all scene planes.",
+      "Step 3: Call render({ manifest, outputPath, assetsDir }).",
+      "Step 4: Verify result.hasAudio === true.",
+      "Step 5: Run ffprobe on output and verify there are at least 2 streams (video + audio)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "integration",
+    "description": "End-to-end render without audio produces video-only MP4",
+    "steps": [
+      "Step 1: Create a valid manifest without composition.audio.",
+      "Step 2: Call render and await result.",
+      "Step 3: Verify result.hasAudio === false.",
+      "Step 4: Verify result.raw.audioResult === null.",
+      "Step 5: Run ffprobe and verify there is only 1 stream (video)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "render() function signature matches spec: accepts RenderOptions, returns Promise<RenderResult>",
+    "steps": [
+      "Step 1: Import render from '../src/api.js'.",
+      "Step 2: Verify render.length is 1 (one parameter).",
+      "Step 3: Create a type-check file that calls render with a valid RenderOptions object and assigns the result to a variable typed as Promise<RenderResult>.",
+      "Step 4: Verify the file compiles without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "renderFile() function signature matches spec: accepts manifestPath string and options without manifest field",
+    "steps": [
+      "Step 1: Import renderFile from '../src/api.js'.",
+      "Step 2: Verify renderFile.length is 2 (two parameters).",
+      "Step 3: Create a type-check file calling renderFile('/path/to/manifest.json', { outputPath: '/out.mp4' }).",
+      "Step 4: Verify the file compiles — specifically that the options parameter type is Omit<RenderOptions, 'manifest'> (no manifest field required)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "render() with only onSceneEnd hook (no other hooks) correctly fires for all scenes",
+    "steps": [
+      "Step 1: Create a 2-scene manifest.",
+      "Step 2: Collect onSceneEnd events.",
+      "Step 3: Call render with hooks: { onSceneEnd }.",
+      "Step 4: Verify onSceneEnd was called exactly twice.",
+      "Step 5: Verify one event has sceneId of scene 1 and the other has sceneId of scene 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "Single-scene manifest: onSceneStart fires once at frame 0, onSceneEnd fires once after loop",
+    "steps": [
+      "Step 1: Create a single-scene manifest with 3 frames.",
+      "Step 2: Track the frame number when onSceneStart fires (using onFrameRendered tracking).",
+      "Step 3: Call render with all hooks.",
+      "Step 4: Verify onSceneStart fires exactly once.",
+      "Step 5: Verify onSceneEnd fires exactly once.",
+      "Step 6: Verify onSceneStart fires on or before frame 0.",
+      "Step 7: Verify onSceneEnd fires after the last onFrameRendered call."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "RenderResult.outputPath is an absolute path",
+    "steps": [
+      "Step 1: Create a valid manifest.",
+      "Step 2: Call render with a relative outputPath like './output.mp4'.",
+      "Step 3: Verify result.outputPath is an absolute path (starts with '/').",
+      "Step 4: Verify the file exists at that absolute path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "integration",
+    "description": "Deterministic output: same manifest + images rendered twice produces identical totalFrames and durationSeconds",
+    "steps": [
+      "Step 1: Create a valid manifest with test images.",
+      "Step 2: Call render() and capture result1.",
+      "Step 3: Call render() again with the same manifest and different outputPath, capture result2.",
+      "Step 4: Verify result1.totalFrames === result2.totalFrames.",
+      "Step 5: Verify result1.durationSeconds === result2.durationSeconds.",
+      "Step 6: Verify both output files exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "render() with manifest missing scenes array throws MANIFEST_INVALID",
+    "steps": [
+      "Step 1: Create a manifest object with version '3.0', composition, but no scenes array.",
+      "Step 2: Call render({ manifest, outputPath }).",
+      "Step 3: Verify rejection with code 'MANIFEST_INVALID'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "edge_case",
+    "description": "render() with manifest containing unknown geometry name throws MANIFEST_INVALID before browser launch",
+    "steps": [
+      "Step 1: Create a manifest with scenes[0].geometry set to 'nonexistent_geometry_xyz'.",
+      "Step 2: Call render({ manifest, outputPath }).",
+      "Step 3: Verify rejection with code 'MANIFEST_INVALID'.",
+      "Step 4: Verify the error occurs quickly (no browser launch overhead)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "render() with manifest referencing non-existent image files throws SCENE_SETUP_FAILED before rendering",
+    "steps": [
+      "Step 1: Create a valid manifest structure but with plane src paths pointing to non-existent files.",
+      "Step 2: Call render({ manifest, outputPath, assetsDir: '<tmpdir>' }).",
+      "Step 3: Verify rejection with code 'SCENE_SETUP_FAILED'.",
+      "Step 4: Verify the error message lists the missing file paths."
+    ],
+    "passes": true
+  }
+]

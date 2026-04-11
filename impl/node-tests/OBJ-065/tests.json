@@ -1,0 +1,898 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-065 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-065 node directory with objective_id 'OBJ-065', target 'panorama', camera_paths ['static', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4 (e.g., 'renders/panorama-baseline.mp4'), keyframe_paths as an array of 3 PNG paths (e.g., 'renders/panorama-baseline_025.png', _050.png, _075.png), quality='review', render_duration_seconds set to the actual rendered duration (e.g., 10), preset_snapshot containing the full panoramaGeometry definition.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all panorama geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions (backdrop [0,0,-25], sky [0,10,-35], ground [0,-3,-15]), all slot rotations (backdrop [0,0,0], sky [0,0,0], ground [-Math.PI/2,0,0]), all slot sizes (backdrop [120,35], sky [140,30], ground [120,40]), required flags (backdrop=true, sky=false, ground=false), renderOrder values (backdrop=1, sky=0, ground=2), transparent flags (all false), fogImmune flags (backdrop=true, sky=true, ground=false), fog settings {color:'#1a1a2e', near:15, far:50}, default_camera 'panorama_pan_left', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references). Math.PI/2 must be serialized as its numeric value ~1.5708.",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Panorama geometry exists and has correct name",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.name equals 'panorama'.",
+      "Step 3: Verify panoramaGeometry.name matches the regex /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Panorama geometry has correct slot definitions: backdrop (required), sky (optional), ground (optional)",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.slots has exactly 3 keys: 'backdrop', 'sky', 'ground'.",
+      "Step 3: Verify slots.backdrop.required === true.",
+      "Step 4: Verify slots.sky.required === false.",
+      "Step 5: Verify slots.ground.required === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Panorama backdrop slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify slots.backdrop.position is [0, 0, -25].",
+      "Step 3: Verify slots.backdrop.rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 4: Verify slots.backdrop.size is [120, 35] — ultra-wide for panoramic panning.",
+      "Step 5: Verify slots.backdrop.fogImmune === true (backdrop should not fade with fog).",
+      "Step 6: Verify slots.backdrop.transparent === false.",
+      "Step 7: Verify slots.backdrop.renderOrder === 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Panorama sky slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify slots.sky.position is [0, 10, -35] — above and behind backdrop.",
+      "Step 3: Verify slots.sky.rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 4: Verify slots.sky.size is [140, 30] — wider than backdrop to prevent edge reveals.",
+      "Step 5: Verify slots.sky.fogImmune === true.",
+      "Step 6: Verify slots.sky.renderOrder === 0 (behind backdrop)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Panorama ground slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify slots.ground.position is [0, -3, -15].",
+      "Step 3: Verify slots.ground.rotation is [-Math.PI/2, 0, 0] (FLOOR rotation).",
+      "Step 4: Verify slots.ground.size is [120, 40].",
+      "Step 5: Verify slots.ground.fogImmune === false (ground should fade with distance).",
+      "Step 6: Verify slots.ground.renderOrder === 2 (in front of backdrop)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Panorama geometry compatible cameras include static and gentle_float",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.compatible_cameras includes 'static'.",
+      "Step 3: Verify panoramaGeometry.compatible_cameras includes 'gentle_float'.",
+      "Step 4: Verify panoramaGeometry.compatible_cameras includes 'panorama_pan_left'.",
+      "Step 5: Verify panoramaGeometry.compatible_cameras includes 'panorama_pan_right'.",
+      "Step 6: Verify panoramaGeometry.compatible_cameras has exactly 4 entries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Panorama geometry default camera is panorama_pan_left",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.default_camera equals 'panorama_pan_left'.",
+      "Step 3: Verify panoramaGeometry.default_camera is included in panoramaGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Panorama geometry has fog configuration",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.fog is defined and not null.",
+      "Step 3: Verify fog.color is '#1a1a2e'.",
+      "Step 4: Verify fog.near is 15.",
+      "Step 5: Verify fog.far is 50.",
+      "Step 6: Verify fog.near < fog.far."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Panorama geometry has description and preferred aspect",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaGeometry.description is a non-empty string.",
+      "Step 3: Verify the description mentions panoramic or panning behavior.",
+      "Step 4: Verify panoramaGeometry.preferred_aspect equals 'landscape'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Panorama geometry self-registers in the geometry registry",
+    "steps": [
+      "Step 1: Import the panorama module to trigger self-registration: import 'src/scenes/geometries/panorama.ts'.",
+      "Step 2: Import getGeometryRegistry or equivalent from src/scenes/geometries/registry.ts.",
+      "Step 3: Verify the registry contains an entry with key 'panorama'.",
+      "Step 4: Verify the registered geometry's name equals 'panorama'.",
+      "Step 5: Verify the registered geometry has the same slots as the exported panoramaGeometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Static camera preset is compatible with panorama geometry",
+    "steps": [
+      "Step 1: Import staticPreset from src/camera/presets/static.ts.",
+      "Step 2: Verify staticPreset.compatibleGeometries includes 'panorama'.",
+      "Step 3: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 4: Verify panoramaGeometry.compatible_cameras includes 'static'.",
+      "Step 5: Confirm bidirectional compatibility: both the camera preset and the geometry reference each other."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Gentle float camera preset is compatible with panorama geometry",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify gentleFloat.compatibleGeometries includes 'panorama'.",
+      "Step 3: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 4: Verify panoramaGeometry.compatible_cameras includes 'gentle_float'.",
+      "Step 5: Confirm bidirectional compatibility."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Test render manifest creation for panorama geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'panorama', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include the 1 required slot: backdrop (src pointing to a solid-color test PNG).",
+      "Step 3: Verify the manifest passes validation against the manifest schema (loadManifest succeeds with a populated ManifestRegistry containing 'panorama' geometry and 'static' camera registrations).",
+      "Step 4: Verify the manifest's planes keys ('backdrop') are a subset of panoramaGeometry.slots keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Test render manifest creation for panorama geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'panorama', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 3 plane slots: backdrop (required), sky, ground — each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in panoramaGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Test render manifest with only required slots passes validation for panorama",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'panorama' and only the 'backdrop' slot (the only required slot).",
+      "Step 2: Verify the manifest passes validation — sky and ground are optional.",
+      "Step 3: Verify no validation errors are returned for the missing optional slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Test render manifest with all 3 slots passes validation for panorama",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'panorama' and all 3 slots: backdrop, sky, ground.",
+      "Step 2: Verify the manifest passes validation.",
+      "Step 3: Verify all plane keys are recognized as valid panorama slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Panorama slot guidance exists for all slots and has correct structure",
+    "steps": [
+      "Step 1: Import panoramaSlotGuidance from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify panoramaSlotGuidance has keys matching panoramaGeometry.slots keys: 'backdrop', 'sky', 'ground'.",
+      "Step 3: For each slot, verify the guidance has promptGuidance (non-empty string) and expectsAlpha (boolean).",
+      "Step 4: Verify all three slots have expectsAlpha === false (panorama is pure environment, no transparency needed).",
+      "Step 5: Verify backdrop guidance mentions ultra-wide or panoramic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Panorama backdrop plane is wide enough for camera panning without edge reveals",
+    "steps": [
+      "Step 1: Import panoramaGeometry and DEFAULT_CAMERA from src/spatial/constants.ts.",
+      "Step 2: Calculate the visible width at the backdrop's distance from camera: distance = |backdrop.position[2] - DEFAULT_CAMERA.position[2]| = |-25 - 5| = 30 units.",
+      "Step 3: Calculate visible_width = 2 * 30 * tan(25deg) * (16/9) ≈ 49.74 units.",
+      "Step 4: Verify backdrop size[0] (120) is at least 2x the visible_width (≈49.74). The ratio 120/49.74 ≈ 2.41x oversize, providing generous pan range.",
+      "Step 5: Verify this oversize factor is sufficient for the gentle_float camera's max X displacement of 0.3 units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Panorama backdrop plane is tall enough for gentle_float vertical drift without edge reveals",
+    "steps": [
+      "Step 1: Calculate visible_height at backdrop distance (30 units from camera): visible_height = 2 * 30 * tan(25deg) ≈ 27.98 units.",
+      "Step 2: Verify backdrop size[1] (35) exceeds visible_height (27.98) by a sufficient margin.",
+      "Step 3: Calculate vertical oversize ratio: 35/27.98 ≈ 1.25x.",
+      "Step 4: Verify the oversize accounts for gentle_float maxDisplacementY of 0.2 units — at distance 30, a 0.2 unit camera shift moves the visible area by 0.2 units, well within the 7.02 units of margin (35 - 27.98)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Panorama sky plane is wider than backdrop to prevent edge reveals during panning",
+    "steps": [
+      "Step 1: Verify sky slot size[0] (140) > backdrop slot size[0] (120).",
+      "Step 2: The sky plane is 20 units wider than the backdrop, providing 10 units of margin on each side.",
+      "Step 3: The sky plane is deeper (z=-35) than the backdrop (z=-25), so it moves less relative to the camera during rotation, making the extra width a safety margin.",
+      "Step 4: Verify sky slot size[1] (30) is sufficient for its depth: distance from camera = 40 units, visible_height = 2 * 40 * tan(25deg) ≈ 37.3 units. Note: sky is only 30 tall vs 37.3 visible — but the sky is positioned at y=10 (above viewport center) so only the lower portion is visible, which is acceptable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "style",
+    "description": "Panorama ground plane uses FLOOR rotation for correct perspective",
+    "steps": [
+      "Step 1: Verify ground slot rotation equals PLANE_ROTATIONS.FLOOR ([-Math.PI/2, 0, 0]).",
+      "Step 2: This rotation makes the plane lie flat facing upward, creating a ground surface beneath the camera.",
+      "Step 3: Verify the ground position y=-3 places it below the camera (camera at y=0 by default), creating a natural ground plane.",
+      "Step 4: Verify ground size [120, 40] — wide enough (120) to match backdrop width, deep enough (40) to stretch from near camera toward the horizon."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "style",
+    "description": "Panorama render order creates correct layering: sky behind backdrop, ground in front",
+    "steps": [
+      "Step 1: Verify sky.renderOrder (0) < backdrop.renderOrder (1) < ground.renderOrder (2).",
+      "Step 2: This ordering ensures: sky renders first (furthest back), then backdrop, then ground (closest/on top when overlapping).",
+      "Step 3: This is correct for the panorama scene: the sky provides a distant atmospheric layer, the backdrop is the main panoramic image, and the ground provides spatial grounding in front."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "style",
+    "description": "Panorama fog does not affect backdrop or sky planes (fogImmune=true)",
+    "steps": [
+      "Step 1: Verify backdrop.fogImmune === true — the main panoramic image should always be fully visible.",
+      "Step 2: Verify sky.fogImmune === true — the sky should not fade with distance.",
+      "Step 3: Verify ground.fogImmune === false — the ground should fade toward the horizon, creating atmospheric depth.",
+      "Step 4: Verify fog.near (15) and fog.far (50) — the ground starts at z=-15 (distance 20 from camera), so fog begins affecting it at distance 15 and fully obscures at distance 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "style",
+    "description": "Static camera shows centered panorama view with no movement",
+    "steps": [
+      "Step 1: Import staticPreset from src/camera/presets/static.ts.",
+      "Step 2: Call staticPreset.evaluate(0) and verify position is [0, 0, 5] and lookAt is [0, 0, 0].",
+      "Step 3: Call staticPreset.evaluate(0.5) and verify identical result to evaluate(0).",
+      "Step 4: Call staticPreset.evaluate(1) and verify identical result to evaluate(0).",
+      "Step 5: At camera position [0,0,5] looking at [0,0,0], the backdrop at z=-25 is directly ahead and centered — the panoramic image fills the view symmetrically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "style",
+    "description": "Gentle float camera produces subtle motion suitable for panorama ambient scenes",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call gentleFloat.evaluate(0) and verify it matches defaultStartState [0,0,5] within 1e-6.",
+      "Step 3: Call gentleFloat.evaluate(0.5) and verify position differs from [0,0,5] in all three components.",
+      "Step 4: Verify the maximum displacement across 100 samples is <= sqrt(0.3^2 + 0.2^2 + 0.4^2) ≈ 0.539 world units — subtle enough to not cause edge reveals on the panorama backdrop.",
+      "Step 5: Call gentleFloat.evaluate(1) and verify it returns to defaultEndState [0,0,5] within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "style",
+    "description": "Gentle float oversizing requirements are within panorama plane margins",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify gentleFloat.oversizeRequirements.maxDisplacementX === 0.3.",
+      "Step 3: Verify gentleFloat.oversizeRequirements.maxDisplacementY === 0.2.",
+      "Step 4: Verify gentleFloat.oversizeRequirements.maxDisplacementZ === 0.4.",
+      "Step 5: At the backdrop distance (30 units from camera), a 0.3 unit X displacement shifts the visible area by 0.3 units. The backdrop has (120 - 49.74) / 2 ≈ 35.13 units of horizontal margin per side. 0.3 << 35.13, so no edge reveal risk.",
+      "Step 6: Verify gentleFloat.oversizeRequirements.recommendedOversizeFactor === 1.05, which is well under the panorama's actual oversize factor of ~2.41x."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Panorama manifest with missing required backdrop slot fails validation",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'panorama' and only the 'sky' slot (omitting the required 'backdrop').",
+      "Step 2: Validate the manifest against the schema with a registry that includes panorama geometry.",
+      "Step 3: Verify validation fails with an error indicating the required 'backdrop' slot is missing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Panorama manifest with unknown slot name fails validation",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'panorama' and planes including an unknown slot 'left_wall'.",
+      "Step 2: Validate the manifest.",
+      "Step 3: Verify validation produces an error indicating 'left_wall' is not a valid slot for the panorama geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Panorama manifest with incompatible camera path fails validation",
+    "steps": [
+      "Step 1: Create a test manifest with geometry 'panorama' and camera 'tunnel_push_forward'.",
+      "Step 2: Validate the manifest with a registry where 'tunnel_push_forward' exists but is not in panorama's compatible_cameras.",
+      "Step 3: Verify validation produces an error indicating camera-geometry incompatibility."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Tuning log records Director Agent critique following Visual Critique template",
+    "steps": [
+      "Step 1: Create a round 1 entry in the tuning log for OBJ-065.",
+      "Step 2: Set director_critique to a markdown string following the Visual Critique template from OBJ-058: must include '# Visual Critique — panorama', '## Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL', sections for Overall Impression, Timestamped Observations, Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks, and Things That Work Well.",
+      "Step 3: Set priority_1_count to the number of P1 issues identified.",
+      "Step 4: Validate the tuning log against TuningLogSchema. Verify it parses without errors.",
+      "Step 5: Verify the critique contains timestamped observations (matching patterns like 'HH:MM:SS' or '00:XX')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "HITL circuit breaker: approved disposition passes critique to Code Agent unchanged",
+    "steps": [
+      "Step 1: In a round entry, set director_critique to a sample critique string.",
+      "Step 2: Set hitl_disposition to 'approved'.",
+      "Step 3: Set approved_feedback to the same string as director_critique (passed through unchanged).",
+      "Step 4: Set hitl_notes to a brief approval note (e.g., 'Critique is accurate, approving as-is').",
+      "Step 5: Validate the tuning log against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "HITL circuit breaker: modified disposition passes edited feedback to Code Agent",
+    "steps": [
+      "Step 1: In a round entry, set director_critique to a sample critique.",
+      "Step 2: Set hitl_disposition to 'modified'.",
+      "Step 3: Set approved_feedback to a different string from director_critique (the human's edited version).",
+      "Step 4: Set hitl_notes to explain what was modified and why.",
+      "Step 5: Validate the tuning log against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "HITL circuit breaker: rejected disposition does not pass feedback",
+    "steps": [
+      "Step 1: In a round entry, set director_critique to a sample critique.",
+      "Step 2: Set hitl_disposition to 'rejected'.",
+      "Step 3: Set approved_feedback to null (no feedback passed to Code Agent).",
+      "Step 4: Set hitl_notes to explain why the critique was rejected.",
+      "Step 5: Validate the tuning log. Verify countBudgetRounds does not count this round."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "HITL circuit breaker: overridden disposition replaces Director feedback with human's own",
+    "steps": [
+      "Step 1: In a round entry, set director_critique to a sample critique.",
+      "Step 2: Set hitl_disposition to 'overridden'.",
+      "Step 3: Set approved_feedback to the human's own feedback (completely different from director_critique).",
+      "Step 4: Set hitl_notes to explain the override reasoning.",
+      "Step 5: Validate the tuning log against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Convergence budget counting: rejected rounds and round 0 do not count toward 5-round limit",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a rounds array with: round 0 (baseline, null disposition), round 1 (approved), round 2 (rejected), round 3 (modified), round 4 (overridden).",
+      "Step 3: Call countBudgetRounds(rounds).",
+      "Step 4: Verify the result is 3 (rounds 1, 3, 4 count; round 0 and round 2 do not).",
+      "Step 5: Verify 3 <= 5 (within the TC-15 convergence budget)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Convergence criteria: zero P1 issues in most recent critique marks convergence",
+    "steps": [
+      "Step 1: Create a tuning log where the final round has priority_1_count === 0.",
+      "Step 2: Set hitl_disposition to 'approved' for the final round.",
+      "Step 3: Set the tuning log status to 'converged'.",
+      "Step 4: Validate the tuning log against TuningLogSchema.",
+      "Step 5: Verify the log's status is 'converged' and the final round's priority_1_count is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Convergence requires human sign-off: status remains in_progress without explicit approval",
+    "steps": [
+      "Step 1: Create a tuning log where the final round has priority_1_count === 0 but hitl_disposition is null (human has not reviewed yet).",
+      "Step 2: Verify the log status should remain 'in_progress' — convergence cannot be declared without human sign-off.",
+      "Step 3: The workflow protocol requires: zero P1 issues AND human sign-off AND meta.json update."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "meta.json updated on convergence: visual_status becomes 'tuned'",
+    "steps": [
+      "Step 1: After convergence is declared, the OBJ-065 meta.json must be updated.",
+      "Step 2: Verify meta.json contains visual_status: 'tuned'.",
+      "Step 3: Verify meta.json contains tuning_rounds set to the number of budget-counted rounds.",
+      "Step 4: Verify the tuning_rounds value matches countBudgetRounds(tuningLog.rounds)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Test render utility can render panorama with static camera at draft quality",
+    "steps": [
+      "Step 1: Create test image files for the panorama backdrop (a solid-color 1920x540 PNG for the ultra-wide panoramic backdrop).",
+      "Step 2: Create a test manifest with geometry 'panorama', camera 'static', duration 5 seconds, with the backdrop slot pointing to the test image.",
+      "Step 3: Call renderTestClip() from src/tools/test-render.ts with quality 'draft', maxDuration 5.",
+      "Step 4: Verify the function completes without errors.",
+      "Step 5: Verify the output MP4 exists at the specified output path.",
+      "Step 6: Verify the rendered resolution matches draft quality (640x360 for landscape).",
+      "Step 7: Verify the rendered duration is approximately 5 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Test render utility can render panorama with gentle_float camera at review quality",
+    "steps": [
+      "Step 1: Create test image files for all 3 panorama slots (backdrop, sky, ground — solid-color PNGs).",
+      "Step 2: Create a test manifest with geometry 'panorama', camera 'gentle_float', duration 10 seconds.",
+      "Step 3: Call renderTestClip() with quality 'review', maxDuration 10, extractKeyframes true.",
+      "Step 4: Verify the function completes without errors.",
+      "Step 5: Verify the output MP4 exists.",
+      "Step 6: Verify the rendered resolution matches review quality (1280x720 for landscape).",
+      "Step 7: Verify 3 keyframe PNG files exist alongside the MP4 (at 25%, 50%, 75% of duration)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Test render utility strips audio from panorama test renders",
+    "steps": [
+      "Step 1: Create a panorama manifest with composition.audio.src pointing to a valid audio file.",
+      "Step 2: Call renderTestClip() with the manifest.",
+      "Step 3: Verify the output MP4 has no audio stream (test renders strip audio per OBJ-058 D11).",
+      "Step 4: Verify no audio-related warnings or errors occurred."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "style",
+    "description": "Panorama with static camera: backdrop fills the view without edge reveals",
+    "steps": [
+      "Step 1: Create a panorama test render with static camera at 1280x720.",
+      "Step 2: The camera at [0,0,5] looking at [0,0,0] views the backdrop at z=-25 (distance 30).",
+      "Step 3: Visible width at distance 30 with FOV 50 and aspect 16:9: ~49.74 units. Backdrop is 120 units wide.",
+      "Step 4: Verify the backdrop extends well beyond the viewport on both sides — (120 - 49.74) / 2 ≈ 35.13 units of excess on each side.",
+      "Step 5: No edge of the backdrop plane should be visible in any rendered frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Panorama with gentle_float camera: no edge reveals during subtle drift",
+    "steps": [
+      "Step 1: Render a panorama test clip with gentle_float camera at review quality, duration 15 seconds.",
+      "Step 2: The gentle_float camera drifts ±0.3 units X, ±0.2 units Y, ±0.4 units Z.",
+      "Step 3: At the backdrop distance (30 units), a 0.3 unit X shift moves the visible area by ~0.3 units. With 35.13 units of horizontal margin, this is safe.",
+      "Step 4: At the backdrop distance, a 0.2 unit Y shift requires ~0.2 units of vertical margin. With (35 - 27.98) / 2 ≈ 3.51 units of vertical margin, this is safe.",
+      "Step 5: Verify no keyframe shows any plane edge or rectangular artifact at the viewport boundary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Panorama geometry produces a wide-environment feel distinct from stage geometry",
+    "steps": [
+      "Step 1: The panorama has only 1 required slot (backdrop) vs stage's multiple required slots.",
+      "Step 2: The panorama backdrop is ultra-wide (120 units) compared to stage backdrop (~60-75 units).",
+      "Step 3: The panorama has no subject slot — it is 'pure environment' per the seed description.",
+      "Step 4: The panorama's default camera is panorama_pan_left (rotational pan) rather than slow_push_forward (translational push).",
+      "Step 5: Verify these differences create a distinct visual identity appropriate for establishing shots and scenic vistas."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "style",
+    "description": "Panorama depth layering: sky behind backdrop behind ground creates spatial depth",
+    "steps": [
+      "Step 1: Verify slot Z-positions create depth layering: sky at z=-35 (deepest), backdrop at z=-25 (middle), ground at z=-15 (nearest).",
+      "Step 2: The sky is 10 units deeper than the backdrop, creating parallax separation during camera drift.",
+      "Step 3: The ground is 10 units closer than the backdrop, creating foreground parallax.",
+      "Step 4: With the gentle_float camera, these depth differences produce a subtle parallax effect where the ground moves slightly faster than the backdrop, and the sky moves slightly slower.",
+      "Step 5: This three-layer depth separation creates a convincing 2.5D spatial feel even for a purely environmental scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "style",
+    "description": "Panorama ground plane perspective distortion looks correct from camera position",
+    "steps": [
+      "Step 1: The ground plane at position [0,-3,-15] with FLOOR rotation [-PI/2,0,0] creates a horizontal surface.",
+      "Step 2: From the camera at [0,0,5], the ground plane starts 3 units below eye level.",
+      "Step 3: The ground plane extends from near the camera (z=-15+40/2=z=5) to far away (z=-15-40/2=z=-35).",
+      "Step 4: Due to perspective projection, the ground should show natural perspective foreshortening — closer parts appear wider, distant parts converge.",
+      "Step 5: The fog (near=15, far=50) affects the ground but not the backdrop, creating atmospheric perspective where the distant ground fades naturally."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Tuning log records changes_made after Code Agent implements feedback",
+    "steps": [
+      "Step 1: In a round entry with hitl_disposition 'approved' or 'modified', set changes_made to a descriptive string.",
+      "Step 2: The changes_made field should describe what parameters were adjusted (e.g., 'Increased backdrop width from 100 to 120 units for more pan range. Adjusted fog near from 10 to 15.').",
+      "Step 3: Validate the tuning log against TuningLogSchema.",
+      "Step 4: Verify changes_made is a non-empty string for completed rounds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Tuning log status transitions correctly: in_progress -> converged",
+    "steps": [
+      "Step 1: Create a tuning log with status 'in_progress' and several rounds.",
+      "Step 2: Add a final round with priority_1_count === 0 and hitl_disposition 'approved'.",
+      "Step 3: Update status to 'converged'.",
+      "Step 4: Validate the tuning log against TuningLogSchema.",
+      "Step 5: Verify status is 'converged' and updated_at reflects the convergence timestamp."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Escalation protocol when convergence exceeds 5 budget-counted rounds",
+    "steps": [
+      "Step 1: Create a tuning log with 5 budget-counted rounds (i.e., 5 rounds with hitl_disposition in ['approved', 'modified', 'overridden'] plus round 0).",
+      "Step 2: Verify countBudgetRounds returns 5.",
+      "Step 3: If P1 issues remain (priority_1_count > 0 in the most recent round), the tuning log should document the escalation.",
+      "Step 4: The status may be set to 'abandoned' with notes explaining why convergence failed.",
+      "Step 5: Alternatively, the human may extend the budget — verify the tuning log can contain more than 5 budget-counted rounds with appropriate documentation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Director Agent system prompt includes panorama-specific context",
+    "steps": [
+      "Step 1: When preparing the Director Agent system prompt for panorama tuning, the prompt must include geometry name 'panorama'.",
+      "Step 2: The prompt must include the camera paths being tested ('static', 'gentle_float').",
+      "Step 3: The prompt must include round number and any prior-round summary.",
+      "Step 4: The prompt must instruct the Director to use directional deltas, not absolute values.",
+      "Step 5: The prompt must note that the panorama is 'pure environment' with camera rotation/panning, not translation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Visual Critique for panorama assesses wide environment sweep quality",
+    "steps": [
+      "Step 1: A Director Agent critique for panorama should assess whether the wide backdrop creates an immersive panoramic feel.",
+      "Step 2: The critique should check if the sky and ground layers (when present) add meaningful depth separation.",
+      "Step 3: The critique should verify no edge reveals on any plane during camera motion.",
+      "Step 4: The critique should assess fog behavior — backdrop and sky should not fade, ground should fade naturally.",
+      "Step 5: The critique should evaluate whether the static/gentle_float camera paths are appropriate for the panoramic environment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Panorama geometry conforms to SceneGeometry interface from src/scenes/geometries/types.ts",
+    "steps": [
+      "Step 1: Import SceneGeometry from src/scenes/geometries/types.ts.",
+      "Step 2: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 3: Verify panoramaGeometry satisfies SceneGeometry: has name (string), slots (Record<string, PlaneSlot>), compatible_cameras (string[]), default_camera (string), description (string).",
+      "Step 4: For each slot, verify it satisfies PlaneSlot: has position (Vec3), rotation (Vec3), size (Size2D), required (boolean), description (string).",
+      "Step 5: Verify default_camera is included in compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Panorama geometry can be used with OBJ-035 Orchestrator for rendering",
+    "steps": [
+      "Step 1: Create an OrchestratorConfig with a valid panorama manifest, a ManifestRegistry containing the panorama geometry, a GeometryRegistry containing the panoramaGeometry, and a CameraPathRegistry containing static and gentle_float presets.",
+      "Step 2: Verify the Orchestrator accepts the config without throwing during construction.",
+      "Step 3: If running a full render, verify the Orchestrator resolves the panorama geometry and camera presets successfully during Phase A (validation and pre-flight).",
+      "Step 4: Verify no GEOMETRY_NOT_FOUND or CAMERA_NOT_FOUND errors are thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "Panorama fog creates atmospheric depth on the ground plane",
+    "steps": [
+      "Step 1: Fog is configured with color '#1a1a2e', near=15, far=50.",
+      "Step 2: The ground plane at z=-15 (distance 20 from camera at z=5) starts within fog range (fog begins at distance 15).",
+      "Step 3: The distant part of the ground plane (z=-35, distance 40) is well within fog range but not fully obscured (fog fully opaque at distance 50).",
+      "Step 4: The backdrop (fogImmune=true) is unaffected — stays fully visible regardless of distance.",
+      "Step 5: This creates a natural atmospheric effect where the distant ground fades into atmospheric haze while the panoramic vista remains clear."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Panorama render with only backdrop (no optional slots) looks acceptable",
+    "steps": [
+      "Step 1: Create a panorama manifest with only the required 'backdrop' slot.",
+      "Step 2: Render a test clip with static camera.",
+      "Step 3: Verify the render completes without errors.",
+      "Step 4: The scene should show just the panoramic backdrop filling the view — no sky or ground planes.",
+      "Step 5: Verify the scene still reads as a convincing panoramic environment even without the optional layers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Panorama render with position_override on backdrop slot",
+    "steps": [
+      "Step 1: Create a panorama manifest where the backdrop PlaneRef includes position_override: [0, 2, -30].",
+      "Step 2: This should shift the backdrop up by 2 units and deeper by 5 units compared to the default [0, 0, -25].",
+      "Step 3: Render the scene and verify it completes without errors.",
+      "Step 4: The shifted backdrop is now at distance 35 from the camera, which changes the visible area calculation.",
+      "Step 5: Verify the backdrop is still wide enough (120 units) to prevent edge reveals at the new distance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Panorama render with scale override on backdrop slot",
+    "steps": [
+      "Step 1: Create a panorama manifest where the backdrop PlaneRef includes scale: 1.5.",
+      "Step 2: The Orchestrator should multiply the slot's size by scale: [120*1.5, 35*1.5] = [180, 52.5].",
+      "Step 3: Render the scene and verify it completes without errors.",
+      "Step 4: The oversized backdrop provides even more margin for camera motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "TC-15 measurement: panorama tuning converges within 5 budget-counted rounds",
+    "steps": [
+      "Step 1: After tuning is complete, read the tuning-log.json for OBJ-065.",
+      "Step 2: Call countBudgetRounds(tuningLog.rounds) to count rounds where feedback was acted on.",
+      "Step 3: Verify the count is <= 5.",
+      "Step 4: If the count is > 5, verify the escalation protocol was followed and documented.",
+      "Step 5: Record the final count in the tuning log and meta.json."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "TC-16 measurement: tuned panorama preset outperforms blind-authored baseline",
+    "steps": [
+      "Step 1: From tuning-log.json round 0, retrieve the preset_snapshot (the blind-authored baseline parameters).",
+      "Step 2: Render a proof-quality test clip using the round 0 baseline parameters.",
+      "Step 3: Render a proof-quality test clip using the final tuned parameters (current panoramaGeometry).",
+      "Step 4: A human evaluator rates both on a 1-5 cinematic quality scale.",
+      "Step 5: Record the ratings. TC-16 passes for this geometry if the tuned version scores higher.",
+      "Step 6: If baseline and tuned parameters are identical (no changes were needed), this is noted as 'baseline was already optimal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Complete tuning workflow end-to-end for panorama with static camera",
+    "steps": [
+      "Step 1: Create round 0 baseline: render panorama + static camera test clip, capture preset_snapshot, record in tuning-log.json.",
+      "Step 2: Provide the render to the Director Agent (vision LLM) for review. Receive a Visual Critique.",
+      "Step 3: HITL gate: human reviews the critique, chooses disposition (approve/modify/reject/override), records in tuning log.",
+      "Step 4: If feedback was approved/modified/overridden: Code Agent translates directional feedback into parameter adjustments and re-renders.",
+      "Step 5: Repeat steps 2-4 until the Director reports zero P1 issues.",
+      "Step 6: Human signs off on the final render.",
+      "Step 7: Update tuning-log.json status to 'converged'.",
+      "Step 8: Update OBJ-065 meta.json: visual_status='tuned', tuning_rounds=N.",
+      "Step 9: Verify the entire process completed within the 5-round budget (or escalation was documented)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Complete tuning workflow end-to-end for panorama with gentle_float camera",
+    "steps": [
+      "Step 1: After the static camera tuning is complete (or concurrently), render panorama + gentle_float camera test clip.",
+      "Step 2: Provide the render to the Director Agent for review. The critique should focus on: subtle motion quality, no edge reveals during drift, organic camera feel.",
+      "Step 3: HITL gate: human reviews and approves/modifies/rejects.",
+      "Step 4: If changes are needed: Code Agent adjusts panorama geometry parameters (not the gentle_float preset itself — that is OBJ-031's responsibility).",
+      "Step 5: Repeat until zero P1 issues.",
+      "Step 6: Record all rounds in the same tuning-log.json for OBJ-065.",
+      "Step 7: Both static and gentle_float camera paths must pass before marking visual_status as 'tuned'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "Panorama camera motion character matches the 'panning' description from the seed",
+    "steps": [
+      "Step 1: The seed describes panorama as 'Camera rotates (pans) rather than translates' (Section 4.2).",
+      "Step 2: The static camera has zero motion — suitable for purely static panorama views.",
+      "Step 3: The gentle_float camera has subtle translational drift — not a pan/rotation, but the motion is so minimal it reads as ambient rather than directional travel.",
+      "Step 4: The panorama_pan_left and panorama_pan_right cameras (not in OBJ-065 scope but part of panorama's compatible_cameras) would provide the rotational panning described in the seed.",
+      "Step 5: Verify that the static and gentle_float cameras produce an appropriate panoramic feel even without rotational panning — the ultra-wide backdrop and environmental depth create the panoramic character."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Panorama tuning with Director Agent unavailable: human provides override feedback",
+    "steps": [
+      "Step 1: If the Director Agent (vision LLM) is unavailable for a round, the human operator can override.",
+      "Step 2: Set hitl_disposition to 'overridden' with the human's own visual feedback.",
+      "Step 3: Set director_critique to null (no Director review occurred).",
+      "Step 4: Set approved_feedback to the human's own observations.",
+      "Step 5: Validate the tuning log. Verify this is a valid round entry.",
+      "Step 6: Verify this round counts toward the budget (overridden rounds count per OBJ-058 D6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Tuning log Zod schema validates panorama-specific tuning log",
+    "steps": [
+      "Step 1: Import TuningLogSchema from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a complete tuning log for OBJ-065 with: objective_id 'OBJ-065', target 'panorama', camera_paths ['static', 'gentle_float'], status 'converged', rounds array with round 0 (baseline) and round 1 (approved with zero P1 issues).",
+      "Step 3: Parse the log with TuningLogSchema.parse(). Verify it succeeds without errors.",
+      "Step 4: Modify the log to have an invalid status (e.g., 'finished'). Verify TuningLogSchema.parse() throws a ZodError.",
+      "Step 5: Modify the log to have a negative round number. Verify TuningLogSchema.parse() throws a ZodError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Panorama slot descriptions are meaningful for SKILL.md documentation",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: Verify slots.backdrop.description is a non-empty string that describes the panoramic backdrop purpose.",
+      "Step 3: Verify slots.sky.description is a non-empty string that describes the sky/atmosphere purpose.",
+      "Step 4: Verify slots.ground.description is a non-empty string that describes the ground surface purpose.",
+      "Step 5: Verify each description gives an LLM enough context to choose appropriate images for the slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Panorama spatial arrangement creates convincing 2.5D depth with gentle_float",
+    "steps": [
+      "Step 1: With gentle_float camera drifting subtly, the three depth layers (sky z=-35, backdrop z=-25, ground z=-15) should produce visible parallax separation.",
+      "Step 2: During X-axis drift (±0.3 units), the sky moves least (furthest from camera), the backdrop moves moderately, and the ground moves most (closest to camera via its Z extent).",
+      "Step 3: During Y-axis drift (±0.2 units), the ground plane (with FLOOR rotation) shows the most dramatic perspective shift since it extends under the camera.",
+      "Step 4: During Z-axis drift (±0.4 units), all planes' apparent sizes change slightly, with the ground (closest) showing the most change.",
+      "Step 5: The combined effect should read as 'the camera is slightly alive' — subliminal motion that prevents the scene from feeling like a static image."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Panorama with gentle_float at speed=2.0: verify edge reveal safety",
+    "steps": [
+      "Step 1: At speed=2.0, gentle_float position amplitudes double: X ±0.6, Y ±0.4, Z ±0.8.",
+      "Step 2: At the backdrop distance (30 units), the 0.6 unit X displacement is still well within the 35.13 units of horizontal margin.",
+      "Step 3: The 0.4 unit Y displacement is within the 3.51 units of vertical margin on the backdrop.",
+      "Step 4: The Z displacement of ±0.8 changes the camera distance to backdrop by ±0.8 units (29.2 to 30.8). At distance 30.8, visible_width ≈ 51.07 units. Backdrop at 120 units still provides ample margin.",
+      "Step 5: Verify that even at speed=2.0, no panorama plane edges would be revealed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "All panorama slot keys follow naming convention",
+    "steps": [
+      "Step 1: Import panoramaGeometry from src/scenes/geometries/panorama.ts.",
+      "Step 2: For each key in panoramaGeometry.slots, verify it matches the regex /^[a-z][a-z0-9_]*$/.",
+      "Step 3: Verify keys are: 'backdrop', 'sky', 'ground' — all lowercase with underscores."
+    ],
+    "passes": true
+  }
+]

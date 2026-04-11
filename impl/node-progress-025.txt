@@ -1,0 +1,18 @@
+Session 1 - OBJ-025: Close-Up Scene Geometry
+Date: 2026-03-27
+Status: COMPLETE - 88/88 tests passing
+
+What was accomplished:
+- Created src/scenes/geometries/close_up.ts implementing the close_up scene geometry
+- 3 slots: backdrop (Z=-15, required), subject (Z=-2, required), accent (Z=-0.5, optional)
+- All slots facing camera, all fogImmune true
+- Explicit renderOrder, transparent, fogImmune on all slots
+- Compatible cameras: static, slow_push_forward, slow_pull_back, gentle_float
+- Default camera: gentle_float
+- Fog: color=#000000, near=10, far=25
+- Self-registers via registerGeometry() at module scope
+- Updated barrel export in src/scenes/geometries/index.ts
+- All 88 tests verified and passing
+
+Tests completed: All 88 (IDs 1-88)
+Issues: None

@@ -1,0 +1,43 @@
+Session 1 - OBJ-056: Manifest Generation via Claude API
+Date: 2026-03-28
+Status: COMPLETE - 65/65 tests passing
+
+## What was accomplished
+- Created src/generation/index.ts with the full manifest generation module
+- Exports: generateManifest(), buildPromptMessages(), extractJSON(), validateGeneratedManifest(), SYSTEM_PROMPT
+- System prompt (18,634 chars) includes:
+  - Complete geometry reference for all 4 verified geometries (stage, tunnel, canyon, flyover)
+  - All required and optional slot names per geometry
+  - Complete camera reference for all 8 verified camera presets
+  - Compatible camera lists per geometry (authoritative validation)
+  - Manifest schema requirements (version 3.0, composition, scenes, planes)
+  - Scene ID format, transition rules, easing options
+  - Image generation guidance per slot type (transparency requirements)
+  - Topic-to-geometry mapping guide
+  - Scene duration guidance (5-15s per scene)
+  - Camera speed and easing defaults
+  - Fog configuration (geometry property, not manifest field)
+  - Anti-patterns (AP-03, AP-07, AP-08)
+  - Stub geometry/camera warnings (do not use)
+  - Output format instructions (valid JSON only)
+- Prompt builder: topic, duration, aspectRatio, fps, style, audioSrc
+- JSON extraction: handles code fences, raw JSON, text-surrounded JSON
+- Validation pipeline: uses real initRegistries() for full validation
+- Input validation: rejects empty topic, non-positive duration, invalid fps
+- Created comprehensive test suite: test/unit/generation/generate.test.ts (170 vitest tests)
+
+## Tests completed this session
+All 65 tests (IDs 1-65)
+
+## Issues
+None. All tests pass. Server tests (OBJ-055) fail due to sandbox permissions, unrelated to this work.
+
+## Key implementation decisions
+- Module at src/generation/index.ts (not src/manifest/generate.ts)
+- System prompt is a constant (topic-independent), user prompt varies
+- generateManifest() is async, returns ClaudeAPIMessages (system + user)
+- Actual Claude API call is caller's responsibility (separation of concerns)
+- validateGeneratedManifest() uses real registry via initRegistries()
+- Flyover slot explicitly documented as "ground" NOT "floor"
+- Canyon lateral track asymmetry documented (D9 compliance)
+- Stub geometries/cameras marked as "not verified" / "pending"

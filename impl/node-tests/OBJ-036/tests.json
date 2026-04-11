@@ -1,0 +1,1462 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: scene-sequencer.ts exists at src/scenes/scene-sequencer.ts",
+    "steps": [
+      "Step 1: Verify that the file src/scenes/scene-sequencer.ts exists.",
+      "Step 2: Verify it is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: barrel export at src/scenes/index.ts exports all required symbols",
+    "steps": [
+      "Step 1: Verify that src/scenes/index.ts exists.",
+      "Step 2: Verify it re-exports SceneSequencer and SequencerError from './scene-sequencer'.",
+      "Step 3: Verify it re-exports the types: SequencerSceneInput, SequencerConfig, RenderPassPlan, FramePlan, SequencerWarning, SequencerWarningCode, TimelineEntry, ResolvedBoundary, ResolvedEdgeTransition, SequencerErrorCode."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "SceneSequencer class is exported and constructable",
+    "steps": [
+      "Step 1: Import { SceneSequencer } from src/scenes/scene-sequencer.ts.",
+      "Step 2: Construct a SceneSequencer with a single scene: { id: 'scene_001', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 3: Verify the instance is created without throwing.",
+      "Step 4: Verify the instance has properties: totalFrames, totalDuration, fps, warnings, timeline, boundaries, edgeTransitions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "SequencerError class is exported with code and sceneId properties",
+    "steps": [
+      "Step 1: Import { SequencerError } from src/scenes/scene-sequencer.ts.",
+      "Step 2: Create a SequencerError with code 'NO_SCENES', message 'test', and sceneId 'scene_001'.",
+      "Step 3: Verify err.code === 'NO_SCENES'.",
+      "Step 4: Verify err.sceneId === 'scene_001'.",
+      "Step 5: Verify err.message === 'test'.",
+      "Step 6: Verify err instanceof Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AC-01: Constructor throws NO_SCENES for empty scenes array",
+    "steps": [
+      "Step 1: Import { SceneSequencer, SequencerError } from src/scenes/scene-sequencer.ts.",
+      "Step 2: Attempt to construct SceneSequencer with { scenes: [], fps: 30 }.",
+      "Step 3: Verify it throws a SequencerError.",
+      "Step 4: Verify the error code is 'NO_SCENES'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AC-02: Constructor throws INVALID_FPS for fps <= 0",
+    "steps": [
+      "Step 1: Attempt to construct SceneSequencer with { scenes: [{ id: 's1', start_time: 0, duration: 1 }], fps: 0 }.",
+      "Step 2: Verify it throws SequencerError with code 'INVALID_FPS'.",
+      "Step 3: Attempt to construct with fps: -10.",
+      "Step 4: Verify it throws SequencerError with code 'INVALID_FPS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "edge_case",
+    "description": "AC-07: Constructor throws INVALID_FPS for NaN and Infinity fps",
+    "steps": [
+      "Step 1: Attempt to construct SceneSequencer with fps: NaN.",
+      "Step 2: Verify it throws SequencerError with code 'INVALID_FPS'.",
+      "Step 3: Attempt to construct with fps: Infinity.",
+      "Step 4: Verify it throws SequencerError with code 'INVALID_FPS'.",
+      "Step 5: Attempt to construct with fps: -Infinity.",
+      "Step 6: Verify it throws SequencerError with code 'INVALID_FPS'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-03: Constructor throws INVALID_SCENE_TIMING for duration <= 0",
+    "steps": [
+      "Step 1: Attempt to construct with scene { id: 's1', start_time: 0, duration: 0 } at fps: 30.",
+      "Step 2: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'.",
+      "Step 3: Verify the error message contains the scene ID 's1'.",
+      "Step 4: Attempt to construct with scene { id: 's2', start_time: 0, duration: -1 } at fps: 30.",
+      "Step 5: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-04: Constructor throws INVALID_SCENE_TIMING for start_time < 0",
+    "steps": [
+      "Step 1: Attempt to construct with scene { id: 's1', start_time: -0.5, duration: 1 } at fps: 30.",
+      "Step 2: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "AC-08: Constructor throws INVALID_SCENE_TIMING for NaN start_time or duration",
+    "steps": [
+      "Step 1: Attempt to construct with scene { id: 's1', start_time: NaN, duration: 1 } at fps: 30.",
+      "Step 2: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'.",
+      "Step 3: Attempt to construct with scene { id: 's1', start_time: 0, duration: NaN } at fps: 30.",
+      "Step 4: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'.",
+      "Step 5: Attempt to construct with scene { id: 's1', start_time: Infinity, duration: 1 } at fps: 30.",
+      "Step 6: Verify it throws SequencerError with code 'INVALID_SCENE_TIMING'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-05: Constructor throws DUPLICATE_SCENE_ID for duplicate IDs",
+    "steps": [
+      "Step 1: Attempt to construct with two scenes both having id: 'scene_001'.",
+      "Step 2: Verify it throws SequencerError with code 'DUPLICATE_SCENE_ID'.",
+      "Step 3: Verify the error message contains 'scene_001'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-06: Scenes provided out of start_time order are sorted correctly",
+    "steps": [
+      "Step 1: Construct SceneSequencer with scenes in order [{ id: 'c', start_time: 4 }, { id: 'a', start_time: 0 }, { id: 'b', start_time: 2 }] each with duration: 2, fps: 30.",
+      "Step 2: Verify timeline[0].sceneId === 'a'.",
+      "Step 3: Verify timeline[1].sceneId === 'b'.",
+      "Step 4: Verify timeline[2].sceneId === 'c'.",
+      "Step 5: Verify timeline[0].startFrame < timeline[1].startFrame < timeline[2].startFrame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Scenes with same start_time preserve original array order (stable sort)",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'first', start_time: 0, duration: 1 }, { id: 'second', start_time: 0, duration: 1 }] at fps: 30.",
+      "Step 2: Verify timeline[0].sceneId === 'first'.",
+      "Step 3: Verify timeline[1].sceneId === 'second'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-09: Single scene totalDuration and totalFrames computed correctly",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Verify totalDuration === 2.0.",
+      "Step 3: Verify totalFrames === 60.",
+      "Step 4: Verify fps === 30."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-10: Two scenes totalDuration equals max end time",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3 }, { id: 'b', start_time: 2, duration: 5 }] at fps: 30.",
+      "Step 2: Scene A ends at 3.0, scene B ends at 7.0. Verify totalDuration === 7.0.",
+      "Step 3: Verify totalFrames === Math.round(7.0 * 30) === 210."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-11: totalFrames equals Math.round(totalDuration * fps)",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.5 } at fps: 24.",
+      "Step 2: Verify totalDuration === 1.5.",
+      "Step 3: Verify totalFrames === Math.round(1.5 * 24) === 36."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Timeline entries have correct frame ranges computed via Math.round",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Verify timeline[0].startFrame === 0.",
+      "Step 3: Verify timeline[0].endFrame === 60.",
+      "Step 4: Verify timeline[0].startTime === 0.",
+      "Step 5: Verify timeline[0].endTime === 2.0.",
+      "Step 6: Verify timeline[0].durationSeconds === 2.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-12: Single scene, no transitions: planFrame(0) returns opacity 1.0 and normalizedTime 0.0",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Call planFrame(0).",
+      "Step 3: Verify passes has exactly 1 element.",
+      "Step 4: Verify passes[0].sceneId === 's1'.",
+      "Step 5: Verify passes[0].opacity === 1.0.",
+      "Step 6: Verify passes[0].normalizedTime === 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-13: Single scene normalizedTime at midpoint equals 0.5",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30 (totalFrames=60).",
+      "Step 2: Call planFrame(30). timestamp = 30/30 = 1.0. normalizedTime = (1.0 - 0) / 2.0 = 0.5.",
+      "Step 3: Verify passes[0].normalizedTime === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-14: Single scene last frame normalizedTime close to but less than 1.0",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30 (totalFrames=60).",
+      "Step 2: Call planFrame(59). timestamp = 59/30. normalizedTime = (59/30) / 2.0 = 59/60 ~ 0.9833.",
+      "Step 3: Verify passes[0].normalizedTime is approximately 59/60.",
+      "Step 4: Verify passes[0].normalizedTime < 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-15: requiredSceneIds and activeSceneIds contain the scene ID, isGap is false",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Call planFrame(10).",
+      "Step 3: Verify requiredSceneIds contains 's1' and has length 1.",
+      "Step 4: Verify activeSceneIds contains 's1' and has length 1.",
+      "Step 5: Verify isGap === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "FramePlan has correct frame and timestamp fields",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 30.",
+      "Step 2: Call planFrame(15).",
+      "Step 3: Verify plan.frame === 15.",
+      "Step 4: Verify plan.timestamp === 15 / 30 === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-16: Gap frames between two scenes return isGap true and empty passes",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 1.0 }, { id: 'b', start_time: 2.0, duration: 1.0 }] at fps: 30.",
+      "Step 2: Scene A: frames [0, 30), scene B: frames [60, 90). Gap: frames [30, 60).",
+      "Step 3: Call planFrame(45) (in the gap).",
+      "Step 4: Verify passes is an empty array.",
+      "Step 5: Verify isGap === true.",
+      "Step 6: Verify requiredSceneIds is an empty array.",
+      "Step 7: Verify activeSceneIds is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "AC-17: Boundary frames adjacent to gap are not gaps",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 1.0 }, { id: 'b', start_time: 2.0, duration: 1.0 }] at fps: 30.",
+      "Step 2: Call planFrame(29) (last frame of scene A). Verify isGap === false and passes[0].sceneId === 'a'.",
+      "Step 3: Call planFrame(30) (first gap frame). Verify isGap === true.",
+      "Step 4: Call planFrame(59) (last gap frame). Verify isGap === true.",
+      "Step 5: Call planFrame(60) (first frame of scene B). Verify isGap === false and passes[0].sceneId === 'b'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-18: Two overlapping scenes with crossfade produce 2 passes in overlap window",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Overlap window: B starts at frame 60, A ends at frame 90. Overlap: [60, 90).",
+      "Step 3: Call planFrame(75) (mid-overlap).",
+      "Step 4: Verify passes has exactly 2 elements.",
+      "Step 5: Verify passes[0].sceneId === 'a' (outgoing first).",
+      "Step 6: Verify passes[1].sceneId === 'b' (incoming second)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-19: Crossfade first frame: outgoing ~1.0, incoming ~0.0",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Crossfade overlap starts at frame 60 (B's start).",
+      "Step 3: Call planFrame(60).",
+      "Step 4: Verify passes[0].opacity is approximately 1.0 (outgoing).",
+      "Step 5: Verify passes[1].opacity is approximately 0.0 (incoming)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-20: Crossfade last frame: outgoing near 0.0, incoming near 1.0",
+    "steps": [
+      "Step 1: Same setup as test 26. Crossfade overlap [60, 90).",
+      "Step 2: Call planFrame(89) (last frame of overlap).",
+      "Step 3: Verify passes[0].opacity is near 0.0 (outgoing).",
+      "Step 4: Verify passes[1].opacity is near 1.0 (incoming)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-21: Crossfade complementary opacity invariant: out + in = 1.0 at every overlap frame",
+    "steps": [
+      "Step 1: Same setup as test 26. Crossfade overlap [60, 90).",
+      "Step 2: Iterate over all frames from 60 to 89.",
+      "Step 3: For each frame, call planFrame(frame) and verify passes[0].opacity + passes[1].opacity is within 1e-10 of 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-22: Frames before crossfade have only outgoing scene; frames after have only incoming",
+    "steps": [
+      "Step 1: Same setup as test 26.",
+      "Step 2: Call planFrame(59) (just before overlap). Verify passes has 1 element with sceneId 'a' and opacity 1.0.",
+      "Step 3: Call planFrame(90) (just after overlap). Verify passes has 1 element with sceneId 'b' and opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-23: Crossfade with ease_in_out produces different opacities than linear",
+    "steps": [
+      "Step 1: Construct sequencer_linear with scenes overlapping 1s, transition_out: { type: 'crossfade', duration: 1.0 } (default easing linear) at fps: 30.",
+      "Step 2: Construct sequencer_eased with same setup but transition_out: { type: 'crossfade', duration: 1.0, easing: 'ease_in_out' }.",
+      "Step 3: Pick a mid-crossfade frame that is NOT the exact midpoint (e.g., first frame + 5).",
+      "Step 4: Get opacity from both sequencers at that frame.",
+      "Step 5: Verify the opacity values differ between linear and ease_in_out versions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-24: Crossfade spec duration mismatch emits TRANSITION_DURATION_MISMATCH warning",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 2.0 } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Actual overlap is 1.0s = 30 frames. Spec says 2.0s = 60 frames. Difference is 30 which is > 1.",
+      "Step 3: Verify warnings contains an entry with code 'TRANSITION_DURATION_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "AC-25: Last scene fade-out via dip_to_black: decreasing opacity in last N frames",
+    "steps": [
+      "Step 1: Construct with single scene { id: 's1', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 1.0 } } at fps: 30.",
+      "Step 2: Scene frames [0, 60). Fade-out window: last 30 frames [30, 60).",
+      "Step 3: Call planFrame(29). Verify opacity === 1.0 (before fade window).",
+      "Step 4: Call planFrame(30). Verify opacity is approximately 1.0 (start of fade, t=0).",
+      "Step 5: Call planFrame(59). Verify opacity is near 0.0 (end of fade).",
+      "Step 6: Verify all frames in the fade have only 1 pass."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-26: First scene fade-in via dip_to_black: increasing opacity in first N frames",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 0.5 } } at fps: 30.",
+      "Step 2: Fade-in window: first 15 frames [0, 15).",
+      "Step 3: Call planFrame(0). Verify opacity is approximately 0.0 (start of fade).",
+      "Step 4: Call planFrame(14). Verify opacity is near 1.0.",
+      "Step 5: Call planFrame(15). Verify opacity === 1.0 (outside fade window).",
+      "Step 6: Verify all frames have only 1 pass."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-27: Two consecutive scenes with dip_to_black, no time overlap: independent fades",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 0.5 } }, { id: 'b', start_time: 2.0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 0.5 } }] at fps: 30.",
+      "Step 2: A fades out in last 15 frames [45, 60). B fades in first 15 frames [60, 75).",
+      "Step 3: Call planFrame(50) (during A's fade-out). Verify single pass with sceneId 'a' and opacity < 1.0.",
+      "Step 4: Call planFrame(65) (during B's fade-in). Verify single pass with sceneId 'b' and opacity < 1.0.",
+      "Step 5: Verify no frame has both scenes in passes simultaneously (since they don't overlap in time)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "AC-28: Two scenes with overlapping independent fades: both in passes, non-complementary opacities",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 1.0 } }, { id: 'b', start_time: 1.5, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 1.0 } }] at fps: 30.",
+      "Step 2: A fades out frames [30, 60). B fades in frames [45, 75). Overlap of fades: [45, 60).",
+      "Step 3: Call planFrame(50) (in the fade overlap).",
+      "Step 4: Verify passes has 2 elements (both scenes visible).",
+      "Step 5: Verify the sum of opacities is NOT equal to 1.0 (they are independent, not complementary)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-29: Boundary conflict: A=crossfade, B=dip_to_black -> crossfade with TRANSITION_CONFLICT warning",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0, transition_in: { type: 'dip_to_black', duration: 1.0 } }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'crossfade' (crossfade takes precedence per D2).",
+      "Step 3: Verify warnings contains an entry with code 'TRANSITION_CONFLICT'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-30: Boundary conflict: A=cut, B=crossfade -> independent_fades with TRANSITION_CONFLICT",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0 }, { id: 'b', start_time: 2.0, duration: 3.0, transition_in: { type: 'crossfade', duration: 1.0 } }] at fps: 30.",
+      "Step 2: A has no transition_out (treated as cut). B wants crossfade but A has cut.",
+      "Step 3: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 4: Verify warnings contains an entry with code 'TRANSITION_CONFLICT'.",
+      "Step 5: B's entry is treated as a fade-in."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-31: Crossfade with no time overlap falls back to cut with CROSSFADE_NO_OVERLAP warning",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 3.0, duration: 2.0 }] at fps: 30.",
+      "Step 2: A ends at 2.0, B starts at 3.0 -- no overlap.",
+      "Step 3: Verify boundaries[0].effectiveType === 'cut'.",
+      "Step 4: Verify warnings contains an entry with code 'CROSSFADE_NO_OVERLAP'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "AC-32: Boundary conflict: A=dip_to_black, B=crossfade -> independent_fades with TRANSITION_CONFLICT",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'dip_to_black', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0, transition_in: { type: 'crossfade', duration: 1.0 } }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 3: Verify warnings contains an entry with code 'TRANSITION_CONFLICT'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Boundary resolution: both cut/absent -> cut, no warnings",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0 }, { id: 'b', start_time: 2.0, duration: 2.0 }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'cut'.",
+      "Step 3: Verify no TRANSITION_CONFLICT warning is present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Boundary resolution: both crossfade -> crossfade, no conflict warning",
+    "steps": [
+      "Step 1: Construct with overlapping scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0, transition_in: { type: 'crossfade', duration: 1.0 } }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'crossfade'.",
+      "Step 3: Verify no TRANSITION_CONFLICT warning is present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Boundary resolution: both dip_to_black -> independent_fades, no conflict warning",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'dip_to_black', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0, transition_in: { type: 'dip_to_black', duration: 1.0 } }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 3: Verify no TRANSITION_CONFLICT warning exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Boundary resolution: A=dip_to_black, B=cut -> independent_fades (A fade-out only)",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 0.5 } }, { id: 'b', start_time: 2.0, duration: 2.0 }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 3: Verify A's fade-out is active in the last 15 frames of A.",
+      "Step 4: Verify B appears immediately at full opacity on its first frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Boundary resolution: A=cut, B=dip_to_black -> independent_fades (B fade-in only)",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0 }, { id: 'b', start_time: 2.0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 0.5 } }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 3: Verify A appears at full opacity at its last frame.",
+      "Step 4: Verify B fades in during its first 15 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "AC-33: First scene crossfade transition_in -> edge fade with CROSSFADE_FIRST_SCENE warning",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_in: { type: 'crossfade', duration: 1.0 } } at fps: 30.",
+      "Step 2: Verify edgeTransitions contains an entry with sceneId 's1', direction 'in', effectiveType 'fade'.",
+      "Step 3: Verify warnings contains entry with code 'CROSSFADE_FIRST_SCENE'.",
+      "Step 4: Verify the scene fades in during its first 30 frames (opacity increases from 0 toward 1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "AC-34: Last scene crossfade transition_out -> edge fade with CROSSFADE_LAST_SCENE warning",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_out: { type: 'crossfade', duration: 0.5 } } at fps: 30.",
+      "Step 2: Verify edgeTransitions contains an entry with sceneId 's1', direction 'out', effectiveType 'fade'.",
+      "Step 3: Verify warnings contains entry with code 'CROSSFADE_LAST_SCENE'.",
+      "Step 4: Verify the scene fades out during its last 15 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "AC-35: First scene with no transition_in starts at opacity 1.0, no edge transition",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Verify edgeTransitions does not contain an entry for 's1' with direction 'in'.",
+      "Step 3: Call planFrame(0). Verify passes[0].opacity === 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Edge transition: first scene dip_to_black transition_in -> valid fade-in edge transition",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 0.5 } } at fps: 30.",
+      "Step 2: Verify edgeTransitions contains entry with sceneId 's1', direction 'in', effectiveType 'fade'.",
+      "Step 3: No CROSSFADE_FIRST_SCENE warning (this is a dip_to_black, not crossfade).",
+      "Step 4: Verify planFrame(0) has opacity near 0.0.",
+      "Step 5: Verify planFrame(15) has opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Edge transition: last scene dip_to_black transition_out -> valid fade-out edge transition",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 0.5 } } at fps: 30.",
+      "Step 2: Verify edgeTransitions contains entry with sceneId 's1', direction 'out', effectiveType 'fade'.",
+      "Step 3: Verify planFrame(44) has opacity 1.0 (before fade).",
+      "Step 4: Verify planFrame(45) has opacity near 1.0 (start of fade, t=0).",
+      "Step 5: Verify planFrame(59) has opacity near 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "AC-36: Transition duration exceeding scene duration is clamped with TRANSITION_EXCEEDS_SCENE warning",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0, transition_out: { type: 'dip_to_black', duration: 2.0 } } at fps: 30.",
+      "Step 2: Scene has 30 frames. Fade duration of 2.0s = 60 frames > 30.",
+      "Step 3: Verify warnings contains entry with code 'TRANSITION_EXCEEDS_SCENE'.",
+      "Step 4: Verify the fade-out applies over at most 30 frames (the scene's frame count).",
+      "Step 5: Verify planFrame(0) has opacity 1.0 or near 1.0 (start of clamped fade)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "AC-37: Combined in+out fade durations exceeding scene duration are both clamped to half",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0, transition_in: { type: 'dip_to_black', duration: 0.8 }, transition_out: { type: 'dip_to_black', duration: 0.8 } } at fps: 30.",
+      "Step 2: Combined = 48 frames > 30 frames.",
+      "Step 3: Verify warnings contains entry with code 'TRANSITION_OVERLAP_INTERNAL'.",
+      "Step 4: Each fade clamped to Math.floor(30/2) = 15 frames.",
+      "Step 5: Verify planFrame(0) has opacity near 0.0 (fade-in start).",
+      "Step 6: Verify planFrame(14) has opacity near 1.0 (fade-in end).",
+      "Step 7: Verify planFrame(15) has opacity 1.0 (between fades).",
+      "Step 8: Verify planFrame(29) has opacity near 0.0 (fade-out end)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "AC-38: Three overlapping scenes emit OVERLAP_EXCEEDS_TWO warning and all appear in passes",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0 }, { id: 'b', start_time: 1.0, duration: 3.0 }, { id: 'c', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: All three overlap in time range [2.0, 3.0) = frames [60, 90).",
+      "Step 3: Verify warnings contains entry with code 'OVERLAP_EXCEEDS_TWO'.",
+      "Step 4: Call planFrame(75) (in the triple-overlap window).",
+      "Step 5: Verify passes contains all three scene IDs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "AC-39: planFrame(-1) throws FRAME_OUT_OF_RANGE",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 30.",
+      "Step 2: Call planFrame(-1).",
+      "Step 3: Verify it throws SequencerError with code 'FRAME_OUT_OF_RANGE'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "AC-40: planFrame(totalFrames) throws FRAME_OUT_OF_RANGE",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 30 (totalFrames=30).",
+      "Step 2: Call planFrame(30).",
+      "Step 3: Verify it throws SequencerError with code 'FRAME_OUT_OF_RANGE'.",
+      "Step 4: Verify the error message includes the invalid frame number and valid range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "AC-41: planFrame(0) and planFrame(totalFrames - 1) do not throw",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 30 (totalFrames=30).",
+      "Step 2: Call planFrame(0). Verify it does not throw and returns a valid FramePlan.",
+      "Step 3: Call planFrame(29). Verify it does not throw and returns a valid FramePlan."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "AC-42: Crossfade override of independent fade in overlap window",
+    "steps": [
+      "Step 1: Construct with three scenes: A (0-4s), B (3-7s, transition_in: dip_to_black 1s), C (6-10s) where B has crossfade transition_out with C and B/C overlap at 6-7s. B has fade-in from boundary with A covering roughly frames 90-120 and crossfade with C covering frames 180-210.",
+      "Step 2: At a frame in the fade-in window but outside the crossfade window, verify B's opacity is determined by the fade-in formula (not 1.0).",
+      "Step 3: At a frame within both the fade-in window and the crossfade window (if they overlap), verify B's opacity is determined solely by the crossfade formula with C.",
+      "Step 4: Verify the crossfade complementary invariant holds in the crossfade window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "AC-43: dip_to_black with duration 0 treated as cut with ZERO_DURATION_FADE_FALLBACK warning",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 0 } } at fps: 30.",
+      "Step 2: Verify warnings contains entry with code 'ZERO_DURATION_FADE_FALLBACK'.",
+      "Step 3: Verify the last frame of scene has opacity 1.0 (no fade-out animation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "AC-44: dip_to_black with negative duration treated as cut with ZERO_DURATION_FADE_FALLBACK warning",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: -1.0 } } at fps: 30.",
+      "Step 2: Verify warnings contains entry with code 'ZERO_DURATION_FADE_FALLBACK'.",
+      "Step 3: Verify planFrame(0) has opacity 1.0 (no fade-in, treated as cut)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "AC-45: Invalid easing name produces INVALID_EASING_FALLBACK warning and falls back to default",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0, easing: 'bounce' as any } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Verify warnings contains entry with code 'INVALID_EASING_FALLBACK'.",
+      "Step 3: Verify easing falls back to 'linear' (crossfade default).",
+      "Step 4: Verify crossfade renders correctly with linear easing (complementary invariant holds)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "AC-46: planFrame is a pure function - same arguments produce identical results",
+    "steps": [
+      "Step 1: Construct with a 2-scene composition with a crossfade.",
+      "Step 2: Call planFrame(50) 100 times.",
+      "Step 3: Verify every result is deeply equal (same frame, timestamp, passes with same sceneId, normalizedTime, opacity, same requiredSceneIds, activeSceneIds, isGap)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "AC-47: Two identical SceneSequencer instances produce identical planFrame results",
+    "steps": [
+      "Step 1: Define a config with 3 scenes and mixed transitions.",
+      "Step 2: Create two SceneSequencer instances with identical configs.",
+      "Step 3: For every frame in the composition, verify planFrame returns identical results from both instances."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "AC-48: planFrame performance for 10-scene composition under 0.1ms per call",
+    "steps": [
+      "Step 1: Construct a 10-scene composition with mixed transitions, each scene 1s at fps: 30.",
+      "Step 2: Call planFrame for 1000 random valid frames.",
+      "Step 3: Measure total elapsed time.",
+      "Step 4: Verify average time per call is under 0.1ms (total < 100ms)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Crossfade easing resolution: A.transition_out.easing ?? B.transition_in.easing ?? 'linear'",
+    "steps": [
+      "Step 1: Construct with overlapping scenes where A.transition_out has easing 'ease_out' and B.transition_in has easing 'ease_in'.",
+      "Step 2: Verify boundaries[0].effectiveEasing === 'ease_out' (A's easing takes precedence).",
+      "Step 3: Construct again with A.transition_out having no easing and B.transition_in having easing 'ease_in'.",
+      "Step 4: Verify boundaries[0].effectiveEasing === 'ease_in' (B's easing used as fallback).",
+      "Step 5: Construct again with neither having easing.",
+      "Step 6: Verify boundaries[0].effectiveEasing === 'linear' (default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Independent fade easing defaults to ease_in_out per OBJ-008 dip_to_black preset default",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 1.0 } } (no explicit easing) at fps: 30.",
+      "Step 2: Verify the edge transition or boundary uses easing 'ease_in_out' (the dip_to_black preset defaultEasing).",
+      "Step 3: Verify opacity values at mid-fade differ from what linear easing would produce."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Per-scene normalizedTime computation with clamp to [0, 1]",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 1.0, duration: 2.0 } at fps: 30.",
+      "Step 2: Call planFrame(30). timestamp = 1.0. normalizedTime = (1.0 - 1.0) / 2.0 = 0.0.",
+      "Step 3: Verify passes[0].normalizedTime === 0.0.",
+      "Step 4: Call planFrame(60). timestamp = 2.0. normalizedTime = (2.0 - 1.0) / 2.0 = 0.5.",
+      "Step 5: Verify passes[0].normalizedTime === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "normalizedTime during crossfade: both passes have their own correct normalizedTime",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Call planFrame(75). timestamp = 2.5s.",
+      "Step 3: Verify passes[0] (scene a): normalizedTime = (2.5 - 0) / 3.0 = 0.8333.",
+      "Step 4: Verify passes[1] (scene b): normalizedTime = (2.5 - 2.0) / 3.0 = 0.1667."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Scene starting at start_time > 0 with no prior scene: frames before are gaps",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 1.0, duration: 1.0 } at fps: 30.",
+      "Step 2: totalFrames = Math.round(2.0 * 30) = 60.",
+      "Step 3: Call planFrame(0). Verify isGap === true.",
+      "Step 4: Call planFrame(29). Verify isGap === true.",
+      "Step 5: Call planFrame(30). Verify isGap === false and passes[0].sceneId === 's1'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Scene with very short duration (0.01s at 30fps) resulting in 0 frames",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 0.01 } at fps: 30.",
+      "Step 2: startFrame = Math.round(0 * 30) = 0. endFrame = Math.round(0.01 * 30) = Math.round(0.3) = 0.",
+      "Step 3: The scene has 0 frames. totalFrames should still be computed (may be 0).",
+      "Step 4: If totalFrames is 0, planFrame should have no valid frames to call. Verify this doesn't crash."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Crossfade with exactly 1 frame overlap",
+    "steps": [
+      "Step 1: Construct scenes where the overlap is exactly 1 frame. E.g., A: start_time: 0, duration: 1.0, B: start_time: 29/30 at fps: 30. The overlap should be 1 frame.",
+      "Step 2: Call planFrame at the single overlap frame.",
+      "Step 3: Verify 2 passes. Outgoing opacity = 1.0 (t=0), incoming opacity = 0.0.",
+      "Step 4: Verify this effectively acts as a cut with blend setup."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "cut transition with non-zero duration: duration is ignored",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 2.0, transition_out: { type: 'cut', duration: 5.0 } }, { id: 'b', start_time: 2.0, duration: 2.0 }] at fps: 30.",
+      "Step 2: Verify boundaries[0].effectiveType === 'cut'.",
+      "Step 3: Verify no overlap frames exist for this boundary.",
+      "Step 4: Verify A's last frame has opacity 1.0 and B's first frame has opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Two adjacent scenes with no gap, no overlap, both cut: instant switch",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 1.0 }, { id: 'b', start_time: 1.0, duration: 1.0 }] at fps: 30.",
+      "Step 2: A: frames [0, 30). B: frames [30, 60).",
+      "Step 3: Call planFrame(29). Verify sceneId 'a', opacity 1.0.",
+      "Step 4: Call planFrame(30). Verify sceneId 'b', opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Crossfade where TransitionSpec.duration matches actual overlap: no TRANSITION_DURATION_MISMATCH",
+    "steps": [
+      "Step 1: Construct with scenes overlapping exactly 1.0s and transition_out: { type: 'crossfade', duration: 1.0 } at fps: 30.",
+      "Step 2: Actual overlap = 30 frames. Spec duration = 30 frames. Difference = 0 which is <= 1.",
+      "Step 3: Verify no TRANSITION_DURATION_MISMATCH warning exists."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "integration",
+    "description": "Imports from OBJ-008: TransitionSpec, TransitionTypeName, computeTransitionOpacity",
+    "steps": [
+      "Step 1: Verify that src/scenes/scene-sequencer.ts imports TransitionSpec from the transitions module.",
+      "Step 2: Verify it imports TransitionTypeName from the transitions module.",
+      "Step 3: Verify it imports computeTransitionOpacity for crossfade computation.",
+      "Step 4: Verify it imports isTransitionTypeName for type validation.",
+      "Step 5: Verify it imports getTransitionPreset for default easing resolution."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Imports from OBJ-002: getEasing, isEasingName, EasingName",
+    "steps": [
+      "Step 1: Verify that src/scenes/scene-sequencer.ts imports getEasing from the interpolation module.",
+      "Step 2: Verify it imports isEasingName for easing validation during construction.",
+      "Step 3: Verify the EasingName type is used for effectiveEasing in ResolvedBoundary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "integration",
+    "description": "Crossfade opacity matches OBJ-008 computeTransitionOpacity directly",
+    "steps": [
+      "Step 1: Import computeTransitionOpacity from the transitions module.",
+      "Step 2: Construct a SceneSequencer with a crossfade transition between two overlapping scenes at fps: 30.",
+      "Step 3: For each frame in the crossfade overlap window, compare the opacity from planFrame() with the result of calling computeTransitionOpacity('crossfade', frame, overlapStart, overlapEnd, easing) directly.",
+      "Step 4: Verify they match within 1e-10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "5-scene composition with mixed transitions: every frame produces valid FramePlan",
+    "steps": [
+      "Step 1: Construct a 5-scene composition: scene 1 (0-3s) -> crossfade -> scene 2 (2-5s) -> cut -> scene 3 (5-8s) -> dip_to_black -> scene 4 (7.5-10s) -> crossfade -> scene 5 (9-12s). fps: 30.",
+      "Step 2: Iterate every frame from 0 to totalFrames - 1.",
+      "Step 3: For each frame, call planFrame(frame) and verify: it does not throw, passes is an array, all opacity values are in [0, 1], all normalizedTime values are in [0, 1], isGap is boolean.",
+      "Step 4: Verify no frame has more than 2 passes (except if 3+ scenes overlap).",
+      "Step 5: Verify scene transitions produce correct opacity patterns at boundaries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "integration",
+    "description": "Full sweep: 3-second, 30fps, 3-scene composition - verify all 90 frames",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 1.0 }, { id: 'b', start_time: 1.0, duration: 1.0 }, { id: 'c', start_time: 2.0, duration: 1.0 }] at fps: 30.",
+      "Step 2: Iterate all 90 frames via planFrame.",
+      "Step 3: Verify frames 0-29 have sceneId 'a'.",
+      "Step 4: Verify frames 30-59 have sceneId 'b'.",
+      "Step 5: Verify frames 60-89 have sceneId 'c'.",
+      "Step 6: Verify no gaps, no overlapping scene IDs.",
+      "Step 7: Verify all opacities are 1.0 (no transitions)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Crossfade opacity at exact overlap boundaries: first frame and post-overlap frame",
+    "steps": [
+      "Step 1: Construct crossfade overlap at frames [60, 90).",
+      "Step 2: Call planFrame(60). Verify outgoing opacity = 1.0 (t=0), incoming = 0.0.",
+      "Step 3: Call planFrame(89). Verify outgoing near 0, incoming near 1.0.",
+      "Step 4: Call planFrame(90) (first post-overlap). Verify only incoming scene at opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Fade-out opacity boundary: fadeStartFrame and fadeEndFrame",
+    "steps": [
+      "Step 1: Construct scene with dip_to_black transition_out, 1.0s duration at 30fps. Scene duration 2.0s (60 frames). Fade window [30, 60).",
+      "Step 2: Call planFrame(30). Verify opacity = 1.0 (t=0, fade just starting).",
+      "Step 3: Call planFrame(59). Verify opacity near 0 (t = 29/30).",
+      "Step 4: If there are frames after this scene, verify they are gap or next scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "Fade-in opacity boundary: fadeStartFrame and fadeEndFrame",
+    "steps": [
+      "Step 1: Construct scene with dip_to_black transition_in, 0.5s duration at 30fps. Scene starts at 0. Fade window [0, 15).",
+      "Step 2: Call planFrame(0). Verify opacity = 0.0 (for linear) or getEasing(easing)(0) which is 0 for all standard easings.",
+      "Step 3: Call planFrame(14). Verify opacity near 1.0 (t = 14/15).",
+      "Step 4: Call planFrame(15). Verify opacity 1.0 (outside fade window)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "Composition with a single scene and both transition_in and transition_out as dip_to_black",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 3.0, transition_in: { type: 'dip_to_black', duration: 1.0 }, transition_out: { type: 'dip_to_black', duration: 1.0 } } at fps: 30.",
+      "Step 2: Total 90 frames. Fade-in: [0, 30). Normal: [30, 60). Fade-out: [60, 90).",
+      "Step 3: Verify planFrame(0).passes[0].opacity is near 0.0 (fade-in start).",
+      "Step 4: Verify planFrame(29).passes[0].opacity is near 1.0.",
+      "Step 5: Verify planFrame(45).passes[0].opacity === 1.0 (normal section).",
+      "Step 6: Verify planFrame(60).passes[0].opacity is near 1.0 (fade-out start).",
+      "Step 7: Verify planFrame(89).passes[0].opacity is near 0.0.",
+      "Step 8: Verify edgeTransitions has 2 entries: one for 'in' and one for 'out'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "edge_case",
+    "description": "Scene with empty string id throws INVALID_SCENE_TIMING or similar validation",
+    "steps": [
+      "Step 1: Attempt to construct with scene { id: '', start_time: 0, duration: 1.0 } at fps: 30.",
+      "Step 2: The spec says id must be non-empty. Verify this either throws SequencerError or is handled gracefully.",
+      "Step 3: If it throws, verify the error provides a meaningful message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "ResolvedBoundary fields are populated correctly for crossfade boundary",
+    "steps": [
+      "Step 1: Construct with overlapping scenes (A: 0-3s, B: 2-5s) with A.transition_out: crossfade at fps: 30.",
+      "Step 2: Verify boundaries has length 1.",
+      "Step 3: Verify boundaries[0].outgoingSceneId === 'a'.",
+      "Step 4: Verify boundaries[0].incomingSceneId === 'b'.",
+      "Step 5: Verify boundaries[0].effectiveType === 'crossfade'.",
+      "Step 6: Verify boundaries[0].overlapStartFrame === 60 (B's startFrame).",
+      "Step 7: Verify boundaries[0].overlapEndFrame === 90 (A's endFrame).",
+      "Step 8: Verify boundaries[0].effectiveEasing is a valid EasingName."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "ResolvedBoundary fields for cut boundary: overlapStartFrame and overlapEndFrame are -1",
+    "steps": [
+      "Step 1: Construct with non-overlapping scenes A and B, both with cut transitions.",
+      "Step 2: Verify boundaries[0].effectiveType === 'cut'.",
+      "Step 3: Verify boundaries[0].overlapStartFrame === -1.",
+      "Step 4: Verify boundaries[0].overlapEndFrame === -1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "ResolvedBoundary fields for independent_fades boundary",
+    "steps": [
+      "Step 1: Construct with overlapping scenes where A.transition_out: dip_to_black and B.transition_in: dip_to_black.",
+      "Step 2: Verify boundaries[0].effectiveType === 'independent_fades'.",
+      "Step 3: Verify overlapStartFrame is the earliest frame where any fade is active.",
+      "Step 4: Verify overlapEndFrame is the latest frame + 1 where any fade is active."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "ResolvedEdgeTransition fields are populated correctly",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 2.0, transition_in: { type: 'dip_to_black', duration: 0.5 }, transition_out: { type: 'dip_to_black', duration: 0.5 } } at fps: 30.",
+      "Step 2: Verify edgeTransitions has 2 entries.",
+      "Step 3: Find the 'in' entry. Verify sceneId === 's1', direction === 'in', effectiveType === 'fade'.",
+      "Step 4: Verify fadeStartFrame === 0, fadeEndFrame === 15.",
+      "Step 5: Find the 'out' entry. Verify sceneId === 's1', direction === 'out', effectiveType === 'fade'.",
+      "Step 6: Verify fadeStartFrame === 45, fadeEndFrame === 60."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Sequencer does not import geometry or camera registries (D13)",
+    "steps": [
+      "Step 1: Read src/scenes/scene-sequencer.ts.",
+      "Step 2: Verify it does not import from '../scenes/geometries' or any geometry registry module.",
+      "Step 3: Verify it does not import from '../camera' or any camera path registry module.",
+      "Step 4: Verify the module operates exclusively on timing and transition data."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "SceneSequencer readonly properties: warnings, timeline, boundaries, edgeTransitions are readonly",
+    "steps": [
+      "Step 1: Construct a SceneSequencer.",
+      "Step 2: Verify that warnings, timeline, boundaries, and edgeTransitions are accessible as readonly arrays.",
+      "Step 3: Verify that totalFrames, totalDuration, and fps are readonly number properties."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "Scene with start_time: 0 and very large duration works correctly",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 60.0 } at fps: 30.",
+      "Step 2: Verify totalFrames === 1800.",
+      "Step 3: Call planFrame(0). Verify normalizedTime === 0.0.",
+      "Step 4: Call planFrame(900). Verify normalizedTime === 0.5.",
+      "Step 5: Call planFrame(1799). Verify normalizedTime close to 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Scene starting at non-zero start_time with no prior scene: gap before scene",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 2.0, duration: 1.0 } at fps: 30.",
+      "Step 2: totalDuration = 3.0, totalFrames = 90.",
+      "Step 3: Frames [0, 60) are gaps, frames [60, 90) are scene s1.",
+      "Step 4: Verify planFrame(0).isGap === true.",
+      "Step 5: Verify planFrame(59).isGap === true.",
+      "Step 6: Verify planFrame(60).isGap === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "Crossfade overlap window derived from scene timing, not TransitionSpec duration (D3)",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 0.5 } }, { id: 'b', start_time: 2.0, duration: 3.0 }] at fps: 30.",
+      "Step 2: Actual overlap: A ends at 3.0, B starts at 2.0. Overlap = 1.0s = 30 frames.",
+      "Step 3: TransitionSpec says 0.5s but actual overlap is 1.0s. The crossfade uses actual overlap (30 frames).",
+      "Step 4: Verify crossfade occurs over 30 frames, not 15.",
+      "Step 5: Verify TRANSITION_DURATION_MISMATCH warning is emitted (|15 - 30| > 1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Crossfade with duration 0 in TransitionSpec: duration ignored, crossfade uses actual overlap",
+    "steps": [
+      "Step 1: Construct with overlapping scenes where A.transition_out: { type: 'crossfade', duration: 0 }.",
+      "Step 2: Verify the crossfade works normally using the actual overlap window.",
+      "Step 3: The spec says 'crossfade with duration: 0 in TransitionSpec: Duration ignored for crossfade (D3 derives duration from overlap). If overlap exists, crossfade works normally.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Easing validation at construction (D18): all TransitionSpec easings validated during construction",
+    "steps": [
+      "Step 1: Construct with scene having transition_in: { type: 'dip_to_black', duration: 1.0, easing: 'invalid_easing' as any }.",
+      "Step 2: Verify construction succeeds (does not throw).",
+      "Step 3: Verify warnings contains entry with code 'INVALID_EASING_FALLBACK'.",
+      "Step 4: Verify the warning message names the invalid easing and the scene.",
+      "Step 5: Verify the fallback easing is 'ease_in_out' (dip_to_black default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "functional",
+    "description": "Frame-to-time conversion: timestamp = frame / fps",
+    "steps": [
+      "Step 1: Construct with scene at fps: 24.",
+      "Step 2: Call planFrame(12). Verify timestamp === 12 / 24 === 0.5.",
+      "Step 3: Call planFrame(0). Verify timestamp === 0.",
+      "Step 4: Call planFrame(23). Verify timestamp === 23 / 24."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "Time-to-frame conversion uses Math.round (D15)",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0.33, duration: 1.0 } at fps: 30.",
+      "Step 2: startFrame = Math.round(0.33 * 30) = Math.round(9.9) = 10.",
+      "Step 3: endFrame = Math.round((0.33 + 1.0) * 30) = Math.round(39.9) = 40.",
+      "Step 4: Verify timeline[0].startFrame === 10.",
+      "Step 5: Verify timeline[0].endFrame === 40."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "edge_case",
+    "description": "Single-frame scene: scene with very short duration that maps to 1 frame",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1/30 } at fps: 30.",
+      "Step 2: endFrame = Math.round((1/30) * 30) = 1. So scene has exactly 1 frame.",
+      "Step 3: Call planFrame(0). Verify it returns a valid FramePlan with sceneId 's1'.",
+      "Step 4: Verify normalizedTime is 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "integration",
+    "description": "Module does not import OBJ-008's computeTransitionOpacity for dip_to_black (D16)",
+    "steps": [
+      "Step 1: Verify the scene sequencer uses its own simple fade formula for independent fades (D4).",
+      "Step 2: Verify it does NOT call computeTransitionOpacity('dip_to_black', ...) from OBJ-008.",
+      "Step 3: Verify for crossfade it DOES use computeTransitionOpacity('crossfade', ...) from OBJ-008."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "edge_case",
+    "description": "Multiple warnings accumulated: check all distinct warning types are collected",
+    "steps": [
+      "Step 1: Construct a composition designed to trigger multiple warnings: CROSSFADE_FIRST_SCENE (first scene crossfade in), CROSSFADE_LAST_SCENE (last scene crossfade out), TRANSITION_DURATION_MISMATCH (crossfade spec duration differs from overlap).",
+      "Step 2: Verify warnings contains at least 3 entries.",
+      "Step 3: Verify each expected warning code is present.",
+      "Step 4: Verify each warning has a non-empty message and a valid sceneId."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Boundary count matches number of consecutive scene pairs",
+    "steps": [
+      "Step 1: Construct with 4 scenes in sequence at fps: 30.",
+      "Step 2: Verify boundaries has length 3 (pairs: 1-2, 2-3, 3-4).",
+      "Step 3: Verify each boundary has correct outgoingSceneId and incomingSceneId."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "No boundary for scenes that are not consecutive (with a scene between them)",
+    "steps": [
+      "Step 1: Construct with scenes [A(0-2s), B(2-4s), C(4-6s)] at fps: 30.",
+      "Step 2: Verify boundaries[0] links A->B, boundaries[1] links B->C.",
+      "Step 3: Verify there is no boundary directly linking A->C."
+    ],
+    "passes": true
+  },
+  {
+    "id": 101,
+    "category": "edge_case",
+    "description": "Composition with only 1 scene: no boundaries",
+    "steps": [
+      "Step 1: Construct with single scene { id: 's1', start_time: 0, duration: 2.0 } at fps: 30.",
+      "Step 2: Verify boundaries is empty (length 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 102,
+    "category": "edge_case",
+    "description": "Scene with all optional transition fields undefined: treated as cuts",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 0, duration: 1.0 }, { id: 'b', start_time: 1.0, duration: 1.0 }] (no transition_in or transition_out on either).",
+      "Step 2: Verify boundaries[0].effectiveType === 'cut'.",
+      "Step 3: Verify all frames have opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 103,
+    "category": "edge_case",
+    "description": "Independent fade-out formula: opacity = 1 - eased(t)",
+    "steps": [
+      "Step 1: Construct a scene with dip_to_black transition_out with linear easing at fps: 30.",
+      "Step 2: Fade window has N frames. At fade start (t=0): opacity = 1 - linear(0) = 1.0.",
+      "Step 3: At midpoint (t=0.5): opacity = 1 - 0.5 = 0.5.",
+      "Step 4: Near end (t ~ 1): opacity near 0.",
+      "Step 5: Verify these values match the planFrame output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 104,
+    "category": "edge_case",
+    "description": "Independent fade-in formula: opacity = eased(t)",
+    "steps": [
+      "Step 1: Construct a scene with dip_to_black transition_in with linear easing at fps: 30.",
+      "Step 2: At fade start (t=0): opacity = linear(0) = 0.0.",
+      "Step 3: At midpoint (t=0.5): opacity = 0.5.",
+      "Step 4: Near end (t ~ 1): opacity near 1.0.",
+      "Step 5: Verify these values match the planFrame output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 105,
+    "category": "functional",
+    "description": "Sequencer immutability: constructed instance cannot be modified",
+    "steps": [
+      "Step 1: Construct a SceneSequencer.",
+      "Step 2: Attempt to assign a new value to sequencer.totalFrames. Verify it throws or the value doesn't change (readonly).",
+      "Step 3: Attempt to push to sequencer.warnings. Verify it throws or the array doesn't change.",
+      "Step 4: Verify the sequencer is safe for concurrent reads."
+    ],
+    "passes": true
+  },
+  {
+    "id": 106,
+    "category": "functional",
+    "description": "WarningCode type includes all expected values",
+    "steps": [
+      "Step 1: Import the SequencerWarningCode type.",
+      "Step 2: Verify the following codes are valid: 'CROSSFADE_NO_OVERLAP', 'CROSSFADE_FIRST_SCENE', 'CROSSFADE_LAST_SCENE', 'TRANSITION_CONFLICT', 'TRANSITION_EXCEEDS_SCENE', 'TRANSITION_OVERLAP_INTERNAL', 'OVERLAP_EXCEEDS_TWO', 'TRANSITION_DURATION_MISMATCH', 'INVALID_EASING_FALLBACK', 'ZERO_DURATION_FADE_FALLBACK'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 107,
+    "category": "functional",
+    "description": "SequencerErrorCode type includes all expected values",
+    "steps": [
+      "Step 1: Import the SequencerErrorCode type.",
+      "Step 2: Verify the following codes are valid: 'NO_SCENES', 'INVALID_FPS', 'INVALID_SCENE_TIMING', 'DUPLICATE_SCENE_ID', 'FRAME_OUT_OF_RANGE'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 108,
+    "category": "integration",
+    "description": "SequencerSceneInput accepts TransitionSpec from OBJ-008",
+    "steps": [
+      "Step 1: Import TransitionSpec from src/transitions.",
+      "Step 2: Create a SequencerSceneInput object with transition_in and transition_out fields of type TransitionSpec.",
+      "Step 3: Construct a SceneSequencer with this input. Verify no type errors and construction succeeds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 109,
+    "category": "edge_case",
+    "description": "Extremely high fps (e.g., 120) computes correct frame counts",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 120.",
+      "Step 2: Verify totalFrames === 120.",
+      "Step 3: Call planFrame(60). Verify normalizedTime === 0.5.",
+      "Step 4: Call planFrame(119). Verify normalizedTime close to 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 110,
+    "category": "edge_case",
+    "description": "Fractional fps (e.g., 23.976) works correctly",
+    "steps": [
+      "Step 1: Construct with scene { id: 's1', start_time: 0, duration: 1.0 } at fps: 23.976.",
+      "Step 2: Verify totalFrames === Math.round(1.0 * 23.976) === 24.",
+      "Step 3: Call planFrame(0). Verify it works.",
+      "Step 4: Call planFrame(23). Verify it works and normalizedTime is correct."
+    ],
+    "passes": true
+  },
+  {
+    "id": 111,
+    "category": "edge_case",
+    "description": "SequencerWarning has all required fields: code, sceneId, message",
+    "steps": [
+      "Step 1: Trigger a warning (e.g., CROSSFADE_FIRST_SCENE).",
+      "Step 2: Inspect the warning object.",
+      "Step 3: Verify it has a 'code' field that is a valid SequencerWarningCode.",
+      "Step 4: Verify it has a 'sceneId' field that is a string.",
+      "Step 5: Verify it has a 'message' field that is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 112,
+    "category": "functional",
+    "description": "D5: Easing applied to independent fade transitions (fulfills OBJ-035 D13 deferral)",
+    "steps": [
+      "Step 1: Construct a scene with dip_to_black transition_out with easing 'ease_in_out' at fps: 30.",
+      "Step 2: Construct same scene with easing 'linear'.",
+      "Step 3: Compare opacity values at a mid-fade frame.",
+      "Step 4: Verify they differ (confirming easing is applied).",
+      "Step 5: This fulfills the OBJ-035 D13 deferral: 'Transition easing can be added in OBJ-036.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 113,
+    "category": "functional",
+    "description": "D10: Total duration computed as max end time across all scenes",
+    "steps": [
+      "Step 1: Construct with scenes [{ id: 'a', start_time: 5.0, duration: 1.0 }, { id: 'b', start_time: 0, duration: 3.0 }] at fps: 30.",
+      "Step 2: A ends at 6.0, B ends at 3.0. Max = 6.0.",
+      "Step 3: Verify totalDuration === 6.0.",
+      "Step 4: Verify totalFrames === Math.round(6.0 * 30) === 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 114,
+    "category": "edge_case",
+    "description": "Concurrent scene limit: exactly 2 scenes overlap does NOT emit OVERLAP_EXCEEDS_TWO",
+    "steps": [
+      "Step 1: Construct with 2 scenes whose time ranges overlap (e.g., A: 0-3s, B: 2-5s) at fps: 30.",
+      "Step 2: Verify warnings does NOT contain 'OVERLAP_EXCEEDS_TWO'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 115,
+    "category": "edge_case",
+    "description": "Many scenes with no transitions or overlaps: all cuts, linear timeline",
+    "steps": [
+      "Step 1: Construct with 10 sequential scenes, each 1s, no overlaps, no transitions at fps: 30.",
+      "Step 2: Verify totalFrames === 300.",
+      "Step 3: Verify boundaries has 9 entries, all with effectiveType 'cut'.",
+      "Step 4: Verify no warnings are emitted.",
+      "Step 5: Iterate all 300 frames. Verify each frame belongs to exactly one scene with opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 116,
+    "category": "functional",
+    "description": "requiredSceneIds equals unique scene IDs from passes",
+    "steps": [
+      "Step 1: Construct a crossfade composition.",
+      "Step 2: Call planFrame at a crossfade frame. Verify requiredSceneIds contains both scene IDs from passes.",
+      "Step 3: Call planFrame at a normal frame. Verify requiredSceneIds contains only the single scene ID.",
+      "Step 4: Call planFrame at a gap frame. Verify requiredSceneIds is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 117,
+    "category": "functional",
+    "description": "activeSceneIds equals requiredSceneIds in V1",
+    "steps": [
+      "Step 1: Construct various compositions (single scene, crossfade, gap).",
+      "Step 2: For multiple frames, verify that activeSceneIds deep-equals requiredSceneIds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 118,
+    "category": "functional",
+    "description": "Crossfade compositing order: outgoing scene first, incoming scene second in passes",
+    "steps": [
+      "Step 1: Construct crossfade between scene A (outgoing) and scene B (incoming).",
+      "Step 2: At every crossfade frame, verify passes[0].sceneId is the outgoing scene.",
+      "Step 3: Verify passes[1].sceneId is the incoming scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 119,
+    "category": "edge_case",
+    "description": "SequencerError message for FRAME_OUT_OF_RANGE includes frame number and valid range",
+    "steps": [
+      "Step 1: Construct with totalFrames = 30.",
+      "Step 2: Call planFrame(30). Catch the SequencerError.",
+      "Step 3: Verify error.code === 'FRAME_OUT_OF_RANGE'.",
+      "Step 4: Verify error.message includes '30' (the invalid frame).",
+      "Step 5: Verify error.message includes information about the valid range [0, 30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 120,
+    "category": "edge_case",
+    "description": "D17: crossfade with duration 0 -- no special handling needed per spec",
+    "steps": [
+      "Step 1: Construct with overlapping scenes where A.transition_out: { type: 'crossfade', duration: 0 } at fps: 30.",
+      "Step 2: Per D17, crossfade duration is ignored (D3 derives duration from overlap).",
+      "Step 3: Verify crossfade still works correctly using the overlap-derived window.",
+      "Step 4: A TRANSITION_DURATION_MISMATCH warning may be emitted."
+    ],
+    "passes": true
+  }
+]

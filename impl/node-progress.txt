@@ -1,0 +1,389 @@
+Session 47 - OBJ-220: Per-Plane Keyframe Animation Schema Extension (COMPLETE)
+Date: 2026-04-10
+Status: 53/53 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Extended PlaneAnimationSchema with `.refine()` requiring at least one keyframe track
+- Changed ScaleKeyframeSchema numeric value from `z.number()` to `z.number().positive()` to reject 0 and negative scale values
+- All 53 tests verified passing through comprehensive test suite
+
+## Schema Changes Made (src/manifest/schema.ts)
+1. ScaleKeyframeSchema: Changed `z.union([z.number(), ...])` to `z.union([z.number().positive(), ...])` so uniform scale values must be > 0
+2. PlaneAnimationSchema: Added `.refine()` after `.strict()` to reject empty animation objects (must have at least one track)
+
+## Intentional OBJ-213 Test Regression
+- OBJ-213 test 50 ("Empty animation object {} is valid") marked `passes: false`
+- OBJ-220 depends on OBJ-213 and specifically adds the constraint that empty animation objects are rejected (AC-2)
+- OBJ-220 test 15 explicitly requires this behavior, superseding OBJ-213's earlier assumption
+
+## Files Modified
+- src/manifest/schema.ts (2 changes)
+- node-tests/OBJ-220/tests.json (all 53 tests marked passing)
+- node-tests/OBJ-213/tests.json (test 50 marked false due to intentional spec evolution)
+
+---
+
+Session 46 - OBJ-219: End-to-End Integration — 45s Oner Render (COMPLETE)
+Date: 2026-04-10
+Status: 100/100 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Full end-to-end integration test for 45-second continuous oner (long take) render
+- Covers the entire rendering pipeline: manifest → OnerManager → CompositePath → PhysicsCamera → Puppeteer → FFmpeg → MP4
+
+## Key implementation changes
+1. **Oner mode rendering in orchestrator.ts** (~150 lines):
+   - Builds CompositePath from manifest.oner.compositeCamera
+   - Builds OnerManager for region state queries (fog, backdrop, floor)
+   - Optional PhysicsCamera from manifest.oner.physicsProfile
+   - Sets up single scene, drives camera per-frame, captures + encodes
+   - Overrides fogImmune on panorama slot (oner needs fog for region differentiation)
+
+2. **Per-frame dynamic fog (scene-renderer.js)**:
+   - `renderComposite()` now reads `command.fog` for per-frame fog override
+   - Falls back to `entry.fog` (from scene setup) when no per-frame fog
+   - `_applyFog()` sets `scene.background` to fog color (prevents black frames when camera
+     moves beyond visible geometry extents)
+
+3. **createPushForwardPreset factory (push_pull.ts)**:
+   - Factory for slow_push_forward supporting startPosition override via pathConfig
+   - Registered in registry.ts via registerPresetFactory pattern
+   - Enables CompositePath segments to start at custom positions
+
+4. **Manifest validation (loader.ts)**:
+   - Added semantic check: oner mode requires oner block
+   - OnerManager detects coverage gaps between non-overlapping regions
+
+5. **Test manifest (test/fixtures/oner-219/manifest.json)**:
+   - 3 regions with widened overlaps for smooth transitions
+   - Forest (0-0.40), Clearing (0.27-0.70), Cave (0.55-1.0)
+   - Distinct fog colors: forest=#1a3a0a, clearing=#8a8a3a, cave=#0a0a0f
+   - 3 composite camera segments: push→orbit→push
+   - Physics profile: fpv_cinematic
+
+## Test categories covered (100 tests total)
+- Tests 1-6: Asset generation + manifest validation (Zod schema, semantic checks)
+- Tests 7-14: Manifest rejection (missing fields, invalid values, edge cases)
+- Tests 15-23: OnerManager region management (fog interpolation, backdrop state)
+- Tests 24-34: CompositePath + PhysicsCamera (blending, smoothing, orbit)
+- Tests 35-39: Integration (1350 frames, fog continuity)
+- Tests 40-50: Full render pipeline (orchestrator, MP4, resolution, audio, visual analysis)
+- Tests 51-62: Edge cases (single region, no floor, no ambient, empty pool)
+- Tests 63-68: Pipeline internals (oner mode detection, FFmpeg encoder, progress)
+- Tests 69-73: Frame analysis (orbit edge reveals, floor visibility)
+- Tests 74-83: Sync and smoothness (audio sync, performance, visual pops)
+- Tests 84-99: Stress tests, config validation, SpawnManager integration
+- Test 100: All 16 acceptance criteria summary
+
+## Critical bugs fixed
+- Per-frame fog was being ignored (renderComposite used entry.fog, not command.fog)
+- Black frames when camera beyond geometry (scene.background not set to fog color)
+- Panorama fogImmune prevented fog-based environment differentiation in oner mode
+- Region overlaps too narrow (2.25s) causing abrupt visual transitions
+
+Session 45 - OBJ-218: Dynamic Plane Spawning and Despawning (COMPLETE)
+Date: 2026-04-10
+Status: 85/85 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created src/scenes/spawn-manager.ts with SpawnManager class and all required interfaces
+- SpawnTrigger interface: type discriminator ('time' | 'camera_position' | 'frustum_ahead'), optional fields per type
+- SpawnableObject interface: poolObjectId, spawnTrigger, despawnBehindDistance, spawnPosition, spawnAnimation?, despawnAnimation?
+- SpawnManager class with full lifecycle management:
+  - update(cameraPosition, cameraDirection, sceneTime, frame): per-frame tick
+  - getActiveSpawns(): returns currently active spawn instances
+  - reset(): clears all state for deterministic replay
+- Three trigger types:
+  - 'time': one-shot spawn at specific timestamp
+  - 'camera_position': one-shot spawn when camera crosses world position (dot product + distance check)
+  - 'frustum_ahead': continuous replenishment of N objects ahead of camera
+- Spawn/despawn animation via PlaneAnimator (OBJ-206) integration:
+  - Position offset, rotation offset, opacity, scale tracks
+  - Easing functions: linear, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic
+  - Animation timing relative to spawn/despawn start time
+  - material.transparent = true during opacity animations
+- Despawn system:
+  - Behind-camera distance check via dot product
+  - Optional despawn animation (fade-out) delays pool return
+  - Immediate release when no despawn animation
+- Deterministic seeded PRNG (Mulberry32) for placement
+- Zod schemas: SpawnTriggerSchema, SpawnableObjectSchema, SpawnPlaneAnimationSchema
+- ObjectPoolConfigSchema extended with optional 'spawning' array field
+- PooledObjectDef extended with optional 'id' field for SpawnManager matching
+- ObjectPool extended with acquireObject(), releaseObject(), getObjectsByDefId() methods
+
+## Integration points
+- ObjectPool (OBJ-205): acquire/release mesh reuse, defIdMap for id-based lookup
+- PlaneAnimator (OBJ-206): spawn/despawn animation evaluation
+- ManifestSchema: ObjectPoolConfigSchema.spawning array validates spawning configs
+- Barrel export: src/scenes/index.ts exports SpawnManager class, SpawnTrigger/SpawnableObject types, Zod schemas
+
+## Key design decisions
+- Array mutation safety: Set<ActiveSpawn> + Array.filter pattern avoids modifying array during iteration
+- One-shot triggers tracked in triggeredSet: Set<number>
+- Zero-length camera direction handled gracefully (skip triggers/despawns, still update animations)
+- Frustum ahead distributes objects along forward vector with slot-based lateral spread
+- spawnPosition 'auto' uses pool/slot placement logic; explicit coords bypass placement
+- Camera position trigger fires on dot product ≤ 0 OR distance ≤ 2.0
+
+## Files created/modified
+- src/scenes/spawn-manager.ts (NEW - 592 lines)
+- src/scenes/object-pool.ts (MODIFIED - added id field, Zod schemas, acquire/release methods)
+- src/scenes/index.ts (MODIFIED - added SpawnManager exports)
+- test-218-verify.mjs, test-218-batch2.mjs, test-218-batch3.mjs, test-218-batch4.mjs, test-218-batch5.mjs (test files)
+
+## Verification
+- All 85 tests pass across 5 test suites (183 total assertions)
+- TypeScript compiles cleanly (npx tsc --noEmit)
+- Determinism verified: identical inputs produce identical placement sequences
+- Stress test: 200 frames of fast travel with no errors or mesh leaks
+- Full lifecycle end-to-end: spawn animation → persist → despawn animation → pool return
+- Mixed trigger types coexist correctly
+- Edge cases: zero-length direction, camera reversal, stationary camera, fast jumps, vertical camera, pool exhaustion
+
+---
+
+Session 44 - OBJ-216: E2E Integration (3-Scene Narrative) (COMPLETE)
+Date: 2026-04-09
+Status: 90/90 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created test/fixtures/e2e/obj-216/ directory with full e2e test infrastructure
+- Created create-test-assets.cjs: procedural PNG generation for 17 test images across 3 scenes
+  - Scene 1 (stage/forest): forest_bg, forest_floor, ancient_tree (RGBA), ferns (RGBA)
+  - Scene 2 (vertical_shaft): ground_with_hole (RGBA), soil_cross_section, rock_layers, cave_floor, bones_in_dirt (RGBA), tree_roots (RGBA)
+  - Scene 3 (cavern): cave_ceiling, cave_floor_rubble, cave_wall_left, cave_wall_right, cave_deep_darkness, light_beam (RGBA), ancient_artifact (RGBA)
+- Created manifest.json: 3-scene 30-second narrative (900 frames at 30fps)
+  - Scene 1 (forest_above): stage geometry, slow_push_forward camera, fpv_cinematic physics, 0-12s
+  - Scene 2 (shaft_descent): vertical_shaft geometry, vertical_descent camera, fpv_gentle physics, 10-18s
+  - Scene 3 (cavern_exploration): cavern geometry, slow_push_forward camera, fpv_gentle physics, 16.5-30s
+  - Descent transition (scene 1→2): 2s overlap with fog interpolation
+  - Crossfade transition (scene 2→3): 1.5s overlap
+  - Per-plane animations: subject scale, near_fg position drift, embedded_1 opacity fade-in, light_crack pulsing opacity, artifact fade-in
+- Tests 1-12: Asset generation and directory structure
+- Tests 13-33: Integration tests (parseManifest, loadManifest, initRegistries, PlaneAnimator, EnvironmentTransition, SceneSequencer)
+- Test 34: Orchestrator instantiation
+- Tests 35-50: Full 30s render validation (MP4 properties, duration, resolution, fps, audio, frame extraction, transitions, progress callback, stats)
+- Tests 51-66: Edge case validation (unknown geometry, incompatible camera, missing slots, invalid physics, negative keyframes, etc.)
+- Tests 67-74: Small-scale render tests (individual geometries, crossfade, descent, physics camera, opacity/position animation)
+- Tests 75-89: Functional tests (composition mode, registry completeness, idempotency, PNG alpha, manifest loading, scene IDs, etc.)
+- Test 86: Cavern fog depth perception validation
+- Test 90: Comprehensive end-to-end acid test
+
+## Key technical details
+- Full render of 30s video completes in ~19s (avg 21ms/frame)
+- CameraPathRegistry is Record<string, CameraPathPreset> (not a Map)
+- captureStats uses captureCount field (not framesCaptured)
+- loadManifestFromFile is async (must be awaited)
+- Puppeteer/Chrome requires sandbox bypass for temp directory writes
+
+---
+
+Session 43 - OBJ-215: Long Take / Oner Mode (COMPLETE)
+Date: 2026-04-09
+Status: 88/88 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created src/scenes/oner-mode.ts with OnerManager class and all required interfaces
+- OnerRegion interface: id, startT, endT, panoramaTexture, fogConfig, poolObjects, floorTexture?, ambientColor?
+- OnerConfig interface: backdropRadius, regions, compositeCamera, physicsProfile?, transitionDuration
+- OnerManager class with full query API:
+  - getActiveRegions(t): returns regions active at normalized time t
+  - getInterpolatedFog(t): returns interpolated fog config (color, near, far)
+  - getBackdropState(t): returns panorama textures + cross-fade blend factor
+  - getFloorState(t): returns floor textures + blend factor
+  - getPoolConfig(t): returns active pool objects with transition blending
+  - getAmbientState(t): returns interpolated ambient color
+  - getFrameState(t): aggregate of all sub-states
+  - getRegionById(id): lookup region by ID
+  - toDebugState(t): JSON-serializable debug snapshot
+  - dispose(): cleanup method
+- Region overlap detection and transition zone computation
+- Eased blending (ease_in_out by default) for all transitions
+- Color interpolation for fog and ambient light
+- Comprehensive validation: empty regions, endT <= startT, time range [0,1], duplicate IDs, coverage gaps, backdrop radius, composite camera coverage
+- Warning system for short transitions, small radius, uncovered time ranges
+- Added Oner Zod schema to src/manifest/schema.ts:
+  - OnerFogConfigSchema, OnerPoolObjectSchema, OnerRegionSchema, OnerSchema
+  - Top-level 'oner' field on ManifestSchema (optional)
+  - Full validation: region endT > startT, poolObject count [1,50], fogConfig color format
+- Updated src/scenes/index.ts barrel export with OnerManager and all types
+
+## Integration points
+- CompositePathConfig from OBJ-212 (src/scenes/cameras/composite-path.ts)
+- PooledObjectDef from OBJ-205 (src/scenes/object-pool.ts)
+- Cylindrical backdrop radius config from OBJ-203
+- ManifestSchema composition.mode='oner' from OBJ-213
+- EasingFn from src/interpolation/easings.ts
+
+## Key design decisions
+- Region selection is purely time-based (normalized t), not camera position
+- Overlap zones between regions define transition timing
+- Cross-fade uses configurable easing (defaults to ease_in_out)
+- Gap handling: returns nearest region when t falls between non-overlapping regions
+- Regions sorted internally by startT regardless of input order
+- Fog colors normalized to lowercase hex for consistency
+- All getters are stateless: each takes normalized time and returns state
+- Dispose pattern for resource cleanup
+
+## Files created/modified
+- src/scenes/oner-mode.ts (NEW - 780+ lines)
+- src/manifest/schema.ts (MODIFIED - added Oner Zod schemas)
+- src/scenes/index.ts (MODIFIED - added oner mode exports)
+- test-215-verify.mjs (NEW - comprehensive 88-test verification)
+- test-215-regression.mjs (NEW - backward compatibility checks)
+
+## Verification
+- All 88 tests pass in test-215-verify.mjs
+- TypeScript compiles cleanly (npx tsc --noEmit)
+- Backward compatibility verified: standard manifests, physics camera, composite paths, narrative fields, environment transitions all still validate
+- Schema validation: oner manifests pass, invalid configs rejected with clear errors
+- Edge cases: zero-length regions, out-of-range times, duplicate IDs, gaps, single regions, 10+ regions
+
+---
+
+Session 42 - OBJ-212: Composite/Chained Camera Paths (COMPLETE)
+Date: 2026-04-09
+Status: 68/68 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created src/scenes/cameras/composite-path.ts with CompositePath class
+- PathSegment and CompositePathConfig interfaces
+- Segment selection with time remapping (global t → local t per segment)
+- Lerp-based blending for position, lookAt, and FOV at overlapping boundaries
+- Configurable blend easing: linear, ease_in_out, ease_in, ease_out
+- Preset factory registration system for pathConfig overrides (orbit, whip_pan)
+- Gap interpolation between non-contiguous segments
+- Shared boundary detection for clean handoffs (no blending at exact endpoints)
+- Multi-segment weighted blending for 3+ overlapping segments
+- createCompositePreset() factory for CameraPathPreset registry integration
+- aggregateOversizeRequirements() and intersectCompatibleGeometries() utilities
+- Full Zod schema validation via existing PathSegmentSchema (from OBJ-213)
+
+## Integration points
+- Barrel export: src/camera/presets/index.ts re-exports CompositePath, createCompositePreset, aggregateOversizeRequirements, intersectCompatibleGeometries, PathSegment, CompositePathConfig
+- Registry: src/registry.ts creates composite preset via createCompositePreset(registryMap) and registers orbit factory via registerPresetFactory()
+- PhysicsCamera: composite trajectory works as attractor for PhysicsCamera.step()
+- Manifest: CameraParamsSchema.composite_path validated through PathSegmentSchema
+
+## Key design decisions
+- registerPresetFactory() + presetFactories Map for factory-based customization
+- createConfiguredPreset() checks registered factories before CameraParams merging
+- blendTwoSegments() computes overlap region and applies easing to blend factor
+- blendMultipleSegments() uses centeredness-weighted average for complex overlaps
+- isSharedBoundary check prevents blending at exact boundary points
+- Oversize requirements aggregate via max() across all segments
+- Compatible geometries computed via intersection across all segments
+
+## Files created/modified
+- src/scenes/cameras/composite-path.ts (NEW - 500+ lines)
+- src/camera/presets/index.ts (MODIFIED - added composite path exports)
+- src/registry.ts (MODIFIED - register composite preset and orbit factory)
+- test-212-verify.mjs (NEW - comprehensive verification, 187 assertions)
+- test-212-extra.mjs (NEW - edge case verification, 28 assertions)
+
+## Verification
+- All 68 tests pass (215 total assertions across both test suites)
+- TypeScript compiles cleanly (npx tsc --noEmit)
+- Schema validation verified (blendIn/blendOut defaults, range checks, endT>startT)
+- Physics camera integration verified (attractor following composite trajectory)
+- Aggregation utilities verified (oversize requirements, geometry intersection)
+- Determinism, continuity, and edge cases all verified
+
+---
+
+Session 41 - OBJ-211: Whip Pan Camera Path Presets (COMPLETE)
+Date: 2026-04-09
+Status: 73/73 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created src/camera/presets/whip_pan.ts with three whip pan presets
+- whip_pan_right: 90° right whip on push_forward base at t=0.4
+- whip_pan_left: 90° left whip on push_forward base (mirror of right)
+- whip_pan_reveal: 180° right whip on static base (full reversal)
+- Exported WhipPanConfig interface and createWhipPanPreset factory
+- Three-phase motion: base movement → rapid smoothstep rotation → settled
+- Clean rotation without overshoot (overshoot comes from PhysicsCamera wrapper)
+- Compatible with drone_whip physics profile for dramatic overshoot
+
+## Integration points
+- Barrel export: src/camera/presets/index.ts re-exports all whip pan symbols
+- Registry: src/registry.ts imports and registers all three presets
+- Geometry compatibility: added to stage, tunnel, cylindrical_backdrop
+- PhysicsCamera integration: works with drone_whip profile for overshoot
+- Manifest registry: all three presets appear in manifest cameras Map
+
+## Key design decisions
+- LOOK_AT_DISTANCE=30: lookAt projected along gaze direction at fixed distance
+- computeLookAt uses dirSign (+1 right, -1 left) * sin(angle) for X offset
+- smoothstep easing within whip window for acceleration/deceleration
+- Speed scales base movement displacement, NOT whip angle
+- Easing applied to base movement, smoothstep always used for whip
+- Oversize: maxSinAngle capped at 1.0 for angles >= PI/2
+
+## Files created/modified
+- src/camera/presets/whip_pan.ts (NEW)
+- src/camera/presets/index.ts (MODIFIED - added whip pan exports)
+- src/registry.ts (MODIFIED - imported and registered whip pan presets)
+- src/scenes/geometries/stage.ts (MODIFIED - added whip pan to compatible_cameras)
+- src/scenes/geometries/tunnel.ts (MODIFIED - added whip pan to compatible_cameras)
+- src/scenes/geometries/cylindrical_backdrop.ts (MODIFIED - added whip pan to compatible_cameras)
+
+## Verification
+- All 73 tests pass in comprehensive test-211-all.mjs
+- TypeScript compiles cleanly (npx tsc --noEmit)
+- Physics integration verified with drone_whip profile
+- Left/right mirror symmetry verified with angle wrapping
+- Determinism, edge cases, factory function all verified
+
+---
+
+Session 40 - OBJ-209: Orbit Camera Path Preset (COMPLETE)
+Date: 2026-04-09
+Status: 90/90 tests passing - ALL TESTS COMPLETE
+
+## What was accomplished
+- Created src/camera/presets/orbit.ts with full orbit camera path preset
+- Exported OrbitPathConfig interface with all 8 specified fields
+- Implemented createOrbitPreset() factory function for custom orbit variants
+- Default orbit: full 360 CCW orbit, radius=8, center=[0,0,-10], elevation=0
+- Trigonometric formula: x=cx+r*cos(angle), z=cz+r*sin(angle), y=elevation
+- Easing applied to angle progression (not just position)
+- Speed parameter scales angular coverage
+- Supports partial orbits (quarter, half, three-quarter) via factory
+- Supports clockwise/counter-clockwise direction
+- Custom center points, radii, elevations, lookAtOffset
+
+## Integration points
+- Barrel export: src/camera/presets/index.ts re-exports orbit, createOrbitPreset, OrbitPathConfig
+- Registry: src/registry.ts imports orbit and adds to buildCameraRegistry()
+- Geometry compatibility: added 'orbit' to compatible_cameras of stage, diorama, close_up
+- cylindrical_backdrop already listed 'orbit' in compatible_cameras
+- FPV preset fpv_stage_orbit references 'orbit' as basePath
+- composeCameraPath works with orbit as a segment
+- validateCameraPathPreset passes with 0 errors
+- toCameraState bridge works with orbit output
+
+## Key design decisions
+- Factory function createOrbitPreset(config?, name?) for creating variants
+- DEFAULT_ORBIT_CONFIG exported as frozen object for test inspection
+- LookAt always = centerPoint + lookAtOffset (lookAtCenter flag present but always true behavior)
+- Oversize requirements scale with radius (maxDisplacementX/Z = radius)
+- All easing functions produce valid circular positions (radius is constant)
+- Speed parameter: angle = startAngle + sweep * speed * easedT * directionSign
+
+## Files created/modified
+- src/camera/presets/orbit.ts (NEW)
+- src/camera/presets/index.ts (MODIFIED - added orbit exports)
+- src/registry.ts (MODIFIED - imported orbit, added to registry)
+- src/scenes/geometries/stage.ts (MODIFIED - added 'orbit' to compatible_cameras)
+- src/scenes/geometries/diorama.ts (MODIFIED - added 'orbit' to compatible_cameras)
+- src/scenes/geometries/close_up.ts (MODIFIED - added 'orbit' to compatible_cameras)
+
+## Verification
+- All 90 tests pass in comprehensive test-209-verify.mjs
+- TypeScript compiles cleanly (npx tsc --noEmit)
+- Bidirectional compatibility verified: orbit lists geometries, geometries list orbit
+- Determinism verified: identical inputs produce identical outputs
+- Edge cases verified: epsilon boundaries, speed=0 throws, negative speed throws, invalid easing throws
+- Factory validated: half/quarter/three-quarter orbits, custom configs, CW/CCW mirror paths

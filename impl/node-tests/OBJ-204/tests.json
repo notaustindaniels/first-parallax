@@ -1,0 +1,610 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Sky dome geometry source file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/sky_dome.ts` exists in the project.",
+      "Step 2: Verify the file is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Sky dome module exports the geometry definition constant",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify it exports a named constant `skyDomeGeometry` of type `SceneGeometry`.",
+      "Step 3: Verify it exports a named constant `skyDomeSlotGuidance` of type `Record<string, { promptGuidance: string; expectsAlpha: boolean }>`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Sky dome geometry name is 'sky_dome' and follows naming convention",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.name` equals `'sky_dome'`.",
+      "Step 3: Verify the name matches the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Sky dome geometry has a non-empty description",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.description` is a non-empty string.",
+      "Step 3: Verify the description mentions 'hemisphere' or 'dome' or 'sky' to confirm it describes the geometry's purpose."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Sky dome defines the required 'sky' slot",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots` contains a key `'sky'`.",
+      "Step 3: Verify `skyDomeGeometry.slots.sky.required` is `true`.",
+      "Step 4: Verify `skyDomeGeometry.slots.sky.description` is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Sky slot uses meshType 'sphere' for SphereGeometry rendering",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.meshType` equals `'sphere'`.",
+      "Step 3: Verify `skyDomeGeometry.slots.sky` has a `sphereConfig` property that is an object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Sky slot sphereConfig specifies hemisphere-only parameters",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Read `skyDomeGeometry.slots.sky.sphereConfig`.",
+      "Step 3: Verify `sphereConfig.radius` is a number >= 50 (spec says default 50, should be larger than cylindrical backdrop radius of 25).",
+      "Step 4: Verify `sphereConfig.widthSegments` is a number >= 32 (spec: 32).",
+      "Step 5: Verify `sphereConfig.heightSegments` is a number >= 16 (spec: 16).",
+      "Step 6: Verify `sphereConfig.phiStart` equals `0` (full horizontal sweep).",
+      "Step 7: Verify `sphereConfig.phiLength` equals `Math.PI * 2` (full 360-degree horizontal sweep).",
+      "Step 8: Verify `sphereConfig.thetaStart` equals `0` (start at top pole).",
+      "Step 9: Verify `sphereConfig.thetaLength` equals `Math.PI / 2` (only the top hemisphere)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Sky slot is fog-immune so the dome renders at full brightness",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.fogImmune` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Sky slot is not transparent (solid sky texture)",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.transparent` is either `false` or `undefined` (defaults to false)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Sky slot position is at the origin or configurable yOffset",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.position` is a 3-element array.",
+      "Step 3: Verify position[0] (x) is `0` — dome is centered horizontally.",
+      "Step 4: Verify position[2] (z) is `0` — dome is centered in depth."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Sky slot rotation is [0, 0, 0] — SphereGeometry's orientation handles dome shape",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.rotation` deep-equals `[0, 0, 0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Sky slot size encodes [radius, radius] for sphere sizing convention",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.size` is a 2-element array with both values > 0.",
+      "Step 3: Verify the size values are consistent with the sphere config radius (both should be 50 or match the radius)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Sky dome has a low renderOrder so it renders behind everything else",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.renderOrder` is 0 or a low number.",
+      "Step 3: Verify the sky slot has a renderOrder value that is less than or equal to any other slot's renderOrder in the geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "SphereGeometry mesh config type is added to PlaneSlot interface",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/types.ts`.",
+      "Step 2: Verify the `PlaneSlot` interface includes `meshType?: 'plane' | 'cylinder' | 'sphere'` (sphere added).",
+      "Step 3: Verify a `SphereGeometryConfig` or `SphereMeshConfig` interface is exported with fields: `radius: number`, `widthSegments: number`, `heightSegments: number`, `phiStart: number`, `phiLength: number`, `thetaStart: number`, `thetaLength: number`.",
+      "Step 4: Verify the `PlaneSlot` interface includes `sphereConfig?: SphereMeshConfig` (or equivalent name)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "SphereMeshConfig is exported from the geometries barrel index",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify the barrel export includes the new `SphereMeshConfig` (or equivalent name) type export.",
+      "Step 3: Verify the barrel export includes `skyDomeGeometry` and `skyDomeSlotGuidance` from `./sky_dome.js`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Sky dome self-registers via registerGeometry on import",
+    "steps": [
+      "Step 1: Reset the registry via `_resetRegistry()`.",
+      "Step 2: Import `src/scenes/geometries/sky_dome.ts` (or re-import to trigger side effect).",
+      "Step 3: Call `getGeometry('sky_dome')`.",
+      "Step 4: Verify the returned object is not undefined.",
+      "Step 5: Verify `getGeometry('sky_dome').name` equals `'sky_dome'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Sky dome passes structural validation via validateGeometryDefinition",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Call `validateGeometryDefinition(skyDomeGeometry)`.",
+      "Step 4: Verify the returned array of errors is empty (length === 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Sky dome compatible_cameras includes gentle_float as default per spec",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.default_camera` equals `'gentle_float'` (per CLAUDE.md node-geometry mapping).",
+      "Step 3: Verify `skyDomeGeometry.compatible_cameras` includes `'gentle_float'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Sky dome compatible_cameras includes debug_observer for visual tuning",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.compatible_cameras` includes `'debug_observer'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Sky dome compatible_cameras includes reasonable camera presets",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.compatible_cameras` includes at least `'gentle_float'`, `'static'`, and `'debug_observer'`.",
+      "Step 3: Verify `skyDomeGeometry.compatible_cameras` has at least 3 entries.",
+      "Step 4: Verify all camera names in `compatible_cameras` match the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Sky dome radius (50) is larger than cylindrical backdrop radius (25)",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Import `cylindricalBackdropGeometry` from `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 3: Read the sky dome sphere radius from `skyDomeGeometry.slots.sky.sphereConfig.radius`.",
+      "Step 4: Read the cylindrical backdrop radius from `cylindricalBackdropGeometry.slots.panorama.cylinderConfig.radius` (which is 25).",
+      "Step 5: Verify the sky dome radius is strictly greater than the cylindrical backdrop radius."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Sky dome slot guidance provides appropriate prompt guidance for sky imagery",
+    "steps": [
+      "Step 1: Import `skyDomeSlotGuidance` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeSlotGuidance.sky` exists.",
+      "Step 3: Verify `skyDomeSlotGuidance.sky.promptGuidance` is a non-empty string mentioning sky, hemisphere, dome, or equirectangular.",
+      "Step 4: Verify `skyDomeSlotGuidance.sky.expectsAlpha` is `false` (sky images don't need transparency)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Sky dome slot guidance keys match geometry slot keys exactly",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` and `skyDomeSlotGuidance` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Get the set of slot keys from `skyDomeGeometry.slots`.",
+      "Step 3: Get the set of keys from `skyDomeSlotGuidance`.",
+      "Step 4: Verify both sets contain exactly the same keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Page-side geometry-library.js handles meshType 'sphere' for SphereGeometry creation",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify the `createSlotMesh` function contains a code branch for `slot.meshType === 'sphere'`.",
+      "Step 3: Verify that when meshType is 'sphere', the function creates a `THREE.SphereGeometry` (not PlaneGeometry or CylinderGeometry).",
+      "Step 4: Verify the SphereGeometry constructor is called with parameters from `slot.sphereConfig` (radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Page-side sphere mesh uses THREE.BackSide material for interior-facing rendering",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify that when meshType is 'sphere', the material's `side` property is set to `THREE.BackSide`.",
+      "Step 3: This ensures the texture is visible from inside the dome (the camera is inside the sphere)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Sky dome supports opacity property for animated transparency",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify the sky slot supports opacity by having `transparent` be either true or by documenting that opacity can be dynamically set at render time via the mesh material.",
+      "Step 3: Verify the spec's SkyDomeConfig.opacity concept is supported — the material should be creatable with transparent=true when opacity animation is needed.",
+      "Step 4: Confirm the page-side renderer creates the sphere mesh material with `opacity: 1.0` as default, and that the material allows opacity changes at runtime."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Sky dome geometry has fog configuration",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: If `skyDomeGeometry.fog` is defined, verify it has valid `color` (6-digit hex), `near` (>= 0), and `far` (> near) fields.",
+      "Step 3: If `skyDomeGeometry.fog` is undefined, this is also acceptable since the dome may be used as a component within other geometries that define their own fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Sky dome preferred_aspect is 'both' since it works with any orientation",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.preferred_aspect` equals `'both'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Sky dome appears in the geometry registry alongside all other geometries",
+    "steps": [
+      "Step 1: Import the full geometry barrel from `src/scenes/geometries/index.ts` (which triggers all registrations).",
+      "Step 2: Call `getGeometryRegistry()`.",
+      "Step 3: Verify the registry contains a key `'sky_dome'`.",
+      "Step 4: Verify the registry still contains all pre-existing geometries: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama', 'close_up', 'cylindrical_backdrop'.",
+      "Step 5: Verify importing sky_dome does not break any existing geometry registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Sky dome can coexist with cylindrical backdrop for fully enclosed environments",
+    "steps": [
+      "Step 1: Import both `skyDomeGeometry` and `cylindricalBackdropGeometry`.",
+      "Step 2: Verify sky dome radius (from sphereConfig) is strictly larger than cylindrical backdrop radius (from cylinderConfig), so they don't clip.",
+      "Step 3: Verify the sky dome's sky slot position y-coordinate (dome center) allows the dome to extend above the cylindrical backdrop height. The dome's effective height coverage (at radius 50) should reach well above the cylinder's top edge (cylinder height=45 centered at y=0 means top at y=22.5).",
+      "Step 4: Verify no position conflicts — both can be rendered simultaneously without overlapping geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Validation module accepts sphere meshType without errors",
+    "steps": [
+      "Step 1: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 2: Create a minimal valid SceneGeometry with a slot that has `meshType: 'sphere'` and a `sphereConfig`.",
+      "Step 3: Call `validateGeometryDefinition()` on it.",
+      "Step 4: Verify the result is an empty array (no validation errors).",
+      "Step 5: This confirms the validation module has been updated to accept the new mesh type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Slot utility functions work correctly with sky dome geometry",
+    "steps": [
+      "Step 1: Import `getRequiredSlotNames`, `getOptionalSlotNames`, `getAllSlotNames`, `isCameraCompatible` from slot-utils.",
+      "Step 2: Call `getRequiredSlotNames(skyDomeGeometry)` and verify it includes `'sky'`.",
+      "Step 3: Call `getAllSlotNames(skyDomeGeometry)` and verify it returns all slot keys defined in the geometry.",
+      "Step 4: Call `isCameraCompatible(skyDomeGeometry, 'gentle_float')` and verify it returns `true`.",
+      "Step 5: Call `isCameraCompatible(skyDomeGeometry, 'nonexistent_camera')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Sky dome geometry is frozen after registry lock (immutability)",
+    "steps": [
+      "Step 1: Import from the geometries index to trigger all registrations.",
+      "Step 2: Call `getGeometry('sky_dome')` to lock the registry and get the frozen geometry.",
+      "Step 3: Attempt to modify `getGeometry('sky_dome').slots.sky.required = false`.",
+      "Step 4: Verify the assignment throws a TypeError (object is frozen) or the value remains `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Sky dome sphere radius must be positive",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify `skyDomeGeometry.slots.sky.sphereConfig.radius` is greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Sky dome thetaLength restricts to upper hemisphere only",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Read `skyDomeGeometry.slots.sky.sphereConfig.thetaLength`.",
+      "Step 3: Verify it equals `Math.PI / 2` (90 degrees), meaning only the upper hemisphere is generated.",
+      "Step 4: Read `skyDomeGeometry.slots.sky.sphereConfig.thetaStart`.",
+      "Step 5: Verify it equals `0` (start from the top pole).",
+      "Step 6: These two values together ensure the geometry covers exactly the upper hemisphere — from zenith to horizon."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Page-side renderer handles sphere slot with missing sphereConfig gracefully",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Construct a mock slot object with `meshType: 'sphere'` but no `sphereConfig`.",
+      "Step 3: Verify the `createSlotMesh` function either throws a descriptive error or falls back to sensible defaults when `sphereConfig` is missing.",
+      "Step 4: The error message should mention the missing config, not produce an opaque runtime crash."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Sky dome handles camera far plane correctly — dome radius must be within camera far plane",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Read the sphere radius from the sky slot's sphereConfig.",
+      "Step 3: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts` (far: 100).",
+      "Step 4: Verify the dome radius is less than the camera's default far plane (100), so the dome is not clipped by the frustum."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Sky dome segments are sufficient to avoid visible faceting at 1080p",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Read `sphereConfig.widthSegments` (should be >= 32).",
+      "Step 3: Read `sphereConfig.heightSegments` (should be >= 16).",
+      "Step 4: Calculate the angular resolution: 360 / widthSegments degrees per segment horizontally. With 32 segments, each segment covers 11.25 degrees — acceptable for smooth appearance at 1920x1080.",
+      "Step 5: Verify widthSegments >= 32 and heightSegments >= 16."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Sky dome all slot keys follow naming regex convention",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Get all slot keys from `Object.keys(skyDomeGeometry.slots)`.",
+      "Step 3: Verify every slot key matches the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Registering a duplicate sky_dome geometry throws an error",
+    "steps": [
+      "Step 1: Import `_resetRegistry` and `registerGeometry` from the geometries index.",
+      "Step 2: Call `_resetRegistry()` to clear the registry.",
+      "Step 3: Import `skyDomeGeometry` and call `registerGeometry(skyDomeGeometry)` — this should succeed.",
+      "Step 4: Call `registerGeometry(skyDomeGeometry)` again.",
+      "Step 5: Verify the second call throws an Error with a message containing 'already registered'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "style",
+    "description": "Sky dome UV mapping uses equirectangular projection for minimal polar distortion",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify that when creating a SphereGeometry, the standard Three.js UV mapping is used (Three.js SphereGeometry generates equirectangular UVs by default).",
+      "Step 3: Verify there is NO manual UV override that would introduce polar distortion.",
+      "Step 4: Optionally verify a comment in the sky dome geometry file or geometry-library.js noting that Three.js SphereGeometry uses equirectangular UV mapping natively, satisfying acceptance criterion 6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "style",
+    "description": "Sky dome interior is visible from default camera position",
+    "steps": [
+      "Step 1: The default camera position is [0, 0, 5] per spatial constants.",
+      "Step 2: The sky dome is centered at or near the origin with a radius of 50.",
+      "Step 3: Since the camera at [0, 0, 5] is well inside the sphere (distance from center < radius), and the material uses THREE.BackSide, the interior surface of the dome should be visible from the camera position.",
+      "Step 4: Verify that the dome center position and radius are such that `distance(camera_default_position, dome_center) < dome_radius`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "style",
+    "description": "Sky dome covers full upper hemisphere — no gaps when camera tilts up at 45 degrees",
+    "steps": [
+      "Step 1: The sky dome uses thetaStart=0 and thetaLength=Math.PI/2, which covers from the north pole (directly overhead) down to the equator (horizon level).",
+      "Step 2: A camera tilting up 45 degrees from horizontal would look at a point on the dome's surface at theta=Math.PI/4, which is within the [0, Math.PI/2] range.",
+      "Step 3: Verify the dome parameters: phiLength=Math.PI*2 (full 360 horizontal) and thetaLength=Math.PI/2 (full hemisphere from pole to equator).",
+      "Step 4: This satisfies acceptance criterion 2: 'Camera tilting upward at 45 degrees shows smooth sky coverage, no void/black.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "style",
+    "description": "Sky dome covers camera looking straight up (90-degree tilt)",
+    "steps": [
+      "Step 1: When the camera looks straight up (along +Y axis), it should see the dome's north pole region.",
+      "Step 2: The dome's thetaStart=0 means it includes the north pole.",
+      "Step 3: Verify the SphereGeometry with these parameters generates vertices at/near the north pole (theta=0).",
+      "Step 4: Verify the material with BackSide rendering means this pole region is visible from inside."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Sky dome uses file conventions: imports from relative paths and PLANE_ROTATIONS",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify it imports `SceneGeometry` type from `./types.js`.",
+      "Step 3: Verify it imports `registerGeometry` from `./registry.js`.",
+      "Step 4: Verify it calls `registerGeometry(skyDomeGeometry)` at the end of the file.",
+      "Step 5: Verify the file follows the same import pattern as `cylindrical_backdrop.ts` and other existing geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Sky dome uses 'as const' assertions on position, rotation, and size tuples",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/sky_dome.ts`.",
+      "Step 2: Verify all `position` arrays use `as const` (e.g., `[0, 0, 0] as const`).",
+      "Step 3: Verify all `rotation` arrays use `as const`.",
+      "Step 4: Verify all `size` arrays use `as const`.",
+      "Step 5: This matches the convention used in all existing geometry files (stage.ts, tunnel.ts, cylindrical_backdrop.ts, etc.)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Comprehensive: full geometry definition validation and registration lifecycle",
+    "steps": [
+      "Step 1: Import `_resetRegistry`, `registerGeometry`, `getGeometry`, `getGeometryRegistry`, `getGeometryNames` from the geometries index.",
+      "Step 2: Import `validateGeometryDefinition` from validate.",
+      "Step 3: Import `skyDomeGeometry` from `src/scenes/geometries/sky_dome.ts`.",
+      "Step 4: Call `_resetRegistry()` to start clean.",
+      "Step 5: Call `validateGeometryDefinition(skyDomeGeometry)` and verify 0 errors.",
+      "Step 6: Call `registerGeometry(skyDomeGeometry)` and verify no exception.",
+      "Step 7: Call `getGeometry('sky_dome')` and verify it returns a non-undefined object.",
+      "Step 8: Verify the returned geometry has name='sky_dome', has a 'sky' slot that is required, has compatible_cameras containing 'gentle_float', has a sphereConfig on the sky slot.",
+      "Step 9: Call `getGeometryNames()` and verify 'sky_dome' is in the array.",
+      "Step 10: Call `getGeometryRegistry()` and verify 'sky_dome' is a key.",
+      "Step 11: Verify the geometry object returned by getGeometry is frozen (Object.isFrozen returns true)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Comprehensive: page-side createSlotMesh produces correct Three.js SphereGeometry mesh",
+    "steps": [
+      "Step 1: This test verifies the page-side rendering code creates the correct mesh for a sphere slot.",
+      "Step 2: Read `src/page/geometry-library.js` and locate the sphere branch in `createSlotMesh`.",
+      "Step 3: Verify the branch checks `slot.meshType === 'sphere' && slot.sphereConfig`.",
+      "Step 4: Verify it creates `new THREE.SphereGeometry(radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength)` using values from `slot.sphereConfig`.",
+      "Step 5: Verify the material side is set to `THREE.BackSide` for sphere meshes (interior-facing).",
+      "Step 6: Verify the mesh position is set from `slot.position`.",
+      "Step 7: Verify the mesh rotation is set from `slot.rotation`.",
+      "Step 8: Verify the mesh name is set to the slot name.",
+      "Step 9: Verify the mesh renderOrder is set from `slot.renderOrder`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Comprehensive: sky dome can be materialized in a full scene alongside other slot types",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js` materializeScene function.",
+      "Step 2: Verify the function processes all slot types (plane, cylinder, sphere) in a single pass through Object.entries(slots).",
+      "Step 3: Verify that a scene containing both a sphere slot (sky dome) and a plane slot (e.g., floor) can be created without errors — the function should handle mixed meshType values.",
+      "Step 4: Verify the resulting THREE.Group contains one mesh per slot.",
+      "Step 5: Verify sphere meshes and plane meshes coexist in the same group without conflicts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Comprehensive: sky dome combined with cylindrical backdrop creates no spatial conflicts",
+    "steps": [
+      "Step 1: Import `skyDomeGeometry` and `cylindricalBackdropGeometry`.",
+      "Step 2: The sky dome radius is 50, the cylindrical backdrop radius is 25. Verify dome_radius > cylinder_radius.",
+      "Step 3: The cylindrical backdrop is centered at [0, 0, 0]. The sky dome is also centered at or near [0, 0, 0].",
+      "Step 4: The cylinder height is 45 (extends from y=-22.5 to y=22.5 approximately). The dome hemisphere extends from y=0 to y=50 (radius).",
+      "Step 5: Verify the dome's bottom edge (at the equator, y=dome_center_y) aligns reasonably with the top of the cylindrical backdrop.",
+      "Step 6: Verify there is no Z-fighting risk (the dome surface at the equator should be at distance=50 from center, while the cylinder surface is at distance=25 from center — different distances, no overlap).",
+      "Step 7: Verify both geometries have fogImmune=true on their main enclosure slots (panorama for cylinder, sky for dome).",
+      "Step 8: This confirms acceptance criterion 3: 'Sky dome radius is larger than any other geometry component.'"
+    ],
+    "passes": true
+  }
+]

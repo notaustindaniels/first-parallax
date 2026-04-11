@@ -1,0 +1,46 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "p02_001",
+      "duration": 1,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/ghost1.png"
+        },
+        "floor": {
+          "src": "./images/ghost2.png"
+        },
+        "subject": {
+          "src": "./images/ghost3.png"
+        }
+      }
+    },
+    {
+      "id": "p02_002",
+      "duration": 1,
+      "start_time": 1,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/ghost4.png"
+        },
+        "floor": {
+          "src": "./images/ghost5.png"
+        },
+        "subject": {
+          "src": "./images/ghost6.png"
+        }
+      }
+    }
+  ]
+}

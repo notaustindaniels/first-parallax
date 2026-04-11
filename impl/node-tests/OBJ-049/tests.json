@@ -1,0 +1,826 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "rendering-config.ts exists at correct file path per seed Section 4.5",
+    "steps": [
+      "Step 1: Verify file exists at `src/engine/rendering-config.ts`.",
+      "Step 2: Verify the file is valid TypeScript (no syntax errors) by running `npx tsc --noEmit src/engine/rendering-config.ts` or equivalent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports all required types from the interface contract",
+    "steps": [
+      "Step 1: Import from `src/engine/rendering-config.ts`.",
+      "Step 2: Verify `GpuMode` type is exported (usable as a type annotation).",
+      "Step 3: Verify `WebGLRendererInfo` interface is exported.",
+      "Step 4: Verify `ResolvedRenderingConfig` interface is exported.",
+      "Step 5: Verify `WebGLValidationError` class is exported.",
+      "Step 6: Verify `WebGLValidationErrorCode` type is exported."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports all required functions and constants",
+    "steps": [
+      "Step 1: Import from `src/engine/rendering-config.ts`.",
+      "Step 2: Verify `resolveRenderingConfig` is exported and is a function.",
+      "Step 3: Verify `probeWebGLRenderer` is exported and is a function.",
+      "Step 4: Verify `validateWebGLCapabilities` is exported and is a function.",
+      "Step 5: Verify `EXTRA_BASELINE_ARGS` is exported and is an array.",
+      "Step 6: Verify `EXTRA_SOFTWARE_ARGS` is exported and is an array.",
+      "Step 7: Verify `EXTRA_HARDWARE_ARGS` is exported and is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "EXTRA_BASELINE_ARGS contains correct throttling-prevention flags",
+    "steps": [
+      "Step 1: Import `EXTRA_BASELINE_ARGS` from `src/engine/rendering-config.ts`.",
+      "Step 2: Verify it contains `'--disable-background-timer-throttling'`.",
+      "Step 3: Verify it contains `'--disable-renderer-backgrounding'`.",
+      "Step 4: Verify it contains `'--disable-backgrounding-occluded-windows'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "EXTRA_SOFTWARE_ARGS contains correct SwiftShader flags without --disable-gpu",
+    "steps": [
+      "Step 1: Import `EXTRA_SOFTWARE_ARGS` from `src/engine/rendering-config.ts`.",
+      "Step 2: Verify it contains `'--use-gl=swiftshader'`.",
+      "Step 3: Verify it contains `'--disable-gpu-compositing'`.",
+      "Step 4: Verify it does NOT contain `'--disable-gpu'` (OBJ-009 handles that)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "EXTRA_HARDWARE_ARGS contains correct GPU optimization flags",
+    "steps": [
+      "Step 1: Import `EXTRA_HARDWARE_ARGS` from `src/engine/rendering-config.ts`.",
+      "Step 2: Verify it contains `'--enable-gpu-rasterization'`.",
+      "Step 3: Verify it contains `'--enable-zero-copy'`.",
+      "Step 4: Verify it contains `'--ignore-gpu-blocklist'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Arg constant arrays are frozen (Object.isFrozen) per AC-04",
+    "steps": [
+      "Step 1: Import `EXTRA_BASELINE_ARGS`, `EXTRA_SOFTWARE_ARGS`, `EXTRA_HARDWARE_ARGS`.",
+      "Step 2: Verify `Object.isFrozen(EXTRA_BASELINE_ARGS)` is `true`.",
+      "Step 3: Verify `Object.isFrozen(EXTRA_SOFTWARE_ARGS)` is `true`.",
+      "Step 4: Verify `Object.isFrozen(EXTRA_HARDWARE_ARGS)` is `true`.",
+      "Step 5: Verify that attempting to push to any of these arrays throws a TypeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "No arg constant duplicates OBJ-009's internal args (D2)",
+    "steps": [
+      "Step 1: Import `EXTRA_BASELINE_ARGS`, `EXTRA_SOFTWARE_ARGS`, `EXTRA_HARDWARE_ARGS`.",
+      "Step 2: Define OBJ-009's known internal args: `['--no-sandbox', '--disable-dev-shm-usage', '--disable-setuid-sandbox', '--hide-scrollbars', '--mute-audio', '--allow-file-access-from-files', '--disable-gpu']`.",
+      "Step 3: Verify none of `EXTRA_BASELINE_ARGS` entries appear in the OBJ-009 args list.",
+      "Step 4: Verify none of `EXTRA_SOFTWARE_ARGS` entries appear in the OBJ-009 args list.",
+      "Step 5: Verify none of `EXTRA_HARDWARE_ARGS` entries appear in the OBJ-009 args list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "resolveRenderingConfig('software') returns correct config per AC-01",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')`.",
+      "Step 2: Verify returned `resolvedMode` is `'software'`.",
+      "Step 3: Verify returned `requestedMode` is `'software'`.",
+      "Step 4: Verify returned `bridgeGpu` is `false`.",
+      "Step 5: Verify returned `gpuDetected` is `null`.",
+      "Step 6: Verify `extraArgs` contains `'--use-gl=swiftshader'`.",
+      "Step 7: Verify `extraArgs` contains `'--disable-gpu-compositing'`.",
+      "Step 8: Verify `extraArgs` contains `'--disable-background-timer-throttling'`.",
+      "Step 9: Verify `extraArgs` contains `'--disable-renderer-backgrounding'`.",
+      "Step 10: Verify `extraArgs` contains `'--disable-backgrounding-occluded-windows'`.",
+      "Step 11: Verify `extraArgs` does NOT contain `'--disable-gpu'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "resolveRenderingConfig('hardware') returns correct config per AC-02",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('hardware')`.",
+      "Step 2: Verify returned `resolvedMode` is `'hardware'`.",
+      "Step 3: Verify returned `requestedMode` is `'hardware'`.",
+      "Step 4: Verify returned `bridgeGpu` is `true`.",
+      "Step 5: Verify `extraArgs` contains `'--enable-gpu-rasterization'`.",
+      "Step 6: Verify `extraArgs` contains `'--ignore-gpu-blocklist'`.",
+      "Step 7: Verify `extraArgs` contains `'--disable-background-timer-throttling'`.",
+      "Step 8: Verify `extraArgs` contains `'--disable-renderer-backgrounding'`.",
+      "Step 9: Verify `extraArgs` contains `'--disable-backgrounding-occluded-windows'`.",
+      "Step 10: Verify `extraArgs` does NOT contain `'--disable-gpu'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "resolveRenderingConfig('auto') returns hardware-equivalent config per AC-03",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('auto')`.",
+      "Step 2: Verify returned `resolvedMode` is `'hardware'`.",
+      "Step 3: Verify returned `requestedMode` is `'auto'`.",
+      "Step 4: Verify returned `bridgeGpu` is `true`.",
+      "Step 5: Call `resolveRenderingConfig('hardware')` separately.",
+      "Step 6: Verify that the `extraArgs` from `'auto'` are identical to `extraArgs` from `'hardware'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Throttling flags present in extraArgs for all three modes per AC-06",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')`, store result as `sw`.",
+      "Step 2: Call `resolveRenderingConfig('hardware')`, store result as `hw`.",
+      "Step 3: Call `resolveRenderingConfig('auto')`, store result as `auto`.",
+      "Step 4: For each result, verify `extraArgs` contains `'--disable-background-timer-throttling'`.",
+      "Step 5: For each result, verify `extraArgs` contains `'--disable-renderer-backgrounding'`.",
+      "Step 6: For each result, verify `extraArgs` contains `'--disable-backgrounding-occluded-windows'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "resolveRenderingConfig is a pure function per AC-05",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')` twice.",
+      "Step 2: Verify the two results are deeply equal (JSON.stringify comparison or deep equality check).",
+      "Step 3: Call `resolveRenderingConfig('hardware')` twice.",
+      "Step 4: Verify the two results are deeply equal.",
+      "Step 5: Call `resolveRenderingConfig('auto')` twice.",
+      "Step 6: Verify the two results are deeply equal.",
+      "Step 7: Verify that modifying the returned `extraArgs` array of the first result does not affect the second result (no shared references)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "WebGLValidationError construction and instanceof checks per AC-18",
+    "steps": [
+      "Step 1: Create `new WebGLValidationError('NO_WEBGL', 'test message')`.",
+      "Step 2: Verify `error.code` is `'NO_WEBGL'`.",
+      "Step 3: Verify `error.message` is `'test message'`.",
+      "Step 4: Verify `error.rendererInfo` is `undefined`.",
+      "Step 5: Verify `error instanceof WebGLValidationError` is `true`.",
+      "Step 6: Verify `error instanceof Error` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "WebGLValidationError with all error codes and rendererInfo",
+    "steps": [
+      "Step 1: Create `new WebGLValidationError('NO_WEBGL', 'no webgl')` — verify code is `'NO_WEBGL'`.",
+      "Step 2: Create `new WebGLValidationError('CONTEXT_LOST', 'context lost')` — verify code is `'CONTEXT_LOST'`.",
+      "Step 3: Create `new WebGLValidationError('VIEWPORT_TOO_SMALL', 'viewport small')` — verify code is `'VIEWPORT_TOO_SMALL'`.",
+      "Step 4: Create a mock `WebGLRendererInfo` object: `{ renderer: 'SwiftShader', vendor: 'Google', version: 'WebGL 2.0', isSoftwareRenderer: true, maxTextureSize: 8192, maxViewportDims: [8192, 8192] }`.",
+      "Step 5: Create `new WebGLValidationError('VIEWPORT_TOO_SMALL', 'too small', mockInfo)` — verify `error.rendererInfo` matches the mock."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "validateWebGLCapabilities passes for viewport within limits per AC-16",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [8192, 8192]`.",
+      "Step 2: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 3: Verify no error is thrown.",
+      "Step 4: Call `validateWebGLCapabilities(info, 1080, 1920)` (portrait).",
+      "Step 5: Verify no error is thrown.",
+      "Step 6: Call `validateWebGLCapabilities(info, 3840, 2160)` (4K).",
+      "Step 7: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "validateWebGLCapabilities throws VIEWPORT_TOO_SMALL for oversized viewport per AC-17",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [8192, 8192]`.",
+      "Step 2: Call `validateWebGLCapabilities(info, 32000, 32000)`.",
+      "Step 3: Verify it throws `WebGLValidationError`.",
+      "Step 4: Verify the error's `code` is `'VIEWPORT_TOO_SMALL'`.",
+      "Step 5: Verify the error message includes the requested dimensions (32000) and available dimensions (8192)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "edge_case",
+    "description": "validateWebGLCapabilities throws when only width exceeds maxViewportDims",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [1024, 8192]`.",
+      "Step 2: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 3: Verify it throws `WebGLValidationError` with code `'VIEWPORT_TOO_SMALL'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "edge_case",
+    "description": "validateWebGLCapabilities throws when only height exceeds maxViewportDims",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [8192, 512]`.",
+      "Step 2: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 3: Verify it throws `WebGLValidationError` with code `'VIEWPORT_TOO_SMALL'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "edge_case",
+    "description": "validateWebGLCapabilities passes when viewport exactly equals maxViewportDims",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [1920, 1080]`.",
+      "Step 2: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 3: Verify no error is thrown (exact match is valid)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "isSoftwareRenderer detection: 'Google SwiftShader' returns true per AC-11",
+    "steps": [
+      "Step 1: Create a `WebGLRendererInfo` with `renderer: 'Google SwiftShader'`.",
+      "Step 2: Verify `isSoftwareRenderer` is `true`.",
+      "Step 3: This can be tested by either: (a) calling an internal detection function if exposed, or (b) verifying the field on the returned info from `probeWebGLRenderer()` with software rendering, or (c) constructing the object and checking the spec's detection heuristic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "isSoftwareRenderer detection: hardware ANGLE renderer returns false per AC-12",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: 'ANGLE (NVIDIA GeForce RTX 3080 Direct3D11 vs_5_0 ps_5_0)'` has `isSoftwareRenderer: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "isSoftwareRenderer detection: 'llvmpipe' renderer returns true per AC-13",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: 'Mesa/X.org llvmpipe (LLVM 12.0.0, 256 bits)'` has `isSoftwareRenderer: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "isSoftwareRenderer detection: hardware Mesa Intel returns false per AC-14",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: 'Mesa Intel(R) UHD Graphics 630'` has `isSoftwareRenderer: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "isSoftwareRenderer detection: null renderer returns false per AC-15",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: null` has `isSoftwareRenderer: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "isSoftwareRenderer detection: empty string renderer returns false",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: ''` has `isSoftwareRenderer: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "isSoftwareRenderer detection: 'softpipe' renderer returns true",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: 'softpipe'` has `isSoftwareRenderer: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "isSoftwareRenderer detection: case-insensitive match for SwiftShader",
+    "steps": [
+      "Step 1: Verify that a renderer string `'google SWIFTSHADER'` (all caps variant) results in `isSoftwareRenderer: true`.",
+      "Step 2: Verify that `'swiftshader'` (lowercase) also results in `isSoftwareRenderer: true`.",
+      "Step 3: The spec states case-insensitive matching, so both variants must detect as software."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "isSoftwareRenderer detection: AMD RADV (hardware Mesa) returns false",
+    "steps": [
+      "Step 1: Verify that a `WebGLRendererInfo` with `renderer: 'AMD RADV NAVI10 (ACO)'` has `isSoftwareRenderer: false`.",
+      "Step 2: This confirms that generic 'Mesa' is NOT used as a detection keyword per D7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "resolveRenderingConfig returns new array instances (no shared references)",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')` twice, store as `r1` and `r2`.",
+      "Step 2: Verify `r1.extraArgs !== r2.extraArgs` (different array references).",
+      "Step 3: Mutate `r1.extraArgs` by pushing a value.",
+      "Step 4: Verify `r2.extraArgs` was not affected by the mutation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "probeWebGLRenderer returns valid info with software rendering (AC-07)",
+    "steps": [
+      "Step 1: Create a `PuppeteerBridge` with `{ width: 320, height: 240, gpu: false, extraArgs: [...EXTRA_BASELINE_ARGS, ...EXTRA_SOFTWARE_ARGS] }`.",
+      "Step 2: Call `bridge.launch()`.",
+      "Step 3: Call `probeWebGLRenderer(bridge)`.",
+      "Step 4: Verify returned `WebGLRendererInfo` has `isSoftwareRenderer: true`.",
+      "Step 5: Verify `renderer` is a string containing `'SwiftShader'` (case-insensitive).",
+      "Step 6: Verify `version` is a string containing `'WebGL'`.",
+      "Step 7: Verify `maxTextureSize >= 4096`.",
+      "Step 8: Verify `maxViewportDims[0] >= 1920` and `maxViewportDims[1] >= 1080`.",
+      "Step 9: Call `bridge.close()` for cleanup."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "probeWebGLRenderer returns populated renderer and vendor strings per AC-10",
+    "steps": [
+      "Step 1: Launch a `PuppeteerBridge` with `gpu: false` and software extraArgs.",
+      "Step 2: Call `probeWebGLRenderer(bridge)`.",
+      "Step 3: Verify `renderer` is a non-null, non-empty string.",
+      "Step 4: Verify `vendor` is a non-null, non-empty string.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "probeWebGLRenderer throws when bridge is not launched per AC-08",
+    "steps": [
+      "Step 1: Create a `PuppeteerBridge` with `{ width: 320, height: 240 }` but do NOT call `launch()`.",
+      "Step 2: Call `probeWebGLRenderer(bridge)`.",
+      "Step 3: Verify it throws an `Error` (not `WebGLValidationError`).",
+      "Step 4: Verify the error message contains `'not launched'` (case-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "probeWebGLRenderer does not interfere with #depthkit-canvas per AC-09",
+    "steps": [
+      "Step 1: Launch a `PuppeteerBridge` with `gpu: false` and software extraArgs.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` — probe succeeds.",
+      "Step 3: Initialize the Three.js page via OBJ-011 PageProtocol's `init()` (or equivalent `bridge.evaluate()` to set up window.depthkit.init).",
+      "Step 4: Render a frame with a colored mesh via the page protocol.",
+      "Step 5: Create a `FrameCapture(bridge)` and call `capture.capture()`.",
+      "Step 6: Verify the capture returns a valid PNG buffer (PNG magic bytes present).",
+      "Step 7: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Multiple sequential probes return consistent results",
+    "steps": [
+      "Step 1: Launch a `PuppeteerBridge` with `gpu: false` and software extraArgs.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` three times sequentially, storing results as `r1`, `r2`, `r3`.",
+      "Step 3: Verify all three return `isSoftwareRenderer: true`.",
+      "Step 4: Verify all three return the same `renderer` string.",
+      "Step 5: Verify all three return the same `maxTextureSize`.",
+      "Step 6: Verify all three return the same `maxViewportDims`.",
+      "Step 7: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Software rendering end-to-end C-11 validation (AC-19)",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')` to get config.",
+      "Step 2: Create `PuppeteerBridge` with `{ width: 320, height: 240, gpu: config.bridgeGpu, extraArgs: config.extraArgs }`.",
+      "Step 3: Call `bridge.launch()`.",
+      "Step 4: Initialize the Three.js page via OBJ-011 PageProtocol init (or equivalent evaluate call to set up a scene).",
+      "Step 5: Render a scene with a colored mesh (e.g., a red plane at z=-5).",
+      "Step 6: Create a `FrameCapture(bridge)` and capture the frame.",
+      "Step 7: Verify the captured PNG is NOT all-black — at least some pixels differ from (0,0,0). This can be checked by verifying the PNG buffer size is significantly larger than a solid-black PNG of the same dimensions.",
+      "Step 8: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Same-backend determinism: identical frames under software rendering (AC-20, C-05)",
+    "steps": [
+      "Step 1: Launch bridge with software rendering config at 320x240.",
+      "Step 2: Initialize Three.js page and set up a scene with a colored mesh.",
+      "Step 3: Render frame 0.",
+      "Step 4: Capture the frame as `capture1`.",
+      "Step 5: Render the same frame 0 again (re-render with identical parameters).",
+      "Step 6: Capture the frame as `capture2`.",
+      "Step 7: Verify `capture1.data` and `capture2.data` are byte-identical (Buffer.equals).",
+      "Step 8: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "probeWebGLRenderer after software launch confirms isSoftwareRenderer true (AC-21)",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')`.",
+      "Step 2: Launch bridge with the resolved config.",
+      "Step 3: Call `probeWebGLRenderer(bridge)`.",
+      "Step 4: Verify returned info has `isSoftwareRenderer === true`.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "validateWebGLCapabilities passes with real SwiftShader for 1920x1080",
+    "steps": [
+      "Step 1: Launch bridge with software rendering config at 320x240.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` to get real SwiftShader info.",
+      "Step 3: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 4: Verify no error is thrown (SwiftShader supports at least 8192x8192 viewport).",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "validateWebGLCapabilities throws for extreme viewport against real SwiftShader",
+    "steps": [
+      "Step 1: Launch bridge with software rendering config at 320x240.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` to get real SwiftShader info.",
+      "Step 3: Call `validateWebGLCapabilities(info, 32000, 32000)`.",
+      "Step 4: Verify it throws `WebGLValidationError` with code `'VIEWPORT_TOO_SMALL'`.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Full auto-mode orchestrator pattern: resolve -> launch -> probe -> validate -> proceed",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('auto')` to get config.",
+      "Step 2: Verify `config.resolvedMode` is `'hardware'` and `config.requestedMode` is `'auto'`.",
+      "Step 3: Create `PuppeteerBridge` with `{ width: 320, height: 240, gpu: config.bridgeGpu, extraArgs: config.extraArgs }`.",
+      "Step 4: Launch bridge.",
+      "Step 5: Call `probeWebGLRenderer(bridge)` to get `info`.",
+      "Step 6: Since this is a CI/headless environment, expect `info.isSoftwareRenderer` to be `true` (SwiftShader fallback) — log the result either way.",
+      "Step 7: Call `validateWebGLCapabilities(info, 320, 240)` — no throw.",
+      "Step 8: Verify the pipeline can proceed to rendering (init page, render frame, capture frame).",
+      "Step 9: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Software config integrates correctly with PuppeteerBridge constructor",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')`.",
+      "Step 2: Create a `PuppeteerBridge` with `{ width: 640, height: 480, gpu: config.bridgeGpu, extraArgs: config.extraArgs }`.",
+      "Step 3: Verify bridge construction succeeds (no throw).",
+      "Step 4: Call `bridge.launch()` — verify it succeeds.",
+      "Step 5: Verify `bridge.isLaunched` is `true`.",
+      "Step 6: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Hardware config integrates correctly with PuppeteerBridge constructor",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('hardware')`.",
+      "Step 2: Create a `PuppeteerBridge` with `{ width: 320, height: 240, gpu: config.bridgeGpu, extraArgs: config.extraArgs }`.",
+      "Step 3: Launch bridge — verify success (Chromium may fall back to SwiftShader internally, which is fine).",
+      "Step 4: Verify `bridge.isLaunched` is `true`.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "probeWebGLRenderer creates and removes temporary canvas (no residual DOM)",
+    "steps": [
+      "Step 1: Launch bridge with software config.",
+      "Step 2: Before probing, count canvas elements on the page via `bridge.evaluate(() => document.querySelectorAll('canvas').length)`.",
+      "Step 3: Call `probeWebGLRenderer(bridge)`.",
+      "Step 4: After probing, count canvas elements again.",
+      "Step 5: Verify the canvas count is the same before and after (probe's temp canvas was removed).",
+      "Step 6: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "probeWebGLRenderer returns maxViewportDims as a tuple [number, number]",
+    "steps": [
+      "Step 1: Launch bridge with software config.",
+      "Step 2: Call `probeWebGLRenderer(bridge)`.",
+      "Step 3: Verify `info.maxViewportDims` is an array of length 2.",
+      "Step 4: Verify both elements are positive numbers.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "probeWebGLRenderer tries WebGL2 first, falls back to WebGL1",
+    "steps": [
+      "Step 1: Launch bridge with software config.",
+      "Step 2: Call `probeWebGLRenderer(bridge)`.",
+      "Step 3: Verify `info.version` contains either `'WebGL 2.0'` or `'WebGL 1.0'`.",
+      "Step 4: In standard headless Chromium with SwiftShader, expect WebGL 2.0 to be available.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "validateWebGLCapabilities error includes rendererInfo",
+    "steps": [
+      "Step 1: Create a mock `WebGLRendererInfo` with `maxViewportDims: [100, 100]` and other fields populated.",
+      "Step 2: Call `validateWebGLCapabilities(info, 1920, 1080)`.",
+      "Step 3: Catch the thrown `WebGLValidationError`.",
+      "Step 4: Verify `error.rendererInfo` is defined and matches the mock info passed in."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "GpuMode type accepts only 'software', 'hardware', 'auto'",
+    "steps": [
+      "Step 1: Write a TypeScript snippet that assigns `const m: GpuMode = 'software'` — should compile.",
+      "Step 2: Write `const m: GpuMode = 'hardware'` — should compile.",
+      "Step 3: Write `const m: GpuMode = 'auto'` — should compile.",
+      "Step 4: Verify via the TypeScript compiler that `'software' | 'hardware' | 'auto'` matches the type."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "ResolvedRenderingConfig interface has all required fields",
+    "steps": [
+      "Step 1: Create an object that satisfies the `ResolvedRenderingConfig` interface with: `resolvedMode: 'software'`, `requestedMode: 'software'`, `bridgeGpu: false`, `extraArgs: []`, `gpuDetected: null`.",
+      "Step 2: Verify it compiles without TypeScript errors.",
+      "Step 3: Verify all five fields are present in the type definition."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "WebGLRendererInfo interface has all required fields",
+    "steps": [
+      "Step 1: Create an object satisfying `WebGLRendererInfo`: `{ renderer: 'test', vendor: 'test', version: 'WebGL 2.0', isSoftwareRenderer: false, maxTextureSize: 4096, maxViewportDims: [4096, 4096] }`.",
+      "Step 2: Verify it compiles without TypeScript errors.",
+      "Step 3: Verify `renderer` accepts `string | null`.",
+      "Step 4: Verify `vendor` accepts `string | null`.",
+      "Step 5: Verify `maxViewportDims` is typed as `[number, number]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "WebGLValidationErrorCode is a union of exactly three codes",
+    "steps": [
+      "Step 1: Verify `'NO_WEBGL'` is a valid `WebGLValidationErrorCode`.",
+      "Step 2: Verify `'CONTEXT_LOST'` is a valid `WebGLValidationErrorCode`.",
+      "Step 3: Verify `'VIEWPORT_TOO_SMALL'` is a valid `WebGLValidationErrorCode`.",
+      "Step 4: The spec explicitly removed `'TEXTURE_TOO_SMALL'` per D8 — verify it is NOT included."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Probe latency is under 100ms per call (performance baseline test 20)",
+    "steps": [
+      "Step 1: Launch bridge with software config at 320x240.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` 10 times sequentially, measuring `performance.now()` before and after each call.",
+      "Step 3: Calculate the average probe latency.",
+      "Step 4: Log the average probe latency. Expected: <100ms per probe.",
+      "Step 5: Verify the average is under 500ms (generous threshold to avoid flaky tests while still catching gross performance issues).",
+      "Step 6: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "probeWebGLRenderer on closed-then-relaunched bridge works correctly",
+    "steps": [
+      "Step 1: Launch bridge with software config.",
+      "Step 2: Call `probeWebGLRenderer(bridge)` — succeeds, returns info1.",
+      "Step 3: Close bridge.",
+      "Step 4: Call bridge.launch() again to re-launch.",
+      "Step 5: Call `probeWebGLRenderer(bridge)` — succeeds, returns info2.",
+      "Step 6: Verify info2 has valid `isSoftwareRenderer: true`.",
+      "Step 7: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "probeWebGLRenderer on closed (not relaunched) bridge throws",
+    "steps": [
+      "Step 1: Launch bridge, then close it.",
+      "Step 2: Call `probeWebGLRenderer(bridge)`.",
+      "Step 3: Verify it throws an Error with a message containing 'not launched'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "resolveRenderingConfig software mode extraArgs count is exactly baseline + software args",
+    "steps": [
+      "Step 1: Import all three arg constants.",
+      "Step 2: Call `resolveRenderingConfig('software')`.",
+      "Step 3: Verify `extraArgs.length` equals `EXTRA_BASELINE_ARGS.length + EXTRA_SOFTWARE_ARGS.length`.",
+      "Step 4: Verify every element in `EXTRA_BASELINE_ARGS` appears in `extraArgs`.",
+      "Step 5: Verify every element in `EXTRA_SOFTWARE_ARGS` appears in `extraArgs`.",
+      "Step 6: Verify no element from `EXTRA_HARDWARE_ARGS` appears in `extraArgs`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "resolveRenderingConfig hardware mode extraArgs count is exactly baseline + hardware args",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('hardware')`.",
+      "Step 2: Verify `extraArgs.length` equals `EXTRA_BASELINE_ARGS.length + EXTRA_HARDWARE_ARGS.length`.",
+      "Step 3: Verify every element in `EXTRA_BASELINE_ARGS` appears in `extraArgs`.",
+      "Step 4: Verify every element in `EXTRA_HARDWARE_ARGS` appears in `extraArgs`.",
+      "Step 5: Verify no element from `EXTRA_SOFTWARE_ARGS` appears in `extraArgs`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "WebGLValidationError has correct name property for stack traces",
+    "steps": [
+      "Step 1: Create `new WebGLValidationError('NO_WEBGL', 'test')`.",
+      "Step 2: Verify `error.name` is `'WebGLValidationError'` (or inherits correctly from Error).",
+      "Step 3: Verify `error.stack` is a string that includes the error name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "End-to-end: resolve software -> launch -> probe -> validate -> render -> capture",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')` to get config.",
+      "Step 2: Create `PuppeteerBridge` with `{ width: 320, height: 240, gpu: config.bridgeGpu, extraArgs: config.extraArgs }`.",
+      "Step 3: Launch bridge.",
+      "Step 4: Call `probeWebGLRenderer(bridge)` and store as `info`.",
+      "Step 5: Verify `info.isSoftwareRenderer === true`.",
+      "Step 6: Call `validateWebGLCapabilities(info, 320, 240)` — no throw.",
+      "Step 7: Initialize the Three.js page (via bridge.evaluate or PageProtocol init).",
+      "Step 8: Set up a scene with a colored mesh and render a frame.",
+      "Step 9: Create `FrameCapture(bridge)` and capture the frame.",
+      "Step 10: Verify captured PNG is valid (magic bytes) and not all-black.",
+      "Step 11: Close bridge.",
+      "Step 12: This validates the full OBJ-049 -> OBJ-012 pipeline with software rendering (C-11)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Import path uses .js extension for ESM compatibility",
+    "steps": [
+      "Step 1: Verify `src/engine/rendering-config.ts` imports from PuppeteerBridge using `.js` extension (e.g., `import type { PuppeteerBridge } from './puppeteer-bridge.js'`).",
+      "Step 2: This matches the project's ESM convention used by other engine modules (frame-capture.ts imports `'./puppeteer-bridge.js'`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "EXTRA_HARDWARE_ARGS does not contain --disable-gpu or --use-gl=swiftshader",
+    "steps": [
+      "Step 1: Import `EXTRA_HARDWARE_ARGS`.",
+      "Step 2: Verify it does NOT contain `'--disable-gpu'`.",
+      "Step 3: Verify it does NOT contain `'--use-gl=swiftshader'`.",
+      "Step 4: Verify it does NOT contain `'--disable-gpu-compositing'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "EXTRA_SOFTWARE_ARGS does not contain hardware optimization flags",
+    "steps": [
+      "Step 1: Import `EXTRA_SOFTWARE_ARGS`.",
+      "Step 2: Verify it does NOT contain `'--enable-gpu-rasterization'`.",
+      "Step 3: Verify it does NOT contain `'--enable-zero-copy'`.",
+      "Step 4: Verify it does NOT contain `'--ignore-gpu-blocklist'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "probeWebGLRenderer with software rendering returns maxTextureSize >= 4096",
+    "steps": [
+      "Step 1: Launch bridge with software config.",
+      "Step 2: Probe WebGL.",
+      "Step 3: Verify `info.maxTextureSize` is a positive integer >= 4096.",
+      "Step 4: SwiftShader typically returns 8192. Log the actual value.",
+      "Step 5: Close bridge."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "resolveRenderingConfig('software') bridgeGpu maps to OBJ-009 adding --disable-gpu",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('software')`.",
+      "Step 2: Verify `config.bridgeGpu === false`.",
+      "Step 3: This means PuppeteerBridge will add `--disable-gpu` internally (line 143-145 of puppeteer-bridge.ts).",
+      "Step 4: OBJ-049's `extraArgs` complements this with `--use-gl=swiftshader` and `--disable-gpu-compositing`.",
+      "Step 5: Verify the combined set would be: OBJ-009's `--disable-gpu` + OBJ-049's software extras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "resolveRenderingConfig('hardware') bridgeGpu maps to OBJ-009 omitting --disable-gpu",
+    "steps": [
+      "Step 1: Call `resolveRenderingConfig('hardware')`.",
+      "Step 2: Verify `config.bridgeGpu === true`.",
+      "Step 3: This means PuppeteerBridge will NOT add `--disable-gpu` (line 143-145 skipped when gpu=true).",
+      "Step 4: OBJ-049's `extraArgs` adds GPU optimization flags instead."
+    ],
+    "passes": true
+  }
+]

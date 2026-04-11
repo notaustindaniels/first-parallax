@@ -1,0 +1,161 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "mode": "oner",
+    "audio": {
+      "src": "./test/fixtures/oner-219/ambient_45s.mp3",
+      "volume": 1.0
+    }
+  },
+  "scenes": [
+    {
+      "id": "oner_scene",
+      "duration": 45,
+      "start_time": 0,
+      "geometry": "cylindrical_backdrop",
+      "camera": "slow_push_forward",
+      "planes": {
+        "panorama": {
+          "src": "./test/fixtures/oner-219/forest_pano.png"
+        },
+        "floor": {
+          "src": "./test/fixtures/oner-219/forest_floor_leaves.png"
+        }
+      }
+    }
+  ],
+  "oner": {
+    "backdropRadius": 30,
+    "transitionDuration": 3.0,
+    "physicsProfile": "fpv_cinematic",
+    "compositeCamera": {
+      "segments": [
+        {
+          "path": "slow_push_forward",
+          "startT": 0,
+          "endT": 0.25,
+          "blendOut": 1.0,
+          "pathConfig": {
+            "speed": 1.2
+          }
+        },
+        {
+          "path": "orbit",
+          "startT": 0.2,
+          "endT": 0.55,
+          "blendIn": 1.0,
+          "blendOut": 1.0,
+          "pathConfig": {
+            "centerPoint": [
+              0,
+              0,
+              -15
+            ],
+            "radius": 10,
+            "startAngle": 1.5708,
+            "endAngle": 4.71,
+            "direction": "ccw"
+          }
+        },
+        {
+          "path": "slow_push_forward",
+          "startT": 0.5,
+          "endT": 1.0,
+          "blendIn": 1.0,
+          "pathConfig": {
+            "speed": 0.8,
+            "startPosition": [
+              0,
+              1,
+              -25
+            ]
+          }
+        }
+      ]
+    },
+    "regions": [
+      {
+        "id": "dense_forest",
+        "startT": 0,
+        "endT": 0.4,
+        "panoramaTexture": "./test/fixtures/oner-219/forest_pano.png",
+        "fogConfig": {
+          "color": "#1a3a0a",
+          "near": 10,
+          "far": 35
+        },
+        "poolObjects": [
+          {
+            "src": "./test/fixtures/oner-219/pine_tree.png",
+            "slot_type": "midground",
+            "count": 12
+          },
+          {
+            "src": "./test/fixtures/oner-219/fern.png",
+            "slot_type": "near_fg",
+            "count": 8
+          },
+          {
+            "src": "./test/fixtures/oner-219/fallen_log.png",
+            "slot_type": "near_fg",
+            "count": 3
+          }
+        ],
+        "floorTexture": "./test/fixtures/oner-219/forest_floor_leaves.png"
+      },
+      {
+        "id": "open_clearing",
+        "startT": 0.27,
+        "endT": 0.7,
+        "panoramaTexture": "./test/fixtures/oner-219/meadow_tree_line_pano.png",
+        "fogConfig": {
+          "color": "#8a8a3a",
+          "near": 5,
+          "far": 25
+        },
+        "poolObjects": [
+          {
+            "src": "./test/fixtures/oner-219/wildflower.png",
+            "slot_type": "near_fg",
+            "count": 10
+          },
+          {
+            "src": "./test/fixtures/oner-219/boulder.png",
+            "slot_type": "midground",
+            "count": 4
+          }
+        ],
+        "floorTexture": "./test/fixtures/oner-219/grass_floor.png",
+        "ambientColor": "#ffe0b0"
+      },
+      {
+        "id": "cave_approach",
+        "startT": 0.55,
+        "endT": 1.0,
+        "panoramaTexture": "./test/fixtures/oner-219/rock_cliff_pano.png",
+        "fogConfig": {
+          "color": "#0a0a0f",
+          "near": 8,
+          "far": 25
+        },
+        "poolObjects": [
+          {
+            "src": "./test/fixtures/oner-219/rock_pillar.png",
+            "slot_type": "midground",
+            "count": 6
+          },
+          {
+            "src": "./test/fixtures/oner-219/moss_patch.png",
+            "slot_type": "near_fg",
+            "count": 5
+          }
+        ],
+        "floorTexture": "./test/fixtures/oner-219/rocky_ground.png",
+        "ambientColor": "#404050"
+      }
+    ]
+  }
+}

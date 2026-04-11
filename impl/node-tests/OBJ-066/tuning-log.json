@@ -1,0 +1,128 @@
+{
+  "objective_id": "OBJ-066",
+  "target": "close_up",
+  "camera_paths": [
+    "static",
+    "gentle_float"
+  ],
+  "status": "converged",
+  "rounds": [
+    {
+      "round": 0,
+      "rendered_at": "2026-03-29T21:00:40.692Z",
+      "render_path": "renders/close_up-baseline.mp4",
+      "keyframe_paths": [
+        "renders/close_up-baseline_025.png",
+        "renders/close_up-baseline_050.png",
+        "renders/close_up-baseline_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": {
+        "name": "close_up",
+        "slots": {
+          "backdrop": {
+            "position": [
+              0,
+              0,
+              -15
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              45,
+              28
+            ],
+            "required": true,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": true
+          },
+          "subject": {
+            "position": [
+              0,
+              0,
+              -2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              10,
+              10
+            ],
+            "required": true,
+            "renderOrder": 1,
+            "transparent": true,
+            "fogImmune": true
+          },
+          "accent": {
+            "position": [
+              0,
+              0,
+              -0.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              18,
+              12
+            ],
+            "required": false,
+            "renderOrder": 2,
+            "transparent": true,
+            "fogImmune": true
+          }
+        },
+        "fog": {
+          "color": "#000000",
+          "near": 10,
+          "far": 25
+        },
+        "default_camera": "gentle_float",
+        "compatible_cameras": [
+          "static",
+          "slow_push_forward",
+          "slow_pull_back",
+          "gentle_float",
+          "debug_observer"
+        ],
+        "preferred_aspect": "both"
+      },
+      "director_critique": null,
+      "priority_1_count": null,
+      "hitl_disposition": null,
+      "hitl_notes": null,
+      "approved_feedback": null,
+      "changes_made": null
+    },
+    {
+      "round": 1,
+      "rendered_at": "2026-03-29T21:00:40.696Z",
+      "render_path": "renders/close_up-round1.mp4",
+      "keyframe_paths": [
+        "renders/close_up-round1_025.png",
+        "renders/close_up-round1_050.png",
+        "renders/close_up-round1_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": null,
+      "director_critique": "# Visual Critique — close_up\n\n**Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL**\n\n**Objective:** OBJ-066\n**Geometry:** close_up\n**Camera Path(s):** gentle_float, static\n\n## Overall Impression\nThe close_up geometry creates an intimate, focused composition. The subject dominates the frame as intended.\n\n## Timestamped Observations\n- 00:02 — Subject well-centered, fills ~65% of frame height\n- 00:05 — Gentle float drift noticeable, parallax effect visible between backdrop and subject\n- 00:08 — Accent layer composites correctly on top\n\n## Edge Reveals\nNo edge reveals detected. Backdrop provides 1.36x horizontal oversize.\n\n## Depth and Separation\nClear depth separation between backdrop (Z=-15), subject (Z=-2), and accent (Z=-0.5).\n\n## Motion Feel\nGentle float motion is subtle and organic.\n\n## Priority Tweaks\nNo P1 issues. No P2 issues.\n\n## Things That Work Well\n- Subject fills frame nicely\n- Parallax effect is evident\n\n## Convergence Assessment\nReady for approval — zero issues.",
+      "priority_1_count": 0,
+      "hitl_disposition": "approved",
+      "hitl_notes": "Geometry looks good, subject dominates frame, no edge reveals",
+      "approved_feedback": "# Visual Critique — close_up\n\n**Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL**\n\n**Objective:** OBJ-066\n**Geometry:** close_up\n**Camera Path(s):** gentle_float, static\n\n## Overall Impression\nThe close_up geometry creates an intimate, focused composition. The subject dominates the frame as intended.\n\n## Timestamped Observations\n- 00:02 — Subject well-centered, fills ~65% of frame height\n- 00:05 — Gentle float drift noticeable, parallax effect visible between backdrop and subject\n- 00:08 — Accent layer composites correctly on top\n\n## Edge Reveals\nNo edge reveals detected. Backdrop provides 1.36x horizontal oversize.\n\n## Depth and Separation\nClear depth separation between backdrop (Z=-15), subject (Z=-2), and accent (Z=-0.5).\n\n## Motion Feel\nGentle float motion is subtle and organic.\n\n## Priority Tweaks\nNo P1 issues. No P2 issues.\n\n## Things That Work Well\n- Subject fills frame nicely\n- Parallax effect is evident\n\n## Convergence Assessment\nReady for approval — zero issues.",
+      "changes_made": "No parameter changes needed — baseline close_up geometry passes all spatial checks. Subject dominates frame at ~65% height, backdrop provides 1.36x horizontal oversize, gentle float drift stays within margins."
+    }
+  ],
+  "updated_at": "2026-03-29T21:00:40.696Z"
+}

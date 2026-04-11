@@ -1,0 +1,1163 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at correct path: src/camera/presets/gentle_float.ts",
+    "steps": [
+      "Step 1: Verify that the file src/camera/presets/gentle_float.ts exists on disk.",
+      "Step 2: Verify it is a TypeScript file (not .js)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports gentleFloat as a named export",
+    "steps": [
+      "Step 1: Import from src/camera/presets/gentle_float.ts (or .js after compilation).",
+      "Step 2: Verify that a named export 'gentleFloat' exists.",
+      "Step 3: Verify that gentleFloat is an object (not undefined, not null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Preset is re-exported from src/camera/presets/index.ts barrel",
+    "steps": [
+      "Step 1: Read src/camera/presets/index.ts.",
+      "Step 2: Verify it contains an export statement for gentleFloat from './gentle_float.js'.",
+      "Step 3: Import gentleFloat from src/camera/presets/index.ts and verify it is the same object as from the direct import."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module imports CameraPathPreset and resolveCameraParams from ../types.js",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify it imports CameraPathPreset type from '../types.js'.",
+      "Step 3: Verify it imports resolveCameraParams from '../types.js'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Isomorphic module — no Node.js or browser-specific APIs",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify it does not import from 'fs', 'path', 'process', 'child_process', 'buffer', or any Node.js built-in modules.",
+      "Step 3: Verify it does not reference 'window', 'document', 'requestAnimationFrame', or any browser-specific globals.",
+      "Step 4: Verify the only imports are from within src/camera/, src/spatial/, and src/interpolation/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "gentleFloat satisfies the CameraPathPreset interface — all required fields present",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.name is a string.",
+      "Step 3: Verify gentleFloat.description is a string.",
+      "Step 4: Verify gentleFloat.evaluate is a function.",
+      "Step 5: Verify gentleFloat.defaultStartState has position, lookAt, and fov fields.",
+      "Step 6: Verify gentleFloat.defaultEndState has position, lookAt, and fov fields.",
+      "Step 7: Verify gentleFloat.defaultEasing is a string.",
+      "Step 8: Verify gentleFloat.compatibleGeometries is an array.",
+      "Step 9: Verify gentleFloat.oversizeRequirements is an object with maxDisplacementX, maxDisplacementY, maxDisplacementZ, fovRange, and recommendedOversizeFactor.",
+      "Step 10: Verify gentleFloat.tags is an array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "AC-02: gentleFloat.name equals 'gentle_float'",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.name === 'gentle_float'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "AC-26: defaultEasing equals 'linear'",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.defaultEasing === 'linear'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-03 / AC-05: evaluate(0) returns defaultStartState position [0,0,5], lookAt [0,0,0], fov 50 within 1e-6",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call gentleFloat.evaluate(0) with no params.",
+      "Step 3: Verify result.position[0] is within 1e-6 of 0.",
+      "Step 4: Verify result.position[1] is within 1e-6 of 0.",
+      "Step 5: Verify result.position[2] is within 1e-6 of 5.",
+      "Step 6: Verify result.lookAt[0] is within 1e-6 of 0.",
+      "Step 7: Verify result.lookAt[1] is within 1e-6 of 0.",
+      "Step 8: Verify result.lookAt[2] is within 1e-6 of 0.",
+      "Step 9: Verify result.fov is within 1e-6 of 50.",
+      "Step 10: Verify each component of result.position matches gentleFloat.defaultStartState.position within 1e-6.",
+      "Step 11: Verify each component of result.lookAt matches gentleFloat.defaultStartState.lookAt within 1e-6.",
+      "Step 12: Verify result.fov matches gentleFloat.defaultStartState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-04 / AC-06: evaluate(1) returns defaultEndState position [0,0,5], lookAt [0,0,0], fov 50 within 1e-6",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call gentleFloat.evaluate(1) with no params.",
+      "Step 3: Verify result.position[0] is within 1e-6 of 0.",
+      "Step 4: Verify result.position[1] is within 1e-6 of 0.",
+      "Step 5: Verify result.position[2] is within 1e-6 of 5.",
+      "Step 6: Verify result.lookAt[0] is within 1e-6 of 0.",
+      "Step 7: Verify result.lookAt[1] is within 1e-6 of 0.",
+      "Step 8: Verify result.lookAt[2] is within 1e-6 of 0.",
+      "Step 9: Verify result.fov is within 1e-6 of 50.",
+      "Step 10: Verify each component matches gentleFloat.defaultEndState within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-08: FOV is exactly 50 at all sample points across [0,1]",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1000 evenly-spaced values of t from 0.0 to 1.0.",
+      "Step 3: For each sample, call gentleFloat.evaluate(t) and check that result.fov === 50 exactly.",
+      "Step 4: Verify all 1000 checks pass — FOV never deviates from 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-09: At t=0.5, position differs from defaultStartState in ALL three components",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call gentleFloat.evaluate(0.5) with no params.",
+      "Step 3: Verify result.position[0] !== 0 (differs from defaultStartState.position[0]=0).",
+      "Step 4: Verify result.position[1] !== 0 (differs from defaultStartState.position[1]=0).",
+      "Step 5: Verify result.position[2] !== 5 (differs from defaultStartState.position[2]=5).",
+      "Step 6: Confirm all three position components show non-zero displacement from the start."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-10: Maximum Euclidean displacement from start is <= sqrt(0.3^2+0.2^2+0.4^2) ≈ 0.539 at speed=1.0",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1000 evenly-spaced values of t in [0, 1].",
+      "Step 3: For each sample, compute Euclidean distance from evaluate(t).position to [0,0,5].",
+      "Step 4: Find the maximum distance across all samples.",
+      "Step 5: Verify the maximum distance is <= sqrt(0.09 + 0.04 + 0.16) which is sqrt(0.29) ≈ 0.5385.",
+      "Step 6: Verify the maximum distance is > 0 (motion actually happens)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-11: No two of 1000 samples produce identical position values",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1000 evenly-spaced values of t in (0, 1) (exclusive of boundaries to avoid envelope zeros).",
+      "Step 3: Collect all position arrays.",
+      "Step 4: For each consecutive pair of samples, verify at least one position component differs.",
+      "Step 5: Create a Set of stringified positions and verify its size equals 1000 (all unique)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-12: Envelope growth — max displacement in [0,0.25] < max in [0.25,0.5]",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 250 values of t in [0, 0.25] and compute Euclidean displacement from [0,0,5] for each.",
+      "Step 3: Find maxDisp_early = max displacement in [0, 0.25].",
+      "Step 4: Sample 250 values of t in [0.25, 0.5] and compute Euclidean displacement for each.",
+      "Step 5: Find maxDisp_mid = max displacement in [0.25, 0.5].",
+      "Step 6: Verify maxDisp_early < maxDisp_mid (strictly less than)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-13: At speed=0.5, max displacement is strictly less than at speed=1.0",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0,1].",
+      "Step 3: For each t, compute Euclidean distance from evaluate(t, {speed: 0.5}).position to [0,0,5]. Find max.",
+      "Step 4: For each t, compute Euclidean distance from evaluate(t, {speed: 1.0}).position to [0,0,5]. Find max.",
+      "Step 5: Verify max at speed=0.5 < max at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-14: At speed=2.0, max displacement is strictly greater than at speed=1.0",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0,1].",
+      "Step 3: Compute max Euclidean displacement at speed=2.0.",
+      "Step 4: Compute max Euclidean displacement at speed=1.0.",
+      "Step 5: Verify max at speed=2.0 > max at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-15: LookAt drift at speed=0.5 is identical to speed=1.0 (speed-independent)",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0, 1].",
+      "Step 3: For each t, call evaluate(t, {speed: 0.5}) and evaluate(t, {speed: 1.0}).",
+      "Step 4: For each t, verify lookAt[0], lookAt[1], lookAt[2] are identical between both speed values (within floating-point epsilon, e.g., 1e-15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-16: At near-zero speed (0.0001), position is nearly static but lookAt still drifts at t=0.5",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {speed: 0.0001}).",
+      "Step 3: Compute Euclidean displacement of position from [0,0,5]. Verify it is < 0.001 (nearly static).",
+      "Step 4: Compute Euclidean displacement of lookAt from [0,0,0]. Verify it is > 0.01 (measurable drift)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-17: Easing override affects position — evaluate(0.25, {easing:'ease_in'}) differs from evaluate(0.25, {easing:'linear'})",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call gentleFloat.evaluate(0.25, {easing: 'ease_in'}).",
+      "Step 3: Call gentleFloat.evaluate(0.25, {easing: 'linear'}).",
+      "Step 4: Verify at least one position component differs between the two calls (they should not be equal)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-18: LookAt is easing-independent — same lookAt regardless of easing at t=0.25",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call gentleFloat.evaluate(0.25, {easing: 'ease_in'}).",
+      "Step 3: Call gentleFloat.evaluate(0.25, {easing: 'linear'}).",
+      "Step 4: Verify lookAt[0], lookAt[1], lookAt[2] are identical between both calls (within 1e-15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "LookAt easing-independence holds for all easing types",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For each easing name in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call evaluate(0.4, {easing: name}) and record the lookAt.",
+      "Step 4: Verify all six lookAt values are identical to each other within 1e-15."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "AC-19: Determinism — calling evaluate(t) 1000 times with same t and params produces bit-identical results",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Choose t=0.3 and no params.",
+      "Step 3: Call evaluate(0.3) 1000 times, collecting results.",
+      "Step 4: Verify all 1000 results have identical position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], and fov values (exact equality, not approximate)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Determinism with params — evaluate(0.7, {speed:1.5, easing:'ease_out'}) is identical across 100 calls",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.7, {speed: 1.5, easing: 'ease_out'}) 100 times.",
+      "Step 3: Verify all results are bit-identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "AC-07 / AC-28: validateCameraPathPreset(gentleFloat) returns an empty array",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.",
+      "Step 2: Import validateCameraPathPreset from src/camera/validate.",
+      "Step 3: Call validateCameraPathPreset(gentleFloat).",
+      "Step 4: Verify the returned array has length 0 (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-20: compatibleGeometries includes all 8 geometry names",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.compatibleGeometries includes 'stage'.",
+      "Step 3: Verify it includes 'tunnel'.",
+      "Step 4: Verify it includes 'canyon'.",
+      "Step 5: Verify it includes 'flyover'.",
+      "Step 6: Verify it includes 'diorama'.",
+      "Step 7: Verify it includes 'portal'.",
+      "Step 8: Verify it includes 'panorama'.",
+      "Step 9: Verify it includes 'close_up'.",
+      "Step 10: Verify the array length is exactly 8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-21 through AC-25: oversizeRequirements match spec values exactly",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.oversizeRequirements.maxDisplacementX === 0.3.",
+      "Step 3: Verify gentleFloat.oversizeRequirements.maxDisplacementY === 0.2.",
+      "Step 4: Verify gentleFloat.oversizeRequirements.maxDisplacementZ === 0.4.",
+      "Step 5: Verify gentleFloat.oversizeRequirements.fovRange[0] === 50.",
+      "Step 6: Verify gentleFloat.oversizeRequirements.fovRange[1] === 50.",
+      "Step 7: Verify gentleFloat.oversizeRequirements.recommendedOversizeFactor === 1.05."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-27: tags include at least 'ambient', 'subtle', 'float'",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.tags includes 'ambient'.",
+      "Step 3: Verify gentleFloat.tags includes 'subtle'.",
+      "Step 4: Verify gentleFloat.tags includes 'float'.",
+      "Step 5: Verify all tags are lowercase strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Description is a non-empty string mentioning subtle/drift/ambient behavior",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.description is a non-empty string.",
+      "Step 3: Verify the description is at least 20 characters (meaningful, not trivial)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "defaultStartState matches spec: position [0,0,5], lookAt [0,0,0], fov 50",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.defaultStartState.position deep equals [0, 0, 5].",
+      "Step 3: Verify gentleFloat.defaultStartState.lookAt deep equals [0, 0, 0].",
+      "Step 4: Verify gentleFloat.defaultStartState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "defaultEndState matches defaultStartState (envelope convergence)",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify gentleFloat.defaultEndState.position deep equals [0, 0, 5].",
+      "Step 3: Verify gentleFloat.defaultEndState.lookAt deep equals [0, 0, 0].",
+      "Step 4: Verify gentleFloat.defaultEndState.fov === 50.",
+      "Step 5: Verify defaultEndState equals defaultStartState (position, lookAt, fov all match)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Position oscillation uses correct amplitudes: X=0.3, Y=0.2, Z=0.4 at speed=1.0",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1000 values of t in [0,1].",
+      "Step 3: For each sample, record the displacement in each axis: dx = pos[0]-0, dy = pos[1]-0, dz = pos[2]-5.",
+      "Step 4: Find max|dx| across all samples. Verify it is <= 0.3 and > 0.2 (achieves near-full amplitude).",
+      "Step 5: Find max|dy| across all samples. Verify it is <= 0.2 and > 0.13 (achieves near-full amplitude).",
+      "Step 6: Find max|dz| across all samples. Verify it is <= 0.4 and > 0.27 (achieves near-full amplitude)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "LookAt oscillation uses correct amplitudes: X=0.15, Y=0.1, Z=0.2",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1000 values of t in [0,1].",
+      "Step 3: For each sample, record lookAt displacement: dlx = lookAt[0]-0, dly = lookAt[1]-0, dlz = lookAt[2]-0.",
+      "Step 4: Find max|dlx|. Verify it is <= 0.15 and > 0.1.",
+      "Step 5: Find max|dly|. Verify it is <= 0.1 and > 0.06.",
+      "Step 6: Find max|dlz|. Verify it is <= 0.2 and > 0.13."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Position envelope is symmetric — displacement magnitude at t grows then shrinks",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample positions at t=0.1, 0.3, 0.5, 0.7, 0.9.",
+      "Step 3: Compute Euclidean displacement from [0,0,5] at each point.",
+      "Step 4: Verify displacement at t=0.5 is the largest (or near-largest due to sinusoidal phases).",
+      "Step 5: Verify displacement at t=0.1 < displacement at t=0.3.",
+      "Step 6: Verify displacement at t=0.9 < displacement at t=0.7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "LookAt envelope uses raw t, not eased t — verified by comparing envelope behavior",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {easing: 'ease_in'}) and evaluate(0.5, {easing: 'linear'}).",
+      "Step 3: Verify lookAt values are identical (easing doesn't affect lookAt envelope).",
+      "Step 4: Call evaluate(0.1, {easing: 'ease_in'}) and evaluate(0.1, {easing: 'linear'}).",
+      "Step 5: Verify lookAt values are identical at this point too.",
+      "Step 6: Verify position values DIFFER at t=0.1 between the two easings (confirming easing only affects position)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Speed scales position amplitude linearly",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {speed: 1.0}) and record position displacement from [0,0,5].",
+      "Step 3: Call evaluate(0.5, {speed: 2.0}) and record position displacement from [0,0,5].",
+      "Step 4: Verify each position displacement component at speed=2.0 is approximately 2x the component at speed=1.0 (within tolerance accounting for the sinusoidal products).",
+      "Step 5: Specifically: (pos2[0] - 0) / (pos1[0] - 0) should be ≈ 2.0 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "evaluate returns fresh objects each call (no mutation risk)",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5) and store result as a.",
+      "Step 3: Call evaluate(0.5) and store result as b.",
+      "Step 4: Verify a !== b (different object references).",
+      "Step 5: Verify a.position !== b.position (different array references).",
+      "Step 6: Verify a.lookAt !== b.lookAt (different array references).",
+      "Step 7: Mutate a.position[0] = 999. Verify b.position[0] is unchanged."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Incommensurate frequencies — motion is non-repeating within normalized time",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample positions at t=0.25 and t=0.75 (symmetric about midpoint).",
+      "Step 3: Verify the positions are NOT mirror images (i.e., displacements at 0.25 and 0.75 are not exactly equal in magnitude with opposite sign).",
+      "Step 4: This confirms incommensurate frequencies — a symmetric sine at single frequency would produce mirror positions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Continuity — no discontinuities in position or lookAt across [0,1]",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 1001 values of t from 0.0 to 1.0 (step size 0.001).",
+      "Step 3: For each consecutive pair of samples, compute the Euclidean distance between positions.",
+      "Step 4: Verify no step-to-step position distance exceeds 0.01 world units (smooth continuous motion).",
+      "Step 5: For each consecutive pair, compute Euclidean distance between lookAt values.",
+      "Step 6: Verify no step-to-step lookAt distance exceeds 0.01 world units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "All sampled values produce finite numbers — no NaN or Infinity",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0,1].",
+      "Step 3: For each sample, call evaluate(t) and verify all position components are finite (Number.isFinite).",
+      "Step 4: Verify all lookAt components are finite.",
+      "Step 5: Verify fov is finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "evaluate with params=undefined uses defaults",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, undefined).",
+      "Step 3: Call evaluate(0.5).",
+      "Step 4: Verify both calls produce identical results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "evaluate with params={} (empty object) uses defaults",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {}).",
+      "Step 3: Call evaluate(0.5).",
+      "Step 4: Verify both calls produce identical results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "evaluate with speed=0 throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {speed: 0}).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message includes 'speed' and '0'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "evaluate with negative speed throws an error",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {speed: -1}).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message indicates speed must be > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate with invalid easing name throws an error",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {easing: 'nonexistent' as any}).",
+      "Step 3: Verify it throws an Error.",
+      "Step 4: Verify the error message mentions the invalid easing name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "evaluate at very small t (0.001) — near-zero displacement",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.001).",
+      "Step 3: Compute Euclidean displacement from [0,0,5].",
+      "Step 4: Verify displacement is very small (< 0.01) but position is still finite and valid."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "evaluate at t very close to 1 (0.999) — near-zero displacement",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.999).",
+      "Step 3: Compute Euclidean displacement from [0,0,5].",
+      "Step 4: Verify displacement is very small (< 0.01)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "High speed (5.0) — position amplitudes scale to ±1.5/±1.0/±2.0 but no NaN/Infinity",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0,1] with speed=5.0.",
+      "Step 3: Verify all position and lookAt components are finite.",
+      "Step 4: Verify max|position[0] - 0| is approximately 0.3*5=1.5 (within 20%).",
+      "Step 5: Verify lookAt drift is unchanged (same as speed=1.0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Very small speed (0.0001) — position nearly static, lookAt still drifts",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 values of t in [0,1] with speed=0.0001.",
+      "Step 3: Find max position displacement from [0,0,5]. Verify it is < 0.001.",
+      "Step 4: Find max lookAt displacement from [0,0,0]. Verify it is > 0.01 (lookAt still active).",
+      "Step 5: Confirm the preset is not indistinguishable from static at this speed (lookAt provides life)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Boundary precision — sin(pi) floating point does not cause t=1 to exceed tolerance",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(1.0) with default params.",
+      "Step 3: Compute absolute displacement of each position component from [0, 0, 5].",
+      "Step 4: Verify each component's displacement is < 1e-6 (the OBJ-006 tolerance).",
+      "Step 5: Compute absolute displacement of each lookAt component from [0, 0, 0].",
+      "Step 6: Verify each lookAt component's displacement is < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Speed=0.5 boundary conditions — still returns start/end state within tolerance",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0, {speed: 0.5}).",
+      "Step 3: Verify position is within 1e-6 of [0,0,5] and lookAt within 1e-6 of [0,0,0].",
+      "Step 4: Call evaluate(1, {speed: 0.5}).",
+      "Step 5: Verify position is within 1e-6 of [0,0,5] and lookAt within 1e-6 of [0,0,0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Speed=2.0 boundary conditions — still returns start/end state within tolerance",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0, {speed: 2.0}).",
+      "Step 3: Verify position within 1e-6 of [0,0,5].",
+      "Step 4: Call evaluate(1, {speed: 2.0}).",
+      "Step 5: Verify position within 1e-6 of [0,0,5]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Easing override boundary conditions — evaluate(0) and evaluate(1) match start/end with any easing",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For each easing in ['ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call evaluate(0, {easing}) and verify position within 1e-6 of [0,0,5].",
+      "Step 4: Call evaluate(1, {easing}) and verify position within 1e-6 of [0,0,5].",
+      "Step 5: Verify lookAt at t=0 and t=1 are within 1e-6 of [0,0,0] for all easings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Easing 'ease_in' changes position envelope shape — slower ramp at start",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.15, {easing: 'ease_in'}) and evaluate(0.15, {easing: 'linear'}).",
+      "Step 3: Compute Euclidean displacement of position from [0,0,5] for both.",
+      "Step 4: Verify that the ease_in displacement is LESS than the linear displacement at t=0.15 (ease_in starts slower)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Easing 'ease_out' changes position envelope shape — faster ramp at start",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.15, {easing: 'ease_out'}) and evaluate(0.15, {easing: 'linear'}).",
+      "Step 3: Compute Euclidean displacement for both.",
+      "Step 4: Verify that the ease_out displacement is GREATER than the linear displacement at t=0.15 (ease_out starts faster)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "LookAt at t=0.5 shows non-zero displacement in all three components",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5) with default params.",
+      "Step 3: Verify lookAt[0] !== 0.",
+      "Step 4: Verify lookAt[1] !== 0.",
+      "Step 5: Verify lookAt[2] !== 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "LookAt at t=0 is within 1e-6 of [0,0,0]",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0).",
+      "Step 3: Verify |lookAt[0]| < 1e-6.",
+      "Step 4: Verify |lookAt[1]| < 1e-6.",
+      "Step 5: Verify |lookAt[2]| < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "LookAt at t=1 is within 1e-6 of [0,0,0]",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(1).",
+      "Step 3: Verify |lookAt[0]| < 1e-6.",
+      "Step 4: Verify |lookAt[1]| < 1e-6.",
+      "Step 5: Verify |lookAt[2]| < 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Oscillation parameters are defined as named constants for tuning",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify that oscillation amplitudes (0.3, 0.2, 0.4 for position; 0.15, 0.1, 0.2 for lookAt) are defined as named constants near the top of the file, not inline magic numbers.",
+      "Step 3: Verify frequencies (0.7, 1.1, 0.5 for position; 0.9, 0.6, 0.4 for lookAt) are defined as named constants.",
+      "Step 4: Verify phase offsets (0, π/3, 2π/5 for position; π/4, π/6, π/2 for lookAt) are defined as named constants."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 1: Boundary start",
+    "steps": [
+      "Step 1: Import gentleFloat and validateCameraPathPreset.",
+      "Step 2: Call evaluate(0) with default params.",
+      "Step 3: Compare each component of the result with defaultStartState within 1e-6 tolerance.",
+      "Step 4: All components must match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 2: Boundary end",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(1) with default params.",
+      "Step 3: Compare each component of the result with defaultEndState within 1e-6 tolerance.",
+      "Step 4: All components must match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 3: Continuity — no NaN/Infinity at 100 sample points",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 3: For each, call evaluate(t) and verify position, lookAt, and fov all contain only finite numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 4: FOV range — all sampled FOV values within oversizeRequirements.fovRange",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 evenly-spaced t values.",
+      "Step 3: For each, verify fov falls within [50, 50] with tolerance 1e-6.",
+      "Step 4: Since fovRange is [50,50], all FOV values must be exactly 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 5: Determinism",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5) 100 times.",
+      "Step 3: Verify all 100 results are identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 6: Full validation passes",
+    "steps": [
+      "Step 1: Import gentleFloat and validateCameraPathPreset.",
+      "Step 2: Call validateCameraPathPreset(gentleFloat).",
+      "Step 3: Verify the result is an empty array."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 7: Speed scaling",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Sample 100 t values. Compute max Euclidean distance from start position at speed=0.5.",
+      "Step 3: Compute max Euclidean distance at speed=1.0 (default).",
+      "Step 4: Verify max distance at speed=0.5 < max distance at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "OBJ-006 conformance suite check 8: Easing override",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.5, {easing: 'linear'}).",
+      "Step 3: Call evaluate(0.5, {easing: 'ease_in'}).",
+      "Step 4: Verify at least one position component differs between the two (non-static behavior)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "gentleFloat can be registered in a CameraPathRegistry and retrieved by name",
+    "steps": [
+      "Step 1: Import gentleFloat from presets.",
+      "Step 2: Import getCameraPath and isCameraPathName from src/camera/registry.",
+      "Step 3: Create a registry object: { gentle_float: gentleFloat }.",
+      "Step 4: Verify isCameraPathName(registry, 'gentle_float') returns true.",
+      "Step 5: Verify getCameraPath(registry, 'gentle_float') returns the gentleFloat object.",
+      "Step 6: Verify getCameraPath(registry, 'gentle_float').name === 'gentle_float'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry returns gentleFloat for all 8 geometry names",
+    "steps": [
+      "Step 1: Import gentleFloat and getCameraPathsForGeometry from registry.",
+      "Step 2: Create a registry containing gentleFloat.",
+      "Step 3: For each geometry name in ['stage','tunnel','canyon','flyover','diorama','portal','panorama','close_up']:",
+      "Step 4: Call getCameraPathsForGeometry(registry, geometryName).",
+      "Step 5: Verify the result includes gentleFloat."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "toCameraState works with gentleFloat evaluate output",
+    "steps": [
+      "Step 1: Import gentleFloat and toCameraState from src/camera/types.",
+      "Step 2: Call gentleFloat.evaluate(0.5) to get a CameraFrameState.",
+      "Step 3: Call toCameraState(result, 16/9).",
+      "Step 4: Verify the returned CameraState has position matching result.position.",
+      "Step 5: Verify it has aspectRatio === 16/9.",
+      "Step 6: Verify it has near === 0.1 and far === 100 (defaults).",
+      "Step 7: Verify it has fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "resolveCameraParams correctly resolves gentleFloat's defaultEasing",
+    "steps": [
+      "Step 1: Import resolveCameraParams from src/camera/types.",
+      "Step 2: Call resolveCameraParams(undefined, 'linear').",
+      "Step 3: Verify result.speed === 1.0.",
+      "Step 4: Verify result.easing is a function.",
+      "Step 5: Verify result.easing(0.5) === 0.5 (linear easing identity)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Motion model uses sinusoidal oscillations, not noise or random values",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.3) three times.",
+      "Step 3: Verify all three results are bit-identical (sinusoidal is deterministic, noise would vary).",
+      "Step 4: Call evaluate(0.3001) and verify position differs from evaluate(0.3) (motion is continuous, not stepped)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Position envelope formula: sin(π * easing(t)) modulates displacement",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: At t=0, envelope = sin(π * 0) = 0. Verify position displacement is ~0.",
+      "Step 3: At t=0.5 with linear easing, envelope = sin(π * 0.5) = 1. This is the maximum envelope.",
+      "Step 4: At t=1, envelope = sin(π * 1) ≈ 0. Verify position displacement is ~0.",
+      "Step 5: Verify the peak displacement occurs near t=0.5 (where sin(π*t) is maximized)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "LookAt envelope formula: sin(π * t) always uses raw t",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: At t=0, lookAt envelope = sin(0) = 0. Verify lookAt displacement is ~0.",
+      "Step 3: At t=0.5, lookAt envelope = sin(π/2) = 1 (max). Verify lookAt has measurable displacement.",
+      "Step 4: At t=1, lookAt envelope = sin(π) ≈ 0. Verify lookAt displacement is ~0.",
+      "Step 5: Repeat with easing='ease_in' and verify lookAt values are unchanged (raw t always used)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Position displacement per-axis never exceeds amplitude * speed",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For speed values [0.5, 1.0, 1.5, 2.0, 3.0]:",
+      "Step 3: Sample 1000 t values. For each, compute |position[0] - 0|, |position[1] - 0|, |position[2] - 5|.",
+      "Step 4: Verify max|dx| <= 0.3 * speed for each speed.",
+      "Step 5: Verify max|dy| <= 0.2 * speed for each speed.",
+      "Step 6: Verify max|dz| <= 0.4 * speed for each speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "LookAt displacement per-axis never exceeds lookAt amplitude (regardless of speed)",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For speed values [0.0001, 0.5, 1.0, 2.0, 5.0]:",
+      "Step 3: Sample 1000 t values. Compute max|lookAt[0]|, max|lookAt[1]|, max|lookAt[2]|.",
+      "Step 4: For ALL speed values, verify max|lookAt[0]| <= 0.15.",
+      "Step 5: Verify max|lookAt[1]| <= 0.1.",
+      "Step 6: Verify max|lookAt[2]| <= 0.2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Combined speed and easing params — boundary conditions still hold",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0, {speed: 3.0, easing: 'ease_in_out_cubic'}).",
+      "Step 3: Verify position within 1e-6 of [0,0,5].",
+      "Step 4: Call evaluate(1, {speed: 3.0, easing: 'ease_in_out_cubic'}).",
+      "Step 5: Verify position within 1e-6 of [0,0,5].",
+      "Step 6: Verify lookAt within 1e-6 of [0,0,0] at both boundaries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Very short scene simulation — frequencies at t-resolution of 30fps, 1-second scene",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Simulate a 1-second scene at 30fps: sample t = 0/30, 1/30, ... 29/30, 30/30.",
+      "Step 3: Verify all samples produce valid (finite) results.",
+      "Step 4: Verify the motion is visible — max displacement from start is > 0.001.",
+      "Step 5: Verify boundaries: t=0/30=0 and t=30/30=1 return near-start values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Very long scene simulation — 60-second scene, motion remains valid",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Simulate a 60-second scene at 30fps: 1800 frames. Sample 100 evenly-spaced frames.",
+      "Step 3: For each frame N, compute t = N/1800.",
+      "Step 4: Call evaluate(t) and verify all results are finite.",
+      "Step 5: Verify boundary convergence: t=0 and t=1 positions are near [0,0,5].",
+      "Step 6: Verify peak displacement occurs somewhere in the middle of the range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Speed monotonicity — higher speed always produces equal or larger max displacement",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For speeds [0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]:",
+      "Step 3: Compute max Euclidean displacement from start across 200 samples.",
+      "Step 4: Verify the max displacement values form a monotonically non-decreasing sequence as speed increases."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "All easing types are accepted without error",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: For each easing in ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic']:",
+      "Step 3: Call evaluate(0.5, {easing}).",
+      "Step 4: Verify no error is thrown and a valid CameraFrameState is returned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Tags include all spec-required values: 'ambient', 'subtle', 'float', 'drift', 'gentle', 'universal'",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Verify tags includes 'ambient'.",
+      "Step 3: Verify tags includes 'subtle'.",
+      "Step 4: Verify tags includes 'float'.",
+      "Step 5: Verify tags includes 'drift'.",
+      "Step 6: Verify tags includes 'gentle'.",
+      "Step 7: Verify tags includes 'universal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: simulate a 10-second scene with default params, verify full trajectory",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Simulate 300 frames (10 seconds at 30fps). For each frame N, t = N/300.",
+      "Step 3: Call evaluate(t) for each frame. Collect all positions and lookAts.",
+      "Step 4: Verify frame 0 position is within 1e-6 of [0,0,5] (start).",
+      "Step 5: Verify frame 299 (t≈0.997) position is near [0,0,5] (near end, small displacement).",
+      "Step 6: Verify the mid-range frames (around frame 150) show the largest displacement.",
+      "Step 7: Verify no frame produces NaN, Infinity, or FOV != 50.",
+      "Step 8: Verify all three position axes are active (X, Y, Z all show variation across frames).",
+      "Step 9: Verify all three lookAt axes are active.",
+      "Step 10: Verify the motion is smooth — no consecutive frames have position jumps > 0.05 world units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "Comprehensive: speed=0.5 with ease_in easing, full trajectory validation",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Simulate 150 frames (5 seconds at 30fps). t = N/150.",
+      "Step 3: Call evaluate(t, {speed: 0.5, easing: 'ease_in'}) for each.",
+      "Step 4: Verify boundary conditions: frame 0 and frame 150 (t=1) both near start state within 1e-6.",
+      "Step 5: Verify max position displacement is less than 0.539 * 0.5 = 0.27 (half of full range).",
+      "Step 6: Verify lookAt drift is present and unchanged from default speed (compare with evaluate(t, {speed: 1.0}).lookAt).",
+      "Step 7: Due to ease_in, verify displacement growth is slower in first quarter vs linear case.",
+      "Step 8: Verify continuity — no frame-to-frame jumps > 0.02."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "integration",
+    "description": "TypeScript compilation succeeds with no errors for gentle_float.ts",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (tsc --noEmit) on src/camera/presets/gentle_float.ts (or the full project).",
+      "Step 2: Verify there are no TypeScript compilation errors.",
+      "Step 3: Verify the file correctly type-checks against the CameraPathPreset interface."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Position frequencies match spec: X=0.7, Y=1.1, Z=0.5 cycles per normalized t",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify the position X-axis frequency constant is 0.7.",
+      "Step 3: Verify the position Y-axis frequency constant is 1.1.",
+      "Step 4: Verify the position Z-axis frequency constant is 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Position phase offsets match spec: X=0, Y=π/3, Z=2π/5",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify the position X-axis phase offset is 0.",
+      "Step 3: Verify the position Y-axis phase offset equals Math.PI / 3.",
+      "Step 4: Verify the position Z-axis phase offset equals 2 * Math.PI / 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "LookAt frequencies match spec: X=0.9, Y=0.6, Z=0.4",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify the lookAt X-axis frequency constant is 0.9.",
+      "Step 3: Verify the lookAt Y-axis frequency constant is 0.6.",
+      "Step 4: Verify the lookAt Z-axis frequency constant is 0.4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "LookAt phase offsets match spec: X=π/4, Y=π/6, Z=π/2",
+    "steps": [
+      "Step 1: Read src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify the lookAt X-axis phase offset equals Math.PI / 4.",
+      "Step 3: Verify the lookAt Y-axis phase offset equals Math.PI / 6.",
+      "Step 4: Verify the lookAt Z-axis phase offset equals Math.PI / 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Position and lookAt use different frequency sets — not the same oscillation for both",
+    "steps": [
+      "Step 1: Import gentleFloat.",
+      "Step 2: Call evaluate(0.3). Record position displacement [dx, dy, dz] and lookAt values [lx, ly, lz].",
+      "Step 3: Verify that the ratio dx/lx is not equal to dy/ly (different frequency patterns produce different ratio patterns).",
+      "Step 4: This confirms position and lookAt use independent oscillation parameters."
+    ],
+    "passes": true
+  }
+]

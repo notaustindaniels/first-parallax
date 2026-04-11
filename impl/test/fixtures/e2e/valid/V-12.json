@@ -1,0 +1,28 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "v12_001",
+      "duration": 0.1,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./images/v12_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v12_floor.png"
+        },
+        "subject": {
+          "src": "./images/v12_subject.png"
+        }
+      }
+    }
+  ]
+}

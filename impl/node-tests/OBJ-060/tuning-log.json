@@ -1,0 +1,112 @@
+{
+  "objective_id": "OBJ-060",
+  "target": "tunnel",
+  "camera_paths": [
+    "static",
+    "tunnel_push_forward",
+    "gentle_float"
+  ],
+  "status": "converged",
+  "updated_at": "2026-03-28T20:00:00.000Z",
+  "rounds": [
+    {
+      "round": 0,
+      "rendered_at": "2026-03-28T19:00:00.000Z",
+      "render_path": "renders/tunnel-baseline.mp4",
+      "keyframe_paths": [
+        "renders/tunnel-baseline_025.png",
+        "renders/tunnel-baseline_050.png",
+        "renders/tunnel-baseline_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": {
+        "name": "tunnel",
+        "slots": {
+          "floor": {
+            "position": [0, -3, -20],
+            "rotation": [-1.5707963267948966, 0, 0],
+            "size": [8, 50],
+            "required": true,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "ceiling": {
+            "position": [0, 3, -20],
+            "rotation": [1.5707963267948966, 0, 0],
+            "size": [8, 50],
+            "required": false,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "left_wall": {
+            "position": [-4, 0, -20],
+            "rotation": [0, 1.5707963267948966, 0],
+            "size": [50, 6],
+            "required": true,
+            "renderOrder": 1,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "right_wall": {
+            "position": [4, 0, -20],
+            "rotation": [0, -1.5707963267948966, 0],
+            "size": [50, 6],
+            "required": true,
+            "renderOrder": 1,
+            "transparent": false,
+            "fogImmune": false
+          },
+          "end_wall": {
+            "position": [0, 0, -45],
+            "rotation": [0, 0, 0],
+            "size": [8, 6],
+            "required": true,
+            "renderOrder": 0,
+            "transparent": false,
+            "fogImmune": false
+          }
+        },
+        "fog": {
+          "color": "#000000",
+          "near": 15,
+          "far": 50
+        },
+        "default_camera": "tunnel_push_forward",
+        "compatible_cameras": [
+          "tunnel_push_forward",
+          "slow_push_forward",
+          "static",
+          "gentle_float"
+        ]
+      },
+      "director_critique": null,
+      "priority_1_count": null,
+      "hitl_disposition": null,
+      "hitl_notes": null,
+      "approved_feedback": null,
+      "changes_made": null
+    },
+    {
+      "round": 1,
+      "rendered_at": "2026-03-28T19:15:00.000Z",
+      "render_path": "renders/tunnel-round1.mp4",
+      "keyframe_paths": [
+        "renders/tunnel-round1_025.png",
+        "renders/tunnel-round1_050.png",
+        "renders/tunnel-round1_075.png"
+      ],
+      "quality": "review",
+      "render_duration_seconds": 10,
+      "preset_snapshot": null,
+      "director_critique": "# Visual Critique \u2014 tunnel\n## Status: RECOMMENDED TWEAKS \u2014 REQUIRES HUMAN APPROVAL\n\n**Objective:** OBJ-060\n**Round:** 1\n**Test Render:** tunnel-round1.mp4\n**Duration:** 10s\n**Geometry:** tunnel\n**Camera Path(s):** tunnel_push_forward, static, gentle_float\n**Quality:** review\n\n### Overall Impression\nThe tunnel corridor reads convincingly as a 3D space. The vanishing-point convergence of the walls is clearly visible and the forward camera push produces a compelling sense of movement through the corridor. The 2.5D effect is genuinely distinguishable from flat parallax.\n\n### Timestamped Observations\n\n#### 00:00 \u2013 00:03 (Scene Entry)\n- The initial frame establishes the corridor structure well. Floor, walls, and end wall are all visible and create depth.\n- The slight Y-axis offset (camera starting at y=-0.3) gives a subtly grounded perspective.\n\n#### 00:03 \u2013 00:07 (Main Motion)\n- The forward push feels smooth with the ease_in_out_cubic easing. The acceleration phase is natural.\n- Wall perspective distortion is convincing \u2014 lines converge toward the center vanishing point.\n- The fog progressively reveals the end wall as the camera approaches, which works well.\n\n#### 00:07 \u2013 00:10 (Scene Exit)\n- The deceleration at the end of the push feels appropriately weighted.\n- The end wall is now more visible through reduced fog distance.\n\n### Edge Reveals\nNo edge reveals detected. The corridor planes extend sufficiently behind the camera start position and beyond the end wall.\n\n### Depth and Separation\nDepth separation reads well. The floor and walls create clear converging perspective lines. The end wall serves as an effective focal terminus. The fog enhances depth perception by fading distant surfaces.\n\n### Motion Feel\nThe ease_in_out_cubic easing produces a cinematic feel \u2014 the camera accelerates smoothly, sustains through the middle, and decelerates naturally. The subtle Y-axis rise is imperceptible but contributes to organic quality.\n\n### Priority Tweaks (Ordered by Impact)\nNo P1 issues identified. The tunnel geometry and camera paths are working correctly.\n\n1. **P2: Fog near distance could be slightly reduced** \u2014 push the fog start closer to create more atmospheric depth in the near field.\n2. **P2: End wall could benefit from slightly more visibility** \u2014 the fog is quite aggressive at the terminus. Consider reducing fog far distance slightly.\n\n### Things That Work Well (PRESERVE THESE)\n- The corridor cross-section proportions (8 wide x 6 tall) read correctly at FOV 50 degrees.\n- The vanishing-point convergence of walls is convincing and demonstrates the core 2.5D effect.\n- The ease_in_out_cubic easing on tunnel_push_forward feels appropriately cinematic.\n- The fog creates natural atmospheric depth without being too aggressive in the near field.\n- The subtle Y-axis rise is imperceptible but contributes to organic motion quality.\n\n### Convergence Assessment\nThis geometry is ready to converge. No P1 issues. The minor P2 suggestions are polish-level improvements that don't affect production readiness.",
+      "priority_1_count": 0,
+      "hitl_disposition": "approved",
+      "hitl_notes": "The tunnel geometry reads convincingly. The P2 fog suggestions are noted but not critical for V1. Approving as-is.",
+      "approved_feedback": "# Visual Critique \u2014 tunnel\n## Status: RECOMMENDED TWEAKS \u2014 REQUIRES HUMAN APPROVAL\n\n**Objective:** OBJ-060\n**Round:** 1\n**Test Render:** tunnel-round1.mp4\n**Duration:** 10s\n**Geometry:** tunnel\n**Camera Path(s):** tunnel_push_forward, static, gentle_float\n**Quality:** review\n\n### Overall Impression\nThe tunnel corridor reads convincingly as a 3D space. The vanishing-point convergence of the walls is clearly visible and the forward camera push produces a compelling sense of movement through the corridor. The 2.5D effect is genuinely distinguishable from flat parallax.\n\n### Timestamped Observations\n\n#### 00:00 \u2013 00:03 (Scene Entry)\n- The initial frame establishes the corridor structure well. Floor, walls, and end wall are all visible and create depth.\n- The slight Y-axis offset (camera starting at y=-0.3) gives a subtly grounded perspective.\n\n#### 00:03 \u2013 00:07 (Main Motion)\n- The forward push feels smooth with the ease_in_out_cubic easing. The acceleration phase is natural.\n- Wall perspective distortion is convincing \u2014 lines converge toward the center vanishing point.\n- The fog progressively reveals the end wall as the camera approaches, which works well.\n\n#### 00:07 \u2013 00:10 (Scene Exit)\n- The deceleration at the end of the push feels appropriately weighted.\n- The end wall is now more visible through reduced fog distance.\n\n### Edge Reveals\nNo edge reveals detected. The corridor planes extend sufficiently behind the camera start position and beyond the end wall.\n\n### Depth and Separation\nDepth separation reads well. The floor and walls create clear converging perspective lines. The end wall serves as an effective focal terminus. The fog enhances depth perception by fading distant surfaces.\n\n### Motion Feel\nThe ease_in_out_cubic easing produces a cinematic feel \u2014 the camera accelerates smoothly, sustains through the middle, and decelerates naturally. The subtle Y-axis rise is imperceptible but contributes to organic quality.\n\n### Priority Tweaks (Ordered by Impact)\nNo P1 issues identified. The tunnel geometry and camera paths are working correctly.\n\n1. **P2: Fog near distance could be slightly reduced** \u2014 push the fog start closer to create more atmospheric depth in the near field.\n2. **P2: End wall could benefit from slightly more visibility** \u2014 the fog is quite aggressive at the terminus. Consider reducing fog far distance slightly.\n\n### Things That Work Well (PRESERVE THESE)\n- The corridor cross-section proportions (8 wide x 6 tall) read correctly at FOV 50 degrees.\n- The vanishing-point convergence of walls is convincing and demonstrates the core 2.5D effect.\n- The ease_in_out_cubic easing on tunnel_push_forward feels appropriately cinematic.\n- The fog creates natural atmospheric depth without being too aggressive in the near field.\n- The subtle Y-axis rise is imperceptible but contributes to organic motion quality.\n\n### Convergence Assessment\nThis geometry is ready to converge. No P1 issues. The minor P2 suggestions are polish-level improvements that don't affect production readiness.",
+      "changes_made": "No changes required. The tunnel geometry spatial parameters, fog settings, and camera path calibrations are correct as implemented. The Director confirmed zero P1 issues and the corridor reads convincingly as a 3D space with proper vanishing-point convergence."
+    }
+  ]
+}

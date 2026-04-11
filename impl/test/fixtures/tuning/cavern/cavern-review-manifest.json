@@ -1,0 +1,97 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "cavern_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "cavern",
+      "camera": "static",
+      "planes": {
+        "ceiling": {
+          "src": "./ceiling.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "left_wall": {
+          "src": "./left_wall.png"
+        },
+        "right_wall": {
+          "src": "./right_wall.png"
+        },
+        "end_wall": {
+          "src": "./end_wall.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      }
+    },
+    {
+      "id": "cavern_slow_push_forward",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "cavern",
+      "camera": "slow_push_forward",
+      "planes": {
+        "ceiling": {
+          "src": "./ceiling.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "left_wall": {
+          "src": "./left_wall.png"
+        },
+        "right_wall": {
+          "src": "./right_wall.png"
+        },
+        "end_wall": {
+          "src": "./end_wall.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    },
+    {
+      "id": "cavern_gentle_float",
+      "duration": 8.0,
+      "start_time": 13.0,
+      "geometry": "cavern",
+      "camera": "gentle_float",
+      "planes": {
+        "ceiling": {
+          "src": "./ceiling.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "left_wall": {
+          "src": "./left_wall.png"
+        },
+        "right_wall": {
+          "src": "./right_wall.png"
+        },
+        "end_wall": {
+          "src": "./end_wall.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    }
+  ]
+}

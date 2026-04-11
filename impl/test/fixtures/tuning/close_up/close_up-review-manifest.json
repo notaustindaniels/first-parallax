@@ -1,0 +1,43 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "close_up_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "close_up",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      }
+    },
+    {
+      "id": "close_up_gentle_float",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "close_up",
+      "camera": "gentle_float",
+      "planes": {
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    }
+  ]
+}

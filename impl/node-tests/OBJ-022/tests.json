@@ -1,0 +1,1033 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File exists at the correct path: src/scenes/geometries/diorama.ts",
+    "steps": [
+      "Step 1: Check that the file src/scenes/geometries/diorama.ts exists on disk.",
+      "Step 2: Verify the file is non-empty and contains TypeScript source code."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports dioramaGeometry as a named export",
+    "steps": [
+      "Step 1: Import { dioramaGeometry } from src/scenes/geometries/diorama.ts (using the .js extension convention).",
+      "Step 2: Verify dioramaGeometry is defined and not undefined/null.",
+      "Step 3: Verify typeof dioramaGeometry is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Barrel export in index.ts re-exports dioramaGeometry",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/index.ts and verify it contains an export line for dioramaGeometry from './diorama.js'.",
+      "Step 2: Import { dioramaGeometry } from the barrel export at src/scenes/geometries/index.ts.",
+      "Step 3: Verify the imported dioramaGeometry matches the direct import from diorama.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Geometry name is 'diorama' (AC-01)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.name === 'diorama'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Geometry has exactly 6 slot keys: backdrop, wing_left, wing_right, midground, subject, near_fg (AC-02)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Get Object.keys(dioramaGeometry.slots).",
+      "Step 3: Verify the array has exactly 6 entries.",
+      "Step 4: Verify the keys are exactly: 'backdrop', 'wing_left', 'wing_right', 'midground', 'subject', 'near_fg' (order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Required slots are exactly backdrop and subject (AC-03)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.required === true.",
+      "Step 3: Verify dioramaGeometry.slots.subject.required === true.",
+      "Step 4: Verify dioramaGeometry.slots.wing_left.required === false.",
+      "Step 5: Verify dioramaGeometry.slots.wing_right.required === false.",
+      "Step 6: Verify dioramaGeometry.slots.midground.required === false.",
+      "Step 7: Verify dioramaGeometry.slots.near_fg.required === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "default_camera is 'slow_push_forward' (AC-04)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.default_camera === 'slow_push_forward'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "default_camera is included in compatible_cameras (AC-05)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.includes(dioramaGeometry.default_camera) is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "compatible_cameras includes 'static' and 'gentle_float' (AC-06)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.includes('static') is true.",
+      "Step 3: Verify dioramaGeometry.compatible_cameras.includes('gentle_float') is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "compatible_cameras includes 'slow_push_forward' and 'slow_pull_back' (AC-07)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.includes('slow_push_forward') is true.",
+      "Step 3: Verify dioramaGeometry.compatible_cameras.includes('slow_pull_back') is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "compatible_cameras includes 'dramatic_push' (AC-08)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.includes('dramatic_push') is true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "compatible_cameras excludes geometry-specific and lateral cameras (AC-09)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.includes('tunnel_push_forward') is false.",
+      "Step 3: Verify dioramaGeometry.compatible_cameras.includes('flyover_glide') is false.",
+      "Step 4: Verify dioramaGeometry.compatible_cameras.includes('lateral_track_left') is false.",
+      "Step 5: Verify dioramaGeometry.compatible_cameras.includes('lateral_track_right') is false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "compatible_cameras contains exactly 5 entries (AC-10)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras.length === 5.",
+      "Step 3: Verify the exact set is ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float', 'dramatic_push'] (order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Fog configuration matches spec (AC-11)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.fog is defined.",
+      "Step 3: Verify dioramaGeometry.fog.color === '#0d0d1a'.",
+      "Step 4: Verify dioramaGeometry.fog.near === 15.",
+      "Step 5: Verify dioramaGeometry.fog.far === 45."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Description is non-empty and mentions paper-theater / semicircle concept (AC-12)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.description is a string with length > 0.",
+      "Step 3: Verify the description references the paper-theater or semicircle-of-planes arrangement concept (check for keywords like 'paper theater' or 'semicircle' or 'varying Z-depths')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "preferred_aspect is 'landscape' (AC-13)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.preferred_aspect === 'landscape'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Backdrop slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.position deep equals [0, 0, -30].",
+      "Step 3: Verify dioramaGeometry.slots.backdrop.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify dioramaGeometry.slots.backdrop.size deep equals [75, 45]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Backdrop slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.renderOrder === 0.",
+      "Step 3: Verify dioramaGeometry.slots.backdrop.transparent === false.",
+      "Step 4: Verify dioramaGeometry.slots.backdrop.fogImmune === true.",
+      "Step 5: Verify dioramaGeometry.slots.backdrop.required === true.",
+      "Step 6: Verify dioramaGeometry.slots.backdrop.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Wing_left slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.position deep equals [-8, 0, -18].",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.rotation deep equals [0, Math.PI / 10, 0].",
+      "Step 4: Verify dioramaGeometry.slots.wing_left.size deep equals [18, 28]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Wing_left slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.renderOrder === 1.",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.wing_left.fogImmune === false.",
+      "Step 5: Verify dioramaGeometry.slots.wing_left.required === false.",
+      "Step 6: Verify dioramaGeometry.slots.wing_left.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Wing_right slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_right.position deep equals [8, 0, -18].",
+      "Step 3: Verify dioramaGeometry.slots.wing_right.rotation deep equals [0, -Math.PI / 10, 0].",
+      "Step 4: Verify dioramaGeometry.slots.wing_right.size deep equals [18, 28]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Wing_right slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_right.renderOrder === 1.",
+      "Step 3: Verify dioramaGeometry.slots.wing_right.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.wing_right.fogImmune === false.",
+      "Step 5: Verify dioramaGeometry.slots.wing_right.required === false.",
+      "Step 6: Verify dioramaGeometry.slots.wing_right.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Midground slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.midground.position deep equals [0, 0, -12].",
+      "Step 3: Verify dioramaGeometry.slots.midground.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify dioramaGeometry.slots.midground.size deep equals [35, 22]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Midground slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.midground.renderOrder === 2.",
+      "Step 3: Verify dioramaGeometry.slots.midground.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.midground.fogImmune === false.",
+      "Step 5: Verify dioramaGeometry.slots.midground.required === false.",
+      "Step 6: Verify dioramaGeometry.slots.midground.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Subject slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.subject.position deep equals [0, -0.5, -5].",
+      "Step 3: Verify dioramaGeometry.slots.subject.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify dioramaGeometry.slots.subject.size deep equals [12, 12]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Subject slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.subject.renderOrder === 3.",
+      "Step 3: Verify dioramaGeometry.slots.subject.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.subject.fogImmune === false.",
+      "Step 5: Verify dioramaGeometry.slots.subject.required === true.",
+      "Step 6: Verify dioramaGeometry.slots.subject.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Near_fg slot has correct position, rotation, and size",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.near_fg.position deep equals [0, 0, -1].",
+      "Step 3: Verify dioramaGeometry.slots.near_fg.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify dioramaGeometry.slots.near_fg.size deep equals [25, 16]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Near_fg slot metadata: renderOrder, transparent, fogImmune, required, description",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.near_fg.renderOrder === 4.",
+      "Step 3: Verify dioramaGeometry.slots.near_fg.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.near_fg.fogImmune === true.",
+      "Step 5: Verify dioramaGeometry.slots.near_fg.required === false.",
+      "Step 6: Verify dioramaGeometry.slots.near_fg.description is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Wing_left rotation is exactly [0, Math.PI / 10, 0] — positive Y rotation (AC-14)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.rotation[0] === 0.",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.rotation[1] is approximately Math.PI / 10 (within floating-point tolerance, e.g., Math.abs(value - Math.PI/10) < 1e-10).",
+      "Step 4: Verify dioramaGeometry.slots.wing_left.rotation[2] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Wing_right rotation is exactly [0, -Math.PI / 10, 0] — negative Y rotation (AC-15)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_right.rotation[0] === 0.",
+      "Step 3: Verify dioramaGeometry.slots.wing_right.rotation[1] is approximately -Math.PI / 10 (within floating-point tolerance).",
+      "Step 4: Verify dioramaGeometry.slots.wing_right.rotation[2] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "All non-wing slots use FACING_CAMERA rotation [0, 0, 0] (AC-16)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.rotation deep equals [0, 0, 0].",
+      "Step 3: Verify dioramaGeometry.slots.midground.rotation deep equals [0, 0, 0].",
+      "Step 4: Verify dioramaGeometry.slots.subject.rotation deep equals [0, 0, 0].",
+      "Step 5: Verify dioramaGeometry.slots.near_fg.rotation deep equals [0, 0, 0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Transparency flags correct across all slots (AC-17)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.transparent === false.",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.transparent === true.",
+      "Step 4: Verify dioramaGeometry.slots.wing_right.transparent === true.",
+      "Step 5: Verify dioramaGeometry.slots.midground.transparent === true.",
+      "Step 6: Verify dioramaGeometry.slots.subject.transparent === true.",
+      "Step 7: Verify dioramaGeometry.slots.near_fg.transparent === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "FogImmune flags correct across all slots (AC-18)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.fogImmune === true.",
+      "Step 3: Verify dioramaGeometry.slots.near_fg.fogImmune === true.",
+      "Step 4: Verify dioramaGeometry.slots.wing_left.fogImmune === false.",
+      "Step 5: Verify dioramaGeometry.slots.wing_right.fogImmune === false.",
+      "Step 6: Verify dioramaGeometry.slots.midground.fogImmune === false.",
+      "Step 7: Verify dioramaGeometry.slots.subject.fogImmune === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "RenderOrder values are correct per spec (AC-19)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.backdrop.renderOrder === 0.",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.renderOrder === 1.",
+      "Step 4: Verify dioramaGeometry.slots.wing_right.renderOrder === 1.",
+      "Step 5: Verify dioramaGeometry.slots.midground.renderOrder === 2.",
+      "Step 6: Verify dioramaGeometry.slots.subject.renderOrder === 3.",
+      "Step 7: Verify dioramaGeometry.slots.near_fg.renderOrder === 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings (AC-22)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: For each slot in dioramaGeometry.slots, verify typeof slot.description === 'string'.",
+      "Step 3: For each slot in dioramaGeometry.slots, verify slot.description.length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "All slot size components are positive (AC-23)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: For each slot in dioramaGeometry.slots, verify slot.size[0] > 0.",
+      "Step 3: For each slot in dioramaGeometry.slots, verify slot.size[1] > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "All slot names match the naming pattern /^[a-z][a-z0-9_]*$/ (AC-33)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: For each key in Object.keys(dioramaGeometry.slots), verify the key matches /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Z-positions decrease (go more negative) as depth increases (AC-28)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Get the Z-position (position[2]) for each slot.",
+      "Step 3: Verify near_fg Z (-1) > subject Z (-5) > midground Z (-12) > wing_left Z (-18) == wing_right Z (-18) > backdrop Z (-30).",
+      "Step 4: Specifically: slots.near_fg.position[2] > slots.subject.position[2] > slots.midground.position[2] > slots.wing_left.position[2] > slots.backdrop.position[2]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Wing lateral symmetry: wing_left.position[0] is negation of wing_right.position[0] (AC-34)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.position[0] === -dioramaGeometry.slots.wing_right.position[0].",
+      "Step 3: Specifically, wing_left X is -8 and wing_right X is 8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Wing size symmetry: wing_left.size equals wing_right.size (AC-35)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.size[0] === dioramaGeometry.slots.wing_right.size[0].",
+      "Step 3: Verify dioramaGeometry.slots.wing_left.size[1] === dioramaGeometry.slots.wing_right.size[1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Wing rotation symmetry: wing_left.rotation[1] is negation of wing_right.rotation[1] (AC-36)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.rotation[1] is approximately -dioramaGeometry.slots.wing_right.rotation[1] (within floating-point tolerance).",
+      "Step 3: Specifically, wing_left Y-rotation is Math.PI/10 and wing_right Y-rotation is -Math.PI/10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Wing renderOrder symmetry: both wings share the same renderOrder (D13)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.renderOrder === dioramaGeometry.slots.wing_right.renderOrder."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "All optional PlaneSlot fields (renderOrder, transparent, fogImmune) are explicitly set on every slot (AC-32)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: For each slot in dioramaGeometry.slots, verify slot.renderOrder !== undefined.",
+      "Step 3: For each slot in dioramaGeometry.slots, verify slot.transparent !== undefined.",
+      "Step 4: For each slot in dioramaGeometry.slots, verify slot.fogImmune !== undefined.",
+      "Step 5: Verify that none of these values is the JavaScript undefined value — they must be explicitly set to a boolean or number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Backdrop frustum coverage: size [75, 45] >= visible area at distance 35 (AC-24)",
+    "steps": [
+      "Step 1: Camera at DEFAULT_CAMERA position [0, 0, 5], backdrop at Z=-30. Distance = 35 units.",
+      "Step 2: With FOV=50 degrees, visible_height = 2 * 35 * tan(25 degrees). Compute: 2 * 35 * 0.4663 = 32.64.",
+      "Step 3: With aspect 16:9, visible_width = 32.64 * (16/9) = 58.03.",
+      "Step 4: Verify backdrop size [75, 45]: 75 >= 58.03 (width check passes) and 45 >= 32.64 (height check passes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Midground frustum coverage: size [35, 22] >= visible area at distance 17 (AC-25)",
+    "steps": [
+      "Step 1: Camera at [0, 0, 5], midground at Z=-12. Distance = 17 units.",
+      "Step 2: visible_height = 2 * 17 * tan(25 degrees) = 2 * 17 * 0.4663 = 15.85.",
+      "Step 3: visible_width = 15.85 * (16/9) = 28.18.",
+      "Step 4: Verify midground size [35, 22]: 35 >= 28.18 (width passes) and 22 >= 15.85 (height passes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Near_fg frustum coverage: size [25, 16] >= visible area at distance 6 (AC-26)",
+    "steps": [
+      "Step 1: Camera at [0, 0, 5], near_fg at Z=-1. Distance = 6 units.",
+      "Step 2: visible_height = 2 * 6 * tan(25 degrees) = 2 * 6 * 0.4663 = 5.60.",
+      "Step 3: visible_width = 5.60 * (16/9) = 9.95.",
+      "Step 4: Verify near_fg size [25, 16]: 25 >= 9.95 (width passes) and 16 >= 5.60 (height passes)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Wing slots and subject slot are exempt from full-frustum coverage (AC-27)",
+    "steps": [
+      "Step 1: This is a design-level check. Verify that wing_left, wing_right, and subject are not expected to cover the full frustum visible area.",
+      "Step 2: Confirm wing_left and wing_right are scenic side panels (not full-frame coverage planes) — their description mentions 'wing panel' or similar.",
+      "Step 3: Confirm subject is a focal element (not coverage) — its description mentions 'primary subject' or similar."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Subject position matches stage geometry (D10): [0, -0.5, -5]",
+    "steps": [
+      "Step 1: Import dioramaGeometry from diorama.ts.",
+      "Step 2: Import stageGeometry from stage.ts.",
+      "Step 3: Verify dioramaGeometry.slots.subject.position deep equals stageGeometry.slots.subject.position.",
+      "Step 4: Both should be [0, -0.5, -5]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Geometry passes validateGeometryDefinition with zero errors (AC-20)",
+    "steps": [
+      "Step 1: Import dioramaGeometry from diorama.ts.",
+      "Step 2: Import validateGeometryDefinition from src/scenes/geometries/validate.ts.",
+      "Step 3: Call validateGeometryDefinition(dioramaGeometry).",
+      "Step 4: Verify the returned error array is empty (length === 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "registerGeometry(dioramaGeometry) succeeds without throwing (AC-21)",
+    "steps": [
+      "Step 1: Reset the geometry registry using _resetRegistry() to ensure a clean state.",
+      "Step 2: Import dioramaGeometry from diorama.ts (but without auto-registration side effect — or test via fresh module isolation).",
+      "Step 3: Call registerGeometry(dioramaGeometry).",
+      "Step 4: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "After registration, getGeometry('diorama') returns the diorama geometry",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Register the dioramaGeometry using registerGeometry().",
+      "Step 3: Call getGeometry('diorama').",
+      "Step 4: Verify the returned object is defined.",
+      "Step 5: Verify the returned object's name is 'diorama'.",
+      "Step 6: Verify Object.keys(returned.slots) has 6 entries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Module self-registers via import side effect (AC-29)",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Dynamically import src/scenes/geometries/diorama.ts (which should trigger registerGeometry as a module side effect).",
+      "Step 3: Call getGeometry('diorama').",
+      "Step 4: Verify the returned object is defined and has name 'diorama'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Barrel export in index.ts triggers diorama self-registration",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Dynamically import src/scenes/geometries/index.ts (the barrel export).",
+      "Step 3: Call getGeometry('diorama').",
+      "Step 4: Verify the returned object is defined with name 'diorama'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns exactly ['backdrop', 'subject'] for the diorama",
+    "steps": [
+      "Step 1: Import dioramaGeometry and getRequiredSlotNames from the geometries module.",
+      "Step 2: Call getRequiredSlotNames(dioramaGeometry).",
+      "Step 3: Verify the result contains exactly 'backdrop' and 'subject' (2 entries, order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns exactly ['wing_left', 'wing_right', 'midground', 'near_fg'] for the diorama",
+    "steps": [
+      "Step 1: Import dioramaGeometry and getOptionalSlotNames from the geometries module.",
+      "Step 2: Call getOptionalSlotNames(dioramaGeometry).",
+      "Step 3: Verify the result contains exactly 'wing_left', 'wing_right', 'midground', 'near_fg' (4 entries, order-insensitive)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "getAllSlotNames returns all 6 slot names for the diorama",
+    "steps": [
+      "Step 1: Import dioramaGeometry and getAllSlotNames from the geometries module.",
+      "Step 2: Call getAllSlotNames(dioramaGeometry).",
+      "Step 3: Verify the result contains exactly 6 entries: 'backdrop', 'wing_left', 'wing_right', 'midground', 'subject', 'near_fg'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for compatible cameras and false for incompatible",
+    "steps": [
+      "Step 1: Import dioramaGeometry and isCameraCompatible from the geometries module.",
+      "Step 2: Verify isCameraCompatible(dioramaGeometry, 'slow_push_forward') === true.",
+      "Step 3: Verify isCameraCompatible(dioramaGeometry, 'static') === true.",
+      "Step 4: Verify isCameraCompatible(dioramaGeometry, 'gentle_float') === true.",
+      "Step 5: Verify isCameraCompatible(dioramaGeometry, 'tunnel_push_forward') === false.",
+      "Step 6: Verify isCameraCompatible(dioramaGeometry, 'lateral_track_left') === false.",
+      "Step 7: Verify isCameraCompatible(dioramaGeometry, 'nonexistent_camera') === false."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Module imports SceneGeometry type from OBJ-005 types",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify it contains an import statement for SceneGeometry from './types.js' (or './types').",
+      "Step 3: Verify the exported dioramaGeometry conforms to the SceneGeometry interface (TypeScript compilation succeeds)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Module imports PLANE_ROTATIONS from OBJ-003 spatial constants",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify it contains an import for PLANE_ROTATIONS from '../../spatial/constants.js' (or similar path).",
+      "Step 3: Verify non-wing slots reference PLANE_ROTATIONS.FACING_CAMERA or use the literal [0, 0, 0] as const."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Module imports registerGeometry from OBJ-005 registry",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify it contains an import for registerGeometry from './registry.js'.",
+      "Step 3: Verify there is a top-level call to registerGeometry(dioramaGeometry) at the bottom of the file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Zero runtime dependencies beyond OBJ-005 types/registry and OBJ-003 constants (AC-31)",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: List all import statements.",
+      "Step 3: Verify imports are limited to: './types.js' (or './types'), './registry.js' (or './registry'), and '../../spatial/constants.js' (or '../../spatial/constants').",
+      "Step 4: Verify there are no imports of three.js, puppeteer, or any other runtime library."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Duplicate registration throws an error",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Call registerGeometry(dioramaGeometry) — should succeed.",
+      "Step 3: Call registerGeometry(dioramaGeometry) a second time.",
+      "Step 4: Verify the second call throws an Error.",
+      "Step 5: Verify the error message contains the string 'diorama' and indicates it is already registered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Registration after registry is locked throws an error",
+    "steps": [
+      "Step 1: Reset the registry using _resetRegistry().",
+      "Step 2: Call getGeometryRegistry() or getGeometry('anything') to lock the registry.",
+      "Step 3: Attempt to call registerGeometry(dioramaGeometry).",
+      "Step 4: Verify it throws an Error with a message containing 'locked'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Wing_left and wing_right at same Z-position (-18)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.position[2] === dioramaGeometry.slots.wing_right.position[2].",
+      "Step 3: Both should equal -18."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Wing_left and wing_right Y-positions are both 0 (symmetric vertical center)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.wing_left.position[1] === 0.",
+      "Step 3: Verify dioramaGeometry.slots.wing_right.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Fog near/far range leaves subject and near_fg completely clear of fog",
+    "steps": [
+      "Step 1: Import dioramaGeometry. Fog near = 15, camera at Z=5.",
+      "Step 2: Subject is at Z=-5, distance from camera = 10. Verify 10 < 15 (fog.near), so fog factor = 0 (no fog).",
+      "Step 3: Near_fg is at Z=-1, distance from camera = 6. Verify 6 < 15, so fog factor = 0.",
+      "Step 4: This confirms subject and near_fg are fully clear of fog effects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Wings at mid-depth receive partial fog (distance 23, fog near=15 far=45)",
+    "steps": [
+      "Step 1: Import dioramaGeometry. Fog near=15, far=45.",
+      "Step 2: Wings at Z=-18, camera at Z=5, distance = 23.",
+      "Step 3: Fog factor = (23 - 15) / (45 - 15) = 8/30 = 0.267 (approximately 27% fogged).",
+      "Step 4: Verify this is a non-zero but moderate fog level (wings are partially but not heavily fogged)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Backdrop would be heavily fogged without fogImmune flag",
+    "steps": [
+      "Step 1: Import dioramaGeometry. Fog near=15, far=45.",
+      "Step 2: Backdrop at Z=-30, camera at Z=5, distance = 35.",
+      "Step 3: Fog factor = (35 - 15) / (45 - 15) = 20/30 = 0.667 (approximately 67% fogged).",
+      "Step 4: Verify backdrop has fogImmune === true to prevent this heavy fogging.",
+      "Step 5: This design decision is correct: the backdrop should remain vivid as the 'painted scenery'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "No floor plane in diorama (D3: intentional omission)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify 'floor' is NOT a key in dioramaGeometry.slots.",
+      "Step 3: Verify 'ceiling' is NOT a key in dioramaGeometry.slots.",
+      "Step 4: This confirms the diorama has no floor or ceiling, distinguishing it from stage and tunnel geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Camera names in compatible_cameras all match the slot naming pattern",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: For each camera name in dioramaGeometry.compatible_cameras, verify it matches /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Fog color is valid #RRGGBB hex format",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.fog.color matches /^#[0-9a-fA-F]{6}$/.",
+      "Step 3: Specifically verify the color is '#0d0d1a'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Fog near is non-negative and far > near",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.fog.near >= 0.",
+      "Step 3: Verify dioramaGeometry.fog.far > dioramaGeometry.fog.near."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: complete geometry structure validation",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify name is 'diorama'.",
+      "Step 3: Verify description is a non-empty string.",
+      "Step 4: Verify slots has exactly 6 keys.",
+      "Step 5: Verify exactly 2 required slots (backdrop, subject).",
+      "Step 6: Verify compatible_cameras has exactly 5 entries.",
+      "Step 7: Verify default_camera 'slow_push_forward' is in compatible_cameras.",
+      "Step 8: Verify fog is { color: '#0d0d1a', near: 15, far: 45 }.",
+      "Step 9: Verify preferred_aspect is 'landscape'.",
+      "Step 10: Import validateGeometryDefinition and verify it returns zero errors for dioramaGeometry.",
+      "Step 11: Reset registry, register dioramaGeometry, call getGeometry('diorama'), verify it returns the geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Comprehensive: all slot spatial positions form a valid depth ordering",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Extract Z-positions for all 6 slots.",
+      "Step 3: Verify the Z ordering: near_fg (-1) closest to camera, then subject (-5), then midground (-12), then wings (-18), then backdrop (-30) farthest.",
+      "Step 4: Verify renderOrder increases as slots get closer to camera: backdrop(0) < wings(1) < midground(2) < subject(3) < near_fg(4).",
+      "Step 5: Verify transparent flags: only backdrop is false, all others true.",
+      "Step 6: Verify fogImmune: backdrop and near_fg are true (extreme distances), middle slots are false.",
+      "Step 7: Verify all required slots are marked correctly (backdrop=true, subject=true, rest=false).",
+      "Step 8: Verify wing symmetry: positions mirrored on X, sizes equal, rotations mirrored on Y."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Comprehensive: wing rotation angle is specifically PI/10 (not a standard PLANE_ROTATIONS constant)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Import PLANE_ROTATIONS from src/spatial/constants.ts.",
+      "Step 3: Verify wing_left rotation [0, Math.PI/10, 0] is NOT equal to any of the standard PLANE_ROTATIONS values (FACING_CAMERA, FLOOR, CEILING, LEFT_WALL, RIGHT_WALL).",
+      "Step 4: Verify wing_right rotation [0, -Math.PI/10, 0] is NOT equal to any standard PLANE_ROTATIONS value.",
+      "Step 5: Verify the wing rotation angle (Math.PI/10) is approximately 18 degrees (0.3142 radians).",
+      "Step 6: Verify the angle is between 10 and 30 degrees (the valid range per D2)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "integration",
+    "description": "Comprehensive: diorama coexists with other registered geometries",
+    "steps": [
+      "Step 1: Reset the registry.",
+      "Step 2: Import the barrel export from src/scenes/geometries/index.ts to trigger registration of all geometries (stage, tunnel, canyon, flyover, diorama).",
+      "Step 3: Call getGeometryNames() and verify 'diorama' is in the returned list.",
+      "Step 4: Call getGeometry('diorama') and verify it returns the diorama geometry with name 'diorama'.",
+      "Step 5: Call getGeometry('stage') and verify it still works (no interference).",
+      "Step 6: Call getGeometry('tunnel') and verify it still works.",
+      "Step 7: Verify getGeometryNames() returns at least 5 geometry names (stage, tunnel, canyon, flyover, diorama)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Comprehensive: verify edge-reveal safety for camera push (vertical)",
+    "steps": [
+      "Step 1: Import dioramaGeometry. Camera starts at Z=5 (DEFAULT_CAMERA), FOV=50 degrees.",
+      "Step 2: For the slow_push_forward camera with maxDisplacementZ=8, the camera moves to Z=-3.",
+      "Step 3: At camera Z=-3, wing_left is at Z=-18, distance = 15. Visible height at distance 15 = 2 * 15 * tan(25 deg) = ~14.0.",
+      "Step 4: Wing height is 28. Oversize ratio: 28/14.0 = 2.0x. Verify this is > 1.0 (safe from vertical edge reveal).",
+      "Step 5: At camera Z=-3, backdrop at Z=-30, distance = 27. Visible height = 2 * 27 * tan(25 deg) = ~25.2.",
+      "Step 6: Backdrop height is 45. Oversize ratio: 45/25.2 = 1.79x. Verify > 1.0 (safe).",
+      "Step 7: At camera Z=-3, midground at Z=-12, distance = 9. Visible height = 2 * 9 * tan(25 deg) = ~8.4.",
+      "Step 8: Midground height is 22. Oversize ratio: 22/8.4 = 2.62x. Verify > 1.0 (safe)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Diorama does not use back_wall (uses backdrop instead)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify 'back_wall' is NOT a key in dioramaGeometry.slots.",
+      "Step 3: Verify 'backdrop' IS a key in dioramaGeometry.slots.",
+      "Step 4: This matches the spec which states the diorama uses 'backdrop' not the default taxonomy's 'back_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Diorama does not include sky slot (unlike stage)",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify 'sky' is NOT a key in dioramaGeometry.slots.",
+      "Step 3: The diorama uses 'backdrop' as its deepest layer, not a separate sky plane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "TypeScript compilation succeeds with no type errors for diorama.ts",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (tsc --noEmit) on the project.",
+      "Step 2: Verify there are no type errors in src/scenes/geometries/diorama.ts.",
+      "Step 3: This confirms the dioramaGeometry object conforms to the SceneGeometry interface."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Geometry uses 'as const' assertions on position, rotation, and size tuples",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify that position, rotation, and size values use 'as const' assertions (following the pattern from stage.ts) to ensure they are readonly tuples, not mutable arrays.",
+      "Step 3: This is important for the deep-freeze semantics in the registry (OBJ-005 D10)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Module has a descriptive JSDoc comment at the top describing the diorama geometry",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify the file starts with a JSDoc comment (/** ... */) that describes the diorama geometry.",
+      "Step 3: Verify the comment mentions the key concepts: semicircle of planes, paper theater, wing planes rotated inward, perspective foreshortening."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Midground transparent differs from stage geometry (D8)",
+    "steps": [
+      "Step 1: Import dioramaGeometry and stageGeometry.",
+      "Step 2: Verify dioramaGeometry.slots.midground.transparent === true.",
+      "Step 3: Verify stageGeometry.slots.midground.transparent === false.",
+      "Step 4: This confirms the deliberate differentiation described in D8: diorama midground is a scenic cutout, stage midground is a solid band."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Diorama compatible_cameras does not include crane_up or dolly_zoom",
+    "steps": [
+      "Step 1: Import dioramaGeometry.",
+      "Step 2: Verify dioramaGeometry.compatible_cameras does not include 'crane_up'.",
+      "Step 3: Verify dioramaGeometry.compatible_cameras does not include 'dolly_zoom'.",
+      "Step 4: These were excluded per D4 (crane_up has little spatial meaning in flat layers, dolly_zoom needs validation with wing rotation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "The registerGeometry call is at the module's top level (side effect on import)",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/diorama.ts.",
+      "Step 2: Verify there is a top-level (not inside any function or conditional) call to registerGeometry(dioramaGeometry).",
+      "Step 3: Verify this call is after the dioramaGeometry definition.",
+      "Step 4: This follows the pattern from stage.ts: definition then registration as side effect."
+    ],
+    "passes": true
+  }
+]

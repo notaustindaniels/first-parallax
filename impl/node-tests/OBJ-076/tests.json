@@ -1,0 +1,730 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Validation plan module exists at src/cache/validation/ or src/validation/cache/",
+    "steps": [
+      "Step 1: Verify a validation module exists for the semantic cache (e.g., src/cache/validation.ts, src/cache/validation/index.ts, or src/validation/cache-validation.ts)",
+      "Step 2: Verify the module is a TypeScript file (.ts extension)",
+      "Step 3: Verify the module imports from '../cache' or './semantic-cache' to access resolveAsset, CacheResult, SemanticCacheConfig types"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Validation module exports a ThresholdTuningConfig type",
+    "steps": [
+      "Step 1: Verify the validation module exports a ThresholdTuningConfig interface or type",
+      "Step 2: Verify ThresholdTuningConfig includes: thresholds (number[], e.g. [0.85, 0.88, 0.90, 0.92, 0.94, 0.96]), sampleSize (number, minimum prompt pairs to test), humanJudgmentCallback (optional function to record human accept/reject per pair)",
+      "Step 3: Verify the type compiles without errors (run tsc --noEmit)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Validation module exports a ThresholdTuningResult type",
+    "steps": [
+      "Step 1: Verify the validation module exports a ThresholdTuningResult interface",
+      "Step 2: Verify ThresholdTuningResult includes: threshold (number), totalPairs (number), acceptedCount (number), rejectedCount (number), acceptanceRate (number, 0-1)",
+      "Step 3: Verify ThresholdTuningResult includes a perSlotBreakdown field: Record<string, { accepted: number; rejected: number; rate: number }>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Validation module exports a CrossSlotContaminationResult type",
+    "steps": [
+      "Step 1: Verify the module exports a CrossSlotContaminationResult interface",
+      "Step 2: Verify it includes: totalTests (number), contaminations (number), contaminationRate (number, 0-1), details (array of objects with { querySlot: string, queryPrompt: string, returnedSlot: string, returnedPrompt: string, similarity: number })",
+      "Step 3: Verify the type enforces that a contamination count of 0 is the success condition"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Validation module exports a CacheHitRateResult type",
+    "steps": [
+      "Step 1: Verify the module exports a CacheHitRateResult interface",
+      "Step 2: Verify it includes: totalRequests (number), cacheHits (number), cacheMisses (number), hitRate (number, 0-1), perSlotHitRates (Record<string, { hits: number; misses: number; rate: number }>)",
+      "Step 3: Verify it includes videoCount (number) indicating how many videos were processed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Validation module exports a LatencyBenchmarkResult type",
+    "steps": [
+      "Step 1: Verify the module exports a LatencyBenchmarkResult interface",
+      "Step 2: Verify it includes: totalQueries (number), meanLatencyMs (number), medianLatencyMs (number), p95LatencyMs (number), p99LatencyMs (number), maxLatencyMs (number), minLatencyMs (number)",
+      "Step 3: Verify it includes a passesTC20 boolean field (true if p95LatencyMs < 500)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Validation module exports a runThresholdTuning function",
+    "steps": [
+      "Step 1: Verify the module exports an async function named runThresholdTuning",
+      "Step 2: Verify the function signature accepts parameters: promptPairs (array of { promptA: string, promptB: string, slotType: string }), config (SemanticCacheConfig or subset), thresholdConfig (ThresholdTuningConfig)",
+      "Step 3: Verify the function returns Promise<ThresholdTuningResult[]> (one result per threshold tested)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "runThresholdTuning embeds both prompts in each pair and computes cosine similarity",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService that returns deterministic vectors (e.g., [1,0,0,...] for prompt A, [0.95,0.05,0,...] for prompt B)",
+      "Step 2: Create 5 prompt pairs with known expected similarities",
+      "Step 3: Call runThresholdTuning with thresholds [0.85, 0.90, 0.95]",
+      "Step 4: Verify the function calls embeddingService.embed() exactly 10 times (2 per pair)",
+      "Step 5: Verify each ThresholdTuningResult has the correct totalPairs count of 5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "runThresholdTuning correctly classifies pairs as accepted/rejected per threshold",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService returning vectors where: pair 1 has similarity 0.97, pair 2 has 0.93, pair 3 has 0.91, pair 4 has 0.88, pair 5 has 0.80",
+      "Step 2: Run with thresholds [0.85, 0.90, 0.92, 0.95]",
+      "Step 3: Verify threshold 0.85 result: acceptedCount=4 (pairs with similarity > 0.85), rejectedCount=1",
+      "Step 4: Verify threshold 0.90 result: acceptedCount=3, rejectedCount=2",
+      "Step 5: Verify threshold 0.92 result: acceptedCount=2, rejectedCount=3",
+      "Step 6: Verify threshold 0.95 result: acceptedCount=1, rejectedCount=4",
+      "Step 7: Verify each result's acceptanceRate equals acceptedCount / totalPairs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "runThresholdTuning computes per-slot breakdown correctly",
+    "steps": [
+      "Step 1: Create 6 prompt pairs: 3 with slotType='sky', 3 with slotType='subject'",
+      "Step 2: Mock embeddings so sky pairs have similarities [0.95, 0.90, 0.85] and subject pairs have [0.97, 0.93, 0.88]",
+      "Step 3: Run with threshold [0.92]",
+      "Step 4: Verify perSlotBreakdown['sky'] has accepted=1, rejected=2, rate≈0.333",
+      "Step 5: Verify perSlotBreakdown['subject'] has accepted=2, rejected=1, rate≈0.667"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Cosine similarity computation is correct",
+    "steps": [
+      "Step 1: Verify the validation module exports or internally uses a cosineSimilarity(a: number[], b: number[]) function",
+      "Step 2: Test with identical vectors [1,0,0] and [1,0,0]: result should be 1.0",
+      "Step 3: Test with orthogonal vectors [1,0,0] and [0,1,0]: result should be 0.0",
+      "Step 4: Test with opposite vectors [1,0,0] and [-1,0,0]: result should be -1.0",
+      "Step 5: Test with known vectors [1,2,3] and [4,5,6]: result should be approximately 0.9746 (within 0.001 tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Validation module exports a runCrossSlotContaminationTest function",
+    "steps": [
+      "Step 1: Verify the module exports an async function named runCrossSlotContaminationTest",
+      "Step 2: Verify the function signature accepts: confusablePrompts (array of { prompt: string, correctSlot: string }), supabaseClient (SupabaseAssetClient), embeddingService (EmbeddingService)",
+      "Step 3: Verify the function returns Promise<CrossSlotContaminationResult>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "runCrossSlotContaminationTest detects when slot_type filter prevents cross-category matches",
+    "steps": [
+      "Step 1: Create confusable prompts: { prompt: 'blue whale swimming', correctSlot: 'subject' } and { prompt: 'blue sky panorama', correctSlot: 'sky' }",
+      "Step 2: Mock a Supabase client where findSimilar with slotType='subject' returns a match for 'blue whale' and findSimilar with slotType='sky' returns a match for 'blue sky'",
+      "Step 3: Call runCrossSlotContaminationTest",
+      "Step 4: Verify contaminations === 0 (each prompt was matched within its correct slot)",
+      "Step 5: Verify totalTests >= 2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "runCrossSlotContaminationTest detects actual contamination when filter is absent",
+    "steps": [
+      "Step 1: Create a mock Supabase client that ignores the slotType filter (simulating no filter)",
+      "Step 2: Populate the mock with a 'subject' asset for prompt 'blue whale' that has high similarity to 'blue sky'",
+      "Step 3: Query for 'blue sky' with correctSlot='sky'",
+      "Step 4: If the mock returns the 'blue whale' asset (wrong slot), verify the result shows contaminations > 0",
+      "Step 5: Verify the details array contains the contamination entry with querySlot='sky', returnedSlot='subject'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Cross-slot test uses all 9 SlotCacheCategory values from OBJ-051",
+    "steps": [
+      "Step 1: Verify the test procedure includes prompts for all SlotCacheCategory values: 'sky', 'backdrop', 'floor', 'ceiling', 'wall', 'midground', 'subject', 'foreground', 'landmark'",
+      "Step 2: Verify the module exports or contains a DEFAULT_CONFUSABLE_PROMPTS constant/fixture that covers deliberately confusable cross-category pairs",
+      "Step 3: Verify at minimum these confusable pairs are included: 'blue whale' (subject) vs 'blue sky' (sky), 'stone floor tiles' (floor) vs 'stone wall texture' (wall), 'forest canopy' (ceiling) vs 'forest backdrop' (backdrop)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Validation module exports a runCacheHitRateMeasurement function",
+    "steps": [
+      "Step 1: Verify the module exports an async function named runCacheHitRateMeasurement",
+      "Step 2: Verify the function signature accepts: manifests (array of manifest-like objects with scenes containing planes and prompts), resolveAssetFn (the resolveAsset function or wrapper), config (SemanticCacheConfig)",
+      "Step 3: Verify the function returns Promise<CacheHitRateResult>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "runCacheHitRateMeasurement tracks hits and misses across multiple manifests",
+    "steps": [
+      "Step 1: Create 3 mock manifests, each with 2 scenes, each scene with 3 plane slots (18 total asset requests)",
+      "Step 2: Mock resolveAsset to return cache_hit=true for 10 of 18 requests and cache_hit=false for the other 8",
+      "Step 3: Call runCacheHitRateMeasurement with the 3 manifests",
+      "Step 4: Verify totalRequests === 18",
+      "Step 5: Verify cacheHits === 10, cacheMisses === 8",
+      "Step 6: Verify hitRate is approximately 0.556 (10/18)",
+      "Step 7: Verify videoCount === 3"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "runCacheHitRateMeasurement computes per-slot hit rates",
+    "steps": [
+      "Step 1: Create manifests where 'sky' slots get 5 hits out of 6 requests and 'subject' slots get 2 hits out of 6 requests",
+      "Step 2: Call runCacheHitRateMeasurement",
+      "Step 3: Verify perSlotHitRates['sky'].hits === 5, perSlotHitRates['sky'].misses === 1, perSlotHitRates['sky'].rate ≈ 0.833",
+      "Step 4: Verify perSlotHitRates['subject'].hits === 2, perSlotHitRates['subject'].misses === 4, perSlotHitRates['subject'].rate ≈ 0.333"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Validation module exports a runLatencyBenchmark function",
+    "steps": [
+      "Step 1: Verify the module exports an async function named runLatencyBenchmark",
+      "Step 2: Verify the function signature accepts: queryCount (number, default 100), embeddingService (EmbeddingService), supabaseClient (SupabaseAssetClient), config (optional latency benchmark config)",
+      "Step 3: Verify the function returns Promise<LatencyBenchmarkResult>"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "runLatencyBenchmark measures embed + query cycle time per request",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService.embed() that takes ~10ms (use a setTimeout or artificial delay)",
+      "Step 2: Create a mock SupabaseAssetClient.findSimilar() that takes ~20ms",
+      "Step 3: Call runLatencyBenchmark with queryCount=50",
+      "Step 4: Verify totalQueries === 50",
+      "Step 5: Verify meanLatencyMs is approximately 30ms (within reasonable tolerance for timing noise)",
+      "Step 6: Verify medianLatencyMs is within the same range",
+      "Step 7: Verify passesTC20 === true (since 30ms < 500ms)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "runLatencyBenchmark correctly computes percentile statistics",
+    "steps": [
+      "Step 1: Create mock services where 95 queries take 10ms and 5 queries take 600ms",
+      "Step 2: Call runLatencyBenchmark with queryCount=100",
+      "Step 3: Verify p95LatencyMs is approximately 600ms (since the 95th percentile includes the slow queries)",
+      "Step 4: Verify p99LatencyMs is approximately 600ms",
+      "Step 5: Verify meanLatencyMs is approximately (95*10 + 5*600)/100 = 39.5ms",
+      "Step 6: Verify passesTC20 === false (since p95 > 500ms)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "runLatencyBenchmark generates diverse prompts and slot types for realistic benchmarking",
+    "steps": [
+      "Step 1: Create a spy on embeddingService.embed to capture all prompts passed to it",
+      "Step 2: Call runLatencyBenchmark with queryCount=20",
+      "Step 3: Verify all 20 prompts are strings with non-zero length",
+      "Step 4: Verify the spy was called with at least 3 distinct slot types across the 20 queries",
+      "Step 5: Verify prompts are not all identical (at least 5 distinct prompts out of 20)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Validation module exports a comprehensive ValidationReport type and runFullValidation function",
+    "steps": [
+      "Step 1: Verify the module exports a ValidationReport interface that aggregates all four test results: thresholdTuning (ThresholdTuningResult[]), crossSlotContamination (CrossSlotContaminationResult), cacheHitRate (CacheHitRateResult), latencyBenchmark (LatencyBenchmarkResult)",
+      "Step 2: Verify the module exports a runFullValidation async function that runs all four tests and returns Promise<ValidationReport>",
+      "Step 3: Verify ValidationReport includes a passesAllCriteria boolean (true only if TC-17, TC-18, TC-19, TC-20 all pass)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "TC-17 pass criterion: acceptance rate >= 0.90 at the configured threshold",
+    "steps": [
+      "Step 1: Run threshold tuning with 50+ prompt pairs where 46 out of 50 pairs are judged acceptable at threshold 0.92",
+      "Step 2: Verify the result for threshold 0.92 has acceptanceRate = 0.92",
+      "Step 3: Verify the validation logic marks TC-17 as PASS (acceptanceRate >= 0.90)",
+      "Step 4: Run again with only 40 out of 50 pairs acceptable (acceptanceRate = 0.80)",
+      "Step 5: Verify TC-17 is marked as FAIL (0.80 < 0.90)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "TC-18 pass criterion: zero contaminations",
+    "steps": [
+      "Step 1: Run cross-slot contamination test with properly filtered queries",
+      "Step 2: Verify contaminations === 0 and the test reports PASS",
+      "Step 3: Run with one contamination detected",
+      "Step 4: Verify contaminations === 1 and the test reports FAIL"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "TC-19 pass criterion: cache hit rate >= 0.30 after 50+ videos",
+    "steps": [
+      "Step 1: Run cache hit rate measurement with 50 manifests where hit rate is 0.35",
+      "Step 2: Verify the validation reports TC-19 as PASS (0.35 >= 0.30)",
+      "Step 3: Run with 50 manifests where hit rate is 0.20",
+      "Step 4: Verify TC-19 reports FAIL (0.20 < 0.30)",
+      "Step 5: Run with 40 manifests (under the 50+ threshold): verify TC-19 reports INSUFFICIENT_DATA or warns that videoCount < 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "TC-20 pass criterion: p95 latency under 500ms",
+    "steps": [
+      "Step 1: Run latency benchmark where all queries complete in under 100ms",
+      "Step 2: Verify passesTC20 === true",
+      "Step 3: Run latency benchmark where p95 is 550ms",
+      "Step 4: Verify passesTC20 === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Threshold tuning test fixture: module exports or includes at least 50 prompt pairs",
+    "steps": [
+      "Step 1: Verify the validation module exports a DEFAULT_PROMPT_PAIRS constant or a generatePromptPairs() function",
+      "Step 2: Verify the fixture contains at least 50 prompt pairs",
+      "Step 3: Verify each pair has: promptA (string, non-empty), promptB (string, non-empty), slotType (valid SlotCacheCategory)",
+      "Step 4: Verify the pairs include genuine paraphrases (e.g., 'expansive ocean horizon at sunset' / 'wide ocean sunset panorama')",
+      "Step 5: Verify the pairs include semantically different prompts (e.g., 'ocean sunset' / 'mountain sunrise') to test rejection"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Prompt pairs fixture covers all SlotCacheCategory values",
+    "steps": [
+      "Step 1: Load the default prompt pairs",
+      "Step 2: Extract the set of unique slotType values",
+      "Step 3: Verify all 9 SlotCacheCategory values are represented: 'sky', 'backdrop', 'floor', 'ceiling', 'wall', 'midground', 'subject', 'foreground', 'landmark'",
+      "Step 4: Verify at least 3 pairs per slot type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Prompt pairs include both similar and dissimilar pairs per slot type",
+    "steps": [
+      "Step 1: Load prompt pairs for slotType='sky'",
+      "Step 2: Verify at least one pair contains semantically similar prompts (expected to be cache hits at 0.92)",
+      "Step 3: Verify at least one pair contains semantically different prompts (expected to be cache misses at 0.92)",
+      "Step 4: Repeat for slotType='subject'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Validation functions integrate with the real resolveAsset from OBJ-054",
+    "steps": [
+      "Step 1: Import resolveAsset from src/cache",
+      "Step 2: Import the validation module",
+      "Step 3: Verify the validation functions accept the same SemanticCacheConfig type that resolveAsset uses",
+      "Step 4: Verify type compatibility by passing mock services conforming to the SemanticCacheConfig interface",
+      "Step 5: Verify no TypeScript compilation errors (tsc --noEmit)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Validation imports AssetSimilarityResult from OBJ-053 types correctly",
+    "steps": [
+      "Step 1: Verify the validation module imports AssetSimilarityResult from src/cache/asset-library.types",
+      "Step 2: Verify the cross-slot contamination test creates/inspects AssetSimilarityResult objects",
+      "Step 3: Verify all fields (id, image_url, original_prompt, has_alpha, width, height, similarity) are accessed correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "Validation uses SlotCacheCategory from OBJ-051 for slot type validation",
+    "steps": [
+      "Step 1: Verify the validation module imports SlotCacheCategory from src/prompts/types",
+      "Step 2: Verify prompt pair slotType values are validated against SlotCacheCategory union type",
+      "Step 3: Verify confusable prompts use valid SlotCacheCategory values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Validation report is serializable to JSON for storage and comparison",
+    "steps": [
+      "Step 1: Run runFullValidation with mock services",
+      "Step 2: Call JSON.stringify on the returned ValidationReport",
+      "Step 3: Verify the result is valid JSON (JSON.parse succeeds)",
+      "Step 4: Verify all fields are preserved after round-tripping through JSON",
+      "Step 5: Verify no Date objects, functions, or non-serializable values in the report"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "getCacheStats from OBJ-054 provides data compatible with hit rate measurement",
+    "steps": [
+      "Step 1: Import getCacheStats from src/cache",
+      "Step 2: Verify the SlotCacheStats type from getCacheStats can be used alongside CacheHitRateResult",
+      "Step 3: Verify that per-slot analytics from getCacheStats (total_assets, avg_reuse, total_cache_hits) align with the per-slot data from runCacheHitRateMeasurement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Benchmark runner from OBJ-074 pattern is followed for latency measurement",
+    "steps": [
+      "Step 1: Verify the latency benchmark uses performance.now() or equivalent high-resolution timing (not Date.now())",
+      "Step 2: Verify the latency measurement follows the same pattern as src/benchmark/runner.ts: structured result type, configurable iteration count, statistical aggregation",
+      "Step 3: Verify the result includes enough metadata to compare across runs (timestamp, queryCount, environment info)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "runThresholdTuning handles empty prompt pairs array",
+    "steps": [
+      "Step 1: Call runThresholdTuning with an empty promptPairs array",
+      "Step 2: Verify it either throws a descriptive error ('At least one prompt pair required') or returns results with totalPairs=0 and acceptanceRate=0",
+      "Step 3: Verify no division by zero occurs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "runThresholdTuning handles embedding service failure gracefully",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService that throws an error on the 3rd call",
+      "Step 2: Call runThresholdTuning with 5 prompt pairs",
+      "Step 3: Verify the function either: (a) throws with a descriptive error wrapping the embedding failure, or (b) skips the failed pair and includes it in an 'errors' field in the result",
+      "Step 4: Verify the error message includes which prompt failed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "runThresholdTuning handles zero-vector embeddings",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService that returns a zero vector [0, 0, ..., 0] for one prompt",
+      "Step 2: Call runThresholdTuning",
+      "Step 3: Verify cosine similarity with a zero vector is handled safely (no NaN, no division by zero)",
+      "Step 4: Verify the pair is either classified as rejected (similarity=0 or NaN treated as 0) or flagged as an error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "runCrossSlotContaminationTest handles empty database (no cached assets)",
+    "steps": [
+      "Step 1: Create a mock SupabaseAssetClient.findSimilar that always returns null",
+      "Step 2: Call runCrossSlotContaminationTest with 5 confusable prompts",
+      "Step 3: Verify contaminations === 0 (no match means no contamination)",
+      "Step 4: Verify the result still records totalTests === 5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "runCrossSlotContaminationTest handles Supabase query failure",
+    "steps": [
+      "Step 1: Create a mock SupabaseAssetClient.findSimilar that throws a network error",
+      "Step 2: Call runCrossSlotContaminationTest",
+      "Step 3: Verify the function either throws with a wrapped error or records the failure in the result details"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "runCacheHitRateMeasurement handles manifests with zero scenes",
+    "steps": [
+      "Step 1: Create a manifest with an empty scenes array",
+      "Step 2: Call runCacheHitRateMeasurement with this manifest",
+      "Step 3: Verify totalRequests === 0, hitRate === 0 (or NaN handled as 0), videoCount === 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "runLatencyBenchmark with queryCount=0",
+    "steps": [
+      "Step 1: Call runLatencyBenchmark with queryCount=0",
+      "Step 2: Verify it either throws a descriptive error or returns a result with totalQueries=0 and all latency fields as 0",
+      "Step 3: Verify no division by zero in percentile calculations"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "runLatencyBenchmark with queryCount=1",
+    "steps": [
+      "Step 1: Call runLatencyBenchmark with queryCount=1",
+      "Step 2: Verify totalQueries === 1",
+      "Step 3: Verify meanLatencyMs === medianLatencyMs === p95LatencyMs === p99LatencyMs (all equal for a single data point)",
+      "Step 4: Verify minLatencyMs === maxLatencyMs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Threshold tuning with boundary similarity values (exactly at threshold)",
+    "steps": [
+      "Step 1: Create prompt pairs where cosine similarity is exactly 0.92 (within floating point precision)",
+      "Step 2: Run threshold tuning with threshold 0.92",
+      "Step 3: Verify the pair is classified as REJECTED (the gate is strictly > threshold, per OBJ-054's resolveAsset: match.similarity > threshold)",
+      "Step 4: Verify this matches the behavior of resolveAsset from OBJ-054"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Cross-slot test with identical prompts in different slots",
+    "steps": [
+      "Step 1: Create confusable prompts: { prompt: 'dark stone texture', correctSlot: 'floor' } and { prompt: 'dark stone texture', correctSlot: 'wall' }",
+      "Step 2: Populate mock cache with both assets in their correct slots",
+      "Step 3: Query for 'dark stone texture' with slotType='floor'",
+      "Step 4: Verify the floor asset is returned, not the wall asset (slot_type filter works even with identical prompts)",
+      "Step 5: Verify contaminations === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Validation handles mismatched embedding dimensions",
+    "steps": [
+      "Step 1: Create a mock EmbeddingService that returns 768-dimensional vectors instead of 1536",
+      "Step 2: Call runThresholdTuning",
+      "Step 3: Verify cosine similarity still computes correctly (both vectors are same dimension, just not 1536)",
+      "Step 4: Verify the validation module does not hard-code dimension 1536 for similarity computation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Cache hit rate measurement handles resolveAsset throwing errors for some requests",
+    "steps": [
+      "Step 1: Mock resolveAsset to succeed for 15 out of 18 requests and throw errors for 3",
+      "Step 2: Call runCacheHitRateMeasurement",
+      "Step 3: Verify the function either: (a) includes error count in the result, or (b) throws with aggregate error info",
+      "Step 4: If errors are counted, verify they are excluded from hit/miss counts and documented separately"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Validation report includes timestamp and configuration metadata",
+    "steps": [
+      "Step 1: Run runFullValidation",
+      "Step 2: Verify the ValidationReport includes a timestamp field (ISO 8601 string)",
+      "Step 3: Verify it includes the configured threshold value used for TC-17",
+      "Step 4: Verify it includes the embedding model name",
+      "Step 5: Verify it includes the number of prompt pairs and video manifests used"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Threshold tuning recommends an optimal threshold based on results",
+    "steps": [
+      "Step 1: Run threshold tuning with thresholds [0.85, 0.88, 0.90, 0.92, 0.94, 0.96]",
+      "Step 2: Mock embeddings so acceptance rates are: 0.85->0.98, 0.88->0.96, 0.90->0.93, 0.92->0.90, 0.94->0.82, 0.96->0.60",
+      "Step 3: Verify the module can determine the highest threshold that still meets the 90% acceptance criterion (should be 0.92)",
+      "Step 4: Verify the recommendation is included in the result or can be derived from the ThresholdTuningResult array"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Validation module exports sample manifest generator for hit rate testing",
+    "steps": [
+      "Step 1: Verify the module exports a generateSampleManifests(count: number) function or similar",
+      "Step 2: Call it with count=5",
+      "Step 3: Verify each manifest has at least 2 scenes",
+      "Step 4: Verify each scene has a geometry name and planes with prompts",
+      "Step 5: Verify the manifests use diverse geometries (not all identical)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Latency benchmark uses separate prompts per query (not repeated)",
+    "steps": [
+      "Step 1: Instrument embeddingService.embed to record all prompts",
+      "Step 2: Run latency benchmark with queryCount=20",
+      "Step 3: Verify the prompts have reasonable diversity (not all 20 identical)",
+      "Step 4: Verify slot types are distributed across queries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Validation module uses vocabulary from seed document (plane not layer, slot_type not z-level)",
+    "steps": [
+      "Step 1: Read all exported type names and function names from the validation module",
+      "Step 2: Verify no exported symbol contains the word 'layer' (should use 'plane' or 'slot')",
+      "Step 3: Verify no exported symbol contains 'z-level' or 'zLevel' (should use 'slot_type' or 'slotType')",
+      "Step 4: Verify code comments use 'plane' not 'layer' when referring to scene elements"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Threshold tuning handles very large prompt pairs (stress test)",
+    "steps": [
+      "Step 1: Generate 200 prompt pairs programmatically",
+      "Step 2: Run runThresholdTuning with all 200 pairs and 6 thresholds",
+      "Step 3: Verify the function completes without timeout (under 30 seconds with mock services)",
+      "Step 4: Verify totalPairs === 200 for each threshold result"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Latency benchmark handles variable query latencies for correct percentile computation",
+    "steps": [
+      "Step 1: Create mock services where query N takes N milliseconds (1ms, 2ms, ..., 100ms)",
+      "Step 2: Run latency benchmark with queryCount=100",
+      "Step 3: Verify medianLatencyMs is approximately 50ms",
+      "Step 4: Verify p95LatencyMs is approximately 95ms",
+      "Step 5: Verify p99LatencyMs is approximately 99ms",
+      "Step 6: Verify minLatencyMs is approximately 1ms and maxLatencyMs is approximately 100ms"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Validation passesAllCriteria is true only when all four TCs pass",
+    "steps": [
+      "Step 1: Create a ValidationReport where TC-17 passes (rate >= 0.90), TC-18 passes (contaminations === 0), TC-19 passes (hitRate >= 0.30, videoCount >= 50), TC-20 passes (p95 < 500ms)",
+      "Step 2: Verify passesAllCriteria === true",
+      "Step 3: Create a report where only TC-17 fails",
+      "Step 4: Verify passesAllCriteria === false",
+      "Step 5: Create a report where only TC-18 fails",
+      "Step 6: Verify passesAllCriteria === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Validation module compiles cleanly with strict TypeScript",
+    "steps": [
+      "Step 1: Run tsc --noEmit --strict on the validation module and its test file",
+      "Step 2: Verify zero TypeScript errors",
+      "Step 3: Verify zero TypeScript warnings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Validation module is barrel-exported from src/cache/index.ts or src/validation/index.ts",
+    "steps": [
+      "Step 1: Verify the validation types and functions are re-exported from a barrel index file",
+      "Step 2: Verify consumers can import { runThresholdTuning, runCrossSlotContaminationTest, runCacheHitRateMeasurement, runLatencyBenchmark, runFullValidation } from the barrel",
+      "Step 3: Verify type exports: ThresholdTuningConfig, ThresholdTuningResult, CrossSlotContaminationResult, CacheHitRateResult, LatencyBenchmarkResult, ValidationReport"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Cross-slot contamination test with only one slot type populated",
+    "steps": [
+      "Step 1: Populate mock cache with only 'sky' assets (no other slot types)",
+      "Step 2: Run cross-slot test with prompts targeting 'sky', 'subject', and 'floor'",
+      "Step 3: Verify queries for 'subject' and 'floor' return null (no match), not a 'sky' asset",
+      "Step 4: Verify contaminations === 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Threshold tuning result includes the recommended threshold",
+    "steps": [
+      "Step 1: Verify ThresholdTuningResult[] (or a wrapper) includes or enables deriving the optimal threshold",
+      "Step 2: Verify the module exports a findOptimalThreshold(results: ThresholdTuningResult[], minAcceptanceRate: number) function",
+      "Step 3: Call findOptimalThreshold with results and minAcceptanceRate=0.90",
+      "Step 4: Verify it returns the highest threshold whose acceptanceRate >= 0.90",
+      "Step 5: If no threshold meets the criterion, verify it returns null or the lowest threshold tested"
+    ],
+    "passes": true
+  }
+]

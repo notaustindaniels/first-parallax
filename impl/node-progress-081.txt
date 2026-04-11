@@ -1,0 +1,30 @@
+OBJ-081: Lighting System Exploration
+=====================================
+
+Session 1 - 2026-03-29
+Status: COMPLETE - 58/58 tests passing
+
+Changes Made:
+- Added LightConfig, AmbientLightConfig, DirectionalLightConfig interfaces to src/scenes/geometries/types.ts
+- Added litMaterial?: boolean field to PlaneSlot interface
+- Added lighting?: LightConfig field to SceneGeometry interface
+- Updated validateGeometryDefinition() to validate lighting fields (ambient/directional color, intensity, position)
+- Updated barrel exports in src/scenes/geometries/index.ts
+- Updated src/engine/protocol-types.ts: added lighting to SceneSetupConfig, litMaterial to SlotSetup, re-exported LightConfig types
+- Updated src/page/geometry-library.js: createSlotMesh now uses MeshStandardMaterial when litMaterial=true (with fogImmune override)
+- MeshStandardMaterial created with roughness: 1.0, metalness: 0.0 (matte, no specular)
+- Updated src/page/scene-renderer.js: added _applyLighting() method, stores lighting config in scene registry, calls _applyLighting during renderComposite for both single-pass and multi-pass paths
+
+Key Design Decisions:
+- fogImmune takes precedence over litMaterial (plane stays on MeshBasicMaterial)
+- _applyLighting follows same pattern as _applyFog (removes old lights, adds new)
+- Lights tracked in this._lights array for proper cleanup
+- DirectionalLight target is added to scene when explicit target provided
+- All backward-compatible: existing geometries without lighting field work unchanged
+- No new dependencies: Three.js already has AmbientLight, DirectionalLight
+
+Verification:
+- 23 node-side validation/type tests passed
+- 37 Puppeteer integration tests passed (material types, pixel color verification, scene switching, transitions)
+- npm run build succeeds with 1.3MB page bundle
+- TypeScript compilation clean (npx tsc --noEmit)

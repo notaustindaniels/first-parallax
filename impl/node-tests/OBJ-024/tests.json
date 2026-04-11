@@ -1,0 +1,735 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Panorama geometry file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/panorama.ts` exists.",
+      "Step 2: Verify the file is a valid TypeScript file that can be parsed without syntax errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Panorama geometry module exports panoramaGeometry constant",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify that the module exports a named export `panoramaGeometry`.",
+      "Step 3: Verify `panoramaGeometry` is an object (not undefined or null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Panorama geometry has correct name field",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.name` equals `'panorama'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Panorama geometry has non-empty description mentioning wide backdrop or panning",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.description` is a non-empty string.",
+      "Step 3: Verify the description mentions wide backdrop, panoramic, panning, or camera rotation, consistent with the seed Section 4.2 definition of panorama as 'very wide backdrop plane (or curved set of planes approximating a cylinder). Camera rotates (pans) rather than translates. No foreground elements. Pure environment.'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Panorama geometry conforms to SceneGeometry interface",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry` has all required SceneGeometry fields: `name` (string), `slots` (Record<string, PlaneSlot>), `compatible_cameras` (readonly string[]), `default_camera` (string), `description` (string).",
+      "Step 3: Verify `panoramaGeometry.fog` is either undefined or a valid FogConfig object with `color` (hex string matching /^#[0-9a-fA-F]{6}$/), `near` (number >= 0), `far` (number > near).",
+      "Step 4: Verify `panoramaGeometry.preferred_aspect` is either undefined or one of 'landscape', 'portrait', 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Panorama geometry self-registers via registerGeometry on import",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()` from `src/scenes/geometries/registry.ts`.",
+      "Step 2: Import `src/scenes/geometries/panorama.ts` (which triggers self-registration).",
+      "Step 3: Call `getGeometry('panorama')` from the registry.",
+      "Step 4: Verify the returned value is defined and equals the `panoramaGeometry` export.",
+      "Step 5: Verify `getGeometryNames()` includes `'panorama'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Panorama geometry passes validateGeometryDefinition with no errors",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Call `validateGeometryDefinition(panoramaGeometry)`.",
+      "Step 4: Verify the returned array is empty (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Panorama geometry has at least one required slot",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(panoramaGeometry)`.",
+      "Step 4: Verify the returned array has at least one entry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "All panorama slot keys match the SLOT_NAME_PATTERN",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `SLOT_NAME_PATTERN` from `src/spatial/depth-model.ts`.",
+      "Step 3: For each key in `panoramaGeometry.slots`, verify it matches the regex /^[a-z][a-z0-9_]*$/.",
+      "Step 4: Verify no key contains uppercase, hyphens, spaces, or starts with a digit or underscore."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "All panorama slot descriptions are non-empty strings",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify `slot.description` is a non-empty string.",
+      "Step 3: Verify each description provides meaningful guidance about what kind of image content belongs in that slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "All panorama slot sizes have positive components",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify `slot.size[0] > 0` and `slot.size[1] > 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "All panorama slot positions are valid Vec3 tuples",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify `slot.position` is a 3-element tuple of finite numbers.",
+      "Step 3: Verify no position component is NaN or Infinity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "All panorama slot rotations are valid EulerRotation tuples",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify `slot.rotation` is a 3-element tuple of finite numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Panorama geometry default_camera is in compatible_cameras list",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.compatible_cameras` includes `panoramaGeometry.default_camera`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "All compatible_cameras entries match the naming pattern",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each entry in `panoramaGeometry.compatible_cameras`, verify it matches /^[a-z][a-z0-9_]*$/.",
+      "Step 3: Verify the list has at least one entry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Panorama geometry includes 'static' as a compatible camera",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.compatible_cameras` includes `'static'`.",
+      "Step 3: The seed says panorama uses camera panning/rotation — 'static' should still be available as a fallback option per the pattern of all other geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Panorama geometry is designed for camera rotation (panning) rather than translation",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.compatible_cameras` does NOT include `'tunnel_push_forward'` (a translational camera meant for tunnels).",
+      "Step 3: Verify `panoramaGeometry.compatible_cameras` does NOT include `'flyover_glide'` (a translational camera meant for flyovers).",
+      "Step 4: Verify the default_camera name suggests panning/rotation motion (e.g., contains 'pan' or 'rotate') OR is 'static' or 'gentle_float'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Panorama geometry has a wide backdrop plane or multiple wide segment planes",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Identify the primary backdrop slot(s) — these should be the widest planes in the geometry.",
+      "Step 3: Verify that the primary backdrop slot(s) have size[0] (width) significantly larger than the default frustum visible width at their Z distance from DEFAULT_CAMERA position [0,0,5] with FOV=50, meaning the plane extends well beyond the initial viewport to support panning.",
+      "Step 4: A panorama's defining characteristic is a very wide backdrop. Verify the total horizontal coverage of backdrop slots is at least 2x the viewport width at their Z distance, to allow meaningful panning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Panorama geometry has no foreground subject slot",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify that `panoramaGeometry.slots` does NOT contain a slot named `'subject'`.",
+      "Step 3: Verify that `panoramaGeometry.slots` does NOT contain a slot named `'near_fg'`.",
+      "Step 4: The seed Section 4.2 explicitly states panorama has 'No foreground elements. Pure environment.' Confirm the geometry reflects this."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Panorama geometry is a pure environment with no transparent/subject-type slots",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, check the `transparent` field.",
+      "Step 3: Verify that no slot or very few slots require `transparent: true` — panorama is 'pure environment' per the seed, meaning it should consist primarily of opaque environmental planes, not cutout subject planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Panorama slots use FACING_CAMERA rotation or slight Y-rotation for curved cylinder approximation",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: For each slot in `panoramaGeometry.slots`, verify the rotation is either FACING_CAMERA ([0,0,0]) or a Y-axis rotation ([0, someAngle, 0]) approximating a cylindrical arrangement.",
+      "Step 4: The panorama geometry is described as 'very wide backdrop plane (or curved set of planes approximating a cylinder)'. If using curved segments, verify the Y-rotations create a concave arc facing the camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "If panorama uses multiple curved segments, they are spatially contiguous",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: If the geometry uses multiple segment planes (e.g., 'backdrop_left', 'backdrop_center', 'backdrop_right' or similar), verify they are positioned and rotated to form a continuous curved surface with no visible gaps.",
+      "Step 3: If using segments: verify segment positions form a circular arc around the camera's default position. Each segment's X position and Z position should place it on or near a circle centered roughly at the camera.",
+      "Step 4: If using a single wide plane instead of segments, verify it is wide enough for meaningful pan range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Panorama slot PlaneSlot fields extend PlaneTransform from OBJ-003",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify it has the PlaneTransform base fields: `position` (Vec3), `rotation` (EulerRotation), `size` (Size2D).",
+      "Step 3: Verify each slot also has PlaneSlot extension fields: `required` (boolean), `description` (string).",
+      "Step 4: Verify optional PlaneSlot fields (`renderOrder`, `transparent`, `fogImmune`) are either present with correct types or absent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Panorama geometry preferred_aspect is 'landscape' or 'both'",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.preferred_aspect` is `'landscape'` or `'both'`.",
+      "Step 3: A panoramic wide-angle environment scene is naturally suited to landscape orientation. Portrait mode would severely limit the panning effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Panorama fog configuration is reasonable for an environment scene",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: If `panoramaGeometry.fog` is defined, verify `fog.color` matches /^#[0-9a-fA-F]{6}$/.",
+      "Step 3: Verify `fog.near >= 0` and `fog.far > fog.near`.",
+      "Step 4: If fog is undefined, that is also acceptable — panoramas may not need fog since they are pure environment backdrops."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Panorama geometry renderOrder values create correct back-to-front draw order",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Collect all slots that have `renderOrder` defined.",
+      "Step 3: Verify that slots at deeper Z positions (more negative Z, farther from camera) have lower or equal renderOrder values compared to slots at shallower Z positions (closer to camera).",
+      "Step 4: This ensures correct transparency compositing: farther planes render first."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Panorama geometry fogImmune is set appropriately for backdrop slots",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Identify the primary backdrop/environment slot(s).",
+      "Step 3: Verify that the main backdrop slot(s) have `fogImmune: true` — panorama backdrop planes should remain vivid at any distance since they ARE the environment, and should not fade with fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Panorama geometry has between 1 and 8 slots total",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Count the total number of slots via `Object.keys(panoramaGeometry.slots).length`.",
+      "Step 3: Verify the count is between 1 and 8 (inclusive). Seed TC-01 says 3-5 planes per scene geometry are sufficient for 90% of cases. A panorama may use fewer (pure backdrop) or a few more (curved segments + sky)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Panorama module exports slot guidance for image generation",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify the module exports a `panoramaSlotGuidance` object (Record<string, { promptGuidance: string; expectsAlpha: boolean }>).",
+      "Step 3: Verify the keys in `panoramaSlotGuidance` match exactly the keys in `panoramaGeometry.slots`.",
+      "Step 4: Verify each guidance entry has a non-empty `promptGuidance` string and a `boolean` `expectsAlpha` field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Panorama slot guidance expectsAlpha is false for all environment/backdrop slots",
+    "steps": [
+      "Step 1: Import `panoramaSlotGuidance` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each entry in panoramaSlotGuidance, verify `expectsAlpha` is `false`.",
+      "Step 3: Panorama is a 'pure environment' geometry — all planes should be opaque environment images, not cutouts requiring alpha transparency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Panorama slot guidance promptGuidance describes wide/panoramic imagery",
+    "steps": [
+      "Step 1: Import `panoramaSlotGuidance` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For the primary backdrop guidance entry(ies), verify the `promptGuidance` string references wide, panoramic, or environment-style imagery.",
+      "Step 3: The guidance should help an LLM generate appropriately wide/atmospheric images suitable for a panning panorama effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Panorama geometry imports only from allowed dependencies",
+    "steps": [
+      "Step 1: Read the file `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify all imports come from: `./types.js` (SceneGeometry type), `./registry.js` (registerGeometry function), and/or `../../spatial/constants.js` (PLANE_ROTATIONS, DEFAULT_CAMERA).",
+      "Step 3: Verify there are NO imports from Three.js, Puppeteer, or any rendering library — per OBJ-005 D1, geometry type modules have no rendering dependency."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Panorama geometry calls registerGeometry at module level",
+    "steps": [
+      "Step 1: Read the file `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify the file contains a call to `registerGeometry(panoramaGeometry)` at the top level (not inside a function or conditional).",
+      "Step 3: This ensures the geometry self-registers when the module is imported, per the pattern established by all other geometry modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Panorama geometry uses `as const` for position, rotation, and size tuples",
+    "steps": [
+      "Step 1: Read the file `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify that position, rotation, and size values in slot definitions use `as const` assertions (e.g., `[0, 0, -30] as const`), or use PLANE_ROTATIONS constants which are already `as const`.",
+      "Step 3: This ensures TypeScript infers readonly tuple types matching Vec3, EulerRotation, and Size2D."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Panorama geometry has a module-level JSDoc comment explaining the spatial arrangement",
+    "steps": [
+      "Step 1: Read the file `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify the file begins with a JSDoc comment (/** ... */) explaining: the panorama spatial arrangement (wide backdrop or curved segments), camera behavior (rotation/pan rather than translation), 'pure environment' nature, and typical use cases.",
+      "Step 3: The comment should follow the same pattern as other geometry files (e.g., stage.ts, tunnel.ts)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Panorama geometry is exported from the geometries barrel export",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it exports `panoramaGeometry` from `./panorama.js`.",
+      "Step 3: Verify it also exports `panoramaSlotGuidance` from `./panorama.js`.",
+      "Step 4: Importing from `src/scenes/geometries/index.ts` should make `panoramaGeometry` and `panoramaSlotGuidance` accessible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Panorama geometry is accessible via getGeometry after full barrel import",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import everything from `src/scenes/geometries/index.ts` (this triggers all geometry self-registrations).",
+      "Step 3: Call `getGeometry('panorama')`.",
+      "Step 4: Verify the returned geometry is defined and has `name === 'panorama'`.",
+      "Step 5: Call `getGeometryNames()` and verify `'panorama'` is in the returned list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Panorama geometry coexists with all other geometries without name conflicts",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import all geometry modules from `src/scenes/geometries/index.ts`.",
+      "Step 3: Call `getGeometryNames()` and verify it includes: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama'.",
+      "Step 4: Verify all 7 geometries are registered without duplicate-name errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Panorama geometry slot utilities work correctly",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `getRequiredSlotNames`, `getOptionalSlotNames`, `getAllSlotNames`, `isCameraCompatible` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(panoramaGeometry)` and verify the result is a non-empty array of strings.",
+      "Step 4: Call `getOptionalSlotNames(panoramaGeometry)` and verify the result is an array (may be empty).",
+      "Step 5: Call `getAllSlotNames(panoramaGeometry)` and verify it contains the union of required and optional slot names.",
+      "Step 6: Verify `getAllSlotNames(panoramaGeometry).length` equals `Object.keys(panoramaGeometry.slots).length`.",
+      "Step 7: Verify `isCameraCompatible(panoramaGeometry, panoramaGeometry.default_camera)` returns `true`.",
+      "Step 8: Verify `isCameraCompatible(panoramaGeometry, 'nonexistent_camera_xyz')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Panorama geometry slots work with validatePlaneSlots from OBJ-007",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `validatePlaneSlots` from `src/spatial/depth-model.ts`.",
+      "Step 3: Construct a `planes` object with all required slot names mapped to `undefined` (no overrides).",
+      "Step 4: Convert `panoramaGeometry.slots` to a SlotSet-compatible format (DepthSlot with name, promptGuidance, expectsAlpha, renderOrder).",
+      "Step 5: Call `validatePlaneSlots(planes, slotSet, 'panorama')` and verify `result.valid === true` and `result.errors.length === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Panorama geometry slots work with resolveSlotTransform from OBJ-007",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `resolveSlotTransform` from `src/spatial/depth-model.ts`.",
+      "Step 3: For the first required slot in `panoramaGeometry.slots`, construct a compatible DepthSlot object from the PlaneSlot data.",
+      "Step 4: Call `resolveSlotTransform(depthSlot, undefined)` (no override).",
+      "Step 5: Verify the returned `ResolvedSlot` has position, rotation, size matching the slot defaults, opacity 1.0, and renderOrder from the slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Panorama geometry uses PLANE_ROTATIONS constants from OBJ-003 where applicable",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `PLANE_ROTATIONS` from `src/spatial/constants.ts`.",
+      "Step 3: If any slot uses `[0, 0, 0]` rotation, verify it references `PLANE_ROTATIONS.FACING_CAMERA` or uses `[0, 0, 0] as const` directly.",
+      "Step 4: The geometry should import from `../../spatial/constants.js` if it uses any PLANE_ROTATIONS constants, following the pattern of other geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Panorama geometry types are compatible with TypeScript compilation",
+    "steps": [
+      "Step 1: Run `npx tsc --noEmit` (or the project's TypeScript check command).",
+      "Step 2: Verify there are no TypeScript compilation errors related to `src/scenes/geometries/panorama.ts`.",
+      "Step 3: Verify the panoramaGeometry const satisfies the SceneGeometry type without type assertion errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Panorama geometry handles registry freeze correctly after read",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts` (triggers registration).",
+      "Step 3: Call `getGeometry('panorama')` to lock the registry.",
+      "Step 4: Verify that the returned geometry object is deeply frozen — attempting to mutate `geometry.slots` throws TypeError.",
+      "Step 5: Verify that attempting to mutate a slot's position (e.g., `geometry.slots[firstSlot].position[0] = 99`) throws TypeError.",
+      "Step 6: Verify that attempting to add a new slot (e.g., `geometry.slots.hacked = ...`) throws TypeError."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Panorama geometry cannot be registered twice",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts` (triggers first registration).",
+      "Step 3: Attempt to call `registerGeometry(panoramaGeometry)` again.",
+      "Step 4: Verify it throws an Error with a message containing `'panorama'` and indicating the geometry is already registered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Panorama geometry slot positions are all at negative Z (into the scene)",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot in `panoramaGeometry.slots`, verify `slot.position[2] < 0` (Z is negative, meaning the plane is placed into the scene, not behind the camera).",
+      "Step 3: With DEFAULT_CAMERA at Z=5, all planes must be at Z < 5 to be visible. Planes at negative Z are safely in front of the camera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Panorama geometry planes are within the default camera frustum far plane",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 3: For each slot, compute the distance from DEFAULT_CAMERA.position [0,0,5] to the slot's position.",
+      "Step 4: Verify the distance is less than DEFAULT_CAMERA.far (100 units) for all slots.",
+      "Step 5: Verify the distance is greater than DEFAULT_CAMERA.near (0.1 units) for all slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Panorama geometry required slots are sufficient to render a meaningful scene alone",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `getRequiredSlotNames` from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Get the required slot names.",
+      "Step 4: Verify at least one required slot is a backdrop/environment plane that would fill a significant portion of the viewport — ensuring a panorama with only required slots still produces a visible environment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Panorama geometry slot names do not collide with JavaScript prototype properties",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify none of the slot keys are: 'constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__', '__defineGetter__', '__defineSetter__'.",
+      "Step 3: All slot keys should be valid SlotNames matching /^[a-z][a-z0-9_]*$/, which naturally prevents __proto__ (starts with underscore) but we verify explicitly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Panorama geometry handles optional fog field correctly",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: If `panoramaGeometry.fog` is defined, verify it passes all fog validation rules: color matches /^#[0-9a-fA-F]{6}$/, near >= 0, far > near.",
+      "Step 3: If `panoramaGeometry.fog` is undefined, verify `validateGeometryDefinition(panoramaGeometry)` still passes — fog is optional."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "style",
+    "description": "Panorama geometry backdrop planes are wide enough for panning without edge reveal",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 3: For the primary backdrop slot(s), compute the visible width at that slot's Z distance from DEFAULT_CAMERA position [0,0,5] using: visibleWidth = 2 * distance * tan(FOV/2) * aspectRatio where FOV=50 degrees and aspectRatio=16/9.",
+      "Step 4: Verify the slot's size[0] (width) is at least 1.5x the computed visible width. This oversize is necessary because the camera pans (rotates), which shifts the visible area laterally.",
+      "Step 5: If using curved segments, verify the combined angular coverage of all segments exceeds the camera's horizontal FOV by at least 50% to allow meaningful pan range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "style",
+    "description": "Panorama geometry backdrop planes are tall enough to fill the viewport vertically",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 3: For the primary backdrop slot(s), compute the visible height at that slot's Z distance from DEFAULT_CAMERA position [0,0,5] using: visibleHeight = 2 * distance * tan(FOV/2) where FOV=50 degrees.",
+      "Step 4: Verify the slot's size[1] (height) is at least equal to the computed visible height, with some oversize margin (>= 1.1x) to prevent vertical edge reveal during slight camera float."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "style",
+    "description": "Panorama geometry creates a sense of horizontal expanse",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Examine all slots and their positions.",
+      "Step 3: Verify the geometry emphasizes horizontal breadth: the widest dimension of the largest plane(s) should be their width (size[0]), not their height (size[1]), creating a landscape/panoramic feel.",
+      "Step 4: If using curved segments, verify segments span a wide arc (e.g., at least 120 degrees of a virtual cylinder)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "style",
+    "description": "Panorama geometry has optional sky or ground plane for spatial grounding",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Check if the geometry includes an optional `sky` slot (above, at deep Z, or with CEILING-like rotation) or a `ground`/`floor` slot for spatial grounding.",
+      "Step 3: A well-designed panorama may include at least one secondary slot (sky or ground) beyond the main backdrop to provide vertical spatial context. Verify at least one such slot exists (required or optional)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "Panorama geometry slot descriptions guide LLM to generate appropriate wide images",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: For each slot, read `slot.description`.",
+      "Step 3: Verify that backdrop/environment slot descriptions mention 'wide', 'panoramic', 'environment', 'landscape', or similar terms that guide an LLM author to understand these are wide-format environment images.",
+      "Step 4: Verify no description suggests placing an isolated subject or character — panorama is 'pure environment'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Comprehensive: Panorama geometry full definition validity check",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`.",
+      "Step 3: Verify `panoramaGeometry.name === 'panorama'`.",
+      "Step 4: Verify `panoramaGeometry.description` is a non-empty string.",
+      "Step 5: Verify `panoramaGeometry.slots` has at least 1 entry and at most 8 entries.",
+      "Step 6: Verify at least one slot has `required: true`.",
+      "Step 7: Verify `panoramaGeometry.compatible_cameras` has at least 1 entry.",
+      "Step 8: Verify `panoramaGeometry.default_camera` is in `panoramaGeometry.compatible_cameras`.",
+      "Step 9: Verify all slot keys match /^[a-z][a-z0-9_]*$/.",
+      "Step 10: Verify all camera names match /^[a-z][a-z0-9_]*$/.",
+      "Step 11: Call `validateGeometryDefinition(panoramaGeometry)` and verify result is an empty array.",
+      "Step 12: Verify all slot positions have Z < 0 (planes are in front of origin, into the scene).",
+      "Step 13: Verify all slot sizes have both components > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Comprehensive: Panorama geometry registration and retrieval lifecycle",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Verify `getGeometry('panorama')` returns `undefined` before import.",
+      "Step 3: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts` to trigger registration.",
+      "Step 4: Call `getGeometry('panorama')` and verify the returned object is defined.",
+      "Step 5: Verify the returned geometry's `name` equals `'panorama'`.",
+      "Step 6: Verify the returned geometry's slot count matches `panoramaGeometry`'s slot count.",
+      "Step 7: Call `getGeometryNames()` and verify `'panorama'` appears in the list.",
+      "Step 8: Verify the returned geometry is frozen — attempting `Object.assign(geom.slots, { hacked: {} })` throws TypeError.",
+      "Step 9: Attempt `registerGeometry(panoramaGeometry)` again and verify it throws.",
+      "Step 10: Verify the error message contains `'panorama'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Comprehensive: Panorama slot utilities return correct values for all slots",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Import all slot utility functions from `src/scenes/geometries/slot-utils.ts`.",
+      "Step 3: Call `getRequiredSlotNames(panoramaGeometry)` and store as `required`.",
+      "Step 4: Call `getOptionalSlotNames(panoramaGeometry)` and store as `optional`.",
+      "Step 5: Call `getAllSlotNames(panoramaGeometry)` and store as `all`.",
+      "Step 6: Verify `required.length + optional.length === all.length`.",
+      "Step 7: Verify every name in `required` appears in `all`.",
+      "Step 8: Verify every name in `optional` appears in `all`.",
+      "Step 9: For each required name, verify `panoramaGeometry.slots[name].required === true`.",
+      "Step 10: For each optional name, verify `panoramaGeometry.slots[name].required === false`.",
+      "Step 11: Call `isCameraCompatible(panoramaGeometry, panoramaGeometry.default_camera)` and verify `true`.",
+      "Step 12: For each camera in `panoramaGeometry.compatible_cameras`, verify `isCameraCompatible` returns `true`.",
+      "Step 13: Verify `isCameraCompatible(panoramaGeometry, 'tunnel_push_forward')` returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Comprehensive: Panorama geometry integrates with full geometry registry alongside all others",
+    "steps": [
+      "Step 1: Reset the geometry registry using `_resetRegistry()`.",
+      "Step 2: Import all geometry modules from `src/scenes/geometries/index.ts`.",
+      "Step 3: Call `getGeometryNames()` and verify it includes all 7 geometry names: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama'.",
+      "Step 4: For each name, call `getGeometry(name)` and verify it returns a valid object.",
+      "Step 5: Verify `getGeometry('panorama')` returns a geometry with slots that match the panorama concept (wide backdrop, no subject slot).",
+      "Step 6: Verify no two geometries share a name.",
+      "Step 7: Verify each geometry passes `validateGeometryDefinition` independently.",
+      "Step 8: Call `getGeometryRegistry()` and verify it contains all 7 geometries as a frozen object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Comprehensive: Panorama geometry compatible_cameras list references plausible camera presets",
+    "steps": [
+      "Step 1: Import `panoramaGeometry` from `src/scenes/geometries/panorama.ts`.",
+      "Step 2: Verify `panoramaGeometry.compatible_cameras` contains `'static'`.",
+      "Step 3: Verify at least one compatible camera name suggests panning or rotation motion — the seed says panorama cameras rotate rather than translate.",
+      "Step 4: Verify the list does NOT include geometry-specific translation cameras like `'tunnel_push_forward'` or `'flyover_glide'`.",
+      "Step 5: Verify the `default_camera` is a reasonable choice for a panoramic environment — either a pan/rotate camera or 'gentle_float' or similar subtle motion.",
+      "Step 6: Verify all camera names in the list match /^[a-z][a-z0-9_]*$/.",
+      "Step 7: Verify the list has at least 2 entries (at minimum: one pan/rotate camera and 'static').",
+      "Step 8: Verify there are no duplicate entries in the compatible_cameras list."
+    ],
+    "passes": true
+  }
+]

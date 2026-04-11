@@ -1,0 +1,31 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "v14_001",
+      "duration": 2,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "gentle_float",
+      "camera_params": {
+        "easing": "ease_out_cubic"
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./images/v14_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v14_floor.png"
+        },
+        "subject": {
+          "src": "./images/v14_subject.png"
+        }
+      }
+    }
+  ]
+}

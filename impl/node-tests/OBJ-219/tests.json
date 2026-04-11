@@ -1,0 +1,1358 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Test assets directory and procedural test image generation",
+    "steps": [
+      "Step 1: Create directory `test/fixtures/oner-219/` if it does not exist.",
+      "Step 2: Generate procedural panoramic test textures (4096x1024 PNG) for each region: `forest_pano.png` (green gradient with 'FOREST PANORAMA' text label), `meadow_tree_line_pano.png` (yellow-green gradient with 'MEADOW PANORAMA' label), `rock_cliff_pano.png` (dark grey gradient with 'ROCK CLIFF PANORAMA' label). Use Node.js Canvas or sharp to create these. Each must have distinct, identifiable colors.",
+      "Step 3: Generate floor textures (512x512 PNG) for each region: `forest_floor_leaves.png` (brown with leaf pattern), `grass_floor.png` (green), `rocky_ground.png` (dark grey). Each must be visually distinct.",
+      "Step 4: Generate object PNGs on transparent backgrounds (256x512 or similar with alpha channel): `pine_tree.png` (green triangle on transparent), `fern.png` (small green shape), `fallen_log.png` (brown rectangle), `wildflower.png` (colored dot clusters), `boulder.png` (grey circle), `rock_pillar.png` (tall grey rectangle), `moss_patch.png` (green blob).",
+      "Step 5: Generate a 45-second silent audio file using ffmpeg: `ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 45 -q:a 9 -acodec libmp3lame test/fixtures/oner-219/ambient_45s.mp3`.",
+      "Step 6: Verify all generated files exist and have non-zero file sizes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Create the OBJ-219 test manifest JSON file matching the spec",
+    "steps": [
+      "Step 1: Create `test/fixtures/oner-219/manifest.json` with the exact manifest structure from the OBJ-219 spec.",
+      "Step 2: Verify the manifest has `version: '3.0'`.",
+      "Step 3: Verify `composition.mode` is `'oner'`, `composition.width` is 1920, `composition.height` is 1080, `composition.fps` is 30.",
+      "Step 4: Verify the `oner` block exists with `backdropRadius: 30`, `transitionDuration: 3.0`, `physicsProfile: 'fpv_cinematic'`.",
+      "Step 5: Verify the `oner.compositeCamera.segments` array has 3 segments: slow_push_forward (0-0.25), orbit (0.20-0.55), slow_push_forward (0.50-1.0).",
+      "Step 6: Verify the `oner.regions` array has 3 regions: dense_forest (0-0.35), open_clearing (0.30-0.65), cave_approach (0.60-1.0).",
+      "Step 7: Verify each region has panoramaTexture, fogConfig, poolObjects, and floorTexture fields.",
+      "Step 8: Verify the manifest also has a `scenes` array with at least one scene (required by ManifestSchema) \u2014 add a single placeholder scene that spans the full 45-second duration using `cylindrical_backdrop` geometry.",
+      "Step 9: Verify audio.src points to the generated 45-second MP3 file."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Manifest passes structural Zod validation (parseManifest)",
+    "steps": [
+      "Step 1: Load the test manifest JSON from `test/fixtures/oner-219/manifest.json`.",
+      "Step 2: Call `parseManifest(manifest)` from `src/manifest/loader.ts`.",
+      "Step 3: Verify the result has `success: true`.",
+      "Step 4: Verify the parsed manifest's `composition.mode` equals `'oner'`.",
+      "Step 5: Verify the parsed manifest's `oner` block is defined and contains the expected `backdropRadius`, `transitionDuration`, `physicsProfile`, `compositeCamera`, and `regions` fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Oner schema validates compositeCamera segments correctly",
+    "steps": [
+      "Step 1: Parse the `oner.compositeCamera` block from the test manifest through `OnerSchema`.",
+      "Step 2: Verify the parsed segments array has length 3.",
+      "Step 3: Verify segment[0] has path='slow_push_forward', startT=0, endT=0.25.",
+      "Step 4: Verify segment[1] has path='orbit', startT=0.20, endT=0.55, and pathConfig with centerPoint, radius, endAngle, direction.",
+      "Step 5: Verify segment[2] has path='slow_push_forward', startT=0.50, endT=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Oner schema validates all three regions correctly",
+    "steps": [
+      "Step 1: Parse the `oner.regions` block from the test manifest through `OnerSchema`.",
+      "Step 2: Verify region[0] has id='dense_forest', startT=0, endT=0.35, panoramaTexture pointing to forest_pano.png.",
+      "Step 3: Verify region[0].fogConfig has color='#1a3a0a', near=10, far=35.",
+      "Step 4: Verify region[0].poolObjects has 3 entries: pine_tree (count 12), fern (count 8), fallen_log (count 3).",
+      "Step 5: Verify region[1] has id='open_clearing', startT=0.30, endT=0.65.",
+      "Step 6: Verify region[1].fogConfig has color='#5a7a3a', near=20, far=50.",
+      "Step 7: Verify region[2] has id='cave_approach', startT=0.60, endT=1.0.",
+      "Step 8: Verify region[2].fogConfig has color='#0a0a0f', near=8, far=25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Manifest passes full validation (loadManifest with registry)",
+    "steps": [
+      "Step 1: Create a ManifestRegistry using `createRegistry()` from `src/manifest/schema.ts`.",
+      "Step 2: Register the `cylindrical_backdrop` geometry (import from `src/scenes/geometries/cylindrical_backdrop.ts` or register manually with the correct slot definitions and compatible cameras).",
+      "Step 3: Register camera presets: `slow_push_forward`, `orbit`, `gentle_float`, `static` (with compatible geometries including 'cylindrical_backdrop').",
+      "Step 4: Call `loadManifest(manifest, registry)` with the OBJ-219 test manifest.",
+      "Step 5: Verify the result has `success: true`.",
+      "Step 6: If there are warnings, verify they are severity 'warning' not 'error'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "edge_case",
+    "description": "Manifest validation rejects oner with missing compositeCamera",
+    "steps": [
+      "Step 1: Create a copy of the test manifest and remove the `oner.compositeCamera` field entirely.",
+      "Step 2: Call `parseManifest(manifest)`.",
+      "Step 3: Verify the result has `success: false`.",
+      "Step 4: Verify at least one error references the missing compositeCamera field."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "edge_case",
+    "description": "Manifest validation rejects oner with empty regions array",
+    "steps": [
+      "Step 1: Create a copy of the test manifest and set `oner.regions` to an empty array `[]`.",
+      "Step 2: Call `parseManifest(manifest)`.",
+      "Step 3: Verify the result has `success: false`.",
+      "Step 4: Verify an error indicates that regions must have at least 1 entry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "edge_case",
+    "description": "Manifest validation rejects region where endT <= startT",
+    "steps": [
+      "Step 1: Create a copy of the test manifest and modify region[0] to have startT=0.5, endT=0.3.",
+      "Step 2: Call `parseManifest(manifest)`.",
+      "Step 3: Verify the result has `success: false`.",
+      "Step 4: Verify at least one error message indicates endT must be greater than startT."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "edge_case",
+    "description": "Manifest validation rejects region with invalid fog color format",
+    "steps": [
+      "Step 1: Create a copy of the test manifest and set region[0].fogConfig.color to 'green' (not hex format).",
+      "Step 2: Call `parseManifest(manifest)`.",
+      "Step 3: Verify the result has `success: false`.",
+      "Step 4: Verify an error references the fog color format requirement (#RRGGBB)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "edge_case",
+    "description": "Manifest validation rejects segment where endT <= startT in compositeCamera",
+    "steps": [
+      "Step 1: Create a copy of the test manifest and modify compositeCamera.segments[0] to have startT=0.5, endT=0.2.",
+      "Step 2: Call `parseManifest(manifest)`.",
+      "Step 3: Verify the result has `success: false`.",
+      "Step 4: Verify an error indicates endT must be greater than startT for the path segment."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "OnerManager constructs successfully from the test manifest's oner config",
+    "steps": [
+      "Step 1: Import `OnerManager` from `src/scenes/oner-mode.ts`.",
+      "Step 2: Construct an OnerManager with the oner config from the test manifest (3 regions, 3 composite camera segments, backdropRadius=30, transitionDuration=3.0, physicsProfile='fpv_cinematic').",
+      "Step 3: Verify the constructor does not throw.",
+      "Step 4: Verify `manager.regionCount` equals 3.",
+      "Step 5: Verify `manager.backdropRadius` equals 30.",
+      "Step 6: Verify `manager.transitionDuration` equals 3.0.",
+      "Step 7: Verify `manager.physicsProfile` equals 'fpv_cinematic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "OnerManager returns correct active regions at t=0.1 (forest only)",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getActiveRegions(0.1)`.",
+      "Step 3: Verify the result contains exactly 1 region.",
+      "Step 4: Verify the active region's id is 'dense_forest'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "OnerManager returns correct active regions at t=0.32 (forest-clearing transition zone)",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config (dense_forest endT=0.35, open_clearing startT=0.30).",
+      "Step 2: Call `manager.getActiveRegions(0.32)`.",
+      "Step 3: Verify the result contains 2 regions (overlap zone between forest and clearing).",
+      "Step 4: Verify the region IDs are 'dense_forest' and 'open_clearing'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "OnerManager returns correct active regions at t=0.5 (clearing only)",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getActiveRegions(0.5)`.",
+      "Step 3: Verify the result contains exactly 1 region.",
+      "Step 4: Verify the active region's id is 'open_clearing'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "OnerManager returns correct active regions at t=0.62 (clearing-cave transition zone)",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config (open_clearing endT=0.65, cave_approach startT=0.60).",
+      "Step 2: Call `manager.getActiveRegions(0.62)`.",
+      "Step 3: Verify the result contains 2 regions.",
+      "Step 4: Verify the region IDs are 'open_clearing' and 'cave_approach'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "OnerManager returns correct active regions at t=0.9 (cave only)",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getActiveRegions(0.9)`.",
+      "Step 3: Verify the result contains exactly 1 region.",
+      "Step 4: Verify the active region's id is 'cave_approach'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "OnerManager interpolates fog correctly during forest-clearing transition",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getInterpolatedFog(0.32)` \u2014 within the forest(endT=0.35)/clearing(startT=0.30) overlap.",
+      "Step 3: Verify the returned fog color is an interpolated value between '#1a3a0a' (forest) and '#5a7a3a' (clearing).",
+      "Step 4: Verify the returned fog near is between 10 (forest) and 20 (clearing).",
+      "Step 5: Verify the returned fog far is between 35 (forest) and 50 (clearing).",
+      "Step 6: Call `manager.getInterpolatedFog(0.1)` \u2014 fully in forest.",
+      "Step 7: Verify the returned fog matches forest config exactly: color='#1a3a0a', near=10, far=35."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "OnerManager interpolates fog correctly during clearing-cave transition",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getInterpolatedFog(0.62)` \u2014 within clearing(endT=0.65)/cave(startT=0.60) overlap.",
+      "Step 3: Verify the returned fog color is an interpolated value between '#5a7a3a' (clearing) and '#0a0a0f' (cave).",
+      "Step 4: Verify the returned fog near is between 8 (cave) and 20 (clearing).",
+      "Step 5: Verify the returned fog far is between 25 (cave) and 50 (clearing).",
+      "Step 6: Call `manager.getInterpolatedFog(0.9)` \u2014 fully in cave.",
+      "Step 7: Verify fog matches cave config: color='#0a0a0f', near=8, far=25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "OnerManager returns correct backdrop state during region transitions",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getBackdropState(0.1)` \u2014 fully in forest.",
+      "Step 3: Verify primaryTexture points to forest_pano.png and blendFactor is 0 (no transition).",
+      "Step 4: Call `manager.getBackdropState(0.32)` \u2014 in forest/clearing overlap.",
+      "Step 5: Verify primaryTexture is forest_pano.png, secondaryTexture is meadow_tree_line_pano.png, and blendFactor is between 0 and 1.",
+      "Step 6: Call `manager.getBackdropState(0.5)` \u2014 fully in clearing.",
+      "Step 7: Verify primaryTexture is meadow_tree_line_pano.png and blendFactor is 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "OnerManager returns correct floor state during region transitions",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getFloorState(0.1)` \u2014 fully in forest.",
+      "Step 3: Verify primaryTexture points to forest_floor_leaves.png.",
+      "Step 4: Call `manager.getFloorState(0.5)` \u2014 fully in clearing.",
+      "Step 5: Verify primaryTexture points to grass_floor.png.",
+      "Step 6: Call `manager.getFloorState(0.9)` \u2014 fully in cave.",
+      "Step 7: Verify primaryTexture points to rocky_ground.png.",
+      "Step 8: Call `manager.getFloorState(0.32)` \u2014 in forest/clearing transition.",
+      "Step 9: Verify both primaryTexture and secondaryTexture are defined, with blendFactor between 0 and 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "OnerManager returns correct pool config state for each region",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getPoolConfig(0.1)` \u2014 fully in forest.",
+      "Step 3: Verify primaryObjects contains entries for pine_tree, fern, and fallen_log (3 object defs).",
+      "Step 4: Call `manager.getPoolConfig(0.5)` \u2014 fully in clearing.",
+      "Step 5: Verify primaryObjects contains entries for wildflower and boulder (2 object defs).",
+      "Step 6: Call `manager.getPoolConfig(0.9)` \u2014 fully in cave.",
+      "Step 7: Verify primaryObjects contains entries for rock_pillar and moss_patch (2 object defs)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "OnerManager getFrameState aggregates all sub-states correctly",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getFrameState(0.5)` \u2014 clearing region.",
+      "Step 3: Verify the returned OnerFrameState has t=0.5.",
+      "Step 4: Verify activeRegions contains the clearing region.",
+      "Step 5: Verify backdropState.primaryTexture references the clearing panorama.",
+      "Step 6: Verify fogState matches clearing fog config.",
+      "Step 7: Verify floorState.primaryTexture references the clearing floor.",
+      "Step 8: Verify poolState.primaryObjects matches clearing pool objects.",
+      "Step 9: Verify ambientState has the clearing's ambientColor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "OnerManager toDebugState produces JSON-serializable debug snapshot",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.toDebugState(0.32)` \u2014 in transition zone.",
+      "Step 3: Verify the result is JSON-serializable (no undefined values, no circular references).",
+      "Step 4: Verify `debugState.activeRegionIds` contains both 'dense_forest' and 'open_clearing'.",
+      "Step 5: Verify `debugState.backdropBlendFactor` is between 0 and 1.",
+      "Step 6: Verify `debugState.regionCount` equals 3.",
+      "Step 7: Verify `debugState.physicsProfile` equals 'fpv_cinematic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "CompositePath constructs from 3-segment config and covers full [0,1] range",
+    "steps": [
+      "Step 1: Import `CompositePath` from `src/scenes/cameras/composite-path.ts`.",
+      "Step 2: Create a camera path registry with `slow_push_forward` and `orbit` presets registered.",
+      "Step 3: Construct a CompositePath with the 3 segments from the test manifest: push(0-0.25), orbit(0.20-0.55), push(0.50-1.0).",
+      "Step 4: Verify construction does not throw.",
+      "Step 5: Verify `compositePath.getSegmentCount()` returns 3.",
+      "Step 6: Call `getPosition(0.0)` \u2014 verify it returns a valid [x,y,z] array of 3 numbers with no NaN values.",
+      "Step 7: Call `getPosition(1.0)` \u2014 verify it returns a valid [x,y,z] array of 3 numbers with no NaN values.",
+      "Step 8: Call `getLookAt(0.5)` \u2014 verify it returns a valid [x,y,z] array of 3 numbers with no NaN values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "CompositePath blends smoothly between push and orbit segments",
+    "steps": [
+      "Step 1: Construct CompositePath with the test manifest's 3 segments.",
+      "Step 2: Sample positions at t=0.19 (pre-blend), t=0.20 (blend start), t=0.22 (mid-blend), t=0.25 (blend end). These are in the overlap zone between segment 0 (0-0.25) and segment 1 (0.20-0.55).",
+      "Step 3: Compute the distance between consecutive position samples.",
+      "Step 4: Verify no distance jump exceeds 5 world units (indicating a smooth transition, not a teleport).",
+      "Step 5: Sample positions at t=0.49, t=0.50, t=0.52, t=0.55 \u2014 overlap between segment 1 (0.20-0.55) and segment 2 (0.50-1.0).",
+      "Step 6: Verify no distance jump exceeds 5 world units in this blend zone either."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "CompositePath orbit segment produces circular motion",
+    "steps": [
+      "Step 1: Construct CompositePath with the test manifest's segments.",
+      "Step 2: Sample positions at 20 evenly spaced t values within the orbit segment's solo range (approximately t=0.30 to t=0.45, where only the orbit segment is active).",
+      "Step 3: For each sampled position [x,y,z], compute the distance from the orbit center point [0, 0, -15].",
+      "Step 4: Verify that the distances are approximately equal (within 3 world units of each other), indicating circular or near-circular motion around the center.",
+      "Step 5: Verify the x-coordinates change sign during the orbit, indicating the camera passes from one side to the other."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "CompositePath produces no NaN positions for any frame in the 1350-frame range",
+    "steps": [
+      "Step 1: Construct CompositePath with the test manifest's segments.",
+      "Step 2: Iterate through all 1350 frames (0 to 1349), computing t = frame / 1350.",
+      "Step 3: For each t, call `getPosition(t)` and `getLookAt(t)`.",
+      "Step 4: Verify that none of the returned position or lookAt values contain NaN.",
+      "Step 5: Verify that none of the returned position or lookAt values contain Infinity or -Infinity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Physics camera profile 'fpv_cinematic' is accessible and produces smooth output",
+    "steps": [
+      "Step 1: Import `PhysicsCamera` from `src/scenes/cameras/physics-camera.ts` and `PHYSICS_PROFILES` (or `getProfile`) from `src/scenes/cameras/physics-profiles.ts`.",
+      "Step 2: Retrieve the 'fpv_cinematic' profile.",
+      "Step 3: Verify the profile exists and has mass=1.0 (or the documented default).",
+      "Step 4: Construct a PhysicsCamera with the fpv_cinematic profile.",
+      "Step 5: Simulate 100 physics steps (dt=1/30) with a target path that moves linearly from [0,0,5] to [0,0,-20].",
+      "Step 6: Record the camera position at each step.",
+      "Step 7: Verify no position contains NaN.",
+      "Step 8: Verify the camera position generally trends forward (z decreases over time).",
+      "Step 9: Verify the camera has visible momentum: when the path target stops moving, the camera overshoots slightly or continues drifting."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Physics camera with fpv_cinematic smooths the composite path positions",
+    "steps": [
+      "Step 1: Construct CompositePath with the test manifest's segments.",
+      "Step 2: Construct PhysicsCamera with fpv_cinematic profile.",
+      "Step 3: For 200 frames (dt=1/30), feed the composite path position at each t to the physics camera via `step(dt, pathPos, pathLookAt)`.",
+      "Step 4: Record both the raw composite path positions and the physics-smoothed camera positions.",
+      "Step 5: Compute the maximum frame-to-frame position change for both raw and smoothed series.",
+      "Step 6: Verify the smoothed maximum frame-to-frame change is less than or equal to the raw maximum (physics camera dampens abrupt changes).",
+      "Step 7: Verify no smoothed position contains NaN."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "FPV preset 'fpv_cinematic' is correctly defined and compatible with cylindrical_backdrop",
+    "steps": [
+      "Step 1: Import `getFPVPreset`, `getPresetsForGeometry` from `src/scenes/cameras/fpv-presets.ts`.",
+      "Step 2: Call `getFPVPreset('fpv_cinematic')` \u2014 note the spec uses 'fpv_cinematic' as physicsProfile which maps to the profile name, not the preset name. Verify how the physicsProfile field connects: it references a physics profile from OBJ-202, not an FPV preset from OBJ-217. The manifest's `physicsProfile: 'fpv_cinematic'` must resolve to a valid physics profile.",
+      "Step 3: Import physics profile retrieval from `src/scenes/cameras/physics-profiles.ts`.",
+      "Step 4: Verify that the profile named 'fpv_cinematic' exists and can be retrieved.",
+      "Step 5: Verify the profile has the expected properties (mass, stiffness, springMode)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Cylindrical backdrop geometry is registered and has correct slot definitions",
+    "steps": [
+      "Step 1: Import the cylindrical backdrop geometry from `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify the geometry has name 'cylindrical_backdrop'.",
+      "Step 3: Verify it defines a 'panorama' slot (cylinder type with radius, height, segments).",
+      "Step 4: Verify it defines a 'floor' slot.",
+      "Step 5: Verify it defines a 'subject' slot.",
+      "Step 6: Verify it defines 'near_fg_1' through 'near_fg_4' slots.",
+      "Step 7: Verify it defines 'midground_1' through 'midground_4' slots.",
+      "Step 8: Verify compatible_cameras includes 'slow_push_forward', 'orbit', 'gentle_float', 'static'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "SpawnManager constructs from pool objects and supports frustum_ahead trigger type",
+    "steps": [
+      "Step 1: Import `SpawnManager` from `src/scenes/spawn-manager.ts` and `ObjectPool` from `src/scenes/object-pool.ts`.",
+      "Step 2: Create an ObjectPool with 3 object definitions mimicking the forest region: pine_tree (count 12), fern (count 8), fallen_log (count 3).",
+      "Step 3: Create SpawnableObject configs with `frustum_ahead` trigger type, aheadDistance=25, aheadCount=4.",
+      "Step 4: Construct SpawnManager with the pool and spawnables.",
+      "Step 5: Verify construction does not throw.",
+      "Step 6: Call `manager.getActiveSpawns()` \u2014 verify it returns an array (may be empty before first update)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "SpawnManager update cycle spawns and despawns objects based on camera movement",
+    "steps": [
+      "Step 1: Create an ObjectPool and SpawnManager with a frustum_ahead trigger (aheadDistance=20, aheadCount=3, despawnBehindDistance=15).",
+      "Step 2: Simulate camera at position [0, 0, 5] looking toward [0, 0, -30]. Call `manager.update(cameraPos, cameraDir, 0, 0)`.",
+      "Step 3: Verify `manager.getActiveSpawns()` returns spawned objects ahead of the camera.",
+      "Step 4: Move camera forward to [0, 0, -10]. Call `manager.update(cameraPos, cameraDir, 1.0, 30)`.",
+      "Step 5: Verify objects that are now behind the camera by more than despawnBehindDistance have been despawned.",
+      "Step 6: Verify new objects have been spawned ahead of the new camera position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "OnerManager + CompositePath + PhysicsCamera integrate without errors for full 1350 frames",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Construct CompositePath with the test manifest's 3 segments (using a mocked or real camera path registry).",
+      "Step 3: Construct PhysicsCamera with 'fpv_cinematic' profile.",
+      "Step 4: For each of the 1350 frames (at 30fps over 45 seconds): compute t = frame/1350, get composite path position and lookAt, step the physics camera, and get the oner frame state.",
+      "Step 5: Verify no frame produces NaN in camera position or lookAt.",
+      "Step 6: Verify getFrameState(t) returns valid state for every frame.",
+      "Step 7: Verify fog interpolation produces valid hex colors for every frame (matching #RRGGBB format).",
+      "Step 8: Verify the physics camera position diverges from the raw path position (confirming physics smoothing is active)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Region transitions have correct timing relative to 45-second duration",
+    "steps": [
+      "Step 1: At 30fps and 45 seconds, total frames = 1350. Region boundaries in frames: forest ends at 0.35*1350=472, clearing starts at 0.30*1350=405, clearing ends at 0.65*1350=877, cave starts at 0.60*1350=810.",
+      "Step 2: Construct OnerManager with the test config.",
+      "Step 3: At frame 200 (t\u22480.148), verify only 'dense_forest' is active.",
+      "Step 4: At frame 440 (t\u22480.326), verify both 'dense_forest' and 'open_clearing' are active (transition zone).",
+      "Step 5: At frame 650 (t\u22480.481), verify only 'open_clearing' is active.",
+      "Step 6: At frame 840 (t\u22480.622), verify both 'open_clearing' and 'cave_approach' are active (transition zone).",
+      "Step 7: At frame 1200 (t\u22480.889), verify only 'cave_approach' is active."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Camera position trajectory is continuous \u2014 no teleporting between frames",
+    "steps": [
+      "Step 1: Construct CompositePath and PhysicsCamera for the full test config.",
+      "Step 2: Compute camera positions for all 1350 frames.",
+      "Step 3: For each consecutive pair of frames, compute the Euclidean distance between positions.",
+      "Step 4: Verify the maximum inter-frame distance does not exceed 2.0 world units (at 30fps, this would be 60 units/second \u2014 well above any realistic camera speed).",
+      "Step 5: Verify the average inter-frame distance is between 0.001 and 1.0 world units (camera is actually moving but not teleporting).",
+      "Step 6: Verify there are zero distance jumps above 1.5 world units (smooth continuous motion)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Camera lookAt trajectory is continuous \u2014 no sudden direction snaps",
+    "steps": [
+      "Step 1: Construct CompositePath and PhysicsCamera for the full test config.",
+      "Step 2: Compute camera lookAt targets for all 1350 frames.",
+      "Step 3: For each consecutive pair of frames, compute the Euclidean distance between lookAt targets.",
+      "Step 4: Verify the maximum inter-frame lookAt distance does not exceed 3.0 world units.",
+      "Step 5: Verify there are zero lookAt jumps above 2.0 world units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Fog color transitions are smooth \u2014 no sudden color jumps between frames",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: For all 1350 frames, compute t and call getInterpolatedFog(t).",
+      "Step 3: Parse each fog color hex string into RGB components.",
+      "Step 4: For each consecutive pair of frames, compute the maximum RGB channel difference.",
+      "Step 5: Verify no single-frame RGB channel jump exceeds 10 (out of 255) \u2014 indicating smooth interpolation.",
+      "Step 6: Verify that over the full range, the fog color changes from approximately green (forest) to lighter green (clearing) to near-black (cave)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Orchestrator accepts manifest with oner mode set \u2014 no crash on construction",
+    "steps": [
+      "Step 1: Import Orchestrator from `src/engine/orchestrator.ts`.",
+      "Step 2: Set up the required registries (ManifestRegistry, GeometryRegistry, CameraPathRegistry) with cylindrical_backdrop geometry and required camera presets.",
+      "Step 3: Load the test manifest (with composition.mode='oner').",
+      "Step 4: Construct an Orchestrator instance with the manifest, registries, and an output path in a temp directory.",
+      "Step 5: Verify construction does not throw."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Full render pipeline produces an MP4 file (short 3-second smoke test)",
+    "steps": [
+      "Step 1: Create a simplified test manifest: composition.mode='oner', 3 seconds duration (90 frames at 30fps), 1 region, 1 composite camera segment (slow_push_forward covering 0-1.0), 640x360 resolution for speed.",
+      "Step 2: Generate minimal test assets: a solid-color panorama, a solid-color floor texture, and a 3-second silent audio file.",
+      "Step 3: Set up registries with cylindrical_backdrop geometry and slow_push_forward camera.",
+      "Step 4: Construct Orchestrator and call `render()`.",
+      "Step 5: Verify the render completes without throwing.",
+      "Step 6: Verify the output MP4 file exists at the specified outputPath.",
+      "Step 7: Run `ffprobe` on the output file and verify it reports a video stream.",
+      "Step 8: Verify the video duration is approximately 3 seconds (\u00b10.5s tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Full 45-second oner render produces valid MP4 with correct duration",
+    "steps": [
+      "Step 1: Load the complete OBJ-219 test manifest from `test/fixtures/oner-219/manifest.json`.",
+      "Step 2: Ensure all test assets (panoramas, floor textures, object PNGs, audio) exist.",
+      "Step 3: Set up full registries with cylindrical_backdrop geometry and all required camera presets.",
+      "Step 4: Construct Orchestrator with the manifest, output path in a temp directory, and `gpu: true` for macOS hardware rendering.",
+      "Step 5: Call `render()` and wait for completion.",
+      "Step 6: Verify the render completes without errors (OrchestratorResult is returned).",
+      "Step 7: Verify `result.totalFrames` equals 1350 (45s \u00d7 30fps).",
+      "Step 8: Verify `result.videoDurationSeconds` is approximately 45.0 (\u00b10.5s).",
+      "Step 9: Verify the output MP4 file exists and has a file size greater than 100KB."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "Output MP4 has correct resolution and frame rate per ffprobe",
+    "steps": [
+      "Step 1: After the full 45-second render completes (from test 42), run `ffprobe -v quiet -print_format json -show_streams` on the output MP4.",
+      "Step 2: Verify the video stream has width=1920 and height=1080.",
+      "Step 3: Verify the video stream has r_frame_rate or avg_frame_rate of 30/1 (30fps).",
+      "Step 4: Verify the video codec is h264.",
+      "Step 5: Verify the duration is between 44.5 and 45.5 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Output MP4 has audio stream present and synced",
+    "steps": [
+      "Step 1: After the full 45-second render, run `ffprobe -v quiet -print_format json -show_streams` on the output MP4.",
+      "Step 2: Verify there are at least 2 streams (video + audio).",
+      "Step 3: Verify one stream has codec_type='audio'.",
+      "Step 4: Verify the audio stream duration is approximately 45 seconds (\u00b11s).",
+      "Step 5: Verify the audio codec is aac or mp3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "style",
+    "description": "Frame at t=5s shows forest environment characteristics",
+    "steps": [
+      "Step 1: After the full render, extract frame at t=5s (frame 150) from the output MP4 using `ffmpeg -ss 5 -i output.mp4 -frames:v 1 -f image2 frame_5s.png`.",
+      "Step 2: Read the extracted frame image.",
+      "Step 3: Sample pixel colors from the image \u2014 the overall color palette should be dominated by green tones (forest panorama) or the test asset colors for the forest region.",
+      "Step 4: Verify the frame is not all-black and not all-white (actual content is rendered).",
+      "Step 5: Verify the frame dimensions are 1920x1080."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Frame at t=20s shows clearing environment characteristics",
+    "steps": [
+      "Step 1: Extract frame at t=20s (frame 600) from the output MP4.",
+      "Step 2: Read the extracted frame image.",
+      "Step 3: The color palette should differ visibly from the t=5s frame \u2014 the clearing has different panorama, fog, and floor textures with yellow-green tones.",
+      "Step 4: Verify the frame is not all-black and not all-white.",
+      "Step 5: If using procedural test assets with distinct colors, verify the dominant colors match the clearing region's color scheme (not the forest's)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "style",
+    "description": "Frame at t=38s shows cave approach environment characteristics",
+    "steps": [
+      "Step 1: Extract frame at t=38s (frame 1140) from the output MP4.",
+      "Step 2: Read the extracted frame image.",
+      "Step 3: The color palette should be noticeably darker than the clearing frame \u2014 cave fog is '#0a0a0f' (near-black).",
+      "Step 4: Verify the frame is not identical to the t=5s or t=20s frames.",
+      "Step 5: Average pixel luminance should be lower than the clearing frame, consistent with darker cave fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "style",
+    "description": "Three environments are visually distinct when comparing extracted frames",
+    "steps": [
+      "Step 1: Extract frames at t=5s, t=20s, and t=38s from the output MP4.",
+      "Step 2: For each frame, compute the average RGB values across the entire image.",
+      "Step 3: Compute the Euclidean distance in RGB space between each pair: (5s vs 20s), (20s vs 38s), (5s vs 38s).",
+      "Step 4: Verify all three pairwise distances are > 10 (on a 0-255 scale per channel) \u2014 confirming they are visually distinguishable.",
+      "Step 5: Verify the t=38s frame has the lowest average luminance (darkest, cave fog)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "style",
+    "description": "Continuity check \u2014 no visual cuts or pops between consecutive frames",
+    "steps": [
+      "Step 1: Extract 45 frames from the output MP4, one per second (t=0,1,2,...,44), using ffmpeg.",
+      "Step 2: For each consecutive pair of extracted frames, compute the average absolute pixel difference (mean of |pixelA - pixelB| across all pixels and channels).",
+      "Step 3: Verify no pair has an average difference exceeding 60 (out of 255). A scene cut would produce a much larger difference than gradual camera movement through transitioning environments.",
+      "Step 4: Verify the maximum single-frame jump is at region transitions (around t=13-16s for forest\u2192clearing and t=27-30s for clearing\u2192cave) and these jumps are still gradual, not instantaneous."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "style",
+    "description": "Backdrop transition is visible \u2014 panorama texture cross-fades between regions",
+    "steps": [
+      "Step 1: Extract frames at t=13s, t=14s, t=15s, t=16s \u2014 these are in the forest/clearing transition zone (t\u22480.30-0.35).",
+      "Step 2: Compute average color for each frame.",
+      "Step 3: Verify a progressive shift in average color from forest tones toward clearing tones across these frames.",
+      "Step 4: Verify no single frame shows an abrupt color change (cross-fade, not cut)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "style",
+    "description": "Fog transition is visible \u2014 fog color changes progressively",
+    "steps": [
+      "Step 1: Using the OnerManager, sample fog state at t=0.28 (forest), t=0.30, t=0.32, t=0.35 (transition), and t=0.40 (clearing).",
+      "Step 2: Parse each fog color to RGB.",
+      "Step 3: Verify fog color at t=0.28 matches forest fog '#1a3a0a' (dark green).",
+      "Step 4: Verify fog color at t=0.40 matches clearing fog '#5a7a3a' (lighter green).",
+      "Step 5: Verify fog colors at t=0.30 and t=0.32 are intermediate values between forest and clearing fog colors.",
+      "Step 6: Verify the transition is monotonic \u2014 green channel should increase from forest to clearing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Object pool objects change between regions \u2014 forest objects not in cave",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: At t=0.1 (forest), get poolState. Verify primaryObjects includes pine_tree, fern, fallen_log definitions.",
+      "Step 3: At t=0.9 (cave), get poolState. Verify primaryObjects includes rock_pillar, moss_patch definitions.",
+      "Step 4: Verify that pine_tree does NOT appear in the cave region's primaryObjects.",
+      "Step 5: Verify that rock_pillar does NOT appear in the forest region's primaryObjects.",
+      "Step 6: This confirms pool object recycling respects region boundaries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Camera orbit segment produces visible circular motion during t=0.30-0.45",
+    "steps": [
+      "Step 1: Construct CompositePath with the test manifest's segments.",
+      "Step 2: Sample 30 positions at evenly spaced t values from 0.30 to 0.45 (within the orbit segment's range).",
+      "Step 3: Project positions onto the XZ plane (ignore Y).",
+      "Step 4: Compute the angle from the orbit center [0, -15] for each XZ position.",
+      "Step 5: Verify the angle changes progressively (monotonically increases or decreases, confirming circular motion).",
+      "Step 6: Verify the total angular change over this range is at least 30 degrees (significant orbital motion, not just a slight drift)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Camera physics produces momentum effects \u2014 visible overshoot or lag",
+    "steps": [
+      "Step 1: Construct PhysicsCamera with fpv_cinematic profile.",
+      "Step 2: Simulate a scenario where the target position moves forward for 60 frames then abruptly stops.",
+      "Step 3: Record physics camera positions for 30 more frames after the target stops.",
+      "Step 4: Verify the physics camera continues moving forward for at least a few frames after the target stops (momentum/overshoot).",
+      "Step 5: Verify the camera eventually settles near the stopped target position (no runaway drift).",
+      "Step 6: This confirms the camera has physical mass and does not start/stop abruptly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "OnerManager handles single-region oner (no transitions needed)",
+    "steps": [
+      "Step 1: Construct OnerManager with a config that has only 1 region spanning startT=0, endT=1.0.",
+      "Step 2: Call getActiveRegions(0.5). Verify exactly 1 region.",
+      "Step 3: Call getBackdropState(0.5). Verify blendFactor is 0 (no transition).",
+      "Step 4: Call getInterpolatedFog(0.5). Verify fog matches the single region's config.",
+      "Step 5: Verify constructionWarnings is empty or does not contain errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "OnerManager handles regions at exact boundary values t=0 and t=1",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call getFrameState(0.0). Verify it returns a valid state with the forest region active.",
+      "Step 3: Call getFrameState(1.0). Verify it returns a valid state with the cave region active.",
+      "Step 4: Verify no errors or NaN values at these boundary times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "CompositePath handles t values at exact segment boundaries",
+    "steps": [
+      "Step 1: Construct CompositePath with the test segments.",
+      "Step 2: Call getPosition(0.0) \u2014 start of first segment. Verify valid position.",
+      "Step 3: Call getPosition(0.25) \u2014 end of first segment / middle of overlap with second. Verify valid position.",
+      "Step 4: Call getPosition(0.55) \u2014 end of second segment / middle of overlap with third. Verify valid position.",
+      "Step 5: Call getPosition(1.0) \u2014 end of last segment. Verify valid position.",
+      "Step 6: Verify no NaN values at any of these boundary times."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "PhysicsCamera handles zero-length dt step gracefully",
+    "steps": [
+      "Step 1: Construct PhysicsCamera with fpv_cinematic profile.",
+      "Step 2: Call step(0, [0,0,0], [0,0,-10]).",
+      "Step 3: Verify no error is thrown.",
+      "Step 4: Verify getState() returns a valid state with no NaN values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "PhysicsCamera handles very small dt (high frame rate simulation)",
+    "steps": [
+      "Step 1: Construct PhysicsCamera with fpv_cinematic profile.",
+      "Step 2: Simulate 1000 steps with dt=0.001 (1ms), feeding a linearly moving target.",
+      "Step 3: Verify no position becomes NaN or Infinity at any step.",
+      "Step 4: Verify the camera generally follows the target direction."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "OnerManager handles region with no floorTexture defined",
+    "steps": [
+      "Step 1: Create a 2-region config where region[0] has floorTexture defined and region[1] has no floorTexture (undefined).",
+      "Step 2: Construct OnerManager.",
+      "Step 3: Call getFloorState(0.9) \u2014 in the region without floor texture.",
+      "Step 4: Verify primaryTexture is undefined or null (no floor texture).",
+      "Step 5: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "OnerManager handles region with no ambientColor defined",
+    "steps": [
+      "Step 1: Create a config where one region has ambientColor and another does not.",
+      "Step 2: Construct OnerManager.",
+      "Step 3: Call getAmbientState() for the region without ambientColor.",
+      "Step 4: Verify the returned ambientState.color is undefined or a sensible default.",
+      "Step 5: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "OnerManager handles region with empty poolObjects array",
+    "steps": [
+      "Step 1: Create a 2-region config where region[1] has poolObjects as an empty array [].",
+      "Step 2: Construct OnerManager.",
+      "Step 3: Call getPoolConfig(0.9) \u2014 in the region with no pool objects.",
+      "Step 4: Verify primaryObjects is an empty array.",
+      "Step 5: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Scene sequencer enters oner mode when composition.mode is 'oner'",
+    "steps": [
+      "Step 1: Load the test manifest with composition.mode='oner'.",
+      "Step 2: The orchestrator or scene sequencer should detect oner mode.",
+      "Step 3: Verify that the engine creates a single continuous Three.js scene for the full duration (no scene graph swaps between regions).",
+      "Step 4: Verify that the oner block's compositeCamera drives camera motion (not per-scene camera settings)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Orchestrator correctly computes total frames as 1350 for 45s at 30fps",
+    "steps": [
+      "Step 1: Load the test manifest with a 45-second scene at 30fps.",
+      "Step 2: Use `computeTotalDuration()` from `src/manifest/loader.ts` to get the total duration.",
+      "Step 3: Verify total duration is 45 seconds.",
+      "Step 4: Verify totalFrames = ceil(45 * 30) = 1350."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Render progress callback reports correct frame numbers during render",
+    "steps": [
+      "Step 1: Construct Orchestrator with the test manifest and an onProgress callback.",
+      "Step 2: Start a short render (3 seconds, 90 frames at 30fps, 640x360 for speed).",
+      "Step 3: In the onProgress callback, collect all reported frame numbers.",
+      "Step 4: Verify the first reported frame is 0 or 1.",
+      "Step 5: Verify the last reported frame equals totalFrames - 1 (or totalFrames).",
+      "Step 6: Verify frame numbers are monotonically increasing.",
+      "Step 7: Verify the ratio field reaches approximately 1.0 at the end."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Orchestrator result contains expected fields after successful render",
+    "steps": [
+      "Step 1: Complete a short oner render (3 seconds for speed).",
+      "Step 2: Verify result.outputPath points to an existing file.",
+      "Step 3: Verify result.totalFrames equals 90 (3s \u00d7 30fps).",
+      "Step 4: Verify result.renderDurationMs is a positive number.",
+      "Step 5: Verify result.videoDurationSeconds is approximately 3.0.",
+      "Step 6: Verify result.averageFrameMs is a positive number.",
+      "Step 7: Verify result.captureStats is defined.",
+      "Step 8: Verify result.encoderResult is defined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "Puppeteer bridge renders cylindrical backdrop geometry without WebGL errors",
+    "steps": [
+      "Step 1: Set up a minimal oner scene with a cylindrical_backdrop geometry and a panorama texture.",
+      "Step 2: Launch Puppeteer and initialize the page with depthkit.",
+      "Step 3: Set up the scene with a cylindrical_backdrop geometry slot configuration.",
+      "Step 4: Render a single frame (frame 0).",
+      "Step 5: Capture the frame \u2014 verify no page console errors about WebGL context loss or shader compilation failures.",
+      "Step 6: Verify the captured frame is a valid image buffer with non-zero size."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "FFmpeg encoder accepts piped frames and produces valid output for oner duration",
+    "steps": [
+      "Step 1: Create an FFmpeg encoder instance configured for 1920x1080 at 30fps.",
+      "Step 2: Pipe 90 dummy frames (solid color, 3 seconds) to the encoder.",
+      "Step 3: Close the encoder and verify the output file is created.",
+      "Step 4: Run ffprobe on the output and verify it's a valid video file with the correct resolution and approximately 3-second duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Composite camera with orbit pathConfig correctly uses centerPoint and radius",
+    "steps": [
+      "Step 1: Construct CompositePath with an orbit segment that has pathConfig: { centerPoint: [0, 0, -15], radius: 10, endAngle: 4.71, direction: 'ccw' }.",
+      "Step 2: Sample position at the midpoint of the orbit segment.",
+      "Step 3: Compute distance from the position to the centerPoint in the XZ plane.",
+      "Step 4: Verify the distance is approximately equal to the radius (10) within \u00b13 units tolerance.",
+      "Step 5: Verify the endAngle of 4.71 radians (\u2248270\u00b0) means the camera traverses most of a full circle."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Composite camera segment blendIn and blendOut values from manifest are respected",
+    "steps": [
+      "Step 1: The test manifest segment[0] has blendOut=1.0, segment[1] has blendIn=1.0 and blendOut=1.0, segment[2] has blendIn=1.0.",
+      "Step 2: Construct CompositePath with these segments.",
+      "Step 3: At t=0.22 (in the overlap between segment 0 and 1), verify the position is a blend of both segments' positions (not purely one or the other).",
+      "Step 4: At t=0.52 (in the overlap between segment 1 and 2), verify the position is a blend.",
+      "Step 5: Confirm the blend is smooth (eased) not linear by comparing the blend factor at the midpoint versus endpoints."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "style",
+    "description": "Camera does not reveal edges of the cylindrical backdrop during orbit",
+    "steps": [
+      "Step 1: Extract 10 frames during the orbit segment (approximately t=9s to t=24s).",
+      "Step 2: For each frame, check that no frame has large black or white rectangular regions at the edges (indicating the camera sees past the backdrop geometry).",
+      "Step 3: The cylindrical backdrop with radius 30 should fully surround the camera at all orbit positions, since the orbit radius is 10 (well inside the cylinder).",
+      "Step 4: Verify all frames show rendered content across the full 1920x1080 area."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "style",
+    "description": "Floor texture is visible in rendered frames",
+    "steps": [
+      "Step 1: Extract a frame at t=2s (early forest region).",
+      "Step 2: Sample pixels from the lower third of the frame (where the floor plane should be visible).",
+      "Step 3: Verify the lower region is not identical to the upper region (floor texture renders differently from the backdrop).",
+      "Step 4: Verify the lower region has colors consistent with the forest floor texture."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "style",
+    "description": "Floor texture changes between regions",
+    "steps": [
+      "Step 1: Extract frames at t=5s (forest floor) and t=38s (rocky ground).",
+      "Step 2: Sample pixels from the lower third of each frame.",
+      "Step 3: Compute average color of the floor region in each frame.",
+      "Step 4: Verify the average colors differ (forest floor is brown/green, rocky ground is grey)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "integration",
+    "description": "Render with audio muxing produces synced audio+video",
+    "steps": [
+      "Step 1: Render the full 45-second oner with the 45-second audio file.",
+      "Step 2: Run `ffprobe` on the output and extract both video and audio stream durations.",
+      "Step 3: Verify the video duration is approximately 45s (\u00b10.5s).",
+      "Step 4: Verify the audio duration is approximately 45s (\u00b10.5s).",
+      "Step 5: Verify the absolute difference between audio and video durations is less than 0.5 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "OnerManager transitions computed correctly",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Access `manager.transitions` (readonly TransitionZone[]).",
+      "Step 3: Verify there are exactly 2 transition zones (forest\u2192clearing, clearing\u2192cave).",
+      "Step 4: Verify transition[0] has outgoingRegionId='dense_forest', incomingRegionId='open_clearing'.",
+      "Step 5: Verify transition[0].startT equals 0.30 (clearing startT) and endT equals 0.35 (forest endT).",
+      "Step 6: Verify transition[1] has outgoingRegionId='open_clearing', incomingRegionId='cave_approach'.",
+      "Step 7: Verify transition[1].startT equals 0.60 and endT equals 0.65."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "OnerManager dispose() cleans up resources",
+    "steps": [
+      "Step 1: Construct OnerManager with the test config.",
+      "Step 2: Call manager.dispose().",
+      "Step 3: Verify dispose does not throw.",
+      "Step 4: After disposal, calling getFrameState should either throw or return a safe default (implementation-dependent, but verify no crash)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Manifest with oner mode but without oner block fails validation",
+    "steps": [
+      "Step 1: Create a manifest with composition.mode='oner' but no top-level oner block.",
+      "Step 2: Since the schema allows oner to be optional, this may pass Zod structural parsing.",
+      "Step 3: However, semantic validation should flag that mode='oner' requires the oner block to be present.",
+      "Step 4: Verify that either structural or semantic validation produces an error about the missing oner configuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Very short transition duration (0.1s) produces abrupt but non-crashing region change",
+    "steps": [
+      "Step 1: Create a 2-region oner config with transitionDuration=0.1 and overlapping regions.",
+      "Step 2: Construct OnerManager.",
+      "Step 3: Sample fog at 20 evenly spaced times through the overlap zone.",
+      "Step 4: Verify all fog values are valid (no NaN, valid hex colors).",
+      "Step 5: The transition may look abrupt but should not crash or produce invalid state."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Composite path with only one segment covering [0,1] works as a simple path",
+    "steps": [
+      "Step 1: Construct CompositePath with a single segment: slow_push_forward, startT=0, endT=1.0.",
+      "Step 2: Sample 100 positions.",
+      "Step 3: Verify all positions are valid (no NaN).",
+      "Step 4: Verify the positions trace a forward push (Z decreases monotonically or nearly so)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "End-to-end camera position log has no NaN for all 1350 frames",
+    "steps": [
+      "Step 1: During the full 45-second render, log every camera position and lookAt vector (either via onProgress callback or by post-processing).",
+      "Step 2: Alternatively, independently simulate the camera trajectory for 1350 frames using the CompositePath + PhysicsCamera pipeline.",
+      "Step 3: For all 1350 frames, verify that camera position [x, y, z] contains no NaN.",
+      "Step 4: For all 1350 frames, verify that camera lookAt [x, y, z] contains no NaN.",
+      "Step 5: For all 1350 frames, verify that camera FOV is a finite positive number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "integration",
+    "description": "Render completes within 30-minute time budget",
+    "steps": [
+      "Step 1: Record the wall-clock start time before calling render().",
+      "Step 2: After render() completes, record the wall-clock end time.",
+      "Step 3: Compute elapsed time = end - start.",
+      "Step 4: Verify elapsed time is less than 30 minutes (1,800,000 ms).",
+      "Step 5: Also check result.renderDurationMs and verify it's less than 30 minutes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "style",
+    "description": "Consecutive frames show gradual change \u2014 no single frame shows abrupt content pop",
+    "steps": [
+      "Step 1: Extract every 10th frame from the output MP4 (frames 0, 10, 20, ..., 1340) \u2014 135 frames total.",
+      "Step 2: For each consecutive pair of extracted frames, compute the mean absolute pixel difference.",
+      "Step 3: Verify no pair has a mean difference exceeding 50 (out of 255) \u2014 this would indicate a visual pop or cut.",
+      "Step 4: Compute the standard deviation of differences across all pairs.",
+      "Step 5: Verify the standard deviation is less than 20 \u2014 indicating consistent gradual change, not sporadic pops."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "style",
+    "description": "Object pool objects are visible in at least some rendered frames",
+    "steps": [
+      "Step 1: The test assets include tree, fern, boulder shapes as colored shapes on transparent backgrounds.",
+      "Step 2: Extract 5 frames from the forest region (t=2-8s).",
+      "Step 3: Verify that the frames show content beyond just the backdrop and floor \u2014 i.e., there should be some foreground/midground object pixels visible if pool objects are being spawned and rendered.",
+      "Step 4: This may be verified by checking that the frame is not identical to a render of just backdrop+floor (if such a reference exists), or by checking for pixels that match the object colors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Manifest with poolObjects count exceeding reasonable limit is validated",
+    "steps": [
+      "Step 1: Create a manifest region with a poolObjects entry where count=100 (above the max of 50 per OnerPoolObjectSchema).",
+      "Step 2: Parse the manifest through the OnerSchema.",
+      "Step 3: Verify validation rejects the count with an error about exceeding the maximum (50)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Manifest with overlapping region times creates valid transition zones",
+    "steps": [
+      "Step 1: The test manifest has regions that overlap: forest(0-0.35) and clearing(0.30-0.65) overlap from 0.30-0.35; clearing(0.30-0.65) and cave(0.60-1.0) overlap from 0.60-0.65.",
+      "Step 2: Construct OnerManager with these regions.",
+      "Step 3: Verify the manager does not throw or warn about the overlaps.",
+      "Step 4: Verify that getActiveRegions() returns 2 regions during each overlap zone.",
+      "Step 5: Verify that outside overlap zones, getActiveRegions() returns exactly 1 region."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "integration",
+    "description": "Full pipeline processes the oner manifest's scenes array correctly alongside oner block",
+    "steps": [
+      "Step 1: The manifest has both a scenes array (required by ManifestSchema) and an oner block.",
+      "Step 2: Load the manifest through loadManifest().",
+      "Step 3: Verify the scenes array is preserved in the parsed manifest.",
+      "Step 4: Verify the oner block is preserved in the parsed manifest.",
+      "Step 5: The orchestrator should use the oner block for rendering when mode='oner', using the scenes array's geometry/camera as the base configuration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Camera path segment speed parameter affects motion rate",
+    "steps": [
+      "Step 1: The test manifest has segment[0] with pathConfig: { speed: 1.2 } and segment[2] with pathConfig: { speed: 0.8 }.",
+      "Step 2: Construct CompositePath with these segments.",
+      "Step 3: Sample positions from segment[0]'s exclusive range (t=0.0 to t=0.15).",
+      "Step 4: Sample positions from segment[2]'s exclusive range (t=0.60 to t=0.90).",
+      "Step 5: Compute average position change per unit time for each segment.",
+      "Step 6: Verify segment[0] (speed 1.2) shows faster position change rate than segment[2] (speed 0.8) \u2014 at least 20% faster."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "integration",
+    "description": "The rendering page receives and processes oner scene configuration",
+    "steps": [
+      "Step 1: Set up the rendering pipeline for a minimal 1-second oner render.",
+      "Step 2: The orchestrator should send scene setup commands that include cylindrical backdrop geometry.",
+      "Step 3: Verify the page-side scene-renderer processes the geometry without errors.",
+      "Step 4: Verify at least one frame is successfully captured."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "OnerManager getRegionById returns correct region objects",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Call `manager.getRegionById('dense_forest')`. Verify it returns the forest region object with startT=0, endT=0.35.",
+      "Step 3: Call `manager.getRegionById('open_clearing')`. Verify it returns the clearing region.",
+      "Step 4: Call `manager.getRegionById('cave_approach')`. Verify it returns the cave region.",
+      "Step 5: Call `manager.getRegionById('nonexistent')`. Verify it returns undefined."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "OnerManager constructionWarnings reports issues with region coverage gaps",
+    "steps": [
+      "Step 1: Create a config with 2 regions that don't cover the full [0,1] range: region A (0-0.4) and region B (0.6-1.0). There's a gap from 0.4 to 0.6.",
+      "Step 2: Construct OnerManager.",
+      "Step 3: Check `manager.constructionWarnings`.",
+      "Step 4: Verify a warning mentions the uncovered time range between 0.4 and 0.6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "edge_case",
+    "description": "Manifest rejects negative backdropRadius",
+    "steps": [
+      "Step 1: Create a manifest with oner.backdropRadius set to -5.",
+      "Step 2: Call parseManifest().",
+      "Step 3: Verify validation fails with an error about backdropRadius needing to be positive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "Manifest rejects negative transitionDuration",
+    "steps": [
+      "Step 1: Create a manifest with oner.transitionDuration set to -1.",
+      "Step 2: Call parseManifest().",
+      "Step 3: Verify validation fails with an error about transitionDuration being nonnegative."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "Cylindrical backdrop geometry registers itself and is available in the geometry registry",
+    "steps": [
+      "Step 1: Import `src/scenes/geometries/cylindrical_backdrop.ts` (which self-registers).",
+      "Step 2: Import the geometry registry.",
+      "Step 3: Verify that `getGeometry('cylindrical_backdrop')` or equivalent returns a valid geometry object.",
+      "Step 4: Verify the geometry's compatible_cameras list includes 'slow_push_forward' and 'orbit'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "All three composite camera path names resolve in the camera registry",
+    "steps": [
+      "Step 1: Import the camera registry.",
+      "Step 2: Verify `getCameraPath('slow_push_forward')` returns a valid preset.",
+      "Step 3: Verify `getCameraPath('orbit')` returns a valid preset.",
+      "Step 4: Verify both presets are compatible with 'cylindrical_backdrop' geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "Full fog transition timeline from start to end produces valid colors",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region test config.",
+      "Step 2: Sample fog at 100 evenly spaced t values from 0.0 to 1.0.",
+      "Step 3: Verify every fog color matches the hex format /^#[0-9a-f]{6}$/.",
+      "Step 4: Verify every fog near value is a finite positive number.",
+      "Step 5: Verify every fog far value is a finite positive number greater than fog near.",
+      "Step 6: Verify fog far is always greater than fog near at every sample point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "style",
+    "description": "Rendered video plays correctly in standard video player verification via ffprobe",
+    "steps": [
+      "Step 1: After the full render, run `ffprobe -v error -show_entries format=duration,nb_streams,format_name -of json` on the output MP4.",
+      "Step 2: Verify format_name includes 'mp4' or 'mov'.",
+      "Step 3: Verify nb_streams is at least 2 (video + audio).",
+      "Step 4: Verify duration is approximately 45 seconds.",
+      "Step 5: Run `ffprobe -v error -count_frames -show_entries stream=nb_read_frames,codec_type -of json` on the output (this may be slow \u2014 optional for CI).",
+      "Step 6: If frame counting is performed, verify the video stream has approximately 1350 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "functional",
+    "description": "Backdrop state mid-transition has both primary and secondary textures defined",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region config.",
+      "Step 2: Call getBackdropState at t=0.32 (forest\u2192clearing transition).",
+      "Step 3: Verify primaryTexture is defined and non-empty.",
+      "Step 4: Verify secondaryTexture is defined and non-empty.",
+      "Step 5: Verify primaryTexture and secondaryTexture are different strings.",
+      "Step 6: Verify blendFactor is strictly between 0 and 1 (exclusive).",
+      "Step 7: Call getBackdropState at t=0.62 (clearing\u2192cave transition).",
+      "Step 8: Verify the same conditions hold: both textures defined, blendFactor between 0 and 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "integration",
+    "description": "SpawnManager integrates with OnerManager pool config changes across regions",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region config.",
+      "Step 2: At t=0.1 (forest), get poolState.primaryObjects. Create an ObjectPool with these definitions.",
+      "Step 3: Create SpawnableObjects with frustum_ahead triggers referencing the pool objects.",
+      "Step 4: Construct SpawnManager.",
+      "Step 5: Simulate camera moving forward for 30 frames.",
+      "Step 6: Verify spawned objects use the forest region's textures (pine_tree, fern, etc.).",
+      "Step 7: At t=0.9 (cave), get poolState.primaryObjects \u2014 different objects.",
+      "Step 8: Verify the new pool config uses cave region textures (rock_pillar, moss_patch)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "OnerManager ambient state returns correct color per region",
+    "steps": [
+      "Step 1: Construct OnerManager with the 3-region config (clearing has ambientColor '#ffe0b0', cave has '#404050', forest has none).",
+      "Step 2: Call getAmbientState(0.1) \u2014 forest (no ambient color). Verify color is undefined or default.",
+      "Step 3: Call getAmbientState(0.5) \u2014 clearing. Verify color is '#ffe0b0' or close to it.",
+      "Step 4: Call getAmbientState(0.9) \u2014 cave. Verify color is '#404050' or close to it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "integration",
+    "description": "Complete 45-second oner render end-to-end acceptance: all 16 acceptance criteria verified",
+    "steps": [
+      "Step 1: Ensure the full 45-second render from test 42 has completed successfully and the output MP4 exists.",
+      "Step 2: CRITERION 1 (Schema): Verify the manifest passed validation (tested in tests 3-6).",
+      "Step 3: CRITERION 2 (No crashes): Verify render() returned a successful OrchestratorResult.",
+      "Step 4: CRITERION 3 (Frame count): Verify result.totalFrames === 1350.",
+      "Step 5: CRITERION 4 (Continuity): Verify no frame-pair has an abrupt visual jump (tested in test 49).",
+      "Step 6: CRITERION 5 (Three environments): Verify frames at t=5s, 20s, 38s show distinct environments (tested in test 48).",
+      "Step 7: CRITERION 6 (Backdrop transitions): Verify panorama changes between regions (tested in test 50).",
+      "Step 8: CRITERION 7 (Fog transitions): Verify fog color interpolates smoothly (tested in test 39).",
+      "Step 9: CRITERION 8 (Object pool recycling): Verify different pool objects per region (tested in test 52).",
+      "Step 10: CRITERION 9 (Camera physics): Verify momentum effects in camera motion (tested in test 54).",
+      "Step 11: CRITERION 10 (Orbit segment): Verify circular motion during orbit phase (tested in test 53).",
+      "Step 12: CRITERION 11 (Composite blending): Verify smooth segment transitions (tested in test 26).",
+      "Step 13: CRITERION 12 (Floor changes): Verify floor texture changes (tested in test 73).",
+      "Step 14: CRITERION 13 (Valid MP4): Verify ffprobe reports valid video (tested in test 43).",
+      "Step 15: CRITERION 14 (Audio): Verify audio stream present and 45s (tested in test 44).",
+      "Step 16: CRITERION 15 (No NaN): Verify no NaN camera positions (tested in test 80).",
+      "Step 17: CRITERION 16 (Performance): Verify render completed in under 30 minutes (tested in test 81)."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,1252 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Test fixture directory structure exists",
+    "steps": [
+      "Step 1: Verify the directory `test/fixtures/e2e/` exists (create if not).",
+      "Step 2: Verify subdirectories exist: `test/fixtures/e2e/smoke/`, `test/fixtures/e2e/benchmark/`, `test/fixtures/e2e/valid/`, `test/fixtures/e2e/invalid/`, `test/fixtures/e2e/preflight/`.",
+      "Step 3: Verify `test/fixtures/e2e/smoke/images/` exists for smoke test images.",
+      "Step 4: Verify `test/fixtures/e2e/benchmark/images/` and `test/fixtures/e2e/benchmark/audio/` exist for benchmark fixtures."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "F-02: Smoke test manifest is valid JSON matching the spec",
+    "steps": [
+      "Step 1: Create `test/fixtures/e2e/smoke/manifest.json` with: version '3.0', composition 320x240 at 10fps, no audio, one scene with id 'smoke_001', duration 2.0, start_time 0.0, geometry 'stage', camera 'static', planes with 'backdrop' and 'subject' slots pointing to `./images/smoke_bg.png` and `./images/smoke_subject.png`.",
+      "Step 2: Verify the JSON parses without error.",
+      "Step 3: Verify `composition.width === 320` and `composition.height === 240` and `composition.fps === 10`.",
+      "Step 4: Verify there is exactly 1 scene with `geometry === 'stage'` and `camera === 'static'`.",
+      "Step 5: Verify the scene's planes contain only 'backdrop' and 'subject' keys — both required slots of the stage geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "F-02: Smoke test images can be generated via ffmpeg",
+    "steps": [
+      "Step 1: Generate a 320x240 solid blue PNG at `test/fixtures/e2e/smoke/images/smoke_bg.png` using ffmpeg: `ffmpeg -f lavfi -i 'color=c=#0000FF:s=320x240:d=0.04' -frames:v 1 <path>`.",
+      "Step 2: Generate a 320x240 solid red PNG at `test/fixtures/e2e/smoke/images/smoke_subject.png` using ffmpeg with color `#FF0000`.",
+      "Step 3: Verify both files exist and are > 0 bytes.",
+      "Step 4: Run `ffprobe -v quiet -print_format json -show_streams <path>` on each image and verify `streams[0].width === 320` and `streams[0].height === 240`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "F-01: Benchmark manifest exercises 4 geometry types and 5 scenes totaling 60s",
+    "steps": [
+      "Step 1: Create `test/fixtures/e2e/benchmark/manifest.json` with version '3.0', composition 1920x1080 at 30fps, audio src './audio/test-60s.wav' volume 1.0.",
+      "Step 2: Define 5 scenes using the actual slot names from the codebase: scene_001 (tunnel, slow_push_forward, 13.0s), scene_002 (stage, gentle_float, 13.0s), scene_003 (canyon, slow_push_forward, 12.0s), scene_004 (flyover, gentle_float, 12.0s), scene_005 (stage, static, 12.5s). Use start_times that create the correct overlaps per F-01: 0.0, 12.0, 25.0, 36.5, 47.5.",
+      "Step 3: Add transitions per F-01: scene_001 transition_in dip_to_black 1.0s and transition_out crossfade 1.0s; scene_002 transition_in crossfade 1.0s and transition_out cut; scene_003 transition_in cut and transition_out dip_to_black 0.5s; scene_004 transition_in dip_to_black 0.5s and transition_out crossfade 1.0s; scene_005 transition_in crossfade 1.0s and transition_out dip_to_black 1.0s.",
+      "Step 4: For tunnel (scene_001), use planes: floor, ceiling, left_wall, right_wall, end_wall. For stage (scenes 002, 005), use planes: backdrop, floor, subject. For canyon (scene_003), use planes: sky, left_wall, right_wall, floor, end_wall. For flyover (scene_004), use planes: sky, ground, landmark_far.",
+      "Step 5: Verify the JSON parses and the timing sums correctly: last scene ends at start_time 47.5 + duration 12.5 = 60.0s.",
+      "Step 6: Verify at least 3 transition types are used (crossfade, dip_to_black, cut)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "F-01-AUDIO: 60-second test audio file can be generated",
+    "steps": [
+      "Step 1: Generate a 60-second sine tone WAV: `ffmpeg -f lavfi -i 'sine=frequency=440:duration=60' -ar 44100 -ac 1 test/fixtures/e2e/benchmark/audio/test-60s.wav`.",
+      "Step 2: Verify the file exists and is > 0 bytes.",
+      "Step 3: Run `ffprobe -v quiet -print_format json -show_format test/fixtures/e2e/benchmark/audio/test-60s.wav`.",
+      "Step 4: Verify `|parseFloat(format.duration) - 60.0| < 0.01`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "F-01-IMAGES: Benchmark test images generated with distinct colors per scene",
+    "steps": [
+      "Step 1: Generate 1920x1080 solid-color PNGs for scene_001 (tunnel, 5 planes) using distinct warm colors: floor=#8B0000, ceiling=#00008B, left_wall=#006400, right_wall=#4B0082, end_wall=#FF8C00.",
+      "Step 2: Generate images for scene_002 (stage, 3 planes) using cool colors: backdrop=#4169E1, floor=#2E8B57, subject=#DC143C.",
+      "Step 3: Generate images for scene_003 (canyon, 5 planes) using earth tones: sky=#87CEEB, left_wall=#8B4513, right_wall=#A0522D, floor=#DEB887, end_wall=#556B2F.",
+      "Step 4: Generate images for scene_004 (flyover, 3 planes): sky=#87CEEB, ground=#228B22, landmark_far=#DAA520.",
+      "Step 5: Generate images for scene_005 (stage, 3 planes) using pastel colors: backdrop=#DDA0DD, floor=#F0E68C, subject=#98FB98.",
+      "Step 6: Verify all generated images exist, are >0 bytes, and ffprobe reports them as 1920x1080."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Benchmark manifest passes depthkit validation",
+    "steps": [
+      "Step 1: Import `loadManifestFromFile` from `src/manifest/loader.ts` and `initRegistries` from `src/cli/registry-init.ts`.",
+      "Step 2: Call `initRegistries()` to get the registry bundle.",
+      "Step 3: Load the benchmark manifest from `test/fixtures/e2e/benchmark/manifest.json`.",
+      "Step 4: Call `loadManifest(manifestData, registryBundle.manifestRegistry)`.",
+      "Step 5: Verify the result is `{ success: true }` or the equivalent success indicator.",
+      "Step 6: If warnings are present, verify none are errors (only warnings like AUDIO_DURATION_MISMATCH or SCENE_ORDER_MISMATCH are acceptable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Smoke test manifest passes depthkit validation",
+    "steps": [
+      "Step 1: Import `loadManifestFromFile` from `src/manifest/loader.ts` and `initRegistries` from `src/cli/registry-init.ts`.",
+      "Step 2: Load the smoke manifest from `test/fixtures/e2e/smoke/manifest.json`.",
+      "Step 3: Validate against the manifest registry.",
+      "Step 4: Verify the result indicates success with no errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "F-03 V-01: Minimal valid manifest — single scene, single required slot, no transitions, no audio",
+    "steps": [
+      "Step 1: Create `test/fixtures/e2e/valid/V-01.json` with version '3.0', composition 320x240 at 10fps, no audio, one scene: id 'v01_001', duration 1.0, start_time 0.0, geometry 'stage', camera 'static', planes: { backdrop: { src: './images/v01_backdrop.png' }, subject: { src: './images/v01_subject.png' } }.",
+      "Step 2: Generate matching 320x240 solid-color test images for backdrop and subject.",
+      "Step 3: Verify the manifest parses as valid JSON.",
+      "Step 4: Validate against the manifest registry and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "F-03 V-02: Single scene with all tunnel slots filled",
+    "steps": [
+      "Step 1: Create `test/fixtures/e2e/valid/V-02.json` with version '3.0', composition 320x240 at 10fps, one scene: geometry 'tunnel', camera 'tunnel_push_forward', duration 2.0, start_time 0.0, planes: floor, ceiling, left_wall, right_wall, end_wall (all with src pointing to 320x240 test images).",
+      "Step 2: Generate 5 matching test images.",
+      "Step 3: Validate against the manifest registry and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "F-03 V-03 through V-06: Multi-scene manifests with various transitions",
+    "steps": [
+      "Step 1: Create V-03.json: 3 stage scenes x 1.0s each with cut transitions only.",
+      "Step 2: Create V-04.json: 2 scenes (stage, tunnel) x 2.0s each with crossfade transition (1.0s overlap, second scene starts at 1.0s).",
+      "Step 3: Create V-05.json: 2 scenes (canyon, flyover) x 2.0s each with dip_to_black transitions.",
+      "Step 4: Create V-06.json: 3 scenes (stage, tunnel, canyon) with mixed transitions: cut between 1-2, crossfade between 2-3, dip_to_black on first scene's transition_in.",
+      "Step 5: Generate matching 320x240 test images for all scenes.",
+      "Step 6: Validate all four manifests against the registry and verify all pass."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "F-03 V-07 and V-08: Audio sync manifests",
+    "steps": [
+      "Step 1: Generate a 3.0-second sine tone WAV at `test/fixtures/e2e/valid/audio/v07.wav`.",
+      "Step 2: Create V-07.json: 3 scenes x 1.0s each at 320x240/10fps with audio src pointing to v07.wav — durations sum to exactly 3.0s.",
+      "Step 3: Create V-08.json: 3 scenes but durations sum to 4.0s (mismatch with 3.0s audio). Expect AUDIO_DURATION_MISMATCH warning on validation.",
+      "Step 4: Validate V-07: expect success with no warnings.",
+      "Step 5: Validate V-08: expect success with a warning containing 'AUDIO_DURATION_MISMATCH'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "F-03 V-09 and V-10/V-11: Portrait mode and FPS variants",
+    "steps": [
+      "Step 1: Create V-09.json: single stage scene, composition 240x320 (portrait), 10fps, 1.0s.",
+      "Step 2: Create V-10.json: single stage scene, 320x240, 24fps, 1.0s.",
+      "Step 3: Create V-11.json: single tunnel scene, 320x240, 30fps, 2.0s.",
+      "Step 4: Generate matching test images at appropriate resolutions (240x320 for V-09, 320x240 for V-10/V-11).",
+      "Step 5: Validate all three and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "F-03 V-12: Very short scene (0.1s at 30fps = 3 frames)",
+    "steps": [
+      "Step 1: Create V-12.json: single stage scene, 320x240, 30fps, duration 0.1s.",
+      "Step 2: Generate matching test images.",
+      "Step 3: Validate and verify success.",
+      "Step 4: Verify the expected frame count is approximately 3 (0.1 * 30 = 3)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "F-03 V-13 and V-14: Camera params overrides",
+    "steps": [
+      "Step 1: Create V-13.json: tunnel scene with camera 'tunnel_push_forward' and camera_params: { speed: 0.5 }.",
+      "Step 2: Create V-14.json: stage scene with camera 'gentle_float' and camera_params: { easing: 'ease_out_cubic' }.",
+      "Step 3: Validate both and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "F-03 V-15 and V-16: Optional slots omitted and scale override",
+    "steps": [
+      "Step 1: Create V-15.json: stage scene with only required slots (backdrop and subject — check actual geometry for required flags; sky, floor, midground, near_fg may be optional).",
+      "Step 2: Create V-16.json: stage scene where the subject plane has `scale: 1.5` in its PlaneRef.",
+      "Step 3: Validate both and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "F-03 V-17: Scenes not in start_time order — expect SCENE_ORDER_MISMATCH warning",
+    "steps": [
+      "Step 1: Create V-17.json: 2 stage scenes where scene[0].start_time = 2.0 and scene[1].start_time = 0.0 (reversed order).",
+      "Step 2: Generate matching test images.",
+      "Step 3: Validate and verify success (exit code 0).",
+      "Step 4: Verify a warning with code 'SCENE_ORDER_MISMATCH' is present."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "F-03 V-18 through V-20: Geometry-specific and stress test manifests",
+    "steps": [
+      "Step 1: Create V-18.json: full 5-slot tunnel geometry manifest at 320x240, 10fps.",
+      "Step 2: Create V-19.json: canyon geometry with slow_push_forward camera (a compatible pairing per canyon's compatible_cameras list).",
+      "Step 3: Create V-20.json: 10 stage scenes, each 0.3s, cuts only, 320x240 at 10fps. Total 3.0s.",
+      "Step 4: Generate matching test images.",
+      "Step 5: Validate all three and verify success."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "F-04a E-01 through E-06: Structural Zod validation failures",
+    "steps": [
+      "Step 1: Create E-01.json: valid manifest but with the 'version' field removed entirely.",
+      "Step 2: Create E-02.json: manifest with version: '1.0' (wrong version).",
+      "Step 3: Create E-03.json: manifest with the 'composition' field removed.",
+      "Step 4: Create E-04.json: manifest with composition.width: 0.",
+      "Step 5: Create E-05.json: manifest with composition.fps: 0.",
+      "Step 6: Create E-06.json: manifest with scenes: [] (empty array).",
+      "Step 7: Validate each with the manifest loader. Verify all return errors (not success)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "F-04a E-07 through E-09: Missing/invalid scene fields",
+    "steps": [
+      "Step 1: Create E-07.json: scene missing the 'geometry' field.",
+      "Step 2: Create E-08.json: scene missing the 'duration' field.",
+      "Step 3: Create E-09.json: scene with duration: -1.",
+      "Step 4: Validate each and verify all fail with appropriate error messages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "F-04a E-10 and E-11: Unknown geometry and camera names",
+    "steps": [
+      "Step 1: Create E-10.json: scene with geometry: 'tunl' (misspelled).",
+      "Step 2: Create E-11.json: scene with camera: 'push_fast' (nonexistent).",
+      "Step 3: Validate each. E-10 should produce an error with code UNKNOWN_GEOMETRY or message containing 'unknown geometry'. E-11 should produce UNKNOWN_CAMERA."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "F-04a E-12: Camera incompatible with geometry",
+    "steps": [
+      "Step 1: Find an incompatible camera-geometry pairing from the actual codebase. For example, 'tunnel_push_forward' has compatibleGeometries: ['tunnel'], so pairing it with geometry 'stage' should be incompatible. Or 'flyover_glide' with geometry 'stage'.",
+      "Step 2: Create E-12.json with that incompatible pairing.",
+      "Step 3: Validate and verify it produces an error related to incompatible camera, e.g., code INCOMPATIBLE_CAMERA.",
+      "Step 4: If no verified cameras are incompatible with any verified geometry, document this as untestable and skip."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "F-04a E-13 and E-14: Missing required slot and extra unknown slot",
+    "steps": [
+      "Step 1: Create E-13.json: tunnel geometry but with the required 'floor' slot omitted from planes.",
+      "Step 2: Create E-14.json: stage geometry with an extra plane slot 'nonexistent_slot' that is not defined by the geometry.",
+      "Step 3: Validate each. E-13 should produce MISSING_REQUIRED_SLOT. E-14 should produce UNKNOWN_SLOT."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "edge_case",
+    "description": "F-04a E-15: Crossfade transition_in on first scene with no predecessor",
+    "steps": [
+      "Step 1: Create E-15.json: first (and only) scene with transition_in: { type: 'crossfade', duration: 1.0 }.",
+      "Step 2: Validate and verify an error related to crossfade requiring an adjacent scene (CROSSFADE_NO_ADJACENT or similar)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "F-04a E-16 through E-22: Additional structural validation failures",
+    "steps": [
+      "Step 1: Create E-16.json: two scenes with the same id 'scene_001' — expect duplicate ID error.",
+      "Step 2: Create E-17.json: content is 'not valid json{' — expect INVALID_JSON or parse error.",
+      "Step 3: Create E-18.json: valid JSON but content is an array `[]` instead of object — expect structural error.",
+      "Step 4: Create E-19.json: valid JSON but content is a string `\"hello\"` — expect structural error.",
+      "Step 5: Create E-20.json: scene with geometry: '' (empty string) — expect validation error.",
+      "Step 6: Create E-21.json: scene with camera: '' (empty string) — expect validation error.",
+      "Step 7: Create E-22.json: composition.width: 1.5 (non-integer if schema requires int) — expect structural error.",
+      "Step 8: Validate each and verify all fail with appropriate errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "F-04b P-01: Pre-flight failure — image src pointing to non-existent file",
+    "steps": [
+      "Step 1: Create P-01.json: a valid manifest (stage, static, 1.0s, 320x240, 10fps) but with a plane src pointing to './images/nonexistent.png' — a file that does not exist.",
+      "Step 2: Validate the manifest structure — it should PASS validation (structure is valid).",
+      "Step 3: Attempt to render via the Orchestrator with this manifest.",
+      "Step 4: Verify the render fails with OrchestratorError code 'SCENE_SETUP_FAILED'.",
+      "Step 5: Verify the error message mentions the missing file path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "F-04b P-02: Pre-flight failure — multiple missing images listed",
+    "steps": [
+      "Step 1: Create P-02.json: a valid 2-scene manifest with 3 plane src paths pointing to nonexistent images across both scenes.",
+      "Step 2: Validate — should pass structural validation.",
+      "Step 3: Attempt to render.",
+      "Step 4: Verify SCENE_SETUP_FAILED error.",
+      "Step 5: Verify the error message lists ALL missing file paths, not just the first one."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "F-04b P-03: Pre-flight failure — audio src pointing to non-existent file",
+    "steps": [
+      "Step 1: Create P-03.json: a valid manifest with composition.audio.src pointing to './audio/nonexistent.wav'.",
+      "Step 2: Generate valid test images for the manifest's planes.",
+      "Step 3: Validate — should pass structural validation.",
+      "Step 4: Attempt to render.",
+      "Step 5: Verify the render fails with either AUDIO_MUX_FAILED or SCENE_SETUP_FAILED — document whichever code is observed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "SMOKE-01: Precondition — ffmpeg and ffprobe are available",
+    "steps": [
+      "Step 1: Run `ffmpeg -version` and verify exit code 0.",
+      "Step 2: Run `ffprobe -version` and verify exit code 0.",
+      "Step 3: Verify that `resolveFFmpegPath()` from `src/engine/ffmpeg-encoder.ts` returns a valid path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "SMOKE-01: Precondition — Puppeteer can launch headless Chromium",
+    "steps": [
+      "Step 1: Import PuppeteerBridge from `src/engine/puppeteer-bridge.ts`.",
+      "Step 2: Create a PuppeteerBridge instance and call `launch()` with headless mode and software GPU.",
+      "Step 3: Verify `isLaunched` returns true.",
+      "Step 4: Close the browser via `close()`.",
+      "Step 5: Verify no zombie Chromium process remains."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "SMOKE-01: Smoke test renders to a valid MP4",
+    "steps": [
+      "Step 1: Ensure smoke test fixtures exist (manifest.json, smoke_bg.png, smoke_subject.png at test/fixtures/e2e/smoke/).",
+      "Step 2: Create an Orchestrator with the smoke manifest, initRegistries(), software GPU, output to a temp file.",
+      "Step 3: Call render().",
+      "Step 4: Verify render completes with exit code 0 (no thrown errors).",
+      "Step 5: Verify the output MP4 file exists and is > 0 bytes.",
+      "Step 6: Run ffprobe on the output. Verify: streams[0].codec_type === 'video', codec_name === 'h264', width === 320, height === 240.",
+      "Step 7: Verify parseFloat(format.duration) is within [1.5, 2.5] seconds.",
+      "Step 8: Verify there is no audio stream (no audio in manifest).",
+      "Step 9: Verify total render time was < 30 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "SMOKE-01: Smoke test via CLI command interface",
+    "steps": [
+      "Step 1: Import `createProgram` from `src/cli.ts`.",
+      "Step 2: Call validate on the smoke manifest programmatically: `createProgram().parseAsync(['node', 'depthkit', 'validate', 'test/fixtures/e2e/smoke/manifest.json'])`.",
+      "Step 3: Verify it does not throw (exit code 0 equivalent).",
+      "Step 4: Verify stdout output contains the word 'valid'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "SC01-01: Benchmark manifest renders to valid MP4 with correct properties",
+    "steps": [
+      "Step 1: Ensure all benchmark fixtures are generated (F-01 manifest, F-01-AUDIO 60s WAV, F-01-IMAGES all scene images).",
+      "Step 2: Create an Orchestrator with the benchmark manifest, registries, software GPU, output to a temp MP4 path.",
+      "Step 3: Call render() and record the OrchestratorResult.",
+      "Step 4: Run ffprobe -v quiet -print_format json -show_format -show_streams on the output.",
+      "Step 5: Assert video stream: codec_type === 'video', codec_name === 'h264', width === 1920, height === 1080.",
+      "Step 6: Parse r_frame_rate as a fraction and verify it evaluates to approximately 30.0 (+/- 0.1).",
+      "Step 7: Assert |parseFloat(format.duration) - 60.0| < 0.5.",
+      "Step 8: Assert an audio stream exists (codec_type === 'audio').",
+      "Step 9: Count frames via ffprobe -count_frames. Assert value is within [1790, 1810].",
+      "Step 10: Verify OrchestratorResult.totalFrames is approximately 1800."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "SC01-01: Output MP4 has faststart (moov before mdat)",
+    "steps": [
+      "Step 1: Run ffprobe -v trace on the benchmark output MP4 and capture the first 50 lines of stderr.",
+      "Step 2: Search the trace output for 'moov' and 'mdat' atom occurrences.",
+      "Step 3: Verify that the first occurrence of 'moov' appears before the first occurrence of 'mdat' in the trace, confirming movflags +faststart was applied."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "SC01-01: Benchmark uses 4 distinct geometry types",
+    "steps": [
+      "Step 1: Read the benchmark manifest JSON.",
+      "Step 2: Extract all geometry names from the scenes array.",
+      "Step 3: Verify at least 4 distinct geometry types are present: tunnel, stage, canyon, flyover.",
+      "Step 4: Verify at least 3 distinct camera presets are used."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "SC01-01: Benchmark uses all three transition types",
+    "steps": [
+      "Step 1: Read the benchmark manifest and extract all transition_in and transition_out fields.",
+      "Step 2: Verify that 'crossfade', 'dip_to_black', and 'cut' are all present across the scenes.",
+      "Step 3: Verify no manual coordinates (no position_override, no rotation_override) exist in any scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "SC01-03: Deterministic output — rendering same manifest twice produces identical frames",
+    "steps": [
+      "Step 1: Render the benchmark manifest to output_run1.mp4 with software GPU.",
+      "Step 2: Render the exact same manifest to output_run2.mp4 with software GPU.",
+      "Step 3: Extract frame MD5 checksums from both: `ffmpeg -i output.mp4 -f framemd5 -`.",
+      "Step 4: Compare the two MD5 files with diff.",
+      "Step 5: If diff reports no differences, PASS (byte-identical frames).",
+      "Step 6: If diff reports differences, compute PSNR: `ffmpeg -i run1.mp4 -i run2.mp4 -lavfi psnr -f null -`.",
+      "Step 7: If all frames have psnr_avg >= 60.0, PASS (visually indistinguishable). Otherwise FAIL."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "SC01-03: Deterministic output — frame count and video duration match across runs",
+    "steps": [
+      "Step 1: After two renders of the same manifest, verify OrchestratorResult.totalFrames is identical in both.",
+      "Step 2: Verify OrchestratorResult.videoDurationSeconds is identical in both.",
+      "Step 3: Verify the ffprobe-reported duration differs by < 0.01s between the two outputs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "SC01-04: Audio duration drives video length — 45s audio with 5 scenes",
+    "steps": [
+      "Step 1: Generate a 45-second sine tone WAV.",
+      "Step 2: Create a manifest with 5 scenes at 320x240, 10fps, each scene 9.0s (summing to 45.0s), with audio src pointing to the 45s WAV.",
+      "Step 3: Generate matching test images.",
+      "Step 4: Render the manifest.",
+      "Step 5: Run ffprobe on the output.",
+      "Step 6: Assert |parseFloat(format.duration) - 45.0| < 0.5.",
+      "Step 7: Assert an audio stream is present in the output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "SC03-01: Benchmark environment meets minimum spec",
+    "steps": [
+      "Step 1: Detect CPU core count via os.cpus().length in Node.js.",
+      "Step 2: Detect available RAM via os.totalmem() in Node.js.",
+      "Step 3: Verify CPU cores >= 4 (or document if below spec — results informational only).",
+      "Step 4: Verify total RAM >= 4096 MB (or document shortfall).",
+      "Step 5: Record Node.js version, FFmpeg version, and OS info."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "SC03-02: Software WebGL baseline benchmark — 60s video in < 15 minutes",
+    "steps": [
+      "Step 1: Ensure no other CPU-intensive processes are running.",
+      "Step 2: Render the benchmark manifest (1920x1080, 30fps, 5 scenes, 60s) with software GPU. Record wall-clock time via performance.now().",
+      "Step 3: Repeat step 2 two more times (3 runs total).",
+      "Step 4: Record all three wall-clock times.",
+      "Step 5: Compute the median of the three times.",
+      "Step 6: Assert median < 900000ms (15 minutes).",
+      "Step 7: Record average frame time from OrchestratorResult.averageFrameMs for each run.",
+      "Step 8: Document all values in a test report object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-01 renders without error",
+    "steps": [
+      "Step 1: Load V-01.json (minimal single scene, no transitions, no audio).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4 with software GPU.",
+      "Step 4: Verify exit code 0 (no thrown error).",
+      "Step 5: Run ffprobe: verify codec_name=h264, width=320, height=240.",
+      "Step 6: Verify duration is approximately 1.0s (+/- 0.5s).",
+      "Step 7: Verify no audio stream (no audio in manifest)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-02 renders (tunnel with all 5 slots)",
+    "steps": [
+      "Step 1: Load V-02.json (tunnel geometry, all 5 slots).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: verify h264, 320x240, duration ~2.0s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-04 renders (2 scenes with crossfade)",
+    "steps": [
+      "Step 1: Load V-04.json (2 scenes with crossfade transition).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: verify h264, correct resolution, duration accounts for the crossfade overlap."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-07 renders (with audio file)",
+    "steps": [
+      "Step 1: Generate the 3.0s audio WAV fixture.",
+      "Step 2: Load V-07.json (3 scenes with audio).",
+      "Step 3: Validate — expect success.",
+      "Step 4: Render to output MP4.",
+      "Step 5: Run ffprobe: verify both video and audio streams present.",
+      "Step 6: Verify duration is approximately 3.0s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-09 renders (portrait mode 240x320)",
+    "steps": [
+      "Step 1: Load V-09.json (portrait 240x320).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: verify width=240, height=320."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-10 renders (24fps variant)",
+    "steps": [
+      "Step 1: Load V-10.json (24fps).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: parse r_frame_rate as fraction and verify evaluates to ~24.0 (+/- 0.1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-12 renders (very short 0.1s scene)",
+    "steps": [
+      "Step 1: Load V-12.json (0.1s scene at 30fps).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: verify output exists and has at least 1 frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "SC06-FORWARD: Valid manifest V-20 renders (10 scenes stress test)",
+    "steps": [
+      "Step 1: Load V-20.json (10 scenes, each 0.3s, cuts only).",
+      "Step 2: Validate — expect success.",
+      "Step 3: Render to output MP4.",
+      "Step 4: Run ffprobe: verify duration approximately 3.0s.",
+      "Step 5: Verify the render completes without crashing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "SC06-BACKWARD-A: All 22 invalid manifests fail validation",
+    "steps": [
+      "Step 1: For each invalid manifest E-01 through E-22 in test/fixtures/e2e/invalid/:",
+      "Step 2: Load the manifest and attempt validation via loadManifest().",
+      "Step 3: Verify the result indicates failure (not success).",
+      "Step 4: Verify a non-empty error message is present.",
+      "Step 5: Verify that no rendering was attempted (validation is synchronous and should complete in < 1 second).",
+      "Step 6: Log each manifest ID and its error message for the test report.",
+      "Step 7: Assert ALL 22 manifests failed — if any passes validation, that is a test failure."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A: E-17 (invalid JSON syntax) fails with parse error",
+    "steps": [
+      "Step 1: Create E-17.json with content 'not valid json{'.",
+      "Step 2: Attempt to load via loadManifestFromFile().",
+      "Step 3: Verify it throws or returns an error containing 'INVALID_JSON' or a JSON parse error message."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A: E-18 and E-19 — valid JSON but wrong type (array, string)",
+    "steps": [
+      "Step 1: Create E-18.json containing just `[]` (empty array).",
+      "Step 2: Create E-19.json containing just `\"hello\"` (a string).",
+      "Step 3: Validate each. Verify both fail with structural Zod errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "SC06-BACKWARD-B: P-01 passes validation but fails at render pre-flight",
+    "steps": [
+      "Step 1: Create P-01.json — structurally valid manifest but image src points to nonexistent file.",
+      "Step 2: Validate the manifest — verify it PASSES (exit code 0).",
+      "Step 3: Attempt to render.",
+      "Step 4: Verify the render throws OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 5: Verify the error occurs BEFORE browser launch (should complete in < 5 seconds).",
+      "Step 6: Verify no output MP4 file was created."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "SC06-BACKWARD-B: P-02 lists ALL missing file paths in error",
+    "steps": [
+      "Step 1: Create P-02.json — valid manifest with 3 image src paths to nonexistent files across 2 scenes.",
+      "Step 2: Validate — passes.",
+      "Step 3: Attempt render.",
+      "Step 4: Catch the OrchestratorError.",
+      "Step 5: Verify the error message contains all 3 missing file paths, not just the first."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Test image generation helper utility exists or can be created",
+    "steps": [
+      "Step 1: Create a helper function `generateTestImage(width, height, color, outputPath)` that generates a solid-color PNG using ffmpeg.",
+      "Step 2: Place it at `test/helpers/generate-fixtures.ts` or inline in the test setup.",
+      "Step 3: Verify the function works by generating a 100x100 red PNG and checking ffprobe reports correct dimensions.",
+      "Step 4: Create a companion function `generateTestAudio(durationSeconds, outputPath)` that generates a sine tone WAV."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Test fixture generator creates all V-01 through V-20 valid manifests",
+    "steps": [
+      "Step 1: Create a fixture generator script or test setup function that generates all 20 valid manifests (V-01 through V-20) per the F-03 specification.",
+      "Step 2: For each manifest, generate matching test images at the manifest's resolution.",
+      "Step 3: For manifests requiring audio (V-07, V-08), generate sine tone WAV files of the correct duration.",
+      "Step 4: Verify all 20 manifest JSON files exist and parse correctly.",
+      "Step 5: Verify all referenced image and audio files exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Test fixture generator creates all E-01 through E-22 invalid manifests",
+    "steps": [
+      "Step 1: Create a fixture generator that produces all 22 invalid manifests per F-04a.",
+      "Step 2: Verify each file exists and (except E-17 which is invalid JSON) is parseable as JSON.",
+      "Step 3: Verify E-17 is NOT valid JSON (intentionally malformed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Test fixture generator creates P-01 through P-03 pre-flight failure manifests",
+    "steps": [
+      "Step 1: Create P-01.json — valid manifest structure, image src to nonexistent './images/ghost.png'.",
+      "Step 2: Create P-02.json — valid manifest, 3 nonexistent image paths across 2 scenes.",
+      "Step 3: Create P-03.json — valid manifest with audio src to nonexistent './audio/ghost.wav', but valid images.",
+      "Step 4: Generate valid test images for P-03's planes.",
+      "Step 5: Verify all 3 manifest files parse as valid JSON."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "SC06-FORWARD batch: All 20 valid manifests validate successfully",
+    "steps": [
+      "Step 1: Load initRegistries() to get the registry bundle.",
+      "Step 2: For each manifest V-01 through V-20:",
+      "Step 3: Load the manifest JSON.",
+      "Step 4: Call loadManifest(data, registry) and verify success.",
+      "Step 5: For V-08, additionally verify an AUDIO_DURATION_MISMATCH warning is present.",
+      "Step 6: For V-17, additionally verify a SCENE_ORDER_MISMATCH warning is present.",
+      "Step 7: Assert all 20 manifests pass validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "SC06-FORWARD batch: All 20 valid manifests render to valid MP4s",
+    "steps": [
+      "Step 1: For each valid manifest V-01 through V-20:",
+      "Step 2: Render with software GPU to a temp output path.",
+      "Step 3: Verify render completes without error.",
+      "Step 4: Run ffprobe on output: verify codec_name=h264, resolution matches manifest composition.",
+      "Step 5: Verify duration is approximately correct (manifest scene durations minus transition overlaps, +/- 0.5s).",
+      "Step 6: If manifest has audio, verify audio stream is present.",
+      "Step 7: Log results for all 20 manifests.",
+      "Step 8: Assert ALL 20 rendered successfully."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A: E-10 error message includes available geometry names",
+    "steps": [
+      "Step 1: Validate E-10.json (geometry: 'tunl').",
+      "Step 2: Verify the error message contains the misspelled name 'tunl'.",
+      "Step 3: Verify the error message lists available geometry names (at minimum 'stage', 'tunnel', 'canyon', 'flyover')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-A: E-11 error message includes available camera names",
+    "steps": [
+      "Step 1: Validate E-11.json (camera: 'push_fast').",
+      "Step 2: Verify the error message contains the invalid name 'push_fast'.",
+      "Step 3: Verify the error message lists available camera names (at minimum 'static', 'slow_push_forward')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Benchmark manifest timing math is correct per F-01 scene layout",
+    "steps": [
+      "Step 1: Read the benchmark manifest scenes.",
+      "Step 2: Verify scene_001: start_time=0.0, duration=13.0, end_time=13.0.",
+      "Step 3: Verify scene_002: start_time=12.0, duration=13.0, end_time=25.0. Overlap with scene_001 is 1.0s (crossfade).",
+      "Step 4: Verify scene_003: start_time=25.0, duration=12.0, end_time=37.0. Cut from scene_002.",
+      "Step 5: Verify scene_004: start_time=36.5, duration=12.0, end_time=48.5. Overlap 0.5s (dip_to_black).",
+      "Step 6: Verify scene_005: start_time=47.5, duration=12.5, end_time=60.0. Overlap 1.0s (crossfade).",
+      "Step 7: Verify max end_time across all scenes is 60.0s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Orchestrator cleanup: failed render leaves no partial output",
+    "steps": [
+      "Step 1: Create a valid manifest but with a nonexistent image (P-01 scenario).",
+      "Step 2: Define an output path for the MP4.",
+      "Step 3: Attempt to render — expect OrchestratorError.",
+      "Step 4: Verify the output MP4 file does NOT exist at the specified path.",
+      "Step 5: Verify no .tmp.video.mp4 temp files remain."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "integration",
+    "description": "Orchestrator progress callback fires correctly during render",
+    "steps": [
+      "Step 1: Render the smoke test manifest (20 frames at 10fps).",
+      "Step 2: Provide an onProgress callback that collects all progress events.",
+      "Step 3: Verify onProgress was called approximately 20 times (one per frame).",
+      "Step 4: Verify the first call has frame=0 and ratio close to 0.05 (1/20).",
+      "Step 5: Verify the last call has frame=19 and ratio=1.0.",
+      "Step 6: Verify activeSceneIds contains 'smoke_001' for all calls."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "Orchestrator cancellation via onProgress returning false",
+    "steps": [
+      "Step 1: Render the smoke manifest (20 frames).",
+      "Step 2: Provide an onProgress callback that returns false at frame 5.",
+      "Step 3: Verify the render throws OrchestratorError with code 'CANCELLED'.",
+      "Step 4: Verify fewer than 20 frames were rendered.",
+      "Step 5: Verify no output MP4 file exists (cleaned up)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "CLI validate command output format for valid manifests",
+    "steps": [
+      "Step 1: Import createProgram from src/cli.ts.",
+      "Step 2: Capture stdout during validation of the smoke test manifest.",
+      "Step 3: Verify stdout contains the checkmark symbol '✓' (or equivalent success indicator).",
+      "Step 4: Verify stdout contains the word 'valid'.",
+      "Step 5: Verify stdout mentions scene count."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "CLI validate command output format for invalid manifests",
+    "steps": [
+      "Step 1: Capture stderr during validation of E-10.json (unknown geometry).",
+      "Step 2: Verify stderr contains an error indicator ('✗' or 'error').",
+      "Step 3: Verify stderr contains the error code or description matching UNKNOWN_GEOMETRY.",
+      "Step 4: Verify the process would exit with code 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "CLI render command produces expected summary output",
+    "steps": [
+      "Step 1: Render the smoke manifest via the CLI (using createProgram or Orchestrator).",
+      "Step 2: Capture stdout.",
+      "Step 3: Verify stdout contains 'Rendered' or similar success indicator.",
+      "Step 4: Verify stdout mentions frame count (approximately 20).",
+      "Step 5: Verify stdout mentions resolution (320×240 or 320x240).",
+      "Step 6: Verify stdout mentions the output file path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "formatRenderResult produces correct non-verbose output",
+    "steps": [
+      "Step 1: Import formatRenderResult from src/cli/format.ts.",
+      "Step 2: Create a mock OrchestratorResult with totalFrames=20, renderDurationMs=5000, videoDurationSeconds=2.0, averageFrameMs=250, and a mock captureStats/encoderResult.",
+      "Step 3: Call formatRenderResult(result, 50000, false, false) — non-verbose, no color.",
+      "Step 4: Verify the output contains 'Rendered' or '✓'.",
+      "Step 5: Verify it contains '20 frames'.",
+      "Step 6: Verify it contains the duration and file size in human-readable format."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "formatProgress produces single-line progress bar",
+    "steps": [
+      "Step 1: Import formatProgress from src/cli/format.ts.",
+      "Step 2: Call formatProgress({ frame: 864, totalFrames: 1800, ratio: 0.48, elapsedMs: 192000, estimatedRemainingMs: 208000, throughputFps: 4.5, activeSceneIds: ['scene_001'] }, false).",
+      "Step 3: Verify the result is a single-line string (no newlines).",
+      "Step 4: Verify it contains a percentage near '48%'.",
+      "Step 5: Verify it contains '864' and '1800' (frame counters).",
+      "Step 6: Verify it contains a Braille spinner character (one of ⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "formatFileSize handles various byte ranges correctly",
+    "steps": [
+      "Step 1: Import formatFileSize from src/cli/format.ts.",
+      "Step 2: Verify formatFileSize(0) === '0 B'.",
+      "Step 3: Verify formatFileSize(1024) contains 'KB'.",
+      "Step 4: Verify formatFileSize(13042688) contains 'MB'.",
+      "Step 5: Verify formatFileSize(1073741824) contains 'GB'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "formatDuration handles ms, seconds, minutes, hours",
+    "steps": [
+      "Step 1: Import formatDuration from src/cli/format.ts.",
+      "Step 2: Verify formatDuration(45) contains 'ms'.",
+      "Step 3: Verify formatDuration(1500) contains 's' (e.g., '1.5s').",
+      "Step 4: Verify formatDuration(512000) contains 'm' and 's' (e.g., '8m 32s').",
+      "Step 5: Verify formatDuration(3700000) contains 'h' (e.g., '1h')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "formatValidationErrors formats multiple errors with codes",
+    "steps": [
+      "Step 1: Import formatValidationErrors from src/cli/format.ts.",
+      "Step 2: Create an array of 3 ManifestError objects with different codes and paths.",
+      "Step 3: Call formatValidationErrors(errors, false) — no color.",
+      "Step 4: Verify the output contains all 3 error messages.",
+      "Step 5: Verify it contains the error count (e.g., '3 error')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "initRegistries returns populated registry bundle",
+    "steps": [
+      "Step 1: Import initRegistries from src/cli/registry-init.ts.",
+      "Step 2: Call initRegistries().",
+      "Step 3: Verify manifestRegistry is populated: has entries for 'stage', 'tunnel', 'canyon', 'flyover' geometries.",
+      "Step 4: Verify geometryRegistry is populated: contains SceneGeometry objects with slots.",
+      "Step 5: Verify cameraRegistry is populated: has entries for 'static', 'slow_push_forward', 'gentle_float', 'tunnel_push_forward'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Traceability: AC-01 — test plan contains five suites",
+    "steps": [
+      "Step 1: Verify test fixtures exist for Suite 0 (Smoke): smoke manifest and images.",
+      "Step 2: Verify test fixtures exist for Suite 1 (SC-01): benchmark manifest, audio, images.",
+      "Step 3: Verify test fixtures exist for Suite 2 (SC-03): same benchmark fixtures (merged with SC-01 per D2).",
+      "Step 4: Verify test infrastructure can check SC-05 gate (OBJ-057/OBJ-075 dependency).",
+      "Step 5: Verify test fixtures exist for Suite 4 (SC-06): valid corpus V-01 to V-20, invalid corpus E-01 to E-22, preflight P-01 to P-03."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "Traceability: AC-03 — SC-01 covers all required elements",
+    "steps": [
+      "Step 1: Verify benchmark manifest has 5 scenes with 60s duration.",
+      "Step 2: Verify it uses >= 3 geometry types.",
+      "Step 3: Verify it uses >= 3 camera presets.",
+      "Step 4: Verify all 3 transition types (crossfade, dip_to_black, cut) are present.",
+      "Step 5: Verify audio is included in the manifest.",
+      "Step 6: Verify the test suite includes a determinism check (SC01-03).",
+      "Step 7: Verify the test suite includes an audio-driven duration test (SC01-04)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Traceability: AC-06 — SC-06 tests both directions with correct counts",
+    "steps": [
+      "Step 1: Count valid corpus manifests in test/fixtures/e2e/valid/ — should be >= 20.",
+      "Step 2: Count invalid corpus manifests in test/fixtures/e2e/invalid/ — should be >= 22.",
+      "Step 3: Count preflight failure manifests in test/fixtures/e2e/preflight/ — should be >= 3.",
+      "Step 4: Verify the forward direction (valid renders) and backward direction (invalid fails) test procedures both exist."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "SC06-BACKWARD-B: Pre-flight check completes fast (< 5 seconds)",
+    "steps": [
+      "Step 1: Start a timer.",
+      "Step 2: Attempt to render P-01.json (missing image).",
+      "Step 3: Catch the error.",
+      "Step 4: Stop the timer.",
+      "Step 5: Assert elapsed time < 5000ms — pre-flight check should fail before any browser launch."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "SC05 suite is correctly gated on OBJ-057 and OBJ-075",
+    "steps": [
+      "Step 1: Define a mechanism to check if OBJ-057 and OBJ-075 are verified (e.g., read node-progress.txt or check if n8n endpoint exists).",
+      "Step 2: If either is not verified, the SC-05 suite tests should be marked as 'blocked' rather than 'failed'.",
+      "Step 3: Document the gating mechanism in the test infrastructure.",
+      "Step 4: If both ARE verified, the F-05 test payload should be available for POST/poll/download testing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Benchmark manifest uses no manual coordinates (TC-04 verification)",
+    "steps": [
+      "Step 1: Read the benchmark manifest JSON as a string.",
+      "Step 2: Verify the string does NOT contain 'position_override'.",
+      "Step 3: Verify the string does NOT contain 'rotation_override'.",
+      "Step 4: Verify scenes reference only geometry names and plane slot keys — no raw XYZ coordinates."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "integration",
+    "description": "Scene timing resolution works for benchmark manifest",
+    "steps": [
+      "Step 1: Import resolveTimeline from src/engine/scene-timing.ts.",
+      "Step 2: Load and validate the benchmark manifest.",
+      "Step 3: Call resolveTimeline with the manifest and audioInfo { durationSeconds: 60.0 } in explicit mode.",
+      "Step 4: Verify timeline.totalDuration is approximately 60.0s.",
+      "Step 5: Verify timeline.totalFrames is approximately 1800 (60 * 30fps).",
+      "Step 6: Verify timeline.scenes has 5 entries.",
+      "Step 7: Verify each scene's startFrame and endFrame are within [0, totalFrames]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "Validation: E-04 rejects width=0 with clear error",
+    "steps": [
+      "Step 1: Load E-04.json (composition.width: 0).",
+      "Step 2: Validate.",
+      "Step 3: Verify failure with error mentioning 'width' or 'non-positive' or 'must be positive'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "Validation: E-06 rejects empty scenes array",
+    "steps": [
+      "Step 1: Load E-06.json (scenes: []).",
+      "Step 2: Validate.",
+      "Step 3: Verify failure with error mentioning 'scenes' or 'at least 1' or 'min'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "edge_case",
+    "description": "Validation: E-09 rejects negative duration",
+    "steps": [
+      "Step 1: Load E-09.json (scene with duration: -1).",
+      "Step 2: Validate.",
+      "Step 3: Verify failure with error mentioning 'duration' and indicating it must be positive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "Validation: E-16 rejects duplicate scene IDs",
+    "steps": [
+      "Step 1: Load E-16.json (two scenes both with id 'scene_001').",
+      "Step 2: Validate.",
+      "Step 3: Verify failure with error mentioning duplicate IDs."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "integration",
+    "description": "OrchestratorResult contains expected fields after successful render",
+    "steps": [
+      "Step 1: Render the smoke test manifest.",
+      "Step 2: Verify result.outputPath is a non-empty string pointing to the actual file.",
+      "Step 3: Verify result.totalFrames === 20 (2.0s * 10fps).",
+      "Step 4: Verify result.renderDurationMs > 0.",
+      "Step 5: Verify result.totalDurationMs >= result.renderDurationMs.",
+      "Step 6: Verify result.averageFrameMs > 0.",
+      "Step 7: Verify result.videoDurationSeconds is approximately 2.0.",
+      "Step 8: Verify result.captureStats is defined and has meaningful values.",
+      "Step 9: Verify result.encoderResult is defined.",
+      "Step 10: Verify result.audioResult is null (no audio in smoke manifest).",
+      "Step 11: Verify result.rendererInfo.initialized === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "integration",
+    "description": "OrchestratorResult.rendererInfo shows WebGL version",
+    "steps": [
+      "Step 1: After a successful render, inspect result.rendererInfo.",
+      "Step 2: Verify rendererInfo.webglVersion is a non-empty string (e.g., 'WebGL 1.0' or 'WebGL 2.0').",
+      "Step 3: Verify rendererInfo.initialized === true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "integration",
+    "description": "Multi-scene render with transitions produces correct frame sequencing",
+    "steps": [
+      "Step 1: Create a 3-scene manifest at 320x240, 10fps: scene_a (red, 1.0s), scene_b (green, 1.0s), scene_c (blue, 1.0s), with crossfade between a→b (0.3s) and cut between b→c.",
+      "Step 2: Generate red, green, blue test images.",
+      "Step 3: Render to MP4.",
+      "Step 4: Verify ffprobe reports the correct total duration (~2.7s accounting for 0.3s crossfade overlap).",
+      "Step 5: Verify the output has the expected number of frames (~27 at 10fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "Render with dip_to_black transition produces black frames at scene boundary",
+    "steps": [
+      "Step 1: Create a 2-scene manifest at 320x240, 10fps: scene_a (1.5s, dip_to_black out 0.5s), scene_b (1.5s, dip_to_black in 0.5s), start_time overlap 0.5s.",
+      "Step 2: Render to MP4.",
+      "Step 3: Verify the render completes without error.",
+      "Step 4: Verify the output duration is approximately 2.5s (3.0 - 0.5 overlap)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "Traceability matrix: Each TC and constraint is covered by at least one test fixture",
+    "steps": [
+      "Step 1: Verify TC-02 (render performance) is covered by the SC03-02 benchmark test (test IDs 41).",
+      "Step 2: Verify TC-04 (geometries eliminate manual positioning) is covered by benchmark manifest having no manual coords (test ID 81).",
+      "Step 3: Verify TC-06 (deterministic output) is covered by SC01-03 (test ID 37).",
+      "Step 4: Verify TC-07 (validation catches errors) is covered by SC06-BACKWARD tests (test IDs 50, 53).",
+      "Step 5: Verify TC-10 (transitions mask seams) is covered by transition rendering tests (test IDs 89, 90).",
+      "Step 6: Verify TC-13 (audio drives video length) is covered by SC01-04 (test ID 39).",
+      "Step 7: Verify C-02, C-03, C-04, C-05, C-07, C-08, C-10, C-11 each map to at least one test."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "All fixture images use ffprobe-verifiable dimensions",
+    "steps": [
+      "Step 1: For each generated test image, run ffprobe and extract width/height.",
+      "Step 2: Verify smoke images are 320x240.",
+      "Step 3: Verify benchmark images are 1920x1080.",
+      "Step 4: Verify valid corpus images match their manifest's composition dimensions.",
+      "Step 5: Verify portrait mode images (V-09) are 240x320."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "Render with audio produces temp-file cleanup",
+    "steps": [
+      "Step 1: Create a manifest with audio at 320x240, 10fps, 1.0s.",
+      "Step 2: Generate a 1.0s sine tone WAV.",
+      "Step 3: Render to output.mp4.",
+      "Step 4: Verify output.mp4 exists with both video and audio streams.",
+      "Step 5: Verify NO file named 'output.mp4.tmp.video.mp4' exists — temp file was cleaned up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "SC06-FORWARD: V-08 renders successfully despite AUDIO_DURATION_MISMATCH warning",
+    "steps": [
+      "Step 1: Load V-08.json (scenes sum to 4.0s but audio is 3.0s).",
+      "Step 2: Validate — should succeed with AUDIO_DURATION_MISMATCH warning.",
+      "Step 3: Render the manifest.",
+      "Step 4: Verify the render completes successfully (no thrown error).",
+      "Step 5: Verify the output MP4 exists and is valid per ffprobe."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "SC06-FORWARD: V-17 renders successfully despite SCENE_ORDER_MISMATCH warning",
+    "steps": [
+      "Step 1: Load V-17.json (scenes not in start_time order).",
+      "Step 2: Validate — should succeed with SCENE_ORDER_MISMATCH warning.",
+      "Step 3: Render the manifest.",
+      "Step 4: Verify the render completes successfully.",
+      "Step 5: Verify scenes are rendered in start_time order regardless of manifest array order."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "ffprobe JSON validation uses canonical invocation per D8",
+    "steps": [
+      "Step 1: Create a helper function `probeOutput(filePath)` that runs `ffprobe -v quiet -print_format json -show_format -show_streams <path>` and returns parsed JSON.",
+      "Step 2: Verify the function returns an object with 'format' and 'streams' properties.",
+      "Step 3: Verify streams is an array with at least one entry.",
+      "Step 4: Use this function consistently across all test procedures."
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "integration",
+    "description": "End-to-end: Render pipeline produces correct MP4 container structure",
+    "steps": [
+      "Step 1: Render any valid manifest (smoke test is fine).",
+      "Step 2: Run ffprobe and verify: format.format_name contains 'mp4' or 'mov'.",
+      "Step 3: Verify video stream has codec_tag_string of 'avc1' (H.264 in MP4 container).",
+      "Step 4: Verify the pixel format is 'yuv420p' or another standard H.264 pixel format."
+    ],
+    "passes": true
+  }
+]

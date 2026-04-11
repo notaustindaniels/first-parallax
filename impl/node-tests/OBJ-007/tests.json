@@ -1,0 +1,1124 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: src/spatial/depth-model.ts exists",
+    "steps": [
+      "Step 1: Verify that the file `src/spatial/depth-model.ts` exists.",
+      "Step 2: Verify it is a TypeScript source file (not empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: src/spatial/index.ts re-exports all OBJ-007 symbols",
+    "steps": [
+      "Step 1: Read `src/spatial/index.ts`.",
+      "Step 2: Verify it re-exports from `./depth-model` (either `export * from './depth-model'` or named re-exports).",
+      "Step 3: Verify the following are importable from `src/spatial/index.ts`: SLOT_NAME_PATTERN, DEFAULT_SLOT_TAXONOMY, isValidSlotName, validatePlaneSlots, resolveSlotTransform."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Export: SLOT_NAME_PATTERN is an exported RegExp",
+    "steps": [
+      "Step 1: Import `SLOT_NAME_PATTERN` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it is an instance of RegExp.",
+      "Step 3: Verify its source matches `/^[a-z][a-z0-9_]*$/` (test that `SLOT_NAME_PATTERN.source === '^[a-z][a-z0-9_]*$'`)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Export: isValidSlotName is an exported function",
+    "steps": [
+      "Step 1: Import `isValidSlotName` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts a string argument and returns a boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Export: DEFAULT_SLOT_TAXONOMY is an exported object",
+    "steps": [
+      "Step 1: Import `DEFAULT_SLOT_TAXONOMY` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it is a non-null object.",
+      "Step 3: Verify it has exactly 5 keys: 'sky', 'back_wall', 'midground', 'subject', 'near_fg'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Export: validatePlaneSlots is an exported function",
+    "steps": [
+      "Step 1: Import `validatePlaneSlots` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts three arguments (planes, slots, geometryName)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Export: resolveSlotTransform is an exported function",
+    "steps": [
+      "Step 1: Import `resolveSlotTransform` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it is a function.",
+      "Step 3: Verify it accepts two arguments (slot, override)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "isValidSlotName: accepts valid simple slot names (AC-03)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('sky')` and verify it returns `true`.",
+      "Step 2: Call `isValidSlotName('left_wall')` and verify it returns `true`.",
+      "Step 3: Call `isValidSlotName('back_wall_2')` and verify it returns `true`.",
+      "Step 4: Call `isValidSlotName('a')` and verify it returns `true`.",
+      "Step 5: Call `isValidSlotName('floor')` and verify it returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "isValidSlotName: rejects empty string (AC-04)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "isValidSlotName: rejects uppercase letters (AC-04)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('Left_Wall')` and verify it returns `false`.",
+      "Step 2: Call `isValidSlotName('UPPER')` and verify it returns `false`.",
+      "Step 3: Call `isValidSlotName('Left')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "isValidSlotName: rejects leading digits (AC-04)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('123abc')` and verify it returns `false`.",
+      "Step 2: Call `isValidSlotName('2nd_wall')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "isValidSlotName: rejects spaces (AC-04)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('has space')` and verify it returns `false`.",
+      "Step 2: Call `isValidSlotName('left wall')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "isValidSlotName: rejects prototype-polluting keys (AC-04)",
+    "steps": [
+      "Step 1: Call `isValidSlotName('__proto__')` and verify it returns `false`.",
+      "Step 2: Call `isValidSlotName('constructor')` and verify it returns `true` (it matches the pattern: lowercase alpha start, alphanumeric/underscores).",
+      "Step 3: Call `isValidSlotName('_leading')` and verify it returns `false` (starts with underscore, not a letter)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "edge_case",
+    "description": "isValidSlotName: rejects dashes and special characters",
+    "steps": [
+      "Step 1: Call `isValidSlotName('-dash')` and verify it returns `false`.",
+      "Step 2: Call `isValidSlotName('has-dash')` and verify it returns `false`.",
+      "Step 3: Call `isValidSlotName('has.dot')` and verify it returns `false`.",
+      "Step 4: Call `isValidSlotName('has@symbol')` and verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: sky slot Z-position is -50 (AC-01)",
+    "steps": [
+      "Step 1: Import `DEFAULT_SLOT_TAXONOMY` from `src/spatial/depth-model.ts`.",
+      "Step 2: Verify `DEFAULT_SLOT_TAXONOMY.sky.position[2]` equals `-50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: back_wall slot Z-position is -30 (AC-01)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.back_wall.position[2]` equals `-30`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: midground slot Z-position is -15 (AC-01)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.midground.position[2]` equals `-15`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: subject slot Z-position is -5 (AC-01)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.subject.position[2]` equals `-5`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: near_fg slot Z-position is -1 (AC-01)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.near_fg.position[2]` equals `-1`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: required flags match spec (AC-02)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.sky.required` is `true`.",
+      "Step 2: Verify `DEFAULT_SLOT_TAXONOMY.back_wall.required` is `false`.",
+      "Step 3: Verify `DEFAULT_SLOT_TAXONOMY.midground.required` is `false`.",
+      "Step 4: Verify `DEFAULT_SLOT_TAXONOMY.subject.required` is `true`.",
+      "Step 5: Verify `DEFAULT_SLOT_TAXONOMY.near_fg.required` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: expectsAlpha flags match spec (AC-19)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.sky.expectsAlpha` is `false`.",
+      "Step 2: Verify `DEFAULT_SLOT_TAXONOMY.back_wall.expectsAlpha` is `false`.",
+      "Step 3: Verify `DEFAULT_SLOT_TAXONOMY.midground.expectsAlpha` is `false`.",
+      "Step 4: Verify `DEFAULT_SLOT_TAXONOMY.subject.expectsAlpha` is `true`.",
+      "Step 5: Verify `DEFAULT_SLOT_TAXONOMY.near_fg.expectsAlpha` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: renderOrder values increase monotonically 0-4 (AC-20)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.sky.renderOrder` equals `0`.",
+      "Step 2: Verify `DEFAULT_SLOT_TAXONOMY.back_wall.renderOrder` equals `1`.",
+      "Step 3: Verify `DEFAULT_SLOT_TAXONOMY.midground.renderOrder` equals `2`.",
+      "Step 4: Verify `DEFAULT_SLOT_TAXONOMY.subject.renderOrder` equals `3`.",
+      "Step 5: Verify `DEFAULT_SLOT_TAXONOMY.near_fg.renderOrder` equals `4`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: all description strings are non-empty (AC-18)",
+    "steps": [
+      "Step 1: For each of the 5 slots in DEFAULT_SLOT_TAXONOMY, verify that `description` is a string with length > 0.",
+      "Step 2: Specifically check: sky.description, back_wall.description, midground.description, subject.description, near_fg.description are all non-empty strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: all promptGuidance strings are non-empty (AC-18)",
+    "steps": [
+      "Step 1: For each of the 5 slots in DEFAULT_SLOT_TAXONOMY, verify that `promptGuidance` is a string with length > 0.",
+      "Step 2: Specifically check: sky.promptGuidance, back_wall.promptGuidance, midground.promptGuidance, subject.promptGuidance, near_fg.promptGuidance are all non-empty strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: all rotations are [0, 0, 0] (camera-facing)",
+    "steps": [
+      "Step 1: For each of the 5 slots in DEFAULT_SLOT_TAXONOMY, verify `rotation` is `[0, 0, 0]`.",
+      "Step 2: Specifically check that sky.rotation, back_wall.rotation, midground.rotation, subject.rotation, near_fg.rotation all equal `[0, 0, 0]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: all slot name fields match their Record keys",
+    "steps": [
+      "Step 1: For each key in DEFAULT_SLOT_TAXONOMY, verify that `DEFAULT_SLOT_TAXONOMY[key].name === key`.",
+      "Step 2: Specifically: sky.name === 'sky', back_wall.name === 'back_wall', midground.name === 'midground', subject.name === 'subject', near_fg.name === 'near_fg'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: all slot names pass isValidSlotName",
+    "steps": [
+      "Step 1: For each key in DEFAULT_SLOT_TAXONOMY, call `isValidSlotName(key)` and verify it returns `true`.",
+      "Step 2: Test: 'sky', 'back_wall', 'midground', 'subject', 'near_fg' all return `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: sky slot size [120, 70] (spec value)",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.sky.size[0]` equals `120`.",
+      "Step 2: Verify `DEFAULT_SLOT_TAXONOMY.sky.size[1]` equals `70`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: back_wall slot size [70, 40]",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.back_wall.size` equals `[70, 40]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: midground slot size [40, 25]",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.midground.size` equals `[40, 25]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: subject slot size [12, 12]",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.subject.size` equals `[12, 12]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: near_fg slot size [25, 16]",
+    "steps": [
+      "Step 1: Verify `DEFAULT_SLOT_TAXONOMY.near_fg.size` equals `[25, 16]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: each fill slot (expectsAlpha===false) size >= frustum visible area at its distance (AC-23)",
+    "steps": [
+      "Step 1: Import `computeFrustumRect` from `src/spatial/math.ts` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: For each slot in DEFAULT_SLOT_TAXONOMY where `expectsAlpha === false` (sky, back_wall, midground), compute the distance from DEFAULT_CAMERA.position[2] (which is 5) to the slot's position[2]. distance = 5 - slot.position[2]. Slots with `expectsAlpha === true` (subject, near_fg) are exempt — they are discrete cutouts, not viewport-filling planes.",
+      "Step 3: For each fill slot, call `computeFrustumRect(distance, 50, 16/9)` to get the visible area.",
+      "Step 4: Verify that for each fill slot, `slot.size[0] >= frustum.visibleWidth` and `slot.size[1] >= frustum.visibleHeight`.",
+      "Step 5: Specifically verify: sky at distance 55 => visibleWidth ~91.14, visibleHeight ~51.27 => size [120, 70] >= both. back_wall at distance 35 => check. midground at distance 20 => check."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "DEFAULT_SLOT_TAXONOMY: X and Y positions are 0 for all slots",
+    "steps": [
+      "Step 1: For each slot in DEFAULT_SLOT_TAXONOMY, verify `position[0]` (X) equals `0`.",
+      "Step 2: For each slot, verify `position[1]` (Y) equals `0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "validatePlaneSlots: all required slots present, no extras returns valid (AC-05)",
+    "steps": [
+      "Step 1: Create a test SlotSet with two required slots: `{ a: { name: 'a', position: [0,0,-10], rotation: [0,0,0], size: [10,10], required: true, description: 'test', promptGuidance: 'test', expectsAlpha: false, renderOrder: 0 }, b: { name: 'b', position: [0,0,-5], rotation: [0,0,0], size: [5,5], required: true, description: 'test', promptGuidance: 'test', expectsAlpha: false, renderOrder: 1 } }`.",
+      "Step 2: Call `validatePlaneSlots({ a: undefined, b: undefined }, slots, 'test_geo')`.",
+      "Step 3: Verify result is `{ valid: true, errors: [], warnings: [] }` (errors array empty, warnings array empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "validatePlaneSlots: missing required slot returns error (AC-06)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'floor'.",
+      "Step 2: Call `validatePlaneSlots({}, slots, 'tunnel')`.",
+      "Step 3: Verify result has `valid: false`.",
+      "Step 4: Verify errors array contains a string matching the pattern: mentions 'tunnel', mentions 'floor', indicates it is required but not provided."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "validatePlaneSlots: missing multiple required slots reports all (AC-06)",
+    "steps": [
+      "Step 1: Create a SlotSet with 3 required slots: 'ceiling', 'floor', 'left_wall'.",
+      "Step 2: Call `validatePlaneSlots({}, slots, 'tunnel')`.",
+      "Step 3: Verify `valid: false` and errors array has length 3.",
+      "Step 4: Verify errors are sorted alphabetically by slot name: 'ceiling' error first, then 'floor', then 'left_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "validatePlaneSlots: unknown plane key returns error (AC-07)",
+    "steps": [
+      "Step 1: Create a SlotSet with slots: 'backdrop', 'floor', 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ backdrop: undefined, floor: undefined, subject: undefined, ceiling_fan: undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Verify errors array contains a message that names 'ceiling_fan' as unknown and lists valid slots: 'backdrop', 'floor', 'subject'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "validatePlaneSlots: missing optional slot produces warning (AC-08)",
+    "steps": [
+      "Step 1: Create a SlotSet with one required slot 'subject' and one optional slot 'near_fg' (required: false).",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true`.",
+      "Step 4: Verify warnings array has length 1 and the warning mentions 'near_fg'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "validatePlaneSlots: override.opacity outside [0, 1] returns error (AC-09)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: 1.5 } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors contain a message about opacity being out of range.",
+      "Step 4: Call `validatePlaneSlots({ subject: { opacity: -0.1 } }, slots, 'stage')`.",
+      "Step 5: Verify `valid: false` and errors contain a message about opacity being out of range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "validatePlaneSlots: override.size with non-positive value returns error (AC-10)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { size: [0, 5] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors mention size must be positive.",
+      "Step 4: Call `validatePlaneSlots({ subject: { size: [-1, 5] } }, slots, 'stage')`.",
+      "Step 5: Verify `valid: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "validatePlaneSlots: override.position with NaN returns error (AC-11)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { position: [NaN, 0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors mention position component is not finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "validatePlaneSlots: override.position with Infinity returns error (AC-11)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { position: [Infinity, 0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Call `validatePlaneSlots({ subject: { position: [0, -Infinity, 0] } }, slots, 'stage')`.",
+      "Step 5: Verify `valid: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "validatePlaneSlots: plane key violating SLOT_NAME_PATTERN returns format error only (AC-12)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, 'Left Wall': undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Verify errors contain a format error about 'Left Wall' not matching the slot name pattern.",
+      "Step 5: Verify 'Left Wall' is NOT additionally reported as an unknown key (only one error about 'Left Wall', not two)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "validatePlaneSlots: error ordering is stable per spec (AC-13)",
+    "steps": [
+      "Step 1: Create a SlotSet with required slots: 'ceiling', 'floor', 'wall' and optional slot 'decor'.",
+      "Step 2: Call `validatePlaneSlots({ 'Bad Name': undefined, 'xyz_unknown': undefined, floor: { opacity: 1.5 } }, slots, 'tunnel')`.",
+      "Step 3: Verify errors array ordering: first missing required slots (alphabetical): 'ceiling' missing, 'wall' missing. Then invalid format: 'Bad Name'. Then unknown keys: 'xyz_unknown'. Then override errors: 'floor' opacity error.",
+      "Step 4: Verify warnings contain 'decor' optional slot warning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "validatePlaneSlots: valid overrides pass validation",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { position: [1, 2, 3], rotation: [0, 0.5, 0], size: [10, 10], opacity: 0.5 } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true` and `errors` is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: empty planes with geometry having only optional slots returns valid with warnings",
+    "steps": [
+      "Step 1: Create a SlotSet with two optional slots: 'decor' and 'mist' (both required: false).",
+      "Step 2: Call `validatePlaneSlots({}, slots, 'ambient')`.",
+      "Step 3: Verify `valid: true`.",
+      "Step 4: Verify warnings array has length 2, mentioning 'decor' and 'mist' alphabetically."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: empty planes with geometry having required slots returns invalid",
+    "steps": [
+      "Step 1: Create a SlotSet with required slot 'subject' and optional slot 'bg'.",
+      "Step 2: Call `validatePlaneSlots({}, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Verify errors mention 'subject' as missing required slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override with empty object {} is treated as no override",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: {} }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true` and errors is empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.opacity of exactly 0.0 is valid",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: 0.0 } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.opacity of exactly 1.0 is valid",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: 1.0 } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.position with [0, 0, 0] is valid",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { position: [0, 0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true` — zero is a legitimate coordinate."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.rotation with large values is valid",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { rotation: [100, 0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true` — large rotations are mathematically fine (wrapping). Not constrained by validation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.rotation with NaN returns error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { rotation: [0, NaN, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors mention rotation component is not finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.size with NaN returns error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { size: [NaN, 5] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.opacity with NaN returns error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: NaN } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors mention opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: __proto__ key is caught as format error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, '__proto__': undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Verify errors contain a format error about '__proto__' not matching SLOT_NAME_PATTERN.",
+      "Step 5: Verify '__proto__' is NOT also reported as an unknown key."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: all slots provided including optionals returns valid with no warnings",
+    "steps": [
+      "Step 1: Create a SlotSet with required slot 'subject' and optional slot 'near_fg'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, near_fg: undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true`, errors empty, AND warnings empty (no warning for optional slots that ARE provided)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "resolveSlotTransform: no override returns slot defaults exactly (AC-14)",
+    "steps": [
+      "Step 1: Create a DepthSlot: `{ name: 'test', position: [1, 2, -10], rotation: [0.5, 0, 0], size: [20, 15], required: true, description: 'd', promptGuidance: 'p', expectsAlpha: false, renderOrder: 2 }`.",
+      "Step 2: Call `resolveSlotTransform(slot, undefined)`.",
+      "Step 3: Verify result.position equals `[1, 2, -10]`.",
+      "Step 4: Verify result.rotation equals `[0.5, 0, 0]`.",
+      "Step 5: Verify result.size equals `[20, 15]`.",
+      "Step 6: Verify result.opacity equals `1.0`.",
+      "Step 7: Verify result.renderOrder equals `2`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "resolveSlotTransform: position-only override (AC-15)",
+    "steps": [
+      "Step 1: Create a DepthSlot with position [0, 0, -10], rotation [0, 0, 0], size [20, 15], renderOrder 3.",
+      "Step 2: Call `resolveSlotTransform(slot, { position: [1, 2, 3] })`.",
+      "Step 3: Verify result.position equals `[1, 2, 3]`.",
+      "Step 4: Verify result.rotation equals `[0, 0, 0]` (from slot default).",
+      "Step 5: Verify result.size equals `[20, 15]` (from slot default).",
+      "Step 6: Verify result.opacity equals `1.0` (default).",
+      "Step 7: Verify result.renderOrder equals `3` (from slot)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "resolveSlotTransform: opacity-only override (AC-16)",
+    "steps": [
+      "Step 1: Create a DepthSlot with position [0, 0, -5], rotation [0, 0, 0], size [10, 10], renderOrder 1.",
+      "Step 2: Call `resolveSlotTransform(slot, { opacity: 0.5 })`.",
+      "Step 3: Verify result.opacity equals `0.5`.",
+      "Step 4: Verify result.position equals `[0, 0, -5]` (from slot default).",
+      "Step 5: Verify result.rotation equals `[0, 0, 0]` (from slot default).",
+      "Step 6: Verify result.size equals `[10, 10]` (from slot default).",
+      "Step 7: Verify result.renderOrder equals `1` (from slot)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "resolveSlotTransform: full override replaces all fields except renderOrder (AC-17)",
+    "steps": [
+      "Step 1: Create a DepthSlot with position [0, 0, -10], rotation [0, 0, 0], size [20, 15], renderOrder 2.",
+      "Step 2: Call `resolveSlotTransform(slot, { position: [1, 2, 3], rotation: [0, 0, 1], size: [10, 10], opacity: 0.7 })`.",
+      "Step 3: Verify result.position equals `[1, 2, 3]`.",
+      "Step 4: Verify result.rotation equals `[0, 0, 1]`.",
+      "Step 5: Verify result.size equals `[10, 10]`.",
+      "Step 6: Verify result.opacity equals `0.7`.",
+      "Step 7: Verify result.renderOrder equals `2` (always from slot, not overridable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "resolveSlotTransform: empty override object {} returns slot defaults",
+    "steps": [
+      "Step 1: Create a DepthSlot with position [0, 0, -30], rotation [0, 0, 0], size [50, 30], renderOrder 0.",
+      "Step 2: Call `resolveSlotTransform(slot, {})`.",
+      "Step 3: Verify result.position equals `[0, 0, -30]`.",
+      "Step 4: Verify result.rotation equals `[0, 0, 0]`.",
+      "Step 5: Verify result.size equals `[50, 30]`.",
+      "Step 6: Verify result.opacity equals `1.0`.",
+      "Step 7: Verify result.renderOrder equals `0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "resolveSlotTransform: renderOrder always comes from slot, not overridable",
+    "steps": [
+      "Step 1: Create a DepthSlot with renderOrder 3.",
+      "Step 2: Call `resolveSlotTransform(slot, { position: [5, 5, 5] })`.",
+      "Step 3: Verify result.renderOrder equals `3`.",
+      "Step 4: Verify that the PlaneOverride interface does NOT include a renderOrder field (TypeScript check: an object `{ renderOrder: 5 }` should not type-check as PlaneOverride)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "resolveSlotTransform: rotation-only override",
+    "steps": [
+      "Step 1: Create a DepthSlot with rotation [0, 0, 0], position [0, 0, -10], size [20, 15], renderOrder 1.",
+      "Step 2: Call `resolveSlotTransform(slot, { rotation: [Math.PI/2, 0, 0] })`.",
+      "Step 3: Verify result.rotation equals `[Math.PI/2, 0, 0]`.",
+      "Step 4: Verify result.position, size, opacity, renderOrder all from slot defaults."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "resolveSlotTransform: size-only override",
+    "steps": [
+      "Step 1: Create a DepthSlot with size [20, 15], position [0, 0, -10], rotation [0, 0, 0], renderOrder 1.",
+      "Step 2: Call `resolveSlotTransform(slot, { size: [50, 40] })`.",
+      "Step 3: Verify result.size equals `[50, 40]`.",
+      "Step 4: Verify result.position, rotation, opacity, renderOrder all from slot defaults."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "resolveSlotTransform: works with DEFAULT_SLOT_TAXONOMY slots",
+    "steps": [
+      "Step 1: Import DEFAULT_SLOT_TAXONOMY.",
+      "Step 2: Call `resolveSlotTransform(DEFAULT_SLOT_TAXONOMY.sky, undefined)`.",
+      "Step 3: Verify result.position equals `[0, 0, -50]`, rotation `[0, 0, 0]`, size `[120, 70]`, opacity `1.0`, renderOrder `0`.",
+      "Step 4: Call `resolveSlotTransform(DEFAULT_SLOT_TAXONOMY.subject, { position: [2, 0, -7] })`.",
+      "Step 5: Verify result.position equals `[2, 0, -7]`, rotation `[0, 0, 0]`, size `[12, 12]`, opacity `1.0`, renderOrder `3`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "Integration: depth-model.ts imports Vec3, EulerRotation, Size2D from OBJ-003 types",
+    "steps": [
+      "Step 1: Read `src/spatial/depth-model.ts`.",
+      "Step 2: Verify it imports `Vec3`, `EulerRotation`, and `Size2D` from `./types` (the OBJ-003 types module).",
+      "Step 3: Verify the DepthSlot interface uses these types for position (Vec3), rotation (EulerRotation), and size (Size2D)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "Integration: all OBJ-007 exports accessible from barrel export (AC-22)",
+    "steps": [
+      "Step 1: Import from `src/spatial/index.ts` (or `src/spatial`).",
+      "Step 2: Verify `SLOT_NAME_PATTERN` is importable and is a RegExp.",
+      "Step 3: Verify `DEFAULT_SLOT_TAXONOMY` is importable and is an object with 5 keys.",
+      "Step 4: Verify `isValidSlotName` is importable and is a function.",
+      "Step 5: Verify `validatePlaneSlots` is importable and is a function.",
+      "Step 6: Verify `resolveSlotTransform` is importable and is a function."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Integration: depth-model has zero runtime dependencies beyond OBJ-003 types (AC-21)",
+    "steps": [
+      "Step 1: Read `src/spatial/depth-model.ts`.",
+      "Step 2: Verify import statements only reference `./types` (OBJ-003's spatial types module) and standard JavaScript (no `three`, no `puppeteer`, no `zod`, no external packages).",
+      "Step 3: Verify no `require()` calls to external packages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Integration: validatePlaneSlots works with OBJ-005 style geometry slot sets",
+    "steps": [
+      "Step 1: Define a tunnel-style SlotSet (per seed Section 8.6): floor (required), ceiling (optional), left_wall (required), right_wall (required), end_wall (required). Each with appropriate positions/rotations from the seed.",
+      "Step 2: Call `validatePlaneSlots({ floor: undefined, left_wall: undefined, right_wall: undefined, end_wall: undefined }, tunnelSlots, 'tunnel')`.",
+      "Step 3: Verify `valid: true` with a warning about missing optional 'ceiling'.",
+      "Step 4: Call `validatePlaneSlots({ floor: undefined, left_wall: undefined }, tunnelSlots, 'tunnel')`.",
+      "Step 5: Verify `valid: false` with errors about missing 'end_wall' and 'right_wall'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Integration: resolveSlotTransform output matches ResolvedSlot interface",
+    "steps": [
+      "Step 1: Call `resolveSlotTransform` with a DepthSlot and no override.",
+      "Step 2: Verify the returned object has exactly these properties: position (Vec3), rotation (EulerRotation), size (Size2D), opacity (number), renderOrder (number).",
+      "Step 3: Verify no extra properties exist on the returned object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "validatePlaneSlots: multiple unknown keys listed alphabetically in error",
+    "steps": [
+      "Step 1: Create a SlotSet with only 'subject' (required).",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, zzz_bad: undefined, aaa_bad: undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors include unknown key errors for 'aaa_bad' before 'zzz_bad' (alphabetical order)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "validatePlaneSlots: unknown key error lists valid slots alphabetically",
+    "steps": [
+      "Step 1: Create a SlotSet with slots: 'subject', 'backdrop', 'floor' (all required).",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, backdrop: undefined, floor: undefined, oops: undefined }, slots, 'stage')`.",
+      "Step 3: Verify the error about 'oops' lists valid slots in alphabetical order: 'backdrop, floor, subject' (or similar sorted listing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.opacity of Infinity returns error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: Infinity } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` and errors mention opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override.size with Infinity returns error",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { size: [Infinity, 5] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: multiple override errors on the same slot are all reported",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: 2.0, size: [-1, 5], position: [NaN, 0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Verify errors contain messages about opacity, size, and position issues (3 override errors for 'subject')."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override errors from multiple slots sorted alphabetically by slot name",
+    "steps": [
+      "Step 1: Create a SlotSet with two required slots: 'subject' and 'backdrop'.",
+      "Step 2: Call `validatePlaneSlots({ subject: { opacity: 5.0 }, backdrop: { size: [0, 0] } }, slots, 'stage')`.",
+      "Step 3: Verify override errors for 'backdrop' appear before override errors for 'subject' (alphabetical by slot name)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "validatePlaneSlots: warnings sorted alphabetically by slot name (AC-13)",
+    "steps": [
+      "Step 1: Create a SlotSet with optional slots: 'z_bg', 'a_fg', 'mist' (all required: false) and required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: true` and warnings are ordered: 'a_fg' warning, then 'mist' warning, then 'z_bg' warning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "validatePlaneSlots: format error for key starting with underscore",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, '_hidden': undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` with format error about '_hidden'.",
+      "Step 4: Verify '_hidden' is NOT also reported as unknown key."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: format error for key starting with digit",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined, '3d_wall': undefined }, slots, 'stage')`.",
+      "Step 3: Verify `valid: false` with format error about '3d_wall'.",
+      "Step 4: Verify '3d_wall' is NOT also reported as unknown key."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "comprehensive",
+    "description": "End-to-end: validate and resolve a complete stage scene with overrides",
+    "steps": [
+      "Step 1: Create a stage-like SlotSet using slots from DEFAULT_SLOT_TAXONOMY: sky (required), back_wall (optional), subject (required), near_fg (optional).",
+      "Step 2: Define manifest planes: { sky: { opacity: 0.9 }, subject: { position: [1, 0, -6] }, near_fg: { opacity: 0.3, size: [30, 20] } }.",
+      "Step 3: Call `validatePlaneSlots(planes, stageSlots, 'stage')`.",
+      "Step 4: Verify `valid: true`.",
+      "Step 5: Verify warnings contain one entry about missing optional 'back_wall'.",
+      "Step 6: Call `resolveSlotTransform(stageSlots.sky, planes.sky)` and verify: position [0,0,-50], rotation [0,0,0], size [120,70], opacity 0.9, renderOrder 0.",
+      "Step 7: Call `resolveSlotTransform(stageSlots.subject, planes.subject)` and verify: position [1,0,-6], rotation [0,0,0], size [12,12], opacity 1.0, renderOrder 3.",
+      "Step 8: Call `resolveSlotTransform(stageSlots.near_fg, planes.near_fg)` and verify: position [0,0,-1], rotation [0,0,0], size [30,20], opacity 0.3, renderOrder 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "comprehensive",
+    "description": "End-to-end: validate and resolve a tunnel geometry with custom slots",
+    "steps": [
+      "Step 1: Define a tunnel SlotSet with: floor (pos [0,-2,-15], rot [-PI/2,0,0], size [8,40], required, renderOrder 0), ceiling (pos [0,2,-15], rot [PI/2,0,0], size [8,40], optional, renderOrder 1), left_wall (pos [-4,0,-15], rot [0,PI/2,0], size [40,4], required, renderOrder 2), right_wall (pos [4,0,-15], rot [0,-PI/2,0], size [40,4], required, renderOrder 3), end_wall (pos [0,0,-35], rot [0,0,0], size [8,4], required, renderOrder 4).",
+      "Step 2: Define manifest planes providing all required slots and ceiling: { floor: undefined, ceiling: { opacity: 0.8 }, left_wall: undefined, right_wall: { position: [5, 0, -15] }, end_wall: undefined }.",
+      "Step 3: Call `validatePlaneSlots(planes, tunnelSlots, 'tunnel')`.",
+      "Step 4: Verify `valid: true`, no errors, no warnings (all slots provided).",
+      "Step 5: Call `resolveSlotTransform(tunnelSlots.floor, undefined)` and verify position [0,-2,-15], rotation [-PI/2,0,0], size [8,40], opacity 1.0.",
+      "Step 6: Call `resolveSlotTransform(tunnelSlots.ceiling, { opacity: 0.8 })` and verify position [0,2,-15], rotation [PI/2,0,0], size [8,40], opacity 0.8.",
+      "Step 7: Call `resolveSlotTransform(tunnelSlots.right_wall, { position: [5, 0, -15] })` and verify position [5,0,-15] (overridden), rotation [0,-PI/2,0] (default), size [40,4] (default).",
+      "Step 8: Verify all resolved renderOrders are from the slot definitions."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "comprehensive",
+    "description": "End-to-end: validation catches multiple error categories in one call",
+    "steps": [
+      "Step 1: Create a SlotSet with: 'floor' (required), 'ceiling' (required), 'wall' (required), 'decor' (optional).",
+      "Step 2: Call `validatePlaneSlots({ 'Bad Key': undefined, unknown_extra: undefined, floor: { opacity: 5.0, size: [-1, 3] } }, slots, 'room')`.",
+      "Step 3: Verify `valid: false`.",
+      "Step 4: Count and classify errors: 2 missing required slots (ceiling, wall), 1 format error (Bad Key), 1 unknown key (unknown_extra), 2 override errors on floor (opacity + size).",
+      "Step 5: Verify error ordering: missing required first (alphabetical: ceiling, wall), then format error (Bad Key), then unknown key (unknown_extra), then override errors (floor).",
+      "Step 6: Verify warnings contain 'decor' optional slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "comprehensive",
+    "description": "End-to-end: DEFAULT_SLOT_TAXONOMY validates successfully against itself",
+    "steps": [
+      "Step 1: Import DEFAULT_SLOT_TAXONOMY.",
+      "Step 2: Create planes providing all 5 slots: { sky: undefined, back_wall: undefined, midground: undefined, subject: undefined, near_fg: undefined }.",
+      "Step 3: Call `validatePlaneSlots(planes, DEFAULT_SLOT_TAXONOMY, 'default')`.",
+      "Step 4: Verify `valid: true`, errors empty, warnings empty.",
+      "Step 5: Create planes providing only required slots: { sky: undefined, subject: undefined }.",
+      "Step 6: Call `validatePlaneSlots(planes, DEFAULT_SLOT_TAXONOMY, 'default')`.",
+      "Step 7: Verify `valid: true`, errors empty.",
+      "Step 8: Verify warnings contain 3 entries (back_wall, midground, near_fg) in alphabetical order."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "comprehensive",
+    "description": "Validate all DEFAULT_SLOT_TAXONOMY DepthSlot fields are structurally complete",
+    "steps": [
+      "Step 1: Import DEFAULT_SLOT_TAXONOMY.",
+      "Step 2: For each of the 5 slots, verify it has all required DepthSlot fields: name, position, rotation, size, required, description, promptGuidance, expectsAlpha, renderOrder.",
+      "Step 3: For each slot, verify position is a 3-element array of numbers.",
+      "Step 4: For each slot, verify rotation is a 3-element array of numbers.",
+      "Step 5: For each slot, verify size is a 2-element array of numbers where both elements are > 0.",
+      "Step 6: For each slot, verify required is a boolean.",
+      "Step 7: For each slot, verify description is a non-empty string.",
+      "Step 8: For each slot, verify promptGuidance is a non-empty string.",
+      "Step 9: For each slot, verify expectsAlpha is a boolean.",
+      "Step 10: For each slot, verify renderOrder is a non-negative integer."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Vocabulary compliance: uses 'plane' terminology not 'layer'",
+    "steps": [
+      "Step 1: Read `src/spatial/depth-model.ts`.",
+      "Step 2: Verify the file does not use the word 'layer' in exported identifiers (type names, function names, constant names).",
+      "Step 3: Verify exported names use 'Plane' or 'Slot' per the vocabulary (e.g., PlaneOverride, validatePlaneSlots, resolveSlotTransform)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: single slot geometry with all valid passes cleanly",
+    "steps": [
+      "Step 1: Create a SlotSet with exactly one required slot: 'subject'.",
+      "Step 2: Call `validatePlaneSlots({ subject: undefined }, slots, 'closeup')`.",
+      "Step 3: Verify `valid: true`, errors empty, warnings empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "validatePlaneSlots: override with only some Vec3 components set (full tuple required)",
+    "steps": [
+      "Step 1: Create a SlotSet with a required slot 'subject'.",
+      "Step 2: The PlaneOverride.position type is Vec3 (readonly [number, number, number]) — it requires all 3 components. Verify that providing `position: [1, 2, 3]` (complete tuple) works.",
+      "Step 3: Call `validatePlaneSlots({ subject: { position: [1, 2, 3] } }, slots, 'stage')` and verify `valid: true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "SlotValidationResult: errors and warnings are readonly arrays",
+    "steps": [
+      "Step 1: Call `validatePlaneSlots` with valid inputs.",
+      "Step 2: Verify the returned result object has `errors` and `warnings` that are arrays.",
+      "Step 3: Verify the `valid` field is a boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "ResolvedSlot: returned object has correct property types",
+    "steps": [
+      "Step 1: Call `resolveSlotTransform` with a DepthSlot and an override with all fields.",
+      "Step 2: Verify result.position is an array of 3 numbers.",
+      "Step 3: Verify result.rotation is an array of 3 numbers.",
+      "Step 4: Verify result.size is an array of 2 numbers.",
+      "Step 5: Verify result.opacity is a number.",
+      "Step 6: Verify result.renderOrder is a number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "edge_case",
+    "description": "resolveSlotTransform: override opacity 0 produces fully transparent result",
+    "steps": [
+      "Step 1: Create a DepthSlot with renderOrder 2.",
+      "Step 2: Call `resolveSlotTransform(slot, { opacity: 0 })`.",
+      "Step 3: Verify result.opacity equals `0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "edge_case",
+    "description": "resolveSlotTransform: negative position values are valid",
+    "steps": [
+      "Step 1: Create a DepthSlot.",
+      "Step 2: Call `resolveSlotTransform(slot, { position: [-100, -50, -200] })`.",
+      "Step 3: Verify result.position equals `[-100, -50, -200]` — negative values are valid world coordinates."
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "comprehensive",
+    "description": "End-to-end: per-geometry slot set vs DEFAULT_SLOT_TAXONOMY independence",
+    "steps": [
+      "Step 1: Define a tunnel SlotSet with slots: floor, ceiling, left_wall, right_wall, end_wall (none from DEFAULT_SLOT_TAXONOMY).",
+      "Step 2: Define a stage SlotSet using a subset of DEFAULT_SLOT_TAXONOMY: sky, subject (both required).",
+      "Step 3: Call `validatePlaneSlots({ floor: undefined, ceiling: undefined, left_wall: undefined, right_wall: undefined, end_wall: undefined }, tunnelSlots, 'tunnel')`.",
+      "Step 4: Verify tunnel validation passes.",
+      "Step 5: Call `validatePlaneSlots({ sky: undefined, subject: undefined }, stageSlots, 'stage')`.",
+      "Step 6: Verify stage validation passes.",
+      "Step 7: Call `validatePlaneSlots({ sky: undefined, subject: undefined }, tunnelSlots, 'tunnel')` — stage keys against tunnel geometry.",
+      "Step 8: Verify validation FAILS with errors about missing required tunnel slots AND unknown 'sky'/'subject' keys.",
+      "Step 9: This proves geometries have independent slot namespaces."
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "functional",
+    "description": "validatePlaneSlots: error message for missing required slot includes geometry name",
+    "steps": [
+      "Step 1: Create a SlotSet with required slot 'floor'.",
+      "Step 2: Call `validatePlaneSlots({}, slots, 'my_tunnel')`.",
+      "Step 3: Verify the error message string contains both 'my_tunnel' and 'floor'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "validatePlaneSlots: error message for unknown key lists valid slot names",
+    "steps": [
+      "Step 1: Create a SlotSet with slots 'alpha' and 'beta' (both required).",
+      "Step 2: Call `validatePlaneSlots({ alpha: undefined, beta: undefined, gamma: undefined }, slots, 'test')`.",
+      "Step 3: Verify the error message for 'gamma' contains the valid slot names 'alpha' and 'beta'."
+    ],
+    "passes": true
+  }
+]

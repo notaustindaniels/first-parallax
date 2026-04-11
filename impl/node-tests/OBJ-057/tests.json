@@ -1,0 +1,957 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Asset orchestration module exists at src/pipeline/asset-orchestrator.ts",
+    "steps": [
+      "Step 1: Verify the file src/pipeline/asset-orchestrator.ts exists",
+      "Step 2: Verify the file compiles without TypeScript errors",
+      "Step 3: Verify src/pipeline/index.ts exists as a barrel export that re-exports from asset-orchestrator.ts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports the AssetOrchestrator class",
+    "steps": [
+      "Step 1: Import from src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify AssetOrchestrator is exported as a class",
+      "Step 3: Verify the constructor accepts an AssetOrchestratorConfig object"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports all required TypeScript types",
+    "steps": [
+      "Step 1: Import from src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify AssetOrchestratorConfig type is exported with fields: ttsService, imageService, embeddingService, backgroundRemovalService, r2UploadService, supabaseClient, claudeService (all optional service interfaces)",
+      "Step 3: Verify AssetOrchestratorResult type is exported with fields: manifest (Manifest), audioFile (string | null), imageFiles (Record<string, Record<string, string>>), warnings (string[])",
+      "Step 4: Verify PipelineStage type is exported as a union: 'manifest_generation' | 'tts_generation' | 'image_retrieval' | 'background_removal' | 'assembly'",
+      "Step 5: Verify PipelineProgress type is exported with fields: stage (PipelineStage), progress (number 0-1), message (string)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports the TTSService interface for Chatterbox TTS integration",
+    "steps": [
+      "Step 1: Import TTSService from src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify TTSService is an interface with method: generateSpeech(request: TTSRequest) => Promise<TTSResult>",
+      "Step 3: Verify TTSRequest type has fields: text (string), voiceReference (string, optional path to reference audio), emotion (string, optional), outputFormat ('wav' | 'mp3', optional, default 'wav')",
+      "Step 4: Verify TTSResult type has fields: audioFile (string, path to generated audio), duration (number, seconds), wordTimestamps (Array<{word: string, start: number, end: number}>, optional)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module exports the ClaudeService interface for manifest generation",
+    "steps": [
+      "Step 1: Import ClaudeService from src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify ClaudeService is an interface with method: generateManifest(topic: string, duration: number, options?: GenerateManifestOptions) => Promise<GenerateManifestResult>",
+      "Step 3: Verify the interface references or re-exports GenerateManifestOptions and GenerateManifestResult from src/generation/index.ts"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Module exports the orchestrate() method on AssetOrchestrator",
+    "steps": [
+      "Step 1: Create an AssetOrchestrator instance with mock services",
+      "Step 2: Verify the instance has an orchestrate() method",
+      "Step 3: Verify orchestrate() signature is: orchestrate(request: OrchestrateRequest) => Promise<AssetOrchestratorResult>",
+      "Step 4: Verify OrchestrateRequest type has fields: topic (string), duration (number), style (string, optional), aspectRatio ('landscape' | 'portrait', optional), fps (number, optional), voiceReference (string, optional), emotion (string, optional), onProgress (callback, optional)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Module exports the resolveAssets() method for manifest-only asset resolution",
+    "steps": [
+      "Step 1: Create an AssetOrchestrator instance with mock services",
+      "Step 2: Verify the instance has a resolveAssets() method",
+      "Step 3: Verify resolveAssets() signature is: resolveAssets(manifest: Manifest, options?: ResolveAssetsOptions) => Promise<ResolvedAssets>",
+      "Step 4: Verify ResolvedAssets type has fields: imageFiles (Record<sceneId, Record<slotName, localPath>>), warnings (string[])",
+      "Step 5: Verify ResolveAssetsOptions has fields: outputDir (string), onProgress (callback, optional)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "orchestrate() calls manifest generation via ClaudeService as step 1",
+    "steps": [
+      "Step 1: Create a mock ClaudeService that records calls and returns a valid 2-scene stage manifest",
+      "Step 2: Create mock services for TTS, image, embedding, etc. that return valid defaults",
+      "Step 3: Call orchestrate({ topic: 'deep sea creatures', duration: 30 })",
+      "Step 4: Verify ClaudeService.generateManifest was called with topic='deep sea creatures', duration=30",
+      "Step 5: Verify the result.manifest matches the manifest returned by ClaudeService"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "orchestrate() passes style and aspectRatio to manifest generation",
+    "steps": [
+      "Step 1: Create mock services with a spy on ClaudeService.generateManifest",
+      "Step 2: Call orchestrate({ topic: 'space', duration: 60, style: 'cinematic documentary', aspectRatio: 'portrait', fps: 24 })",
+      "Step 3: Verify ClaudeService.generateManifest was called with options including style='cinematic documentary', aspectRatio='portrait', fps=24"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "orchestrate() calls TTS generation as step 2 using narration from manifest metadata",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a manifest with metadata.narration = 'The deep sea holds many mysteries.'",
+      "Step 2: Create a mock TTSService that records calls and returns { audioFile: '/tmp/narration.wav', duration: 5.0, wordTimestamps: [] }",
+      "Step 3: Call orchestrate({ topic: 'deep sea', duration: 30 })",
+      "Step 4: Verify TTSService.generateSpeech was called with text='The deep sea holds many mysteries.'",
+      "Step 5: Verify result.audioFile equals '/tmp/narration.wav'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "orchestrate() passes voiceReference and emotion to TTS service",
+    "steps": [
+      "Step 1: Create mock services with a spy on TTSService.generateSpeech",
+      "Step 2: Call orchestrate({ topic: 'jazz', duration: 30, voiceReference: './voice-sample.wav', emotion: 'enthusiastic' })",
+      "Step 3: Verify TTSService.generateSpeech was called with voiceReference='./voice-sample.wav' and emotion='enthusiastic'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "orchestrate() skips TTS when manifest has no narration text and no voiceReference",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a manifest with no metadata.narration field",
+      "Step 2: Create a mock TTSService that records calls",
+      "Step 3: Call orchestrate({ topic: 'ambient', duration: 30 })",
+      "Step 4: Verify TTSService.generateSpeech was NOT called",
+      "Step 5: Verify result.audioFile is null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "orchestrate() updates manifest audio.src with TTS output path",
+    "steps": [
+      "Step 1: Create mock services where TTS returns audioFile: '/output/narration.wav' with duration: 45.0",
+      "Step 2: Create mock ClaudeService returning a manifest with narration text but no composition.audio",
+      "Step 3: Call orchestrate({ topic: 'cooking', duration: 45 })",
+      "Step 4: Verify result.manifest.composition.audio.src equals the TTS output path",
+      "Step 5: Verify result.manifest.composition.audio.volume equals 1.0 (default)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "orchestrate() resolves images for all planes across all scenes via semantic cache",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a 2-scene manifest: scene_001 (stage geometry with backdrop, floor, subject planes) and scene_002 (tunnel geometry with floor, ceiling, left_wall, right_wall, end_wall planes)",
+      "Step 2: Each plane has a src field containing a prompt string like 'prompt:ocean sunset backdrop'",
+      "Step 3: Create mock embedding/supabase/image/upload services that return deterministic image URLs",
+      "Step 4: Call orchestrate({ topic: 'ocean', duration: 30 })",
+      "Step 5: Verify result.imageFiles has entries for both scene_001 and scene_002",
+      "Step 6: Verify result.imageFiles.scene_001 has keys: backdrop, floor, subject with valid image paths",
+      "Step 7: Verify result.imageFiles.scene_002 has keys: floor, ceiling, left_wall, right_wall, end_wall with valid image paths",
+      "Step 8: Verify all 8 image resolution calls were made (one per plane)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Image resolution uses OBJ-054 semantic cache with correct slot_type per plane",
+    "steps": [
+      "Step 1: Create a mock manifest with a tunnel geometry scene containing floor and left_wall planes",
+      "Step 2: Create mock services that record the slot_type passed to the semantic cache",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the floor plane was queried with slot_type matching the OBJ-051 cache category for tunnel.floor",
+      "Step 5: Verify the left_wall plane was queried with slot_type matching the OBJ-051 cache category for tunnel.left_wall"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Image resolution applies background removal for slots that require alpha",
+    "steps": [
+      "Step 1: Create a mock manifest with a stage geometry scene containing backdrop (no alpha needed) and subject (alpha needed) planes",
+      "Step 2: Create mock services where BackgroundRemovalService records calls",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify background removal was called for the subject plane",
+      "Step 5: Verify background removal was NOT called for the backdrop plane (or was called with appropriate skip logic)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "orchestrate() updates manifest plane src fields with resolved local image paths",
+    "steps": [
+      "Step 1: Create mock services returning image paths like '/output/images/scene_001_backdrop.png'",
+      "Step 2: Create mock ClaudeService returning a manifest where planes have prompt-based src values",
+      "Step 3: Call orchestrate({ topic: 'nature', duration: 30 })",
+      "Step 4: Verify result.manifest.scenes[0].planes.backdrop.src is updated to the resolved local path (not the original prompt)",
+      "Step 5: Verify result.manifest.scenes[0].planes.subject.src is updated to the resolved local path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "orchestrate() writes the final manifest JSON to the output directory",
+    "steps": [
+      "Step 1: Create mock services that return valid outputs",
+      "Step 2: Call orchestrate({ topic: 'test', duration: 10 }) with outputDir set to a temp directory",
+      "Step 3: Verify a manifest.json file is written to the output directory",
+      "Step 4: Verify the manifest.json is valid JSON that parses correctly",
+      "Step 5: Verify the manifest.json contains updated plane src paths pointing to local image files"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "orchestrate() downloads resolved images to the output directory",
+    "steps": [
+      "Step 1: Create mock services where image resolution returns R2/S3 URLs",
+      "Step 2: Call orchestrate with outputDir set to a temp directory",
+      "Step 3: Verify images are downloaded (or the download function is called) for each resolved URL",
+      "Step 4: Verify downloaded images are placed in outputDir/images/ subdirectory",
+      "Step 5: Verify manifest plane src paths reference the local outputDir/images/ paths"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "orchestrate() reports progress via onProgress callback through all stages",
+    "steps": [
+      "Step 1: Create mock services that return valid outputs",
+      "Step 2: Create a progress tracker array to collect onProgress calls",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 10, onProgress: (p) => tracker.push(p) })",
+      "Step 4: Verify progress was reported for stage 'manifest_generation'",
+      "Step 5: Verify progress was reported for stage 'tts_generation' (or skipped if no narration)",
+      "Step 6: Verify progress was reported for stage 'image_retrieval'",
+      "Step 7: Verify progress was reported for stage 'assembly'",
+      "Step 8: Verify progress values are monotonically non-decreasing within each stage",
+      "Step 9: Verify the final progress report has progress=1.0 for the 'assembly' stage"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "resolveAssets() processes multiple planes concurrently for performance",
+    "steps": [
+      "Step 1: Create a mock manifest with a scene containing 5 planes",
+      "Step 2: Create mock image services that each take 100ms to resolve (simulated delay)",
+      "Step 3: Record the start time, call resolveAssets(manifest), record the end time",
+      "Step 4: Verify total elapsed time is significantly less than 5 * 100ms = 500ms (indicating parallel execution)",
+      "Step 5: Verify all 5 planes were resolved successfully"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "orchestrate() returns complete AssetOrchestratorResult on success",
+    "steps": [
+      "Step 1: Create mock services that return valid outputs for a 2-scene manifest",
+      "Step 2: Call orchestrate({ topic: 'history', duration: 60, style: 'documentary' })",
+      "Step 3: Verify result.manifest is a valid Manifest object with version '3.0'",
+      "Step 4: Verify result.audioFile is a string path (or null if no narration)",
+      "Step 5: Verify result.imageFiles is a Record with scene IDs as keys",
+      "Step 6: Verify result.warnings is an array (may be empty)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "orchestrate() collects and returns warnings from all pipeline stages",
+    "steps": [
+      "Step 1: Create mock ClaudeService that returns a manifest with warnings (e.g., scene timing doesn't exactly match duration)",
+      "Step 2: Create mock image services where one image falls back to a lower-similarity cache hit",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify result.warnings includes warnings from manifest generation",
+      "Step 5: Verify result.warnings includes warnings from image resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "TTS narration text can be per-scene (array) or full-script (single string)",
+    "steps": [
+      "Step 1: Create a mock manifest with metadata.narration as a single string 'Full narration script here.'",
+      "Step 2: Call orchestrate and verify TTSService receives the full string",
+      "Step 3: Create a mock manifest with metadata.narration_segments as an array of { sceneId: string, text: string } objects",
+      "Step 4: Call orchestrate and verify TTSService receives the concatenated text or is called per-segment"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Pipeline distinguishes prompt-based src from file-path src in planes",
+    "steps": [
+      "Step 1: Create a manifest where scene_001.planes.backdrop.src = 'prompt:vast ocean sunset panorama' (prompt prefix)",
+      "Step 2: Create the same manifest where scene_002.planes.backdrop.src = './images/existing-bg.png' (file path)",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the prompt-based plane triggers image generation via semantic cache",
+      "Step 5: Verify the file-path-based plane is left as-is (no generation needed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Pipeline validates that all required geometry slots have images after resolution",
+    "steps": [
+      "Step 1: Create a tunnel geometry manifest where floor, left_wall, right_wall, end_wall planes are provided but ceiling is missing (ceiling is optional per tunnel geometry)",
+      "Step 2: Call resolveAssets(manifest)",
+      "Step 3: Verify resolution succeeds (ceiling is optional)",
+      "Step 4: Create a tunnel geometry manifest where floor is missing (floor is required)",
+      "Step 5: Verify resolution fails or warns that required slot 'floor' has no image"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "orchestrate() produces a depthkit-ready directory structure",
+    "steps": [
+      "Step 1: Call orchestrate with a complete request and outputDir='/tmp/test-output'",
+      "Step 2: Verify the output directory contains: manifest.json",
+      "Step 3: Verify the output directory contains: images/ subdirectory with all resolved images",
+      "Step 4: Verify the output directory contains: audio/ subdirectory with TTS output (if narration was generated)",
+      "Step 5: Verify manifest.json plane src paths are relative to the output directory root",
+      "Step 6: Verify manifest.json audio.src path is relative to the output directory root"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "AssetOrchestrator integrates with OBJ-054 SemanticCacheMiddleware interface",
+    "steps": [
+      "Step 1: Import SemanticCacheMiddleware (or its service interfaces) from src/cache/semantic-cache.ts",
+      "Step 2: Verify AssetOrchestrator's config accepts the same service interfaces: EmbeddingService, ImageGenerationService, BackgroundRemovalService, R2UploadService, SupabaseAssetClient",
+      "Step 3: Create an AssetOrchestrator with real OBJ-054 service interface mocks",
+      "Step 4: Verify resolveAssets correctly delegates to the semantic cache for image resolution"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "AssetOrchestrator integrates with OBJ-052 background removal types",
+    "steps": [
+      "Step 1: Import BackgroundRemovalMethod and BackgroundRemovalResult from src/engine/background-removal-types.ts",
+      "Step 2: Verify the pipeline's BackgroundRemovalService interface is compatible with OBJ-052's removeBackground() function signature",
+      "Step 3: Verify the pipeline respects the has_alpha flag from OBJ-052 when deciding whether to apply removal"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "AssetOrchestrator integrates with OBJ-056 manifest generation",
+    "steps": [
+      "Step 1: Import buildPromptMessages, extractJSON, validateGeneratedManifest from src/generation/index.ts",
+      "Step 2: Verify AssetOrchestrator's ClaudeService interface is compatible with OBJ-056's generateManifest function",
+      "Step 3: Verify the pipeline calls validateGeneratedManifest on the Claude API response before proceeding"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "AssetOrchestrator integrates with OBJ-055 HTTP server job lifecycle",
+    "steps": [
+      "Step 1: Import Job and CreateJobRequest types from src/server/types.ts",
+      "Step 2: Verify AssetOrchestrator can be invoked from within a job queue processing handler",
+      "Step 3: Verify the onProgress callback format is compatible with OBJ-055's job progress tracking (frame/totalFrames/percent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "AssetOrchestrator output is compatible with depthkit render() API input",
+    "steps": [
+      "Step 1: Import render or renderFromFile from src/api.ts",
+      "Step 2: Call orchestrate() to produce an AssetOrchestratorResult",
+      "Step 3: Verify result.manifest is a valid Manifest object that can be passed to renderFromObject()",
+      "Step 4: Verify all image paths in result.manifest.scenes[*].planes[*].src point to files that exist in the output directory",
+      "Step 5: Verify the audio path (if present) in result.manifest.composition.audio.src points to a file that exists"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "integration",
+    "description": "AssetOrchestrator uses OBJ-051 slot prompt guidance for cache category resolution",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance or the slot prompt registry from src/prompts/slot-prompt-registry.ts",
+      "Step 2: Create a manifest with a stage geometry scene",
+      "Step 3: Call resolveAssets and verify that the cache category for 'backdrop' slot maps to the correct OBJ-051 SlotCacheCategory",
+      "Step 4: Verify that requiresAlpha from the slot guidance drives background removal decisions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "Pipeline end-to-end: topic+duration produces render-ready output directory",
+    "steps": [
+      "Step 1: Create complete mock services (Claude, TTS, embedding, image gen, bg removal, R2, Supabase) with realistic return values",
+      "Step 2: Create AssetOrchestrator with all mock services",
+      "Step 3: Call orchestrate({ topic: 'deep sea creatures', duration: 30, style: 'cinematic documentary' })",
+      "Step 4: Verify the result contains a valid manifest with 2+ scenes",
+      "Step 5: Verify all plane src values in the manifest point to resolved image files",
+      "Step 6: Verify audio src (if present) points to a resolved audio file",
+      "Step 7: Verify the manifest passes parseManifest() Zod validation",
+      "Step 8: Verify the manifest passes validateManifestSemantics() semantic validation",
+      "Step 9: Verify result.warnings is an array (possibly with informational warnings)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "Pipeline handles cache hits: reuses existing images instead of generating new ones",
+    "steps": [
+      "Step 1: Create mock Supabase client that returns a cache hit (similarity=0.95) for 'sunset ocean backdrop'",
+      "Step 2: Create mock ImageGenerationService with a spy to detect calls",
+      "Step 3: Create a manifest with a plane using prompt 'sunset ocean backdrop'",
+      "Step 4: Call resolveAssets(manifest)",
+      "Step 5: Verify ImageGenerationService.generate was NOT called for the cached plane",
+      "Step 6: Verify the returned image path is the cached URL from Supabase"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Pipeline handles cache misses: generates, removes bg, uploads, and caches",
+    "steps": [
+      "Step 1: Create mock Supabase client that returns no matches (cache miss) for all queries",
+      "Step 2: Create mock services with spies on ImageGenerationService, BackgroundRemovalService, R2UploadService, and SupabaseAssetClient.insertAsset",
+      "Step 3: Create a manifest with a stage geometry scene with a subject plane (requires alpha)",
+      "Step 4: Call resolveAssets(manifest)",
+      "Step 5: Verify ImageGenerationService.generate was called",
+      "Step 6: Verify BackgroundRemovalService.removeBackground was called (subject requires alpha)",
+      "Step 7: Verify R2UploadService.upload was called with the processed image",
+      "Step 8: Verify SupabaseAssetClient.insertAsset was called to cache the new asset"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "orchestrate() throws PipelineError when manifest generation fails",
+    "steps": [
+      "Step 1: Create a mock ClaudeService that throws an error: 'API rate limit exceeded'",
+      "Step 2: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 3: Verify the call rejects with a PipelineError (or similar custom error)",
+      "Step 4: Verify the error has stage='manifest_generation' and includes the original error message",
+      "Step 5: Verify no TTS or image generation calls were made (pipeline halted at step 1)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "orchestrate() throws PipelineError when TTS generation fails",
+    "steps": [
+      "Step 1: Create mock ClaudeService returning a valid manifest with narration text",
+      "Step 2: Create a mock TTSService that throws: 'TTS model unavailable'",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify the call rejects with a PipelineError with stage='tts_generation'",
+      "Step 5: Verify the error message includes context about the TTS failure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "orchestrate() handles partial image resolution failure gracefully",
+    "steps": [
+      "Step 1: Create a manifest with 3 planes",
+      "Step 2: Create mock image services where 2 succeed and 1 fails with 'Generation timeout'",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify the call rejects with a PipelineError with stage='image_retrieval'",
+      "Step 5: Verify the error message identifies which specific plane (scene_id + slot_name) failed",
+      "Step 6: Verify no partial output directory is left behind (cleanup on failure)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "orchestrate() rejects empty topic string",
+    "steps": [
+      "Step 1: Call orchestrate({ topic: '', duration: 30 })",
+      "Step 2: Verify it throws a validation error before calling any services",
+      "Step 3: Verify the error message indicates topic must be non-empty"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "orchestrate() rejects zero or negative duration",
+    "steps": [
+      "Step 1: Call orchestrate({ topic: 'test', duration: 0 })",
+      "Step 2: Verify it throws a validation error with message indicating duration must be positive",
+      "Step 3: Call orchestrate({ topic: 'test', duration: -5 })",
+      "Step 4: Verify it throws a validation error with message indicating duration must be positive"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "orchestrate() rejects invalid aspectRatio values",
+    "steps": [
+      "Step 1: Call orchestrate({ topic: 'test', duration: 30, aspectRatio: 'square' as any })",
+      "Step 2: Verify it throws a validation error indicating aspectRatio must be 'landscape' or 'portrait'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "resolveAssets() handles manifest with zero scenes",
+    "steps": [
+      "Step 1: Create a manifest with an empty scenes array",
+      "Step 2: Call resolveAssets(manifest)",
+      "Step 3: Verify it returns an empty imageFiles record and a warning about no scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "resolveAssets() handles scene with zero planes",
+    "steps": [
+      "Step 1: Create a manifest with one scene that has an empty planes object",
+      "Step 2: Call resolveAssets(manifest)",
+      "Step 3: Verify it returns an empty record for that scene's images and a warning about no planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Pipeline handles TTS returning audio longer than requested duration",
+    "steps": [
+      "Step 1: Create mock ClaudeService generating a manifest with total duration 30s",
+      "Step 2: Create mock TTSService that returns audioFile with duration=35.0s",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify the result includes a warning about audio/video duration mismatch",
+      "Step 5: Verify the manifest is still valid (the engine handles audio-video duration mismatch per C-07)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Pipeline handles TTS returning audio shorter than requested duration",
+    "steps": [
+      "Step 1: Create mock ClaudeService generating a manifest with total duration 30s",
+      "Step 2: Create mock TTSService that returns audioFile with duration=20.0s",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify the result includes a warning about audio/video duration mismatch"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Pipeline handles manifest generation returning invalid JSON from Claude",
+    "steps": [
+      "Step 1: Create a mock ClaudeService where generateManifest returns a result with success=false and errors array",
+      "Step 2: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 3: Verify it throws PipelineError with stage='manifest_generation'",
+      "Step 4: Verify the error includes the validation errors from the failed manifest generation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Pipeline handles R2 upload failure during image caching",
+    "steps": [
+      "Step 1: Create mock services where R2UploadService.upload throws 'Storage quota exceeded'",
+      "Step 2: Create a manifest with a plane requiring image generation (cache miss)",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the error propagates as a PipelineError with stage='image_retrieval'",
+      "Step 5: Verify the error message includes context about which image failed to upload"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Pipeline handles embedding service failure gracefully",
+    "steps": [
+      "Step 1: Create mock EmbeddingService that throws 'Embedding model unavailable'",
+      "Step 2: Create a manifest with prompt-based planes",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the error propagates as a PipelineError with clear context about the embedding failure"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Pipeline handles Supabase query failure gracefully",
+    "steps": [
+      "Step 1: Create mock SupabaseAssetClient.findSimilar that throws 'Database connection timeout'",
+      "Step 2: Create a manifest with prompt-based planes",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the error propagates as a PipelineError with stage='image_retrieval'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Pipeline handles very long narration text (>10000 chars)",
+    "steps": [
+      "Step 1: Create a mock manifest with metadata.narration containing a 15000-character string",
+      "Step 2: Call orchestrate with mock services",
+      "Step 3: Verify the full text is passed to TTS service without truncation",
+      "Step 4: Verify no errors are thrown for long narration text"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Pipeline handles concurrent orchestrate() calls without interference",
+    "steps": [
+      "Step 1: Create an AssetOrchestrator with mock services that have slight delays",
+      "Step 2: Launch two concurrent orchestrate() calls with different topics: Promise.all([orchestrate({topic: 'ocean'}), orchestrate({topic: 'space'})])",
+      "Step 3: Verify both complete successfully",
+      "Step 4: Verify the results are independent (ocean result has ocean-related manifest, space result has space-related manifest)",
+      "Step 5: Verify no cross-contamination of images between the two calls"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Pipeline handles background removal failure for a single plane without crashing entire resolution",
+    "steps": [
+      "Step 1: Create mock BackgroundRemovalService that succeeds for all planes except one specific slot",
+      "Step 2: Create a manifest with 3 planes, one requiring alpha",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify the error clearly identifies which plane's background removal failed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "PipelineError custom error class with stage and cause",
+    "steps": [
+      "Step 1: Import PipelineError from src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify PipelineError extends Error",
+      "Step 3: Create new PipelineError('Image generation failed', { stage: 'image_retrieval', cause: new Error('timeout') })",
+      "Step 4: Verify error.message equals 'Image generation failed'",
+      "Step 5: Verify error.stage equals 'image_retrieval'",
+      "Step 6: Verify error.cause is the original error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "orchestrate() accepts optional outputDir to control where assets are written",
+    "steps": [
+      "Step 1: Call orchestrate with outputDir='/tmp/test-custom-dir'",
+      "Step 2: Verify all output files (manifest.json, images, audio) are written under /tmp/test-custom-dir/",
+      "Step 3: Call orchestrate without outputDir",
+      "Step 4: Verify a default output directory is created (e.g., based on topic or timestamp)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "orchestrate() creates the output directory if it doesn't exist",
+    "steps": [
+      "Step 1: Specify an outputDir that does not exist: '/tmp/nonexistent-test-dir-12345'",
+      "Step 2: Call orchestrate with this outputDir",
+      "Step 3: Verify the directory is created including any needed parent directories (recursive mkdir)",
+      "Step 4: Verify the output files are written successfully to the new directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "resolveAssets() reports per-image progress through the callback",
+    "steps": [
+      "Step 1: Create a manifest with 5 planes across 2 scenes",
+      "Step 2: Create a progress tracker for the onProgress callback",
+      "Step 3: Call resolveAssets(manifest, { onProgress: tracker })",
+      "Step 4: Verify progress was reported at least 5 times (once per plane)",
+      "Step 5: Verify progress messages include the scene ID and slot name being resolved"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Pipeline preserves manifest metadata through orchestration",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a manifest with metadata: { title: 'Deep Sea', author: 'AI', topic: 'marine biology' }",
+      "Step 2: Call orchestrate({ topic: 'deep sea', duration: 30 })",
+      "Step 3: Verify result.manifest.metadata is preserved with title, author, and topic fields intact"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Pipeline handles manifest with pre-existing audio src (no TTS needed)",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a manifest with composition.audio.src = './audio/existing-narration.mp3'",
+      "Step 2: Create a mock TTSService with a spy",
+      "Step 3: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 4: Verify TTSService.generateSpeech was NOT called",
+      "Step 5: Verify result.manifest.composition.audio.src remains './audio/existing-narration.mp3'",
+      "Step 6: Verify result.audioFile is null or the existing path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Pipeline execution order: manifest first, then TTS and images can proceed",
+    "steps": [
+      "Step 1: Create mock services with call order tracking (record timestamps of each service call)",
+      "Step 2: Call orchestrate({ topic: 'test', duration: 30 })",
+      "Step 3: Verify ClaudeService.generateManifest was called before any TTS or image service calls",
+      "Step 4: Verify TTS and image resolution can proceed in parallel (or sequentially) after manifest is available"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Pipeline extracts narration text from manifest scenes if metadata.narration is absent",
+    "steps": [
+      "Step 1: Create a mock manifest with no metadata.narration but scenes containing narration_text fields: scenes[0].narration_text = 'Welcome to the deep sea.', scenes[1].narration_text = 'Here we find strange creatures.'",
+      "Step 2: Call orchestrate with this manifest",
+      "Step 3: Verify TTS is called with the concatenated narration text from all scenes",
+      "Step 4: Alternatively, verify TTS is called per-scene and results are joined"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Pipeline handles very large manifest (20+ scenes, 100+ planes)",
+    "steps": [
+      "Step 1: Create a mock ClaudeService returning a manifest with 20 scenes, each with 5 planes (100 total)",
+      "Step 2: Create mock image services that succeed quickly",
+      "Step 3: Call orchestrate({ topic: 'epic journey', duration: 300 })",
+      "Step 4: Verify all 100 planes are resolved",
+      "Step 5: Verify the result.imageFiles has 20 scene entries",
+      "Step 6: Verify no timeouts or memory issues occur"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Pipeline handles duplicate image prompts across scenes efficiently",
+    "steps": [
+      "Step 1: Create a manifest where scene_001.planes.backdrop and scene_003.planes.backdrop have identical prompts: 'vast starry night sky'",
+      "Step 2: Create mock semantic cache that returns a cache hit for the second query (same prompt already cached)",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify image generation was called only once (for the first occurrence)",
+      "Step 5: Verify both scenes reference valid image files (possibly the same cached URL)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Pipeline supports configurable concurrency limit for image resolution",
+    "steps": [
+      "Step 1: Create a manifest with 10 planes",
+      "Step 2: Create an AssetOrchestrator with config.maxConcurrentImages = 3",
+      "Step 3: Track concurrent calls to the image service",
+      "Step 4: Call resolveAssets(manifest)",
+      "Step 5: Verify at no point were more than 3 image resolution calls in-flight simultaneously"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Module exports a convenience function orchestrateAssets() as a standalone entry point",
+    "steps": [
+      "Step 1: Import orchestrateAssets from src/pipeline/index.ts",
+      "Step 2: Verify it is a function (not requiring class instantiation)",
+      "Step 3: Verify its signature is: orchestrateAssets(request: OrchestrateRequest, config: AssetOrchestratorConfig) => Promise<AssetOrchestratorResult>",
+      "Step 4: Verify it creates an AssetOrchestrator internally and delegates to orchestrate()"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "TTSRequest supports outputFormat parameter for wav vs mp3",
+    "steps": [
+      "Step 1: Call orchestrate with mock TTS service",
+      "Step 2: Verify TTSRequest.outputFormat defaults to 'wav' when not specified",
+      "Step 3: Create an OrchestrateRequest with audioFormat: 'mp3'",
+      "Step 4: Verify TTSService receives outputFormat='mp3'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "AssetOrchestrator uses initRegistries() for manifest validation",
+    "steps": [
+      "Step 1: Import initRegistries from src/registry.ts or src/index.ts",
+      "Step 2: Verify the pipeline calls initRegistries() to get the geometry/camera registries",
+      "Step 3: Verify validated manifests are checked against the live registry (not just Zod schema)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "Pipeline word timestamps from TTS are preserved for future caption support",
+    "steps": [
+      "Step 1: Create mock TTS that returns wordTimestamps: [{word: 'Hello', start: 0.0, end: 0.3}, {word: 'world', start: 0.4, end: 0.8}]",
+      "Step 2: Call orchestrate",
+      "Step 3: Verify the result includes wordTimestamps data (either in result directly or in manifest metadata)",
+      "Step 4: This supports future OQ-03 subtitle/caption overlay functionality"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Pipeline handles missing TTS service gracefully when narration is requested",
+    "steps": [
+      "Step 1: Create an AssetOrchestrator with ttsService set to undefined/null",
+      "Step 2: Create a mock manifest with narration text",
+      "Step 3: Call orchestrate",
+      "Step 4: Verify it either throws a clear error ('TTS service not configured but narration text found') or adds a warning and skips TTS"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Pipeline handles missing image services gracefully when prompts need generation",
+    "steps": [
+      "Step 1: Create an AssetOrchestrator with imageService set to undefined/null",
+      "Step 2: Create a manifest with prompt-based plane src values",
+      "Step 3: Call resolveAssets(manifest)",
+      "Step 4: Verify it throws a clear error ('Image generation service not configured but prompt-based images found')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Pipeline properly sequences: manifest -> (TTS + images in parallel) -> assembly",
+    "steps": [
+      "Step 1: Create mock services with timing trackers",
+      "Step 2: Create mock TTS that takes 200ms and mock image resolution that takes 300ms",
+      "Step 3: Call orchestrate",
+      "Step 4: Verify manifest generation completed before TTS and image resolution started",
+      "Step 5: Verify TTS and image resolution started at approximately the same time (parallel)",
+      "Step 6: Verify assembly (final manifest write) happened after both TTS and images completed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Pipeline cleans up partial outputs on failure",
+    "steps": [
+      "Step 1: Create mock services where image resolution fails after 3 successful images",
+      "Step 2: Specify outputDir='/tmp/cleanup-test-dir'",
+      "Step 3: Call orchestrate and expect it to throw",
+      "Step 4: Verify the outputDir is cleaned up (removed or emptied) after the failure",
+      "Step 5: Verify no orphaned image files remain in the output directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Vocabulary compliance: module uses 'plane' not 'layer' in all exports and messages",
+    "steps": [
+      "Step 1: Read the source file src/pipeline/asset-orchestrator.ts",
+      "Step 2: Search for the word 'layer' (case-insensitive) in the source",
+      "Step 3: Verify 'layer' does not appear except in 'HUD Layer' or 'HUD layer' references (which is correct vocabulary per seed)",
+      "Step 4: Verify 'plane' is used consistently for geometry planes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Vocabulary compliance: module uses 'scene geometry' not 'layout template'",
+    "steps": [
+      "Step 1: Read the source file src/pipeline/asset-orchestrator.ts",
+      "Step 2: Search for 'layout template' or 'layoutTemplate' in the source",
+      "Step 3: Verify these terms do not appear",
+      "Step 4: Verify 'geometry' or 'scene geometry' is used instead"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "No restricted dependencies: module does not import Remotion or any licensed video framework",
+    "steps": [
+      "Step 1: Read src/pipeline/asset-orchestrator.ts and src/pipeline/index.ts",
+      "Step 2: Verify no imports from 'remotion', '@remotion/*', 'creatomate', 'shotstack', or any video framework listed in C-01",
+      "Step 3: Verify all imports are from: internal src/ modules, 'three', 'zod', 'fs', 'path', or standard npm utilities"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Separation of concerns: rendering engine is not called from asset orchestrator (AP-04)",
+    "steps": [
+      "Step 1: Read src/pipeline/asset-orchestrator.ts",
+      "Step 2: Verify there are no imports from src/engine/orchestrator.ts",
+      "Step 3: Verify the module does not call render(), renderFromFile(), or renderFromObject()",
+      "Step 4: Verify the module's responsibility ends at producing render-ready inputs, not at rendering"
+    ],
+    "passes": true
+  }
+]

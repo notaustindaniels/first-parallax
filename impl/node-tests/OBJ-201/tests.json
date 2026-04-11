@@ -1,0 +1,882 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "spring-dynamics.ts file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/cameras/spring-dynamics.ts` exists in the project.",
+      "Step 2: Verify it is a TypeScript source file (not empty, contains export statements)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "SpringConfig interface is exported with correct fields",
+    "steps": [
+      "Step 1: Import `SpringConfig` from `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Create a value conforming to `SpringConfig` with fields: `stiffness: number`, `damping: number`, `mass: number`, `mode: 'critical' | 'underdamped' | 'overdamped' | 'custom'`.",
+      "Step 3: Verify TypeScript compiles without error when all four fields are provided.",
+      "Step 4: Verify TypeScript rejects a `SpringConfig` with `mode: 'invalid'` (type error)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "SpringDynamics class is exported",
+    "steps": [
+      "Step 1: Import `SpringDynamics` from `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Verify `SpringDynamics` is a class (can be instantiated with `new SpringDynamics({})`).",
+      "Step 3: Verify the instance has methods: `getDampingRatio`, `step`, `step3D`, `isSettled`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "autoDamping function is exported as a named export",
+    "steps": [
+      "Step 1: Import `autoDamping` from `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Verify `autoDamping` is a function.",
+      "Step 3: Verify it accepts three arguments: `mode: string`, `stiffness: number`, `mass: number`.",
+      "Step 4: Verify it returns a `number`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "SpringDynamics constructor accepts Partial<SpringConfig> and fills defaults",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({})` with empty config.",
+      "Step 2: Verify the instance does not throw and is usable (call `getDampingRatio()` without error).",
+      "Step 3: Create `new SpringDynamics({ stiffness: 200 })` providing only stiffness.",
+      "Step 4: Verify the instance uses 200 for stiffness and fills in default values for mass and damping."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Default stiffness is 150 per spec",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({})` with no config.",
+      "Step 2: Verify that the effective stiffness is 150 (this can be checked indirectly via spring behavior, or if a getter exists).",
+      "Step 3: Verify default mass is 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "autoDamping returns correct coefficient for critical damping (ζ=1.0)",
+    "steps": [
+      "Step 1: Call `autoDamping('critical', 150, 1.0)`.",
+      "Step 2: Compute expected: for ζ=1.0, c = 2·√(k·m) = 2·√(150·1.0) ≈ 24.495.",
+      "Step 3: Verify the returned value equals 2·√(150·1.0) within 0.01 tolerance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "autoDamping returns correct coefficient for underdamped mode (ζ≈0.4)",
+    "steps": [
+      "Step 1: Call `autoDamping('underdamped', 150, 1.0)`.",
+      "Step 2: Compute expected: for ζ=0.4, c = 0.4 × 2·√(k·m) = 0.8·√(150·1.0) ≈ 9.798.",
+      "Step 3: Verify the returned value produces a damping ratio of approximately 0.4 (within 0.05 tolerance) when used with stiffness=150, mass=1.0.",
+      "Step 4: Verify ζ = c / (2·√(k·m)) is approximately 0.4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "autoDamping returns correct coefficient for overdamped mode (ζ≈2.0)",
+    "steps": [
+      "Step 1: Call `autoDamping('overdamped', 150, 1.0)`.",
+      "Step 2: Compute expected: for ζ=2.0, c = 2.0 × 2·√(k·m) = 4·√(150·1.0) ≈ 48.99.",
+      "Step 3: Verify the returned value produces a damping ratio of approximately 2.0 (within 0.1 tolerance) when used with stiffness=150, mass=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "autoDamping is a pure function — same inputs always return same output",
+    "steps": [
+      "Step 1: Call `autoDamping('critical', 150, 1.0)` three times.",
+      "Step 2: Verify all three returned values are exactly identical (strict equality).",
+      "Step 3: Call `autoDamping('underdamped', 200, 2.0)` three times.",
+      "Step 4: Verify all three returned values are exactly identical."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "autoDamping works with different stiffness and mass values",
+    "steps": [
+      "Step 1: Call `autoDamping('critical', 400, 2.0)`. Expected c = 2·√(400·2) = 2·√800 ≈ 56.569.",
+      "Step 2: Verify the returned value is within 0.01 of 2·√(800).",
+      "Step 3: Call `autoDamping('critical', 50, 0.5)`. Expected c = 2·√(50·0.5) = 2·√25 = 10.0.",
+      "Step 4: Verify the returned value is within 0.01 of 10.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "getDampingRatio returns ζ=1.0 for critically-damped spring",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `getDampingRatio()` on the instance.",
+      "Step 3: Verify the returned value is approximately 1.0 (within 0.01)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getDampingRatio returns ζ<1 for underdamped spring",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `getDampingRatio()` on the instance.",
+      "Step 3: Verify the returned value is less than 1.0.",
+      "Step 4: Verify the returned value is approximately 0.4 (within 0.05)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "getDampingRatio returns ζ>1 for overdamped spring",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'overdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `getDampingRatio()` on the instance.",
+      "Step 3: Verify the returned value is greater than 1.0.",
+      "Step 4: Verify the returned value is approximately 2.0 (within 0.1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "getDampingRatio with custom damping returns correct ratio",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: 100, mass: 1.0, damping: 10 })`.",
+      "Step 2: Call `getDampingRatio()`.",
+      "Step 3: Compute expected: ζ = 10 / (2·√(100·1)) = 10 / 20 = 0.5.",
+      "Step 4: Verify the returned value is 0.5 (within 0.001)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "step() returns object with value and velocity fields",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(0, 0, 10, 1/30)` (currentValue=0, currentVelocity=0, target=10, dt=1/30).",
+      "Step 3: Verify the returned object has a `value` property of type number.",
+      "Step 4: Verify the returned object has a `velocity` property of type number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "step() with critical damping moves toward target without overshooting",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Starting from value=0, velocity=0, target=10, simulate 120 frames at dt=1/30.",
+      "Step 3: Record all values across all frames.",
+      "Step 4: Verify no value ever exceeds the target of 10 (no overshoot).",
+      "Step 5: Verify the final value is within 1% of 10 (i.e., between 9.9 and 10.1)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "step() with critical damping converges within 60 frames at 30fps for stiffness=150",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Starting from value=0, velocity=0, target=10, simulate frame by frame at dt=1/30.",
+      "Step 3: After each step, check if the value is within 1% of the target (|value - 10| < 0.1).",
+      "Step 4: Verify convergence occurs within 60 frames (2 seconds at 30fps).",
+      "Step 5: This directly validates acceptance criterion #5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "step() with underdamped spring overshoots the target at least once",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Starting from value=0, velocity=0, target=10, simulate 120 frames at dt=1/30.",
+      "Step 3: Record all values across all frames.",
+      "Step 4: Verify at least one value exceeds 10 (overshoot).",
+      "Step 5: Verify the value eventually settles within 1% of 10.",
+      "Step 6: This directly validates acceptance criterion #6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "step() with overdamped spring never overshoots the target",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'overdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Starting from value=0, velocity=0, target=10, simulate 300 frames at dt=1/30.",
+      "Step 3: Record all values across all frames.",
+      "Step 4: Verify NO value ever exceeds 10 (zero overshoot).",
+      "Step 5: Verify the final value is within 1% of 10 (convergence, though slow).",
+      "Step 6: This directly validates acceptance criterion #7."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Critical damping settles faster than overdamped and underdamped",
+    "steps": [
+      "Step 1: Create three SpringDynamics instances: critical, underdamped, overdamped. All with stiffness=150, mass=1.0.",
+      "Step 2: For each, simulate from value=0 to target=10, counting frames until |value - 10| < 0.1.",
+      "Step 3: Record the frame count at which each settles.",
+      "Step 4: Verify that critical damping settles in the fewest frames.",
+      "Step 5: Verify that overdamped takes more frames than critical.",
+      "Step 6: Verify that underdamped takes more frames than critical (due to oscillation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "step() produces monotonically increasing values for overdamped spring approaching target from below",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'overdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Starting from value=0, velocity=0, target=10, simulate 200 frames at dt=1/30.",
+      "Step 3: Verify each successive value is >= the previous value (monotonically increasing).",
+      "Step 4: This confirms overdamped behavior: no oscillation, just slow approach."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "step3D applies spring independently to each axis",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step3D([0,0,0], [0,0,0], [10, 0, 0], 1/30)` — only X has a non-zero target.",
+      "Step 3: Verify the returned value[0] (X) has moved toward 10 (is > 0).",
+      "Step 4: Verify the returned value[1] (Y) is exactly 0.",
+      "Step 5: Verify the returned value[2] (Z) is exactly 0.",
+      "Step 6: Verify velocity[1] and velocity[2] are exactly 0.",
+      "Step 7: This directly validates acceptance criterion #8."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "step3D returns value and velocity as 3-element tuples",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical' })`.",
+      "Step 2: Call `step3D([1,2,3], [0,0,0], [10,20,30], 1/30)`.",
+      "Step 3: Verify the returned object has `value` as an array of exactly 3 numbers.",
+      "Step 4: Verify the returned object has `velocity` as an array of exactly 3 numbers."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "step3D converges to 3D target with critical damping",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate 120 frames from [0,0,0] toward target [5, -3, 10] with dt=1/30, chaining results.",
+      "Step 3: Verify final value[0] is within 1% of 5.",
+      "Step 4: Verify final value[1] is within 1% of -3.",
+      "Step 5: Verify final value[2] is within 1% of 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "step3D underdamped overshoots in each axis independently",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate from [0,0,0] to [10, 10, 10] for 120 frames at dt=1/30, recording all values.",
+      "Step 3: For each axis (X, Y, Z), verify at least one frame where the value exceeds 10.",
+      "Step 4: Verify all three axes eventually settle within 1% of 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "isSettled returns true when value is at target with zero velocity",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical' })`.",
+      "Step 2: Call `isSettled(10, 10, 0)` — value equals target, velocity is zero.",
+      "Step 3: Verify it returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "isSettled returns false when value is far from target",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical' })`.",
+      "Step 2: Call `isSettled(0, 10, 0)` — value is 0 but target is 10.",
+      "Step 3: Verify it returns `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "isSettled returns false when velocity is still significant",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical' })`.",
+      "Step 2: Call `isSettled(10, 10, 5)` — value at target but velocity is 5.",
+      "Step 3: Verify it returns `false`.",
+      "Step 4: This validates acceptance criterion #9: both position AND velocity must be near zero."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "isSettled respects custom epsilon parameter",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical' })`.",
+      "Step 2: Call `isSettled(9.5, 10, 0.001)` with default epsilon — value is 0.5 away from target.",
+      "Step 3: Verify it returns `false` (0.5 > default epsilon which should be small like 0.001 or 0.01).",
+      "Step 4: Call `isSettled(9.5, 10, 0.001, 1.0)` with epsilon=1.0.",
+      "Step 5: Verify it returns `true` (0.5 < 1.0 epsilon and velocity 0.001 is near zero)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "isSettled returns true after spring simulation has fully converged",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate from value=0 to target=10 for 200 frames at dt=1/30.",
+      "Step 3: Get the final value and velocity from the last step.",
+      "Step 4: Call `isSettled(finalValue, 10, finalVelocity)` with default epsilon.",
+      "Step 5: Verify it returns `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Deterministic: identical inputs produce identical outputs",
+    "steps": [
+      "Step 1: Create two SpringDynamics instances with identical config: `{ mode: 'underdamped', stiffness: 180, mass: 1.5 }`.",
+      "Step 2: Run both through the same 60-frame simulation: value=0, velocity=0, target=10, dt=1/30.",
+      "Step 3: Compare the value and velocity at every frame between the two runs.",
+      "Step 4: Verify all values are exactly identical (strict equality, no floating-point divergence).",
+      "Step 5: This directly validates acceptance criterion #10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "mode 'critical' auto-calculates damping — user does not need to specify damping",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })` — no damping specified.",
+      "Step 2: Call `getDampingRatio()`.",
+      "Step 3: Verify it returns exactly 1.0 (critical damping was auto-calculated).",
+      "Step 4: This validates acceptance criterion #2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "mode 'custom' uses the user-provided damping coefficient directly",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: 100, mass: 1.0, damping: 30 })`.",
+      "Step 2: Call `getDampingRatio()`.",
+      "Step 3: Compute expected: ζ = 30 / (2·√(100·1)) = 30/20 = 1.5.",
+      "Step 4: Verify the returned damping ratio is 1.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "step() with different stiffness values produces different convergence speeds",
+    "steps": [
+      "Step 1: Create spring A with `{ mode: 'critical', stiffness: 50, mass: 1.0 }`.",
+      "Step 2: Create spring B with `{ mode: 'critical', stiffness: 400, mass: 1.0 }`.",
+      "Step 3: Simulate both from value=0 to target=10 at dt=1/30, counting frames to 1% convergence.",
+      "Step 4: Verify spring B (higher stiffness) converges in fewer frames than spring A.",
+      "Step 5: Verify both converge eventually (within 300 frames)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "step() with different mass values produces different convergence speeds",
+    "steps": [
+      "Step 1: Create spring A with `{ mode: 'critical', stiffness: 150, mass: 0.5 }`.",
+      "Step 2: Create spring B with `{ mode: 'critical', stiffness: 150, mass: 5.0 }`.",
+      "Step 3: Simulate both from value=0 to target=10 at dt=1/30.",
+      "Step 4: Verify spring A (lighter mass) converges faster than spring B (heavier mass)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Analytical validation: critically-damped spring position matches analytical solution",
+    "steps": [
+      "Step 1: For a critically-damped spring (ζ=1) with ω₀ = √(k/m), the analytical step response is: x(t) = target × (1 - (1 + ω₀t) × e^(-ω₀t)).",
+      "Step 2: Use stiffness=150, mass=1.0, so ω₀ = √150 ≈ 12.247.",
+      "Step 3: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 4: Simulate from value=0, velocity=0, target=10 for 15 frames (0.5s at 30fps) at dt=1/30.",
+      "Step 5: At the final frame (t=0.5s), compute the analytical value: 10 × (1 - (1 + 12.247×0.5) × e^(-12.247×0.5)).",
+      "Step 6: Verify the simulated value at t=0.5s matches the analytical solution within 5% tolerance.",
+      "Step 7: Note: the 5% tolerance accounts for numerical integration error in the discrete simulation vs. the continuous analytical solution."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "step() correctly handles negative target (spring moves in negative direction)",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate from value=0, velocity=0, target=-10, for 120 frames at dt=1/30.",
+      "Step 3: Verify all values are <= 0 (moving in negative direction, no overshoot past 0).",
+      "Step 4: Verify the final value is within 1% of -10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "step() handles target changing every frame (moving attractor)",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate 90 frames where target increases linearly from 0 to 30 (target = frame/3).",
+      "Step 3: Verify no NaN or Infinity values are produced.",
+      "Step 4: Verify the final value is positive and within a reasonable range of 30 (within 50%).",
+      "Step 5: Verify the spring never fully 'settles' during the simulation (isSettled should be false for most frames)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Stiffness of 0: no spring force, camera drifts on existing velocity",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: 0, mass: 1.0, damping: 0 })`.",
+      "Step 2: Call `step(0, 5, 10, 1/30)` — start at 0 with velocity=5 and target=10.",
+      "Step 3: With stiffness=0 and damping=0, the spring exerts no force. The value should change only due to existing velocity.",
+      "Step 4: Verify the value has increased by approximately 5 × (1/30) ≈ 0.1667.",
+      "Step 5: Verify the velocity remains approximately 5 (no spring force, no damping)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Very high stiffness (10000): spring is very snappy",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 10000, mass: 1.0 })`.",
+      "Step 2: Simulate from value=0, velocity=0, target=10 for 30 frames at dt=1/30.",
+      "Step 3: Verify no NaN or Infinity values are produced.",
+      "Step 4: Verify the value converges to within 1% of 10 very quickly (within 10 frames).",
+      "Step 5: Verify the simulation remains numerically stable (no wild oscillations)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Negative stiffness: camera repelled from target (should not crash)",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: -50, mass: 1.0, damping: 5 })`.",
+      "Step 2: Call `step(0, 0, 10, 1/30)` — start at value=0 heading toward target=10.",
+      "Step 3: Verify no exception is thrown, no NaN is produced.",
+      "Step 4: The behavior with negative stiffness is repulsion — the value should move away from 10 (become negative or remain at 0/diverge away). Verify the value does NOT converge toward 10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Very low mass (0.01): jittery but no NaN",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 0.01 })`.",
+      "Step 2: Simulate from value=0, velocity=0, target=10 for 60 frames at dt=1/30.",
+      "Step 3: Verify no NaN or Infinity values are produced at any frame.",
+      "Step 4: Verify the simulation converges to the target eventually."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Very high mass (100+): camera barely moves, no blowup",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 100 })`.",
+      "Step 2: Simulate from value=0, velocity=0, target=10 for 60 frames at dt=1/30.",
+      "Step 3: Verify no NaN or Infinity values are produced.",
+      "Step 4: Verify the value has moved toward 10 but has not yet converged (much slower than mass=1).",
+      "Step 5: Simulate for another 300 frames and verify it eventually converges."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "dt=0: no change to value or velocity",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(5, 2, 10, 0)` — dt is zero.",
+      "Step 3: Verify the returned value is still 5 (no change).",
+      "Step 4: Verify the returned velocity is still 2 (no change), or at least no NaN/crash."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Value already at target with zero velocity: spring stays put",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(10, 0, 10, 1/30)` — already at target, zero velocity.",
+      "Step 3: Verify the returned value is exactly 10 (or within floating-point epsilon).",
+      "Step 4: Verify the returned velocity is 0 (or within floating-point epsilon)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Large velocity toward target with zero stiffness and zero damping: pure ballistic",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: 0, mass: 1.0, damping: 0 })`.",
+      "Step 2: Simulate from value=0, velocity=100, target=10 for 30 frames at dt=1/30.",
+      "Step 3: Verify the value increases linearly: at frame N, value ≈ 100 × N/30.",
+      "Step 4: Verify the velocity stays constant at approximately 100.",
+      "Step 5: The spring exerts no force (stiffness=0) and there's no damping, so this is pure ballistic motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Target equals current value but velocity is non-zero: spring decelerates",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(10, 5, 10, 1/30)` — at target but with velocity=5.",
+      "Step 3: Verify the value has moved slightly past 10 (overshoot from momentum).",
+      "Step 4: Continue simulating for 60 more frames.",
+      "Step 5: Verify the value returns to approximately 10 (spring pulls it back)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "PhysicsCamera from OBJ-200 can be imported alongside SpringDynamics",
+    "steps": [
+      "Step 1: Import `PhysicsCamera` from `src/scenes/cameras/physics-camera.ts`.",
+      "Step 2: Import `SpringDynamics` from `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 3: Verify both can be instantiated without conflict.",
+      "Step 4: Verify both modules are in the `src/scenes/cameras/` directory per seed Section 4.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "PhysicsCamera accepts springMode in config when SpringDynamics is integrated",
+    "steps": [
+      "Step 1: Import `PhysicsCamera` from `src/scenes/cameras/physics-camera.ts`.",
+      "Step 2: Create `new PhysicsCamera({ mass: 1.5, springMode: 'underdamped', stiffness: 180 })`.",
+      "Step 3: Verify the instance is created without error.",
+      "Step 4: Verify the physics camera uses SpringDynamics internally when springMode is set.",
+      "Step 5: This validates acceptance criterion #12."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "PhysicsCamera with springMode produces different motion than without",
+    "steps": [
+      "Step 1: Create camera A: `new PhysicsCamera({ mass: 1.0 })` — no spring mode (standard attractor).",
+      "Step 2: Create camera B: `new PhysicsCamera({ mass: 1.0, springMode: 'underdamped', stiffness: 180 })` — spring mode.",
+      "Step 3: Reset both to position [0,0,5], lookAt [0,0,0].",
+      "Step 4: Step both 60 frames with same attractor target [0,0,-10] and lookAt [0,0,-20], dt=1/30.",
+      "Step 5: Compare final positions — they should differ (spring dynamics produces different motion than the basic attractor model).",
+      "Step 6: Verify neither produces NaN values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "PhysicsCamera with springMode 'critical' uses critically-damped spring for position",
+    "steps": [
+      "Step 1: Create `new PhysicsCamera({ mass: 1.0, springMode: 'critical', stiffness: 150 })`.",
+      "Step 2: Reset to position [0,0,5], lookAt [0,0,-10].",
+      "Step 3: Step 120 frames with attractor target [0,0,-20], lookAt [0,0,-30], dt=1/30.",
+      "Step 4: Record all positions. Verify the camera position never overshoots -20 on the Z axis.",
+      "Step 5: Verify convergence to approximately [0,0,-20] within 60 frames."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "PhysicsCamera without springMode is backward compatible (unchanged behavior)",
+    "steps": [
+      "Step 1: Create `new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })` — no springMode.",
+      "Step 2: Reset to position [0,0,5], lookAt [0,0,0].",
+      "Step 3: Step 30 frames with attractor at [0,0,-10], lookAt [0,0,-20], dt=1/30.",
+      "Step 4: Record the final position.",
+      "Step 5: Verify the behavior is identical to the original OBJ-200 implementation (force/drag model, not spring model).",
+      "Step 6: This validates acceptance criterion #12: backward compatibility when physics.enabled is false or springMode absent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "PhysicsCamera lookAt always uses separate spring (typically critically-damped)",
+    "steps": [
+      "Step 1: Create `new PhysicsCamera({ mass: 1.0, springMode: 'underdamped', stiffness: 150 })`.",
+      "Step 2: Reset to position [0,0,5], lookAt [0,0,0].",
+      "Step 3: Step 90 frames where the lookAt target suddenly jumps from [0,0,-10] to [10,0,-10] at frame 30.",
+      "Step 4: Verify the lookAt smoothly transitions toward the new target without wild oscillation.",
+      "Step 5: The lookAt spring should behave as critically-damped (smooth, no overshoot) even though position uses underdamped."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "SpringDynamics is usable standalone without PhysicsCamera",
+    "steps": [
+      "Step 1: Import only `SpringDynamics` from `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Create instance and run a 60-frame simulation without referencing PhysicsCamera.",
+      "Step 3: Verify it works as a standalone utility — no dependency on PhysicsCamera."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Manifest schema accepts physics.springMode in camera_params",
+    "steps": [
+      "Step 1: Check if the manifest schema at `src/manifest/schema.ts` accepts a physics block with springMode.",
+      "Step 2: Validate a manifest snippet: `{ camera_params: { physics: { enabled: true, springMode: 'underdamped', stiffness: 180, mass: 1.5 } } }`.",
+      "Step 3: Verify the schema accepts valid springMode values: 'critical', 'underdamped', 'overdamped', 'custom'.",
+      "Step 4: Verify the schema rejects invalid springMode like 'invalid_mode'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "functional",
+    "description": "Spring simulation with underdamped mode produces visible oscillation pattern",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate from value=0 to target=10 for 120 frames at dt=1/30, recording all values.",
+      "Step 3: Count the number of times the value crosses the target (10). This represents oscillation zero-crossings around the target.",
+      "Step 4: Verify there are at least 2 crossings (one overshoot above, one undershoot below, then convergence).",
+      "Step 5: Verify the oscillation amplitude decreases over time (each successive peak/trough is closer to 10 than the previous)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "step() preserves energy conservation approximately (no energy injection)",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'custom', stiffness: 150, mass: 1.0, damping: 0.001 })` — very low damping.",
+      "Step 2: Simulate from value=0, velocity=0, target=10 for 300 frames at dt=1/30.",
+      "Step 3: Compute kinetic energy (0.5 × mass × velocity²) and potential energy (0.5 × stiffness × (value - target)²) at each frame.",
+      "Step 4: Verify total energy (KE + PE) decreases or stays roughly constant over time (no energy injection from the integrator).",
+      "Step 5: Allow up to 5% total energy increase due to numerical integration error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "autoDamping('custom', ...) handles the custom mode appropriately",
+    "steps": [
+      "Step 1: Call `autoDamping('custom', 150, 1.0)`.",
+      "Step 2: The function should either return a sensible default (e.g., critical damping) or throw an error indicating that custom mode requires explicit damping.",
+      "Step 3: Document which behavior is implemented — custom mode is for user-specified damping, so autoDamping may not apply."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "step3D with all-zero inputs returns all zeros",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step3D([0,0,0], [0,0,0], [0,0,0], 1/30)` — everything is zero, target is origin.",
+      "Step 3: Verify returned value is [0, 0, 0].",
+      "Step 4: Verify returned velocity is [0, 0, 0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "step() handles very large dt (e.g., 1.0 second) without NaN",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(0, 0, 10, 1.0)` — one full second time step.",
+      "Step 3: Verify no NaN or Infinity is produced.",
+      "Step 4: Verify the returned value is between 0 and 10 (may not be accurate but should be stable)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "step() handles very small dt (e.g., 0.0001) without precision issues",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate 10000 steps with dt=0.0001 (total time = 1 second) from value=0 to target=10.",
+      "Step 3: Verify no NaN or Infinity values at any step.",
+      "Step 4: Verify the final value is close to 10 (should be more accurate with smaller dt)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Module uses vocabulary from seed — no 'layer' references, uses 'plane' terminology",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Search for the word 'layer' in comments and code (case-insensitive).",
+      "Step 3: Verify it does not appear. The seed vocabulary mandates 'plane' not 'layer'.",
+      "Step 4: Verify the module header comment references OBJ-201."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Module is pure math — no Three.js runtime dependency",
+    "steps": [
+      "Step 1: Read `src/scenes/cameras/spring-dynamics.ts`.",
+      "Step 2: Verify it does not import from 'three' or '@react-three/fiber'.",
+      "Step 3: Verify it works with plain number arrays [x, y, z], not THREE.Vector3.",
+      "Step 4: This is consistent with OBJ-200's physics-camera.ts approach."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: underdamped spring follows sudden target jump",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate 30 frames at dt=1/30 with target=0 (spring at rest).",
+      "Step 3: At frame 31, change target to 10. Continue simulating for 120 more frames.",
+      "Step 4: Record all values from frame 31 onward.",
+      "Step 5: Verify the value was 0 (or near 0) at frame 30.",
+      "Step 6: Verify the value overshoots 10 at some frame after 31.",
+      "Step 7: Verify the value eventually settles to within 1% of 10.",
+      "Step 8: Verify the overshoot amplitude decreases with each oscillation cycle.",
+      "Step 9: Verify the final velocity is near zero.",
+      "Step 10: Verify isSettled returns true for the final state."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: 3D spring follows a multi-waypoint path",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 200, mass: 1.0 })`.",
+      "Step 2: Simulate from [0,0,0] toward target [10,0,0] for 60 frames at dt=1/30.",
+      "Step 3: At frame 60, change target to [10,10,0]. Continue for 60 more frames.",
+      "Step 4: At frame 120, change target to [10,10,10]. Continue for 60 more frames.",
+      "Step 5: Verify after frame 60, X is near 10, Y is near 0.",
+      "Step 6: Verify after frame 120, X is near 10, Y is near 10, Z is near 0.",
+      "Step 7: Verify after frame 180, all axes are near their respective targets [10,10,10].",
+      "Step 8: Verify no NaN values at any frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Comprehensive: compare all three modes on the same scenario",
+    "steps": [
+      "Step 1: Create three instances: critical, underdamped, overdamped — all with stiffness=150, mass=1.0.",
+      "Step 2: Simulate all three from value=0 to target=10 for 200 frames at dt=1/30.",
+      "Step 3: Record peak overshoot for each mode.",
+      "Step 4: Verify underdamped has the highest peak overshoot (>10).",
+      "Step 5: Verify critical has zero or negligible overshoot (<10.01).",
+      "Step 6: Verify overdamped has zero overshoot.",
+      "Step 7: Record settling frames (within 1% of target) for each mode.",
+      "Step 8: Verify critical settles fastest.",
+      "Step 9: Verify all three eventually converge to within 1% of target.",
+      "Step 10: Record the damping ratios and verify: underdamped ζ<1, critical ζ=1, overdamped ζ>1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Spring with same value and target: immediate settlement",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(10, 0, 10, 1/30)` — already at target with zero velocity.",
+      "Step 3: Verify value stays at 10 and velocity stays at 0.",
+      "Step 4: Call `isSettled(10, 10, 0)` and verify it returns true."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Rapid target oscillation does not blow up the simulation",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'underdamped', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Simulate 120 frames where target alternates between 0 and 20 every frame (target = frame % 2 === 0 ? 0 : 20).",
+      "Step 3: Verify no NaN or Infinity values are produced.",
+      "Step 4: Verify the value stays bounded (within -100 to 100, a generous range for this scenario)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "step() velocity sign matches direction toward target",
+    "steps": [
+      "Step 1: Create `new SpringDynamics({ mode: 'critical', stiffness: 150, mass: 1.0 })`.",
+      "Step 2: Call `step(0, 0, 10, 1/30)` — value below target.",
+      "Step 3: Verify the returned velocity is positive (moving toward target=10).",
+      "Step 4: Call `step(20, 0, 10, 1/30)` — value above target.",
+      "Step 5: Verify the returned velocity is negative (moving toward target=10)."
+    ],
+    "passes": true
+  }
+]

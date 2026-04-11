@@ -1,0 +1,1276 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-062 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-062 node directory with objective_id 'OBJ-062', target 'flyover', camera_paths ['flyover_glide', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4, keyframe_paths as an array of 3 PNG paths, quality='review', render_duration_seconds set to the actual rendered duration, preset_snapshot containing the full flyoverGeometry slot definitions (all 6 slots with position, rotation, size, required, renderOrder, transparent, fogImmune), fog settings, compatible_cameras, and default_camera.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": false
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all flyover geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions (sky [0,20,-50], ground [0,-4,-20], landmark_far [0,1,-35], landmark_left [-10,0,-20], landmark_right [10,0,-20], near_fg [0,2,-2]), all slot rotations, all slot sizes (sky [130,60], ground [60,80], landmark_far [12,10], landmark_left [10,12], landmark_right [10,12], near_fg [20,14]), fog settings {color:'#b8c6d4', near:20, far:55}, default_camera 'slow_push_forward', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references).",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": false
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Flyover geometry is registered and retrievable from the geometry registry",
+    "steps": [
+      "Step 1: Import the geometry registry access function from src/scenes/geometries/index.ts (or registry.ts).",
+      "Step 2: Retrieve the flyover geometry via getGeometry('flyover').",
+      "Step 3: Verify the result is defined and has name: 'flyover'.",
+      "Step 4: Verify it has exactly 6 slots: sky, ground, landmark_far, landmark_left, landmark_right, near_fg."
+    ],
+    "passes": false
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Flyover compatible cameras include flyover_glide and gentle_float for tuning",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify flyoverGeometry.compatible_cameras contains 'flyover_glide'.",
+      "Step 3: Verify flyoverGeometry.compatible_cameras contains 'gentle_float'.",
+      "Step 4: Verify flyoverGeometry.compatible_cameras contains 'static' (for baseline comparison).",
+      "Step 5: Verify flyoverGeometry.compatible_cameras contains 'slow_push_forward' (the current default camera).",
+      "Step 6: Verify flyoverGeometry.compatible_cameras contains 'slow_pull_back'.",
+      "Step 7: Verify flyoverGeometry.compatible_cameras contains exactly 5 entries.",
+      "Step 8: Verify flyoverGeometry.default_camera is 'slow_push_forward'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "All camera presets needed for flyover tuning are importable and valid",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 3: Verify flyoverGlide.name equals 'flyover_glide'.",
+      "Step 4: Verify gentleFloat.name equals 'gentle_float'.",
+      "Step 5: Verify each preset has an evaluate function that is callable.",
+      "Step 6: Verify flyoverGlide.compatibleGeometries includes 'flyover'.",
+      "Step 7: Verify gentleFloat.compatibleGeometries includes 'flyover'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Test render utility (renderTestClip) is importable and exports expected interface",
+    "steps": [
+      "Step 1: Import renderTestClip, resolveQualityDimensions, QUALITY_PRESETS from src/tools/test-render.ts.",
+      "Step 2: Verify renderTestClip is a function.",
+      "Step 3: Verify resolveQualityDimensions is a function.",
+      "Step 4: Verify QUALITY_PRESETS has keys 'draft', 'review', 'proof'.",
+      "Step 5: Verify QUALITY_PRESETS.review equals { width: 1280, height: 720, crf: 23, fps: 30 }."
+    ],
+    "passes": false
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Tuning log schema is importable and validates correct log structure",
+    "steps": [
+      "Step 1: Import TuningLogSchema, TuningRoundSchema, countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a valid TuningLog object with objective_id 'OBJ-062', target 'flyover', camera_paths ['flyover_glide', 'gentle_float'], status 'in_progress', an empty rounds array, and updated_at as an ISO timestamp.",
+      "Step 3: Verify TuningLogSchema.parse(validLog) succeeds without throwing.",
+      "Step 4: Create an invalid log missing required fields (e.g., no objective_id).",
+      "Step 5: Verify TuningLogSchema.safeParse(invalidLog) returns { success: false }."
+    ],
+    "passes": false
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Tuning log round 0 (baseline) validates with all feedback fields null",
+    "steps": [
+      "Step 1: Import TuningRoundSchema from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a baseline round object: round=0, rendered_at as ISO timestamp, render_path='./renders/round-0.mp4', keyframe_paths=[], quality='review', render_duration_seconds=10, preset_snapshot with flyover geometry slot positions and fog settings, director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 3: Verify TuningRoundSchema.parse(baselineRound) succeeds.",
+      "Step 4: Verify the parsed round has round === 0 and director_critique === null."
+    ],
+    "passes": false
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Test render manifest creation for flyover geometry with flyover_glide camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'flyover', camera 'flyover_glide', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include the 2 required slots: sky (src pointing to a solid-color test PNG) and ground (src pointing to a test PNG). Optionally include landmark_far, landmark_left, landmark_right, near_fg.",
+      "Step 3: Verify the manifest passes validation against the manifest schema (loadManifest succeeds with a populated ManifestRegistry containing 'flyover' geometry and 'flyover_glide' camera registrations).",
+      "Step 4: Verify the manifest's planes keys are a subset of flyoverGeometry.slots keys."
+    ],
+    "passes": false
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Test render manifest creation for flyover geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'flyover', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 6 plane slots: sky, ground, landmark_far, landmark_left, landmark_right, near_fg — each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in flyoverGeometry.compatible_cameras."
+    ],
+    "passes": false
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Test render manifest creation for flyover geometry with static camera (baseline)",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'flyover', camera 'static', duration 10 seconds.",
+      "Step 2: Include the 2 required slots: sky and ground.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'static' is in flyoverGeometry.compatible_cameras."
+    ],
+    "passes": false
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Test render manifest creation for flyover geometry with slow_push_forward camera (current default)",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'flyover', camera 'slow_push_forward', duration 10 seconds.",
+      "Step 2: Include the 2 required slots plus landmark_far for depth reference.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_push_forward' is flyoverGeometry.default_camera."
+    ],
+    "passes": false
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 6 flyover geometry slots",
+    "steps": [
+      "Step 1: Create 6 solid-color test PNG images suitable for each flyover slot: sky (light blue, 1300x600 or similar wide aspect, opaque), ground (green/brown terrain color, 600x800 elongated to match ground plane's 60x80 aspect, opaque), landmark_far (dark mountain silhouette, 120x100, with transparency), landmark_left (tree/building shape, 100x120, with transparency), landmark_right (tree/building shape, 100x120, with transparency), near_fg (cloud/particle pattern, 200x140, with transparency).",
+      "Step 2: Save images to a test assets directory (e.g., test/fixtures/tuning/flyover/).",
+      "Step 3: Verify all 6 image files exist and are valid PNGs.",
+      "Step 4: Verify sky and ground images are opaque (no alpha channel needed per flyoverSlotGuidance expectsAlpha=false).",
+      "Step 5: Verify landmark_far, landmark_left, landmark_right, and near_fg images have transparency (alpha channel present per flyoverSlotGuidance expectsAlpha=true).",
+      "Step 6: Verify images are at least 640x360 to work with draft quality renders."
+    ],
+    "passes": false
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Flyover geometry slot positions match OBJ-021 specification exactly",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify sky slot position is [0, 20, -50].",
+      "Step 3: Verify ground slot position is [0, -4, -20].",
+      "Step 4: Verify landmark_far slot position is [0, 1, -35].",
+      "Step 5: Verify landmark_left slot position is [-10, 0, -20].",
+      "Step 6: Verify landmark_right slot position is [10, 0, -20].",
+      "Step 7: Verify near_fg slot position is [0, 2, -2].",
+      "Step 8: Verify landmark_left.position[0] is the negation of landmark_right.position[0] (lateral symmetry: -10 vs 10)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Flyover geometry slot rotations match OBJ-021 specification",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts and PLANE_ROTATIONS from src/spatial/constants.ts.",
+      "Step 2: Verify ground slot rotation matches PLANE_ROTATIONS.FLOOR ([-Math.PI/2, 0, 0]).",
+      "Step 3: Verify sky slot rotation matches PLANE_ROTATIONS.FACING_CAMERA ([0, 0, 0]).",
+      "Step 4: Verify landmark_far slot rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 5: Verify landmark_left slot rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 6: Verify landmark_right slot rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 7: Verify near_fg slot rotation is [0, 0, 0] (FACING_CAMERA)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Flyover geometry slot sizes match OBJ-021 specification",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify sky slot size is [130, 60].",
+      "Step 3: Verify ground slot size is [60, 80].",
+      "Step 4: Verify landmark_far slot size is [12, 10].",
+      "Step 5: Verify landmark_left slot size is [10, 12].",
+      "Step 6: Verify landmark_right slot size is [10, 12].",
+      "Step 7: Verify near_fg slot size is [20, 14].",
+      "Step 8: Verify landmark_left.size deep-equals landmark_right.size (symmetry)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Flyover geometry fog settings match OBJ-021 specification",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify fog.color is '#b8c6d4' (light blue-gray atmospheric haze).",
+      "Step 3: Verify fog.near is 20.",
+      "Step 4: Verify fog.far is 55.",
+      "Step 5: Verify fog.near < fog.far."
+    ],
+    "passes": false
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Flyover geometry preferred_aspect is landscape",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify flyoverGeometry.preferred_aspect is 'landscape'.",
+      "Step 3: This confirms OBJ-021 D10: the flyover is explicitly designed for landscape 16:9."
+    ],
+    "passes": false
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Flyover geometry required slots are exactly sky and ground",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Filter slots where required === true. Verify the result contains exactly 'sky' and 'ground'.",
+      "Step 3: Filter slots where required === false. Verify the result contains exactly 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Flyover geometry transparency and fogImmune flags match OBJ-021 specification",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify sky has transparent=false and fogImmune=true.",
+      "Step 3: Verify ground has transparent=false and fogImmune=false.",
+      "Step 4: Verify landmark_far has transparent=true and fogImmune=false.",
+      "Step 5: Verify landmark_left has transparent=true and fogImmune=false.",
+      "Step 6: Verify landmark_right has transparent=true and fogImmune=false.",
+      "Step 7: Verify near_fg has transparent=true and fogImmune=true."
+    ],
+    "passes": false
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Flyover geometry renderOrder values are sequential per OBJ-021",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify sky renderOrder is 0.",
+      "Step 3: Verify ground renderOrder is 1.",
+      "Step 4: Verify landmark_far renderOrder is 2.",
+      "Step 5: Verify landmark_left renderOrder is 3.",
+      "Step 6: Verify landmark_right renderOrder is 3 (same as landmark_left — they don't overlap laterally).",
+      "Step 7: Verify near_fg renderOrder is 4."
+    ],
+    "passes": false
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Flyover_glide camera preset spatial behavior at t=0 matches defaultStartState",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Call flyoverGlide.evaluate(0).",
+      "Step 3: Verify the returned position matches [0, 8, 5] within 1e-6 tolerance.",
+      "Step 4: Verify the returned lookAt matches [0, -2, -10] within 1e-6 tolerance.",
+      "Step 5: Verify the returned fov equals 50.",
+      "Step 6: Verify the result matches flyoverGlide.defaultStartState within 1e-6 per component."
+    ],
+    "passes": false
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Flyover_glide camera preset spatial behavior at t=1 matches defaultEndState",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Call flyoverGlide.evaluate(1).",
+      "Step 3: Verify the returned position matches [0, 8, -25] within 1e-6 tolerance.",
+      "Step 4: Verify the returned lookAt matches [0, -2, -40] within 1e-6 tolerance.",
+      "Step 5: Verify the returned fov equals 50.",
+      "Step 6: Verify the result matches flyoverGlide.defaultEndState within 1e-6 per component."
+    ],
+    "passes": false
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Flyover_glide maintains constant Y elevation and constant LOOK_AHEAD invariant",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced values of t in [0, 1] with {easing: 'linear'}.",
+      "Step 3: Verify all position[1] (Y) values equal 8 exactly.",
+      "Step 4: Verify all position[0] (X) values equal 0 exactly.",
+      "Step 5: Verify all lookAt[1] (Y) values equal -2 exactly.",
+      "Step 6: Verify all lookAt[0] (X) values equal 0 exactly.",
+      "Step 7: For each sample, verify lookAt[2] === position[2] - 15 (LOOK_AHEAD invariant).",
+      "Step 8: Verify all fov values equal 50 (static FOV)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Flyover_glide speed scaling affects Z displacement only",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Call evaluate(1, {speed: 0.5}). Verify position is [0, 8, -10] (half displacement: 5 + (-30 * 0.5) = -10).",
+      "Step 3: Call evaluate(1, {speed: 0.5}). Verify lookAt is [0, -2, -25] (-10 - 15 = -25).",
+      "Step 4: Call evaluate(1, {speed: 2.0}). Verify position[2] is -55 (5 + (-30 * 2.0) = -55).",
+      "Step 5: Verify Y_CAMERA (8) is unchanged at speed=0.5 and speed=2.0 for all t values.",
+      "Step 6: Verify LOOK_AHEAD invariant holds at speed=0.5 and speed=2.0."
+    ],
+    "passes": false
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Flyover_glide default easing is ease_in_out and overridable",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Verify flyoverGlide.defaultEasing equals 'ease_in_out'.",
+      "Step 3: Call evaluate(0.5, {easing: 'linear'}). Verify position[2] equals -10 (midpoint of 5 to -25 with linear easing).",
+      "Step 4: Call evaluate(0.25) with default easing. Verify position[2] differs from evaluate(0.25, {easing: 'linear'}).position[2] — confirming ease_in_out vs linear diverge at t=0.25."
+    ],
+    "passes": false
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Gentle_float camera preset produces non-zero displacement at t=0.5 for flyover context",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call evaluate(0.5) with default params.",
+      "Step 3: Verify position differs from [0, 0, 5] (the start position) in all three components.",
+      "Step 4: Verify lookAt differs from [0, 0, 0] (the start lookAt) — confirming multi-axis drift is active.",
+      "Step 5: Verify fov equals 50 (static FOV)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Gentle_float returns to start position at t=0 and t=1 (envelope convergence)",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call evaluate(0). Verify position matches [0, 0, 5] within 1e-6.",
+      "Step 3: Call evaluate(0). Verify lookAt matches [0, 0, 0] within 1e-6.",
+      "Step 4: Call evaluate(1). Verify position matches [0, 0, 5] within 1e-6.",
+      "Step 5: Call evaluate(1). Verify lookAt matches [0, 0, 0] within 1e-6."
+    ],
+    "passes": false
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Gentle_float lookAt drift is independent of speed parameter",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call evaluate(0.5, {speed: 0.5}). Record lookAt values.",
+      "Step 3: Call evaluate(0.5, {speed: 1.0}). Record lookAt values.",
+      "Step 4: Call evaluate(0.5, {speed: 2.0}). Record lookAt values.",
+      "Step 5: Verify all three lookAt results are identical (within floating-point tolerance 1e-12) — confirming lookAt is speed-independent per OBJ-031 D5."
+    ],
+    "passes": false
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Gentle_float maximum displacement at speed=1.0 is within expected bounds",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Sample evaluate(t) at 1000 evenly-spaced values of t in [0, 1].",
+      "Step 3: Compute the Euclidean distance from [0, 0, 5] for each sample's position.",
+      "Step 4: Verify the maximum distance is <= sqrt(0.3^2 + 0.2^2 + 0.4^2) ≈ 0.539 world units."
+    ],
+    "passes": false
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "countBudgetRounds correctly excludes round 0 and rejected rounds",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a rounds array with: round 0 (baseline, hitl_disposition=null), round 1 (approved), round 2 (rejected), round 3 (modified), round 4 (overridden).",
+      "Step 3: Call countBudgetRounds(rounds). Verify it returns 3 (rounds 1, 3, 4 count; round 0 and round 2 excluded).",
+      "Step 4: Add a round 5 with hitl_disposition=null (not yet reviewed). Verify countBudgetRounds still returns 3."
+    ],
+    "passes": false
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "resolveQualityDimensions handles landscape flyover manifests correctly",
+    "steps": [
+      "Step 1: Import resolveQualityDimensions from src/tools/test-render.ts.",
+      "Step 2: Call resolveQualityDimensions('draft', 1920, 1080). Verify result is {width:640, height:360, crf:28, fps:24}.",
+      "Step 3: Call resolveQualityDimensions('review', 1920, 1080). Verify result is {width:1280, height:720, crf:23, fps:30}.",
+      "Step 4: Call resolveQualityDimensions('proof', 1920, 1080). Verify result is {width:1920, height:1080, crf:20, fps:30}."
+    ],
+    "passes": false
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Flyover geometry slot Z-positions decrease with depth",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify near_fg Z-position (-2) > landmark_left Z-position (-20).",
+      "Step 3: Verify landmark_left Z-position (-20) equals landmark_right Z-position (-20).",
+      "Step 4: Verify lateral landmarks Z-position (-20) > landmark_far Z-position (-35).",
+      "Step 5: Verify landmark_far Z-position (-35) > sky Z-position (-50).",
+      "Step 6: Verify ground center Z-position is -20 (same depth as lateral landmarks)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Flyover geometry ground slot Y-position is below landmark Y-positions",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify ground Y-position (-4) < landmark_left Y-position (0).",
+      "Step 3: Verify ground Y-position (-4) < landmark_right Y-position (0).",
+      "Step 4: Verify ground Y-position (-4) < landmark_far Y-position (1).",
+      "Step 5: This confirms landmarks appear to rise above the ground per OBJ-021 AC-32."
+    ],
+    "passes": false
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Flyover sky slot size provides sufficient frustum coverage",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Calculate visible area at Z-distance 55 from camera at Z=5, FOV=50, aspect 16:9. visible_height = 2 * 55 * tan(25°) ≈ 51.3. visible_width = 51.3 * (16/9) ≈ 91.1.",
+      "Step 3: Verify sky size [130, 60] exceeds the visible area: 130 >= 91.1 (width) and 60 >= 51.3 (height).",
+      "Step 4: Confirm oversizing: width oversized by ~43%, height oversized by ~17%."
+    ],
+    "passes": false
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Flyover near_fg slot size provides sufficient frustum coverage",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Calculate visible area at Z-distance 7 from camera at Z=5 (near_fg at Z=-2), FOV=50, aspect 16:9. visible_height = 2 * 7 * tan(25°) ≈ 6.53. visible_width = 6.53 * (16/9) ≈ 11.6.",
+      "Step 3: Verify near_fg size [20, 14] exceeds the visible area: 20 >= 11.6 (width) and 14 >= 6.53 (height)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Flyover_glide viewing angle is approximately 33.7 degrees below horizontal",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: At any t value, the camera is at Y=8, lookAt Y=-2, with LOOK_AHEAD=15 on Z. The vertical drop is 8 - (-2) = 10 units over 15 horizontal units.",
+      "Step 3: Calculate angle: atan2(10, 15) = atan(10/15) ≈ 33.69 degrees.",
+      "Step 4: Verify this matches the spec: approximately 33.7 degrees below horizontal."
+    ],
+    "passes": false
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Flyover_glide monotonic Z forward motion with linear easing",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Sample evaluate(t, {easing: 'linear'}) at 100 evenly-spaced t values in (0, 1].",
+      "Step 3: For each consecutive pair of samples, verify position[2] is strictly decreasing (camera moves into the scene).",
+      "Step 4: Verify position[2] starts at 5 (t=0) and ends at -25 (t=1)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Flyover_glide determinism: repeated calls produce identical results",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Call evaluate(0.37) 100 times with identical params.",
+      "Step 3: Verify all 100 results have bit-identical position, lookAt, and fov values.",
+      "Step 4: This satisfies C-05 (deterministic output)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Gentle_float determinism: repeated calls produce identical results",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call evaluate(0.42) 100 times with identical params.",
+      "Step 3: Verify all 100 results have bit-identical position, lookAt, and fov values."
+    ],
+    "passes": false
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "All flyover slot description fields are non-empty strings",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: For each of the 6 slots (sky, ground, landmark_far, landmark_left, landmark_right, near_fg), verify description is a non-empty string.",
+      "Step 3: Verify each description contains at least 10 characters of meaningful content."
+    ],
+    "passes": false
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "All flyover slot names match the required naming pattern",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: For each slot key in flyoverGeometry.slots, verify it matches /^[a-z][a-z0-9_]*$/.",
+      "Step 3: Verify all 6 slot names pass: 'sky', 'ground', 'landmark_far', 'landmark_left', 'landmark_right', 'near_fg'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "All PlaneSlot optional fields are explicitly set (not undefined) on every flyover slot",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: For each slot, verify renderOrder is a number (not undefined).",
+      "Step 3: For each slot, verify transparent is a boolean (not undefined).",
+      "Step 4: For each slot, verify fogImmune is a boolean (not undefined).",
+      "Step 5: This confirms OBJ-021 D12: explicit optional field policy following OBJ-018 convention."
+    ],
+    "passes": false
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Flyover geometry description is non-empty and describes aerial/bird's-eye perspective",
+    "steps": [
+      "Step 1: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify flyoverGeometry.description is a non-empty string.",
+      "Step 3: Verify the description contains keywords indicating aerial perspective (at least one of: 'aerial', 'bird', 'flyover', 'ground plane')."
+    ],
+    "passes": false
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Flyover_glide camera has correct metadata fields",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Verify compatibleGeometries deep-equals ['flyover'].",
+      "Step 3: Verify oversizeRequirements.maxDisplacementX is 0.",
+      "Step 4: Verify oversizeRequirements.maxDisplacementY is 0.",
+      "Step 5: Verify oversizeRequirements.maxDisplacementZ is 30.",
+      "Step 6: Verify oversizeRequirements.fovRange deep-equals [50, 50].",
+      "Step 7: Verify oversizeRequirements.recommendedOversizeFactor >= 1.4.",
+      "Step 8: Verify tags includes 'aerial', 'flyover', 'glide'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Gentle_float camera has correct metadata fields for flyover compatibility",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Verify compatibleGeometries includes 'flyover'.",
+      "Step 3: Verify oversizeRequirements.maxDisplacementX is 0.3.",
+      "Step 4: Verify oversizeRequirements.maxDisplacementY is 0.2.",
+      "Step 5: Verify oversizeRequirements.maxDisplacementZ is 0.4.",
+      "Step 6: Verify oversizeRequirements.recommendedOversizeFactor is 1.05.",
+      "Step 7: Verify defaultEasing is 'linear'.",
+      "Step 8: Verify tags includes 'ambient', 'subtle', 'float'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Render baseline test clip for flyover + flyover_glide camera using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a test manifest with flyover geometry, flyover_glide camera, 5-second duration, 2 required slots (sky, ground) with test images.",
+      "Step 3: Create and populate ManifestRegistry with flyover geometry registration and flyover_glide camera registration.",
+      "Step 4: Create GeometryRegistry containing the flyoverGeometry.",
+      "Step 5: Create CameraPathRegistry containing the flyoverGlide preset.",
+      "Step 6: Call renderTestClip() with quality='draft', maxDuration=5, extractKeyframes=true, outputPath pointing to a temp directory.",
+      "Step 7: Verify the result contains: orchestratorResult with totalFrames = 5 * 24 = 120 (draft fps=24), renderedResolution {width:640, height:360}, quality 'draft'.",
+      "Step 8: Verify the output MP4 file exists at the specified path.",
+      "Step 9: Verify keyframePaths has 3 entries (at 25%, 50%, 75%).",
+      "Step 10: Verify renderedSceneIds includes the scene ID from the manifest."
+    ],
+    "passes": false
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Render test clip for flyover + gentle_float camera using renderTestClip()",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, gentle_float camera, 10-second duration, all 6 slots with test images.",
+      "Step 2: Set up all required registries (ManifestRegistry, GeometryRegistry, CameraPathRegistry) including gentleFloat and flyoverGeometry.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=10.",
+      "Step 4: Verify the result's orchestratorResult.totalFrames equals 10 * 24 = 240.",
+      "Step 5: Verify the output MP4 exists and is a valid file.",
+      "Step 6: Verify renderedDurationSeconds is approximately 10."
+    ],
+    "passes": false
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Render test clip for flyover + static camera (comparison baseline)",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, static camera, 5-second duration, required slots only.",
+      "Step 2: Set up registries with staticPreset and flyoverGeometry.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=5.",
+      "Step 4: Verify the output MP4 exists.",
+      "Step 5: This render serves as a static comparison point for evaluating motion quality of flyover_glide and gentle_float."
+    ],
+    "passes": false
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Render test clip for flyover + slow_push_forward camera (current default)",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, slow_push_forward camera, 8-second duration, 4 slots (sky, ground, landmark_far, near_fg).",
+      "Step 2: Set up registries with slowPushForward preset and flyoverGeometry.",
+      "Step 3: Call renderTestClip() with quality='draft', maxDuration=8.",
+      "Step 4: Verify the output MP4 exists.",
+      "Step 5: Verify renderedDurationSeconds is approximately 8.",
+      "Step 6: This validates that slow_push_forward works as the interim default camera before flyover_glide is tuned."
+    ],
+    "passes": false
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Render multi-camera comparison: flyover with all compatible cameras in sequence",
+    "steps": [
+      "Step 1: Create 4 separate test manifests for flyover geometry with cameras: static, slow_push_forward, flyover_glide, gentle_float. Each with 5-second duration and required slots (sky + ground).",
+      "Step 2: Set up registries with all 4 camera presets and flyoverGeometry.",
+      "Step 3: Render each manifest separately with quality='draft'.",
+      "Step 4: Verify all 4 output MP4 files exist.",
+      "Step 5: This produces the comparison set needed for Director Agent review of camera path options."
+    ],
+    "passes": false
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Render flyover with all 6 slots populated for full visual evaluation",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 10-second duration.",
+      "Step 2: Include all 6 slots: sky (blue), ground (green/brown), landmark_far (mountain silhouette with alpha), landmark_left (tree with alpha), landmark_right (building with alpha), near_fg (clouds with alpha).",
+      "Step 3: Set up registries and render with quality='review' (1280x720).",
+      "Step 4: Verify the output MP4 exists.",
+      "Step 5: Verify keyframes are extracted.",
+      "Step 6: This is the full-featured render for Director Agent visual evaluation."
+    ],
+    "passes": false
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Render flyover with camera_params speed override",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 10-second duration, and camera_params: {speed: 0.5, easing: 'ease_out'}.",
+      "Step 2: Set up registries and render with quality='draft'.",
+      "Step 3: Verify the output MP4 exists.",
+      "Step 4: Verify the render completes without error, confirming camera_params override works with the flyover_glide preset."
+    ],
+    "passes": false
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Scene isolation: render only a specific scene from a multi-scene flyover manifest",
+    "steps": [
+      "Step 1: Create a test manifest with 2 scenes: scene_001 (flyover + flyover_glide, 8s) and scene_002 (flyover + gentle_float, 7s).",
+      "Step 2: Call renderTestClip() with isolateScene='scene_001'.",
+      "Step 3: Verify the result's renderedSceneIds contains only 'scene_001'.",
+      "Step 4: Verify renderedDurationSeconds is approximately 8.",
+      "Step 5: Verify transitions are stripped in the isolated render."
+    ],
+    "passes": false
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Audio stripping: test render omits audio from manifest",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry that includes composition.audio pointing to a WAV file.",
+      "Step 2: Call renderTestClip() with the manifest.",
+      "Step 3: Verify the output MP4 is video-only (no audio stream) — confirming test-render strips audio per OBJ-058 D11.",
+      "Step 4: Verify no AUDIO_DURATION_MISMATCH warnings in the result."
+    ],
+    "passes": false
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Determinism: same flyover manifest renders identically twice",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 3-second duration, required slots.",
+      "Step 2: Render twice to two different output paths with identical config.",
+      "Step 3: Verify both results have identical totalFrames and videoDurationSeconds.",
+      "Step 4: Optionally compare frame checksums if available. At minimum verify file sizes are within 1% of each other.",
+      "Step 5: This validates TC-06 determinism for the flyover geometry."
+    ],
+    "passes": false
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "maxDuration truncation: render first 5 seconds of a 30-second flyover manifest",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 30-second duration.",
+      "Step 2: Call renderTestClip() with maxDuration=5.",
+      "Step 3: Verify renderedDurationSeconds is approximately 5.",
+      "Step 4: Verify totalFrames matches expected count (5 * fps for the quality preset)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Portrait aspect ratio handling for flyover geometry",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, but with composition width=1080 and height=1920 (portrait 9:16).",
+      "Step 2: Call renderTestClip() with quality='draft'.",
+      "Step 3: Verify resolveQualityDimensions swaps dimensions: draft portrait should be 360x640.",
+      "Step 4: Verify the render completes (flyover geometry still works in portrait, per OBJ-021 edge cases).",
+      "Step 5: Note that preferred_aspect is 'landscape', so this test validates graceful degradation."
+    ],
+    "passes": false
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Proof quality render at full 1920x1080 for final sign-off evaluation",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 10-second duration, all 6 slots with realistic-looking test images.",
+      "Step 2: Call renderTestClip() with quality='proof'.",
+      "Step 3: Verify renderedResolution is {width:1920, height:1080}.",
+      "Step 4: Verify keyframes are extracted at proof quality.",
+      "Step 5: This render is for the final human sign-off before marking visual_status as 'tuned'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 60,
+    "category": "style",
+    "description": "Flyover + flyover_glide: keyframes show aerial perspective with ground foreshortening",
+    "steps": [
+      "Step 1: Render a 10-second test clip with flyover geometry and flyover_glide camera at review quality.",
+      "Step 2: Extract keyframes at 25%, 50%, 75% of duration.",
+      "Step 3: Visually verify (or computationally check via pixel analysis) that the ground plane occupies the lower portion of the frame in all keyframes.",
+      "Step 4: Verify the sky plane is visible in the upper portion of all keyframes.",
+      "Step 5: Verify the ground shows perspective foreshortening — converging toward the vanishing point.",
+      "Step 6: Compare the 25% keyframe with the 75% keyframe to confirm visible forward camera progress (different ground coverage visible)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 61,
+    "category": "style",
+    "description": "Flyover + flyover_glide: no edge reveals on sky or ground planes during camera travel",
+    "steps": [
+      "Step 1: Render a 10-second test clip with flyover geometry and flyover_glide camera at review quality.",
+      "Step 2: Sample frames at regular intervals (e.g., every 30 frames = 1 second).",
+      "Step 3: For each sampled frame, verify no rectangular plane edges are visible — the sky should fill the entire upper background and the ground should extend beyond the visible frame edges.",
+      "Step 4: Pay special attention to the first and last frames where camera is at start/end positions.",
+      "Step 5: This validates edge-reveal safety per OBJ-021 ground dimensions [60,80] and sky dimensions [130,60]."
+    ],
+    "passes": false
+  },
+  {
+    "id": 62,
+    "category": "style",
+    "description": "Flyover + flyover_glide: landmarks at correct depth positions",
+    "steps": [
+      "Step 1: Render a 10-second test clip with all 6 flyover slots, using distinctive colors for each slot.",
+      "Step 2: Extract the 50% keyframe.",
+      "Step 3: Verify landmark_far appears smaller/further than landmark_left and landmark_right (due to deeper Z position).",
+      "Step 4: Verify landmark_left appears on the left side of the frame and landmark_right on the right side.",
+      "Step 5: Verify near_fg elements appear in the upper portion of the frame (Y=2, overhead elements).",
+      "Step 6: Verify depth ordering is visually correct: sky (deepest), ground (floor), landmark_far (mid-deep), lateral landmarks (mid), near_fg (closest)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 63,
+    "category": "style",
+    "description": "Flyover + flyover_glide: camera motion feels smooth and aerial (not mechanical)",
+    "steps": [
+      "Step 1: Render a 10-second test clip with flyover geometry and flyover_glide camera at review quality.",
+      "Step 2: Examine consecutive frames near the start (frames 5-15) and verify camera motion is slow and accelerating (ease_in_out start).",
+      "Step 3: Examine consecutive frames near the middle (frames at ~50%) and verify camera is moving at peak speed.",
+      "Step 4: Examine consecutive frames near the end (last 10 frames) and verify camera is decelerating smoothly.",
+      "Step 5: Verify no sudden jumps or stuttering in the forward motion."
+    ],
+    "passes": false
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "Flyover + gentle_float: subtle ambient drift without noticeable movement",
+    "steps": [
+      "Step 1: Render a 10-second test clip with flyover geometry and gentle_float camera at review quality.",
+      "Step 2: Compare first frame (t=0) with middle frame (t=0.5).",
+      "Step 3: Verify the frames are slightly different (camera has drifted) but the difference is subtle — the scene composition is fundamentally unchanged.",
+      "Step 4: Verify no edge reveals — gentle_float's max displacement of ±0.4 world units should not expose any plane edges.",
+      "Step 5: Compare with a static camera render to confirm that gentle_float adds visible but subtle life to the scene."
+    ],
+    "passes": false
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Flyover fog creates atmospheric haze on distant elements",
+    "steps": [
+      "Step 1: Render a test clip with flyover geometry and flyover_glide camera. Use brightly colored test images for all slots.",
+      "Step 2: Verify that distant elements (landmark_far at Z=-35) show visible fog fading toward the fog color (#b8c6d4).",
+      "Step 3: Verify that close elements (near_fg) show no fog effect (fogImmune=true).",
+      "Step 4: Verify that the sky plane shows no fog effect (fogImmune=true).",
+      "Step 5: Verify the ground plane shows progressive fogging — near portions are clear, far portions fade."
+    ],
+    "passes": false
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Flyover + flyover_glide: ground-level occlusion of landmark bottom edges",
+    "steps": [
+      "Step 1: Render a test clip with flyover geometry, flyover_glide camera, and all landmark slots populated. Use test images where landmark images extend well below the intended ground line.",
+      "Step 2: Verify that the ground plane (at Y=-4) visually occludes the below-ground portions of landmark_left and landmark_right (whose bottom edges extend to Y=-6).",
+      "Step 3: This validates OBJ-021 D4: the Z-buffer handles occlusion because the camera is always above Y=-4."
+    ],
+    "passes": false
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Flyover geometry with only required slots produces valid minimal composition",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry using only the 2 required slots: sky and ground.",
+      "Step 2: Render with flyover_glide camera at draft quality.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify the output shows sky in the upper frame and ground with perspective foreshortening in the lower frame.",
+      "Step 5: Verify no blank/black areas where optional slots would be — the sky and ground should provide complete coverage."
+    ],
+    "passes": false
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Flyover + slow_pull_back: reveals landscape as camera retreats",
+    "steps": [
+      "Step 1: Render a 10-second test clip with flyover geometry and slow_pull_back camera at review quality.",
+      "Step 2: Verify the first frame shows a closer/tighter view of the scene.",
+      "Step 3: Verify the last frame shows a wider/more revealed view.",
+      "Step 4: Verify the motion is the reverse of slow_push_forward — camera retreats from the scene.",
+      "Step 5: Verify no edge reveals during the pull-back motion."
+    ],
+    "passes": false
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Flyover manifest with floor instead of ground is rejected",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry that uses 'floor' as a plane key instead of 'ground'.",
+      "Step 2: Attempt validation (loadManifest with the manifest and a populated ManifestRegistry).",
+      "Step 3: Verify validation fails with an error naming the invalid key 'floor' and listing valid flyover slot names."
+    ],
+    "passes": false
+  },
+  {
+    "id": 70,
+    "category": "edge_case",
+    "description": "Flyover manifest with subject slot (not a flyover slot) is rejected",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry that includes a plane with key 'subject'.",
+      "Step 2: Attempt validation.",
+      "Step 3: Verify validation fails because 'subject' is not in the flyover geometry's slot set."
+    ],
+    "passes": false
+  },
+  {
+    "id": 71,
+    "category": "edge_case",
+    "description": "Flyover with incompatible camera tunnel_push_forward is rejected or warned",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry and camera 'tunnel_push_forward'.",
+      "Step 2: Attempt validation with ManifestRegistry that has both flyover geometry and tunnel_push_forward camera registered.",
+      "Step 3: Verify validation produces an error or warning about camera incompatibility — tunnel_push_forward is NOT in flyoverGeometry.compatible_cameras."
+    ],
+    "passes": false
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Flyover with landmark_left but not landmark_right (asymmetric) renders successfully",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry providing sky, ground, and landmark_left only (no landmark_right).",
+      "Step 2: Render with flyover_glide camera at draft quality.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify the output shows an asymmetric composition with a landmark on the left side only."
+    ],
+    "passes": false
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Flyover with landmark_far only (no lateral landmarks) renders successfully",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry providing sky, ground, and landmark_far only.",
+      "Step 2: Render with flyover_glide camera at draft quality.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify the output shows a single distant focal point without lateral elements."
+    ],
+    "passes": false
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "maxDuration=2 truncates a 30-second flyover scene correctly",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 30-second duration.",
+      "Step 2: Call renderTestClip() with maxDuration=2, quality='draft'.",
+      "Step 3: Verify renderedDurationSeconds is approximately 2.",
+      "Step 4: Verify totalFrames equals 2 * 24 = 48 (draft fps)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 75,
+    "category": "edge_case",
+    "description": "Very short flyover scene (1 second) renders without issues",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, 1-second duration.",
+      "Step 2: Render at draft quality.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify totalFrames equals 24 (1s * 24fps draft).",
+      "Step 5: Verify the output is a valid MP4 file."
+    ],
+    "passes": false
+  },
+  {
+    "id": 76,
+    "category": "edge_case",
+    "description": "Flyover with speed=2.0 on flyover_glide produces extended travel without crashing",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry, flyover_glide camera, camera_params: {speed: 2.0}.",
+      "Step 2: Render at draft quality.",
+      "Step 3: Verify the render completes without error.",
+      "Step 4: At speed=2.0, camera travels to Z=-55 (5 + (-30 * 2.0)). Verify the output is not corrupted even though the camera may go well beyond the ground plane's extent."
+    ],
+    "passes": false
+  },
+  {
+    "id": 77,
+    "category": "edge_case",
+    "description": "Missing required image (ground slot) fails pre-flight with clear error",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry where the ground slot's src points to a non-existent file.",
+      "Step 2: Attempt to render via Orchestrator or renderTestClip().",
+      "Step 3: Verify the error is thrown with code SCENE_SETUP_FAILED before the browser launches.",
+      "Step 4: Verify the error message includes the path of the missing ground image."
+    ],
+    "passes": false
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Flyover with near-zero speed on gentle_float still shows lookAt drift",
+    "steps": [
+      "Step 1: Import gentleFloat from src/camera/presets/gentle_float.ts.",
+      "Step 2: Call evaluate(0.5, {speed: 0.0001}).",
+      "Step 3: Verify position is very close to [0, 0, 5] (near-zero displacement).",
+      "Step 4: Verify lookAt differs measurably from [0, 0, 0] — confirming lookAt drift is speed-independent even at near-zero speed."
+    ],
+    "passes": false
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "Tuning log round 1+ structure with Director critique and HITL disposition",
+    "steps": [
+      "Step 1: Import TuningRoundSchema from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a round 1 entry with: round=1, rendered_at=ISO timestamp, render_path='./renders/round-1.mp4', keyframe_paths=['k1.png','k2.png','k3.png'], quality='review', render_duration_seconds=10, preset_snapshot=null, director_critique='# Visual Critique — flyover\\n## Status: RECOMMENDED TWEAKS...', priority_1_count=2, hitl_disposition='approved', hitl_notes='Looks correct, proceeding with adjustments', approved_feedback='(same as director critique)', changes_made='Adjusted ground plane size from [60,80] to [70,90]'.",
+      "Step 3: Verify TuningRoundSchema.parse(round1) succeeds.",
+      "Step 4: Verify round1.priority_1_count is 2 and hitl_disposition is 'approved'."
+    ],
+    "passes": false
+  },
+  {
+    "id": 80,
+    "category": "functional",
+    "description": "Tuning log status transitions correctly through workflow",
+    "steps": [
+      "Step 1: Create a tuning log with status 'in_progress'.",
+      "Step 2: Verify TuningLogSchema.parse succeeds with status 'in_progress'.",
+      "Step 3: Update status to 'converged'. Verify parse succeeds.",
+      "Step 4: Update status to 'abandoned'. Verify parse succeeds.",
+      "Step 5: Verify that only 'in_progress', 'converged', and 'abandoned' are valid status values (any other value fails parse)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "TC-15 measurement: budget rounds counted correctly for flyover tuning",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a simulated tuning log for OBJ-062 with 6 rounds: round 0 (baseline), round 1 (approved), round 2 (approved), round 3 (rejected), round 4 (modified), round 5 (approved).",
+      "Step 3: Call countBudgetRounds(log.rounds). Verify it returns 4 (rounds 1, 2, 4, 5 count).",
+      "Step 4: Verify 4 <= 5 (within TC-15 convergence budget)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "TC-16 baseline snapshot preservation enables paired comparison",
+    "steps": [
+      "Step 1: Read the round 0 preset_snapshot from the tuning log.",
+      "Step 2: Verify the snapshot contains all flyover geometry slot definitions (positions, rotations, sizes).",
+      "Step 3: Verify the snapshot contains fog settings.",
+      "Step 4: Verify the snapshot can be compared against the final tuned geometry to identify what changed.",
+      "Step 5: Create a manifest using the round 0 snapshot values. Verify it would produce a valid render (for TC-16 'blind-authored' baseline comparison)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 83,
+    "category": "functional",
+    "description": "HITL disposition 'modified' stores human-edited feedback correctly",
+    "steps": [
+      "Step 1: Create a tuning round with hitl_disposition='modified', director_critique set to the Director's original, hitl_notes='Removed suggestion about Z-position change, added own observation about fog near value', approved_feedback set to the human-modified version (different from director_critique).",
+      "Step 2: Verify TuningRoundSchema.parse succeeds.",
+      "Step 3: Verify approved_feedback differs from director_critique (human modified it).",
+      "Step 4: Verify hitl_notes explains the modification."
+    ],
+    "passes": false
+  },
+  {
+    "id": 84,
+    "category": "functional",
+    "description": "HITL disposition 'overridden' stores human's own feedback",
+    "steps": [
+      "Step 1: Create a tuning round with hitl_disposition='overridden', director_critique set to the Director's original, hitl_notes='Director focused on wrong issues, providing my own feedback', approved_feedback set to entirely different human-authored feedback.",
+      "Step 2: Verify TuningRoundSchema.parse succeeds.",
+      "Step 3: Verify approved_feedback is the human's own content, not related to director_critique."
+    ],
+    "passes": false
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "HITL disposition 'rejected' has null approved_feedback",
+    "steps": [
+      "Step 1: Create a tuning round with hitl_disposition='rejected', director_critique set to the Director's original, hitl_notes='Director produced untimestamped vague feedback', approved_feedback=null, changes_made=null.",
+      "Step 2: Verify TuningRoundSchema.parse succeeds.",
+      "Step 3: Verify approved_feedback is null (no feedback passed to Code Agent).",
+      "Step 4: Verify changes_made is null (no changes were made)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Convergence criteria: zero P1 issues and human sign-off required",
+    "steps": [
+      "Step 1: Create a tuning log where the latest round has priority_1_count=0 and hitl_disposition='approved'.",
+      "Step 2: Verify the convergence check: priority_1_count === 0 (no blocking issues).",
+      "Step 3: Verify the log can transition from status 'in_progress' to 'converged'.",
+      "Step 4: Verify that if the latest round has priority_1_count=1, convergence should NOT be declared."
+    ],
+    "passes": false
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Convergence updates meta.json with visual_status='tuned' and tuning_rounds count",
+    "steps": [
+      "Step 1: Create a mock meta.json for OBJ-062 with visual_status='needs_tuning' and tuning_rounds=0.",
+      "Step 2: Simulate convergence after 3 budget-counted rounds.",
+      "Step 3: Update meta.json: set visual_status='tuned' and tuning_rounds=3.",
+      "Step 4: Verify the updated meta.json has visual_status 'tuned'.",
+      "Step 5: Verify tuning_rounds is 3."
+    ],
+    "passes": false
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Visual Critique template contains all required sections per OBJ-058",
+    "steps": [
+      "Step 1: Write a sample Visual Critique following the template for flyover geometry + flyover_glide camera.",
+      "Step 2: Verify it contains: '# Visual Critique' header, 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL', 'Overall Impression' section, 'Timestamped Observations' with time ranges, 'Edge Reveals' section, 'Depth and Separation' section, 'Motion Feel' section, 'Priority Tweaks' with P1/P2 labels, 'Things That Work Well' section, 'Convergence Assessment' section.",
+      "Step 3: Verify the Objective field is 'OBJ-062' and Geometry is 'flyover'.",
+      "Step 4: Verify Camera Path(s) lists 'flyover_glide' (or whichever path was tested)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 89,
+    "category": "functional",
+    "description": "Director Agent system prompt template is correctly parameterized for flyover",
+    "steps": [
+      "Step 1: Construct the Director Agent system prompt per OBJ-058 template, parameterized with geometry_name='flyover', camera_path_name='flyover_glide', round_number=1.",
+      "Step 2: Verify the prompt instructs the Director to use directional deltas, not absolute values.",
+      "Step 3: Verify the prompt instructs the Director to timestamp every observation.",
+      "Step 4: Verify the prompt includes the assessment criteria: convincing 2.5D depth, no edge reveals, physical camera motion, depth separation, cinematic quality."
+    ],
+    "passes": false
+  },
+  {
+    "id": 90,
+    "category": "functional",
+    "description": "Flyover_glide evaluate returns finite values for all t in [0,1]",
+    "steps": [
+      "Step 1: Import flyoverGlide from src/camera/presets/flyover-glide.ts.",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced values in [0, 1].",
+      "Step 3: For each sample, verify position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], and fov are all finite (not NaN, not Infinity)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 91,
+    "category": "integration",
+    "description": "Keyframe extraction produces 3 PNG files at correct timestamps",
+    "steps": [
+      "Step 1: Render a 10-second flyover test clip with extractKeyframes=true at review quality (30fps = 300 frames).",
+      "Step 2: Verify 3 keyframe PNGs are produced.",
+      "Step 3: Verify keyframe filenames follow the convention: {basename}_025.png, {basename}_050.png, {basename}_075.png.",
+      "Step 4: Verify each PNG file exists and is a valid image.",
+      "Step 5: Keyframes correspond to timestamps: 2.5s (25%), 5.0s (50%), 7.5s (75%)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 92,
+    "category": "integration",
+    "description": "Render with extractKeyframes=false produces no PNG files",
+    "steps": [
+      "Step 1: Render a flyover test clip with extractKeyframes=false.",
+      "Step 2: Verify the result's keyframePaths is an empty array.",
+      "Step 3: Verify no PNG files are created alongside the output MP4."
+    ],
+    "passes": false
+  },
+  {
+    "id": 93,
+    "category": "integration",
+    "description": "renderTestClip does not mutate the original manifest object",
+    "steps": [
+      "Step 1: Create a test manifest object for flyover geometry. Deep-clone it for comparison.",
+      "Step 2: Call renderTestClip() with the original manifest.",
+      "Step 3: After rendering, compare the original manifest with the deep-clone.",
+      "Step 4: Verify they are deeply equal — confirming renderTestClip operated on a clone per OBJ-058 D1."
+    ],
+    "passes": false
+  },
+  {
+    "id": 94,
+    "category": "edge_case",
+    "description": "Flyover + flyover_glide: ground plane extent is sufficient at speed=1.0",
+    "steps": [
+      "Step 1: The ground plane covers X in [-30, +30] and Z in [-60, +20] (after FLOOR rotation of size [60,80] centered at Z=-20).",
+      "Step 2: With flyover_glide at speed=1.0, camera travels from Z=5 to Z=-25. The camera's nearest ground viewing at Z=-25 requires ground to extend to at least Z=-25 (the ground extends to Z=-60, providing 35 units of margin).",
+      "Step 3: The camera's Y=8 with 50 degree FOV looking at ~33.7 degrees below horizontal: the lateral frustum at ground level (Y=-4) should not exceed the ground's ±30 X extent.",
+      "Step 4: Verify by calculating: at the camera's start position Z=5, looking at Z=-10, the ground plane at Z=-20 (25 units ahead) is at distance ~sqrt(12^2 + 25^2)≈27.7. At this distance with FOV=50 and aspect 16:9, visible width ≈ 2*27.7*tan(25°)*1.778 ≈ 46 units. Ground width of 60 provides sufficient coverage.",
+      "Step 5: Confirm no edge reveal risk at speed=1.0."
+    ],
+    "passes": false
+  },
+  {
+    "id": 95,
+    "category": "edge_case",
+    "description": "Flyover render with debug=true forwards browser console messages",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry.",
+      "Step 2: Call renderTestClip() with debug=true.",
+      "Step 3: Verify the render completes without error.",
+      "Step 4: Verify that browser console messages are forwarded (or at minimum that debug=true is accepted without errors)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 96,
+    "category": "edge_case",
+    "description": "Flyover with position_override on ground slot renders correctly",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry where the ground slot includes position_override: [0, -5, -25] (slightly different from default [0, -4, -20]).",
+      "Step 2: Render at draft quality.",
+      "Step 3: Verify the render completes successfully.",
+      "Step 4: Verify the ground appears at the overridden position (lower and further away than default)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "Flyover with scale=2.0 on landmark slots renders without crashes",
+    "steps": [
+      "Step 1: Create a test manifest with flyover geometry where landmark_left has scale: 2.0.",
+      "Step 2: Render at draft quality.",
+      "Step 3: Verify the render completes successfully — the landmark should appear twice as large."
+    ],
+    "passes": false
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "Flyover geometry passes validateGeometryDefinition with zero errors",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/registry.ts (or wherever the validation function lives).",
+      "Step 2: Import flyoverGeometry from src/scenes/geometries/flyover.ts.",
+      "Step 3: Call validateGeometryDefinition(flyoverGeometry).",
+      "Step 4: Verify the result is an empty array (zero validation errors)."
+    ],
+    "passes": false
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "flyoverSlotGuidance exports match flyoverGeometry slot keys",
+    "steps": [
+      "Step 1: Import flyoverGeometry and flyoverSlotGuidance from src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify Object.keys(flyoverSlotGuidance) matches Object.keys(flyoverGeometry.slots) exactly.",
+      "Step 3: Verify sky and ground have expectsAlpha=false.",
+      "Step 4: Verify landmark_far, landmark_left, landmark_right, and near_fg have expectsAlpha=true.",
+      "Step 5: Verify all entries have non-empty promptGuidance strings."
+    ],
+    "passes": false
+  },
+  {
+    "id": 100,
+    "category": "functional",
+    "description": "TODO comment exists for updating default_camera to flyover_glide",
+    "steps": [
+      "Step 1: Read the source of src/scenes/geometries/flyover.ts.",
+      "Step 2: Verify there is a TODO comment mentioning updating default_camera to 'flyover_glide' when that preset is defined and verified (per OBJ-021 OQ-D).",
+      "Step 3: Once OBJ-062 tuning is complete, this TODO should be addressed: default_camera should be updated from 'slow_push_forward' to 'flyover_glide'."
+    ],
+    "passes": false
+  }
+]

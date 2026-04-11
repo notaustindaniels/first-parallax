@@ -1,0 +1,1133 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File src/camera/presets/lateral_track.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify the file src/camera/presets/lateral_track.ts exists in the project.",
+      "Step 2: Verify the file is a TypeScript module (not empty)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "lateral_track.ts exports lateralTrackLeft as a named export",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts (or .js depending on build).",
+      "Step 2: Verify lateralTrackLeft is defined and not null/undefined.",
+      "Step 3: Verify typeof lateralTrackLeft is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "lateral_track.ts exports lateralTrackRight as a named export",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight is defined and not null/undefined.",
+      "Step 3: Verify typeof lateralTrackRight is 'object'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "integration",
+    "description": "Both presets are re-exported from src/camera/presets/index.ts",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/index.ts.",
+      "Step 2: Verify both imports are defined and not null/undefined.",
+      "Step 3: Verify they are the same objects as the direct imports from lateral_track.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "lateralTrackLeft.name is 'lateral_track_left'",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.name === 'lateral_track_left'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "lateralTrackRight.name is 'lateral_track_right'",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.name === 'lateral_track_right'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "lateralTrackLeft satisfies CameraPathPreset interface — all required fields present",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft has all CameraPathPreset fields: name (string), description (string), evaluate (function), defaultStartState (object with position, lookAt, fov), defaultEndState (object with position, lookAt, fov), defaultEasing (string), compatibleGeometries (array), oversizeRequirements (object), tags (array).",
+      "Step 3: Verify typeof lateralTrackLeft.evaluate === 'function'.",
+      "Step 4: Verify lateralTrackLeft.defaultStartState has position, lookAt, fov.",
+      "Step 5: Verify lateralTrackLeft.defaultEndState has position, lookAt, fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "lateralTrackRight satisfies CameraPathPreset interface — all required fields present",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight has all CameraPathPreset fields: name, description, evaluate, defaultStartState, defaultEndState, defaultEasing, compatibleGeometries, oversizeRequirements, tags.",
+      "Step 3: Verify typeof lateralTrackRight.evaluate === 'function'.",
+      "Step 4: Verify lateralTrackRight.defaultStartState has position, lookAt, fov.",
+      "Step 5: Verify lateralTrackRight.defaultEndState has position, lookAt, fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "AC-06: lateralTrackLeft.evaluate(0) returns position [3, 0, 5], lookAt [-1, 0, -10], fov 50",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0) with no params.",
+      "Step 3: Verify result.position[0] is approximately 3 (within 1e-6).",
+      "Step 4: Verify result.position[1] is approximately 0 (within 1e-6).",
+      "Step 5: Verify result.position[2] is approximately 5 (within 1e-6).",
+      "Step 6: Verify result.lookAt[0] is approximately -1 (within 1e-6).",
+      "Step 7: Verify result.lookAt[1] is approximately 0 (within 1e-6).",
+      "Step 8: Verify result.lookAt[2] is approximately -10 (within 1e-6).",
+      "Step 9: Verify result.fov is approximately 50 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "AC-06 continued: lateralTrackLeft.evaluate(0) matches defaultStartState within 1e-6",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call const result = lateralTrackLeft.evaluate(0).",
+      "Step 3: Compare result.position to lateralTrackLeft.defaultStartState.position component-by-component within 1e-6.",
+      "Step 4: Compare result.lookAt to lateralTrackLeft.defaultStartState.lookAt component-by-component within 1e-6.",
+      "Step 5: Compare result.fov to lateralTrackLeft.defaultStartState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "AC-07: lateralTrackLeft.evaluate(1) returns position [-3, 0, 5], lookAt [-1, 0, -10], fov 50",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(1) with no params.",
+      "Step 3: Verify result.position[0] is approximately -3 (within 1e-6).",
+      "Step 4: Verify result.position[1] is approximately 0 (within 1e-6).",
+      "Step 5: Verify result.position[2] is approximately 5 (within 1e-6).",
+      "Step 6: Verify result.lookAt equals [-1, 0, -10] within 1e-6 per component.",
+      "Step 7: Verify result.fov is approximately 50 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "AC-07 continued: lateralTrackLeft.evaluate(1) matches defaultEndState within 1e-6",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call const result = lateralTrackLeft.evaluate(1).",
+      "Step 3: Compare result.position to lateralTrackLeft.defaultEndState.position component-by-component within 1e-6.",
+      "Step 4: Compare result.lookAt to lateralTrackLeft.defaultEndState.lookAt component-by-component within 1e-6.",
+      "Step 5: Compare result.fov to lateralTrackLeft.defaultEndState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "AC-08: lateralTrackRight.evaluate(0) returns position [-3, 0, 5], lookAt [1, 0, -10], fov 50",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackRight.evaluate(0) with no params.",
+      "Step 3: Verify result.position[0] is approximately -3 (within 1e-6).",
+      "Step 4: Verify result.position[1] is approximately 0 (within 1e-6).",
+      "Step 5: Verify result.position[2] is approximately 5 (within 1e-6).",
+      "Step 6: Verify result.lookAt[0] is approximately 1 (within 1e-6).",
+      "Step 7: Verify result.lookAt[1] is approximately 0 (within 1e-6).",
+      "Step 8: Verify result.lookAt[2] is approximately -10 (within 1e-6).",
+      "Step 9: Verify result.fov is approximately 50 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "AC-08 continued: lateralTrackRight.evaluate(0) matches defaultStartState within 1e-6",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call const result = lateralTrackRight.evaluate(0).",
+      "Step 3: Compare result.position to lateralTrackRight.defaultStartState.position component-by-component within 1e-6.",
+      "Step 4: Compare result.lookAt to lateralTrackRight.defaultStartState.lookAt component-by-component within 1e-6.",
+      "Step 5: Compare result.fov to lateralTrackRight.defaultStartState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "AC-09: lateralTrackRight.evaluate(1) returns position [3, 0, 5], lookAt [1, 0, -10], fov 50",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackRight.evaluate(1) with no params.",
+      "Step 3: Verify result.position[0] is approximately 3 (within 1e-6).",
+      "Step 4: Verify result.position[1] is approximately 0 (within 1e-6).",
+      "Step 5: Verify result.position[2] is approximately 5 (within 1e-6).",
+      "Step 6: Verify result.lookAt equals [1, 0, -10] within 1e-6 per component.",
+      "Step 7: Verify result.fov is approximately 50 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "AC-09 continued: lateralTrackRight.evaluate(1) matches defaultEndState within 1e-6",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call const result = lateralTrackRight.evaluate(1).",
+      "Step 3: Compare result.position to lateralTrackRight.defaultEndState.position component-by-component within 1e-6.",
+      "Step 4: Compare result.lookAt to lateralTrackRight.defaultEndState.lookAt component-by-component within 1e-6.",
+      "Step 5: Compare result.fov to lateralTrackRight.defaultEndState.fov within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "AC-10: lateralTrackLeft.evaluate(0.5) with default params returns X approximately 0",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5) with no params.",
+      "Step 3: Verify result.position[0] is approximately 0 (within 1e-6). For ease_in_out, the midpoint t=0.5 maps to eased value 0.5, so lerp(3, -3, 0.5) = 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "AC-11: lateralTrackLeft Y position is exactly 0 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackLeft.evaluate(t) and verify result.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "AC-12: lateralTrackLeft Z position is exactly 5 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackLeft.evaluate(t) and verify result.position[2] === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "AC-13: lateralTrackLeft FOV is exactly 50 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackLeft.evaluate(t) and verify result.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "AC-14: lateralTrackLeft lookAt is exactly [-1, 0, -10] for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackLeft.evaluate(t) and verify result.lookAt[0] === -1, result.lookAt[1] === 0, result.lookAt[2] === -10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "lateralTrackRight Y position is exactly 0 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackRight.evaluate(t) and verify result.position[1] === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "lateralTrackRight Z position is exactly 5 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackRight.evaluate(t) and verify result.position[2] === 5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "lateralTrackRight FOV is exactly 50 for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackRight.evaluate(t) and verify result.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "lateralTrackRight lookAt is exactly [1, 0, -10] for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call lateralTrackRight.evaluate(t) and verify result.lookAt[0] === 1, result.lookAt[1] === 0, result.lookAt[2] === -10."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "AC-15: Mirror symmetry — left X position equals negative right X position for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, call left = lateralTrackLeft.evaluate(t) and right = lateralTrackRight.evaluate(t).",
+      "Step 4: Verify left.position[0] === -right.position[0] within 1e-6 for every t."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "AC-16: Mirror symmetry — left lookAt[0] equals negative right lookAt[0] for all t",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 (inclusive).",
+      "Step 3: For each t, verify lateralTrackLeft.evaluate(t).lookAt[0] === -lateralTrackRight.evaluate(t).lookAt[0]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "AC-17: Speed 0.5 — lateralTrackLeft.evaluate(0, {speed: 0.5}).position[0] equals 1.5",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, { speed: 0.5 }).",
+      "Step 3: Verify result.position[0] is approximately 1.5 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "AC-18: Speed 0.5 — lateralTrackLeft.evaluate(1, {speed: 0.5}).position[0] equals -1.5",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(1, { speed: 0.5 }).",
+      "Step 3: Verify result.position[0] is approximately -1.5 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "AC-19: Speed 2.0 — lateralTrackLeft.evaluate(0, {speed: 2.0}).position[0] equals 6",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, { speed: 2.0 }).",
+      "Step 3: Verify result.position[0] is approximately 6 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "AC-20: Speed scaling does not affect Y, Z, lookAt, or fov",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample t values [0, 0.25, 0.5, 0.75, 1.0] with params { speed: 2.0 }.",
+      "Step 3: For each sample, verify position[1] === 0, position[2] === 5.",
+      "Step 4: For each sample, verify lookAt equals [-1, 0, -10].",
+      "Step 5: For each sample, verify fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Speed scaling for lateralTrackRight — evaluate(0, {speed:0.5}).position[0] equals -1.5, evaluate(1, {speed:0.5}).position[0] equals 1.5",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.evaluate(0, { speed: 0.5 }).position[0] is approximately -1.5.",
+      "Step 3: Verify lateralTrackRight.evaluate(1, { speed: 0.5 }).position[0] is approximately 1.5.",
+      "Step 4: Verify lateralTrackRight.evaluate(0, { speed: 2.0 }).position[0] is approximately -6.",
+      "Step 5: Verify lateralTrackRight.evaluate(1, { speed: 2.0 }).position[0] is approximately 6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "AC-21: Linear easing at t=0.25 — lateralTrackLeft X equals 1.5",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.25, { easing: 'linear' }).",
+      "Step 3: Verify result.position[0] is approximately 1.5 (within 1e-6). This is lerp(3, -3, 0.25) = 3 + (-6)*0.25 = 1.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "AC-22: Default ease_in_out at t=0.25 produces different X than linear at t=0.25",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call linearResult = lateralTrackLeft.evaluate(0.25, { easing: 'linear' }).",
+      "Step 3: Call easedResult = lateralTrackLeft.evaluate(0.25) (uses default ease_in_out).",
+      "Step 4: Verify linearResult.position[0] !== easedResult.position[0]. The ease_in_out easing at t=0.25 produces a different eased value than 0.25."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Easing override works for lateralTrackRight",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackRight.evaluate(0.25, { easing: 'linear' }).",
+      "Step 3: Verify result.position[0] is approximately lerp(-3, 3, 0.25) = -1.5 (within 1e-6).",
+      "Step 4: Call lateralTrackRight.evaluate(0.75, { easing: 'linear' }).",
+      "Step 5: Verify result.position[0] is approximately lerp(-3, 3, 0.75) = 1.5 (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "AC-23: lateralTrackLeft.defaultEasing equals 'ease_in_out'",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.defaultEasing === 'ease_in_out'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "AC-24: lateralTrackRight.defaultEasing equals 'ease_in_out'",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.defaultEasing === 'ease_in_out'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "AC-25: Both presets' compatibleGeometries include stage, canyon, diorama, portal, panorama",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.compatibleGeometries includes 'stage'.",
+      "Step 3: Verify lateralTrackLeft.compatibleGeometries includes 'canyon'.",
+      "Step 4: Verify lateralTrackLeft.compatibleGeometries includes 'diorama'.",
+      "Step 5: Verify lateralTrackLeft.compatibleGeometries includes 'portal'.",
+      "Step 6: Verify lateralTrackLeft.compatibleGeometries includes 'panorama'.",
+      "Step 7: Repeat steps 2-6 for lateralTrackRight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "AC-26: Neither preset's compatibleGeometries includes tunnel, flyover, or close_up",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.compatibleGeometries does NOT include 'tunnel'.",
+      "Step 3: Verify lateralTrackLeft.compatibleGeometries does NOT include 'flyover'.",
+      "Step 4: Verify lateralTrackLeft.compatibleGeometries does NOT include 'close_up'.",
+      "Step 5: Repeat steps 2-4 for lateralTrackRight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "AC-27 through AC-31: lateralTrackLeft oversizeRequirements correct",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.oversizeRequirements.maxDisplacementX === 6.",
+      "Step 3: Verify lateralTrackLeft.oversizeRequirements.maxDisplacementY === 0.",
+      "Step 4: Verify lateralTrackLeft.oversizeRequirements.maxDisplacementZ === 0.",
+      "Step 5: Verify lateralTrackLeft.oversizeRequirements.fovRange[0] === 50 and fovRange[1] === 50.",
+      "Step 6: Verify lateralTrackLeft.oversizeRequirements.recommendedOversizeFactor === 2.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "lateralTrackRight oversizeRequirements match lateralTrackLeft (symmetric, D5)",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.oversizeRequirements.maxDisplacementX === lateralTrackLeft.oversizeRequirements.maxDisplacementX.",
+      "Step 3: Verify lateralTrackRight.oversizeRequirements.maxDisplacementY === lateralTrackLeft.oversizeRequirements.maxDisplacementY.",
+      "Step 4: Verify lateralTrackRight.oversizeRequirements.maxDisplacementZ === lateralTrackLeft.oversizeRequirements.maxDisplacementZ.",
+      "Step 5: Verify lateralTrackRight.oversizeRequirements.fovRange[0] === lateralTrackLeft.oversizeRequirements.fovRange[0].",
+      "Step 6: Verify lateralTrackRight.oversizeRequirements.fovRange[1] === lateralTrackLeft.oversizeRequirements.fovRange[1].",
+      "Step 7: Verify lateralTrackRight.oversizeRequirements.recommendedOversizeFactor === lateralTrackLeft.oversizeRequirements.recommendedOversizeFactor."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "AC-32: Both presets have tags containing at least 'lateral', 'track', and 'horizontal'",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.tags includes 'lateral'.",
+      "Step 3: Verify lateralTrackLeft.tags includes 'track'.",
+      "Step 4: Verify lateralTrackLeft.tags includes 'horizontal'.",
+      "Step 5: Verify lateralTrackRight.tags includes 'lateral'.",
+      "Step 6: Verify lateralTrackRight.tags includes 'track'.",
+      "Step 7: Verify lateralTrackRight.tags includes 'horizontal'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Both presets have non-empty description strings",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify typeof lateralTrackLeft.description === 'string' and lateralTrackLeft.description.length > 0.",
+      "Step 3: Verify typeof lateralTrackRight.description === 'string' and lateralTrackRight.description.length > 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "AC-33: Determinism — 1000 calls with same t and params produce identical results for lateralTrackLeft",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.37) once and store the result as reference.",
+      "Step 3: Call lateralTrackLeft.evaluate(0.37) 999 more times.",
+      "Step 4: Verify every call returns identical position, lookAt, and fov values compared to the reference."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "AC-33: Determinism — 1000 calls with same t and params produce identical results for lateralTrackRight",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackRight.evaluate(0.63) once and store the result as reference.",
+      "Step 3: Call lateralTrackRight.evaluate(0.63) 999 more times.",
+      "Step 4: Verify every call returns identical position, lookAt, and fov values compared to the reference."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "AC-34: Continuity — 100 evenly-spaced samples produce no NaN, no Infinity, FOV always 50 for lateralTrackLeft",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Generate 100 evenly-spaced t values from 0 to 1 (e.g., 0, 0.01, 0.02, ... 0.99).",
+      "Step 3: For each t, call lateralTrackLeft.evaluate(t).",
+      "Step 4: Verify all position components are finite (not NaN, not Infinity).",
+      "Step 5: Verify all lookAt components are finite.",
+      "Step 6: Verify fov is finite and equals 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "AC-34: Continuity — 100 evenly-spaced samples produce no NaN, no Infinity, FOV always 50 for lateralTrackRight",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Generate 100 evenly-spaced t values from 0 to 1.",
+      "Step 3: For each t, call lateralTrackRight.evaluate(t).",
+      "Step 4: Verify all position, lookAt, and fov values are finite.",
+      "Step 5: Verify fov always equals 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Monotonicity of X under linear easing — lateralTrackLeft X is strictly decreasing",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 with params { easing: 'linear' }.",
+      "Step 3: Verify that for each consecutive pair (t_i, t_{i+1}), result at t_i has position[0] > result at t_{i+1} position[0]. The X should be strictly decreasing from 3 to -3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Monotonicity of X under linear easing — lateralTrackRight X is strictly increasing",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 101 evenly-spaced t values from 0 to 1 with params { easing: 'linear' }.",
+      "Step 3: Verify that for each consecutive pair (t_i, t_{i+1}), result at t_i has position[0] < result at t_{i+1} position[0]. The X should be strictly increasing from -3 to 3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Continuity check — no large jumps between adjacent samples for lateralTrackLeft",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 100 evenly-spaced t values from 0 to 1.",
+      "Step 3: For each consecutive pair of samples, compute the absolute difference in position[0].",
+      "Step 4: Verify no adjacent pair has an X difference > 0.5. With 100 samples over a 6-unit range, max step should be ~0.06 for linear, slightly more for eased. 0.5 is a generous upper bound that catches true discontinuities."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "AC-04: validateCameraPathPreset returns empty array for lateralTrackLeft",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Import { validateCameraPathPreset } from src/camera/validate.ts.",
+      "Step 3: Call validateCameraPathPreset(lateralTrackLeft).",
+      "Step 4: Verify the result is an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "AC-05: validateCameraPathPreset returns empty array for lateralTrackRight",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Import { validateCameraPathPreset } from src/camera/validate.ts.",
+      "Step 3: Call validateCameraPathPreset(lateralTrackRight).",
+      "Step 4: Verify the result is an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "AC-01/AC-02: Both presets are registered in camera path registry under correct keys",
+    "steps": [
+      "Step 1: Import the camera path registry (the object containing all registered presets, likely built in src/camera/presets/index.ts or src/camera/registry.ts or src/camera/index.ts).",
+      "Step 2: Import { getCameraPath, isCameraPathName } from src/camera/registry.ts.",
+      "Step 3: Verify isCameraPathName(registry, 'lateral_track_left') returns true.",
+      "Step 4: Verify isCameraPathName(registry, 'lateral_track_right') returns true.",
+      "Step 5: Verify getCameraPath(registry, 'lateral_track_left') returns the lateralTrackLeft preset.",
+      "Step 6: Verify getCameraPath(registry, 'lateral_track_right') returns the lateralTrackRight preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry returns lateral presets for compatible geometries",
+    "steps": [
+      "Step 1: Import { getCameraPathsForGeometry } from src/camera/registry.ts and the camera path registry.",
+      "Step 2: Call getCameraPathsForGeometry(registry, 'stage') and verify the result includes both lateralTrackLeft and lateralTrackRight (check by .name property).",
+      "Step 3: Call getCameraPathsForGeometry(registry, 'diorama') and verify both lateral presets are included.",
+      "Step 4: Call getCameraPathsForGeometry(registry, 'tunnel') and verify neither lateral preset is included."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "evaluate with params = undefined uses defaults",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, undefined).",
+      "Step 3: Verify result matches evaluate(0) with no second argument — position [3, 0, 5], lookAt [-1, 0, -10], fov 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "evaluate with params = {} uses defaults",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5, {}).",
+      "Step 3: Call lateralTrackLeft.evaluate(0.5) with no params.",
+      "Step 4: Verify both results have identical position, lookAt, and fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Speed 0 throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5, { speed: 0 }) and expect it to throw an Error.",
+      "Step 3: Verify the error message mentions speed and 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Negative speed throws an error",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5, { speed: -1 }) and expect it to throw an Error.",
+      "Step 3: Verify the error message mentions speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Very small speed (0.001) produces valid output with minimal displacement",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, { speed: 0.001 }).",
+      "Step 3: Verify result.position[0] is approximately 0.003 (3 * 0.001).",
+      "Step 4: Call lateralTrackLeft.evaluate(1, { speed: 0.001 }).",
+      "Step 5: Verify result.position[0] is approximately -0.003 (-3 * 0.001).",
+      "Step 6: Verify all values are finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "High speed (5.0) produces valid output with large displacement",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, { speed: 5.0 }).",
+      "Step 3: Verify result.position[0] is approximately 15 (3 * 5).",
+      "Step 4: Call lateralTrackLeft.evaluate(1, { speed: 5.0 }).",
+      "Step 5: Verify result.position[0] is approximately -15 (-3 * 5).",
+      "Step 6: Verify Y, Z, lookAt, fov are unaffected."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Invalid easing name throws an error",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5, { easing: 'invalid_easing' as any }) and expect it to throw an Error.",
+      "Step 3: Verify the error message includes 'invalid_easing' or mentions invalid easing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "All valid easing names produce valid output",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: For each valid easing name: 'linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic':",
+      "Step 3: Call lateralTrackLeft.evaluate(0.5, { easing: name }).",
+      "Step 4: Verify all return finite values with Y=0, Z=5, fov=50.",
+      "Step 5: Verify that position[0] is different for at least some easings (not all the same), confirming easing override is actually applied."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Combined speed and easing override work together",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0, { speed: 2.0, easing: 'linear' }).",
+      "Step 3: Verify result.position[0] is approximately 6.0 (3 * 2.0).",
+      "Step 4: Call lateralTrackLeft.evaluate(0.25, { speed: 2.0, easing: 'linear' }).",
+      "Step 5: Verify result.position[0] is approximately 3.0. (lerp(6, -6, 0.25) = 6 - 3 = 3).",
+      "Step 6: Call lateralTrackLeft.evaluate(1, { speed: 2.0, easing: 'linear' }).",
+      "Step 7: Verify result.position[0] is approximately -6.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "evaluate returns fresh objects (not shared references) on each call",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call result1 = lateralTrackLeft.evaluate(0.5).",
+      "Step 3: Call result2 = lateralTrackLeft.evaluate(0.5).",
+      "Step 4: Verify result1 !== result2 (different object references).",
+      "Step 5: Verify result1.position !== result2.position (different array references).",
+      "Step 6: Verify result1.lookAt !== result2.lookAt (different array references).",
+      "Step 7: Verify the values are still equal despite being different objects."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Mirror symmetry holds with speed scaling",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: For speed values [0.5, 1.0, 1.5, 2.0], sample 11 t values from 0 to 1.",
+      "Step 3: For each (speed, t) pair, verify lateralTrackLeft.evaluate(t, {speed}).position[0] === -lateralTrackRight.evaluate(t, {speed}).position[0] within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "integration",
+    "description": "AC-35: OBJ-006 conformance — boundary start check for both presets",
+    "steps": [
+      "Step 1: Import both presets and validateCameraPathPreset from the camera module.",
+      "Step 2: For lateralTrackLeft: evaluate(0) matches defaultStartState within 1e-6 per component (position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], fov).",
+      "Step 3: For lateralTrackRight: evaluate(0) matches defaultStartState within 1e-6 per component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "integration",
+    "description": "AC-35: OBJ-006 conformance — boundary end check for both presets",
+    "steps": [
+      "Step 1: Import both presets.",
+      "Step 2: For lateralTrackLeft: evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 3: For lateralTrackRight: evaluate(1) matches defaultEndState within 1e-6 per component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "integration",
+    "description": "AC-35: OBJ-006 conformance — FOV range check (all sampled FOV within oversizeRequirements.fovRange)",
+    "steps": [
+      "Step 1: Import both presets.",
+      "Step 2: Sample 100 evenly-spaced t values for lateralTrackLeft.",
+      "Step 3: For each sample, verify fov >= lateralTrackLeft.oversizeRequirements.fovRange[0] - 1e-6 and fov <= lateralTrackLeft.oversizeRequirements.fovRange[1] + 1e-6.",
+      "Step 4: Repeat for lateralTrackRight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "AC-35: OBJ-006 conformance — speed scaling reduces maximum displacement",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Sample 100 t values, compute max Euclidean distance of position from defaultStartState.position with default params.",
+      "Step 3: Sample 100 t values, compute max Euclidean distance with { speed: 0.5 }.",
+      "Step 4: Verify the max distance at speed=0.5 is strictly less than max distance at default speed."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "AC-35: OBJ-006 conformance — easing override produces different values at t=0.5",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0.5 with { easing: 'linear' }.",
+      "Step 3: Evaluate at t=0.5 with { easing: 'ease_in' }.",
+      "Step 4: Verify at least one position component differs between the two results."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Module uses resolveCameraParams from OBJ-006 types",
+    "steps": [
+      "Step 1: Read the source of src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify the file imports resolveCameraParams from '../types.js' (or equivalent path).",
+      "Step 3: Verify the evaluate function calls resolveCameraParams internally (either directly visible in the code or evidenced by behavior — speed=0 throws, easing resolution works)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Module is isomorphic — no Node.js or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source of src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify it does not import from 'fs', 'path', 'process', 'child_process', 'http', 'https', or any other Node.js built-in module.",
+      "Step 3: Verify it does not reference 'window', 'document', 'requestAnimationFrame', or any browser-specific globals.",
+      "Step 4: Verify it only imports from src/camera/, src/interpolation/, and src/spatial/ modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "Linear easing produces equidistant X positions at equal t intervals",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0.0, 0.25, 0.5, 0.75, 1.0 with { easing: 'linear' }.",
+      "Step 3: Verify X values are 3.0, 1.5, 0.0, -1.5, -3.0 (within 1e-6 each).",
+      "Step 4: Verify the delta between consecutive X values is constant at -1.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "lateralTrackLeft defaultStartState has the correct values",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.defaultStartState.position equals [3, 0, 5] (exact values).",
+      "Step 3: Verify lateralTrackLeft.defaultStartState.lookAt equals [-1, 0, -10] (exact values).",
+      "Step 4: Verify lateralTrackLeft.defaultStartState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "lateralTrackLeft defaultEndState has the correct values",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.defaultEndState.position equals [-3, 0, 5] (exact values).",
+      "Step 3: Verify lateralTrackLeft.defaultEndState.lookAt equals [-1, 0, -10] (exact values).",
+      "Step 4: Verify lateralTrackLeft.defaultEndState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "lateralTrackRight defaultStartState has the correct values",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.defaultStartState.position equals [-3, 0, 5] (exact values).",
+      "Step 3: Verify lateralTrackRight.defaultStartState.lookAt equals [1, 0, -10] (exact values).",
+      "Step 4: Verify lateralTrackRight.defaultStartState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "lateralTrackRight defaultEndState has the correct values",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackRight.defaultEndState.position equals [3, 0, 5] (exact values).",
+      "Step 3: Verify lateralTrackRight.defaultEndState.lookAt equals [1, 0, -10] (exact values).",
+      "Step 4: Verify lateralTrackRight.defaultEndState.fov === 50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "Spec tags include 'dolly' and 'cinematic'",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify lateralTrackLeft.tags includes 'dolly'.",
+      "Step 3: Verify lateralTrackLeft.tags includes 'cinematic'.",
+      "Step 4: Verify lateralTrackRight.tags includes 'dolly'.",
+      "Step 5: Verify lateralTrackRight.tags includes 'cinematic'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "functional",
+    "description": "All tags are lowercase strings",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft, lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: For lateralTrackLeft.tags, verify every element is a string and equals its lowercase version.",
+      "Step 3: For lateralTrackRight.tags, verify every element is a string and equals its lowercase version."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "Speed scaling with lateralTrackRight mirrors speed scaling of lateralTrackLeft",
+    "steps": [
+      "Step 1: Import both presets.",
+      "Step 2: For speed = 1.5, evaluate lateralTrackLeft at t=0. Verify position[0] is approximately 4.5 (3 * 1.5).",
+      "Step 3: Evaluate lateralTrackRight at t=0 with speed=1.5. Verify position[0] is approximately -4.5.",
+      "Step 4: Evaluate lateralTrackLeft at t=1, speed=1.5. Verify position[0] is approximately -4.5.",
+      "Step 5: Evaluate lateralTrackRight at t=1, speed=1.5. Verify position[0] is approximately 4.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: lateralTrackLeft full trajectory with linear easing",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 with { easing: 'linear' }.",
+      "Step 3: Verify X values are 3.0, 2.4, 1.8, 1.2, 0.6, 0.0, -0.6, -1.2, -1.8, -2.4, -3.0 (within 1e-6).",
+      "Step 4: Verify Y is 0 for all samples.",
+      "Step 5: Verify Z is 5 for all samples.",
+      "Step 6: Verify lookAt is [-1, 0, -10] for all samples.",
+      "Step 7: Verify fov is 50 for all samples.",
+      "Step 8: Verify X is strictly monotonically decreasing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: lateralTrackRight full trajectory with linear easing",
+    "steps": [
+      "Step 1: Import { lateralTrackRight } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 with { easing: 'linear' }.",
+      "Step 3: Verify X values are -3.0, -2.4, -1.8, -1.2, -0.6, 0.0, 0.6, 1.2, 1.8, 2.4, 3.0 (within 1e-6).",
+      "Step 4: Verify Y is 0 for all samples.",
+      "Step 5: Verify Z is 5 for all samples.",
+      "Step 6: Verify lookAt is [1, 0, -10] for all samples.",
+      "Step 7: Verify fov is 50 for all samples.",
+      "Step 8: Verify X is strictly monotonically increasing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "integration",
+    "description": "Comprehensive: full OBJ-006 conformance suite for lateralTrackLeft",
+    "steps": [
+      "Step 1: Import lateralTrackLeft and validateCameraPathPreset.",
+      "Step 2: Boundary start: evaluate(0) matches defaultStartState within 1e-6 per component.",
+      "Step 3: Boundary end: evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 4: Continuity: sample 100 points in [0,1]; no NaN/Infinity in any field.",
+      "Step 5: FOV range: all sampled FOV values fall within oversizeRequirements.fovRange (tolerance 1e-6).",
+      "Step 6: Determinism: 100 calls with same t produce identical output.",
+      "Step 7: Full validation: validateCameraPathPreset(lateralTrackLeft) returns empty array.",
+      "Step 8: Speed scaling: max Euclidean distance from start with speed=0.5 is strictly less than with default speed.",
+      "Step 9: Easing override: evaluate(0.5, {easing:'linear'}) differs from evaluate(0.5, {easing:'ease_in'}) in at least one position component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "integration",
+    "description": "Comprehensive: full OBJ-006 conformance suite for lateralTrackRight",
+    "steps": [
+      "Step 1: Import lateralTrackRight and validateCameraPathPreset.",
+      "Step 2: Boundary start: evaluate(0) matches defaultStartState within 1e-6 per component.",
+      "Step 3: Boundary end: evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 4: Continuity: sample 100 points in [0,1]; no NaN/Infinity in any field.",
+      "Step 5: FOV range: all sampled FOV values fall within oversizeRequirements.fovRange (tolerance 1e-6).",
+      "Step 6: Determinism: 100 calls with same t produce identical output.",
+      "Step 7: Full validation: validateCameraPathPreset(lateralTrackRight) returns empty array.",
+      "Step 8: Speed scaling: max Euclidean distance from start with speed=0.5 is strictly less than with default speed.",
+      "Step 9: Easing override: evaluate(0.5, {easing:'linear'}) differs from evaluate(0.5, {easing:'ease_in'}) in at least one position component."
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "TypeScript compilation — lateral_track.ts compiles without type errors",
+    "steps": [
+      "Step 1: Run the TypeScript compiler (npx tsc --noEmit) on the project or on src/camera/presets/lateral_track.ts.",
+      "Step 2: Verify there are no type errors in lateral_track.ts.",
+      "Step 3: The file must correctly type its exports as CameraPathPreset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "edge_case",
+    "description": "evaluate at exact boundary t=0 and t=1 returns arrays, not shared references to defaultStartState/defaultEndState",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call result = lateralTrackLeft.evaluate(0).",
+      "Step 3: Verify result.position is NOT the same reference as lateralTrackLeft.defaultStartState.position.",
+      "Step 4: Mutate result.position[0] = 999.",
+      "Step 5: Verify lateralTrackLeft.defaultStartState.position[0] is still 3 (not mutated)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Ease_in_out at t=0.5 maps to eased value 0.5 (symmetric easing midpoint property)",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5) with default ease_in_out.",
+      "Step 3: Call lateralTrackLeft.evaluate(0.5, { easing: 'linear' }).",
+      "Step 4: Verify both produce position[0] approximately 0. For symmetric easings like ease_in_out, f(0.5) = 0.5, so the midpoint X is the same as linear: lerp(3, -3, 0.5) = 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "edge_case",
+    "description": "Speed with offset param — offset is ignored by evaluate",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Call lateralTrackLeft.evaluate(0.5, { offset: [10, 20, 30] }).",
+      "Step 3: Call lateralTrackLeft.evaluate(0.5) with no params.",
+      "Step 4: Verify both produce identical position, lookAt, and fov. Offset is applied by the renderer, not by evaluate()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "style",
+    "description": "The X displacement range produces meaningful parallax at typical plane depths",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0 and t=1 with default params.",
+      "Step 3: Verify total X displacement is 6 units (from 3 to -3).",
+      "Step 4: Compute visible width at Z=-15 (20 units from camera): 2 * 20 * tan(25deg) * (16/9) ≈ 33.1 units.",
+      "Step 5: Verify 6/33.1 ≈ 18% — confirms the displacement is noticeable but not extreme for background planes.",
+      "Step 6: Compute visible width at Z=-5 (10 units from camera): 2 * 10 * tan(25deg) * (16/9) ≈ 16.6 units.",
+      "Step 7: Verify 6/16.6 ≈ 36% — confirms the displacement is a strong tracking effect for closer planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "style",
+    "description": "The lookAt rotation angle across full track is approximately 22 degrees",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: Evaluate at t=0: camera at [3, 0, 5], lookAt at [-1, 0, -10]. Vector from camera to lookAt is [-4, 0, -15].",
+      "Step 3: Evaluate at t=1: camera at [-3, 0, 5], lookAt at [-1, 0, -10]. Vector from camera to lookAt is [2, 0, -15].",
+      "Step 4: Compute angle between these two vectors in the XZ plane: atan2(4, 15) + atan2(2, 15) ≈ 14.9 + 7.6 ≈ 22.5 degrees.",
+      "Step 5: Verify this is consistent with the spec's claim of ~21.8 degree rotation (within a few degrees)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "style",
+    "description": "recommendedOversizeFactor 2.5 is sufficient for worst-case 9:16 portrait at close plane",
+    "steps": [
+      "Step 1: Import { lateralTrackLeft } from src/camera/presets/lateral_track.ts.",
+      "Step 2: For a subject plane at Z=-5 (distance 10 from camera at Z=5) in 9:16 portrait: visible_width = 2 * 10 * tan(25deg) * (9/16) ≈ 5.24 units.",
+      "Step 3: Camera displaces 6 units total positionally.",
+      "Step 4: Required factor from position alone: (5.24 + 6) / 5.24 ≈ 2.14.",
+      "Step 5: Verify lateralTrackLeft.oversizeRequirements.recommendedOversizeFactor (2.5) exceeds 2.14, providing margin for lookAt rotation sweep."
+    ],
+    "passes": true
+  }
+]

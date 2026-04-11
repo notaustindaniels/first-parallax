@@ -1,0 +1,60 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "v04_001",
+      "duration": 2,
+      "start_time": 0,
+      "geometry": "stage",
+      "camera": "static",
+      "transition_out": {
+        "type": "crossfade",
+        "duration": 1
+      },
+      "planes": {
+        "backdrop": {
+          "src": "./images/v04a_backdrop.png"
+        },
+        "floor": {
+          "src": "./images/v04a_floor.png"
+        },
+        "subject": {
+          "src": "./images/v04a_subject.png"
+        }
+      }
+    },
+    {
+      "id": "v04_002",
+      "duration": 2,
+      "start_time": 1,
+      "geometry": "tunnel",
+      "camera": "slow_push_forward",
+      "transition_in": {
+        "type": "crossfade",
+        "duration": 1
+      },
+      "planes": {
+        "floor": {
+          "src": "./images/v04b_floor.png"
+        },
+        "ceiling": {
+          "src": "./images/v04b_ceiling.png"
+        },
+        "left_wall": {
+          "src": "./images/v04b_left_wall.png"
+        },
+        "right_wall": {
+          "src": "./images/v04b_right_wall.png"
+        },
+        "end_wall": {
+          "src": "./images/v04b_end_wall.png"
+        }
+      }
+    }
+  ]
+}

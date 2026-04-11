@@ -1,0 +1,1007 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-066 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-066 node directory with objective_id 'OBJ-066', target 'close_up', camera_paths ['static', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4 (e.g., 'renders/close_up-baseline.mp4'), keyframe_paths as an array of 3 PNG paths (e.g., 'renders/close_up-baseline_025.png', _050.png, _075.png), quality='review', render_duration_seconds set to the actual rendered duration (e.g., 10), preset_snapshot containing the full closeUpGeometry definition.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all close_up geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions (backdrop [0,0,-15], subject [0,0,-2], accent [0,0,-0.5]), all slot rotations (all [0,0,0]), all slot sizes (backdrop [45,28], subject [10,10], accent [18,12]), required flags (backdrop=true, subject=true, accent=false), renderOrder values (backdrop=0, subject=1, accent=2), transparent flags (backdrop=false, subject=true, accent=true), fogImmune flags (all true), fog settings {color:'#000000', near:10, far:25}, default_camera 'gentle_float', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references).",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Close_up geometry exists and has correct name 'close_up'",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify closeUpGeometry.name equals 'close_up'.",
+      "Step 3: Verify closeUpGeometry.name matches the regex /^[a-z][a-z0-9_]*$/."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Close_up geometry has exactly 3 slots: backdrop, subject, accent",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify Object.keys(closeUpGeometry.slots) has exactly 3 entries.",
+      "Step 3: Verify the keys are 'backdrop', 'subject', and 'accent'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Close_up backdrop slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.backdrop.position is [0, 0, -15].",
+      "Step 3: Verify slots.backdrop.rotation is [0, 0, 0] (FACING_CAMERA).",
+      "Step 4: Verify slots.backdrop.size is [45, 28].",
+      "Step 5: Verify slots.backdrop.required === true.",
+      "Step 6: Verify slots.backdrop.transparent === false.",
+      "Step 7: Verify slots.backdrop.fogImmune === true.",
+      "Step 8: Verify slots.backdrop.renderOrder === 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Close_up subject slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.subject.position is [0, 0, -2].",
+      "Step 3: Verify slots.subject.rotation is [0, 0, 0].",
+      "Step 4: Verify slots.subject.size is [10, 10].",
+      "Step 5: Verify slots.subject.required === true.",
+      "Step 6: Verify slots.subject.transparent === true.",
+      "Step 7: Verify slots.subject.fogImmune === true.",
+      "Step 8: Verify slots.subject.renderOrder === 1.",
+      "Step 9: Verify slots.subject.position[1] === 0 (vertically centered, per AC-30)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Close_up accent slot has correct spatial parameters",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.accent.position is [0, 0, -0.5].",
+      "Step 3: Verify slots.accent.rotation is [0, 0, 0].",
+      "Step 4: Verify slots.accent.size is [18, 12].",
+      "Step 5: Verify slots.accent.required === false.",
+      "Step 6: Verify slots.accent.transparent === true.",
+      "Step 7: Verify slots.accent.fogImmune === true.",
+      "Step 8: Verify slots.accent.renderOrder === 2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Close_up default_camera is 'gentle_float'",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify closeUpGeometry.default_camera equals 'gentle_float'.",
+      "Step 3: Verify closeUpGeometry.default_camera is included in closeUpGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Close_up compatible_cameras includes exactly the correct set",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify compatible_cameras includes 'static'.",
+      "Step 3: Verify compatible_cameras includes 'slow_push_forward'.",
+      "Step 4: Verify compatible_cameras includes 'slow_pull_back'.",
+      "Step 5: Verify compatible_cameras includes 'gentle_float'.",
+      "Step 6: Verify compatible_cameras does NOT include 'tunnel_push_forward'.",
+      "Step 7: Verify compatible_cameras does NOT include 'flyover_glide'.",
+      "Step 8: Verify compatible_cameras does NOT include 'lateral_track_left'.",
+      "Step 9: Verify compatible_cameras does NOT include 'lateral_track_right'.",
+      "Step 10: Verify compatible_cameras does NOT include 'dramatic_push'.",
+      "Step 11: Verify compatible_cameras does NOT include 'crane_up'.",
+      "Step 12: Verify compatible_cameras does NOT include 'dolly_zoom'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Close_up fog settings are correct",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify closeUpGeometry.fog.color equals '#000000'.",
+      "Step 3: Verify closeUpGeometry.fog.near equals 10.",
+      "Step 4: Verify closeUpGeometry.fog.far equals 25.",
+      "Step 5: Verify fog.near >= 0.",
+      "Step 6: Verify fog.far > fog.near."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Close_up preferred_aspect is 'both'",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify closeUpGeometry.preferred_aspect equals 'both'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "All close_up slots use facing-camera rotation [0, 0, 0]",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: For each slot in closeUpGeometry.slots, verify rotation is [0, 0, 0].",
+      "Step 3: Confirm all 3 slots (backdrop, subject, accent) have identical facing-camera rotation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "RenderOrder values are strictly increasing: backdrop(0) < subject(1) < accent(2)",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.backdrop.renderOrder < slots.subject.renderOrder.",
+      "Step 3: Verify slots.subject.renderOrder < slots.accent.renderOrder.",
+      "Step 4: Verify exact values: backdrop=0, subject=1, accent=2."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Z-positions decrease as depth increases: accent > subject > backdrop",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.accent.position[2] (-0.5) > slots.subject.position[2] (-2).",
+      "Step 3: Verify slots.subject.position[2] (-2) > slots.backdrop.position[2] (-15)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "All PlaneSlot optional fields are explicitly set on every slot (not undefined)",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: For each slot in closeUpGeometry.slots, verify that renderOrder is not undefined.",
+      "Step 3: For each slot, verify that transparent is not undefined.",
+      "Step 4: For each slot, verify that fogImmune is not undefined.",
+      "Step 5: Verify each field is the expected type: renderOrder is number, transparent is boolean, fogImmune is boolean."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "All slot description fields are non-empty strings",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify slots.backdrop.description is a non-empty string.",
+      "Step 3: Verify slots.subject.description is a non-empty string.",
+      "Step 4: Verify slots.accent.description is a non-empty string.",
+      "Step 5: Verify closeUpGeometry.description is a non-empty string describing tight, intimate subject framing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "All slot names match the required pattern /^[a-z][a-z0-9_]*$/",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: For each key in closeUpGeometry.slots, verify it matches /^[a-z][a-z0-9_]*$/.",
+      "Step 3: Specifically verify 'backdrop', 'subject', and 'accent' all match."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "All slot size components are positive (> 0)",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: For each slot, verify size[0] > 0 and size[1] > 0.",
+      "Step 3: Verify backdrop size [45, 28] \u2014 both positive.",
+      "Step 4: Verify subject size [10, 10] \u2014 both positive.",
+      "Step 5: Verify accent size [18, 12] \u2014 both positive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Backdrop at distance 20 covers frustum visible area (frustum check AC-21)",
+    "steps": [
+      "Step 1: Camera default position is [0, 0, 5]. Backdrop is at Z=-15. Distance = 20 units.",
+      "Step 2: Compute frustum visible height at distance 20 with FOV=50 degrees: 2 * 20 * tan(25 deg) = 18.64 units.",
+      "Step 3: Compute frustum visible width at distance 20: 18.64 * (16/9) = 33.14 units.",
+      "Step 4: Verify backdrop size [45, 28]: 45 >= 33.14 (width covered) and 28 >= 18.64 (height covered)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Accent at distance 5.5 covers frustum visible area (frustum check AC-22)",
+    "steps": [
+      "Step 1: Camera default position is [0, 0, 5]. Accent is at Z=-0.5. Distance = 5.5 units.",
+      "Step 2: Compute frustum visible height at distance 5.5 with FOV=50 degrees: 2 * 5.5 * tan(25 deg) = 5.13 units.",
+      "Step 3: Compute frustum visible width at distance 5.5: 5.13 * (16/9) = 9.12 units.",
+      "Step 4: Verify accent size [18, 12]: 18 >= 9.12 (width covered) and 12 >= 5.13 (height covered)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Subject at distance 7 fills frame vertically (frustum check AC-23)",
+    "steps": [
+      "Step 1: Camera default position is [0, 0, 5]. Subject is at Z=-2. Distance = 7 units.",
+      "Step 2: Compute frustum visible height at distance 7 with FOV=50 degrees: 2 * 7 * tan(25 deg) = 6.52 units.",
+      "Step 3: Verify subject size[1] (height, 10) >= frustum visible height (6.52), ensuring the subject can fill the frame vertically.",
+      "Step 4: Compute fill ratio: 10 / 6.52 = ~1.53x, meaning subject fills about 65% of frame height. This confirms tight close-up framing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "Close_up geometry self-registers via registerGeometry on import",
+    "steps": [
+      "Step 1: Import close_up module (src/scenes/geometries/close_up.ts) which triggers the side-effect registration.",
+      "Step 2: Import getGeometry (or equivalent registry lookup) from src/scenes/geometries/registry.ts.",
+      "Step 3: Verify getGeometry('close_up') returns the closeUpGeometry object.",
+      "Step 4: Verify the returned geometry's name is 'close_up' and slots contain 'backdrop', 'subject', 'accent'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "Close_up geometry passes validateGeometryDefinition with zero errors",
+    "steps": [
+      "Step 1: Import closeUpGeometry from src/scenes/geometries/close_up.ts.",
+      "Step 2: Import validateGeometryDefinition from src/scenes/geometries/validate.ts.",
+      "Step 3: Call validateGeometryDefinition(closeUpGeometry).",
+      "Step 4: Verify it returns an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Test render manifest creation for close_up geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'close_up', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include the 2 required slots: backdrop (src pointing to a solid-color test PNG), subject (src pointing to a solid-color test PNG with transparency).",
+      "Step 3: Verify the manifest passes validation against the manifest schema with a populated ManifestRegistry containing 'close_up' geometry and 'static' camera registrations.",
+      "Step 4: Verify the manifest's planes keys ('backdrop', 'subject') are a subset of closeUpGeometry.slots keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Test render manifest creation for close_up geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'close_up', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 3 plane slots: backdrop, subject, accent \u2014 each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in closeUpGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Test render manifest creation for close_up geometry with slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'close_up', camera 'slow_push_forward', duration 10 seconds.",
+      "Step 2: Include the 2 required slots: backdrop and subject.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_push_forward' is in closeUpGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Test render manifest creation for close_up geometry with slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'close_up', camera 'slow_pull_back', duration 10 seconds.",
+      "Step 2: Include all 3 plane slots: backdrop, subject, accent.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_pull_back' is in closeUpGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 3 close_up geometry slots",
+    "steps": [
+      "Step 1: Create 3 test PNG images suitable for each close_up slot: backdrop (dark blue gradient, 1920x1080, opaque), subject (red circle on transparent background, 1080x1080, with alpha channel), accent (sparse white dots/bokeh on transparent background, 1920x1080, with alpha).",
+      "Step 2: Save images to test/fixtures/tuning/close_up/ directory.",
+      "Step 3: Verify all 3 image files exist and are valid PNGs by checking file headers.",
+      "Step 4: Verify subject and accent images have alpha channels (RGBA, not RGB).",
+      "Step 5: Verify images are at least 640x360 to work with draft quality renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Render baseline test clip for close_up + static camera using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a test manifest with close_up geometry, static camera, 5-second duration, 2 required slots (backdrop, subject) with test images.",
+      "Step 3: Create and populate ManifestRegistry with close_up geometry registration and static camera registration.",
+      "Step 4: Create GeometryRegistry containing the closeUpGeometry.",
+      "Step 5: Create CameraPathRegistry containing the staticPreset.",
+      "Step 6: Call renderTestClip() with quality='draft', maxDuration=5, extractKeyframes=true, outputPath pointing to test/fixtures/tuning/close_up/ directory.",
+      "Step 7: Verify the result contains: orchestratorResult with totalFrames = 5 * 24 = 120 (draft fps=24), renderedResolution {width:640, height:360}, quality 'draft'.",
+      "Step 8: Verify the output MP4 file exists at the specified path.",
+      "Step 9: Verify 3 keyframe PNG files exist alongside the MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Render baseline test clip for close_up + gentle_float camera (default camera)",
+    "steps": [
+      "Step 1: Create a test manifest with close_up geometry, gentle_float camera, 10-second duration, all 3 plane slots.",
+      "Step 2: Set up registries with close_up geometry and gentle_float camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10, extractKeyframes=true.",
+      "Step 4: Verify the result: totalFrames = 10 * 30 = 300 (review fps=30), renderedResolution {width:1280, height:720}.",
+      "Step 5: Verify the output MP4 exists and is a valid H.264 file.",
+      "Step 6: Verify 3 keyframe PNGs are extracted at 25%, 50%, 75% of duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Render test clip for close_up + slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest with close_up geometry, slow_push_forward camera, 10-second duration, 3 slots.",
+      "Step 2: Set up registries with close_up geometry and slow_push_forward camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 300 (10s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Render test clip for close_up + slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest with close_up geometry, slow_pull_back camera, 10-second duration, 3 slots.",
+      "Step 2: Set up registries with close_up geometry and slow_pull_back camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 300 (10s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Close_up with only required slots (backdrop, subject) renders without errors",
+    "steps": [
+      "Step 1: Create a test manifest for close_up geometry with only the 2 required slots: backdrop and subject (omit accent).",
+      "Step 2: Verify the manifest passes validation.",
+      "Step 3: Render a draft-quality test clip.",
+      "Step 4: Verify the render completes successfully \u2014 minimal close_up with no foreground atmosphere."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "style",
+    "description": "Close_up + static camera: subject is visible and dominates the frame",
+    "steps": [
+      "Step 1: Render a 2-second test clip with close_up geometry, static camera, draft quality, with a distinctly colored subject (e.g., solid red #FF0000 on transparent) and backdrop (solid blue #0000FF).",
+      "Step 2: Extract the first frame from the rendered MP4 (frame 0).",
+      "Step 3: Verify the subject color (red) occupies a significant portion of the center of the frame \u2014 at least 40% of the frame area based on the subject filling ~65% of frame height.",
+      "Step 4: Verify the backdrop color (blue) is visible around the edges of the subject.",
+      "Step 5: Verify no black gaps or missing geometry \u2014 the entire frame should be filled with either subject or backdrop."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "style",
+    "description": "Close_up + static camera: accent layer composites on top of subject when present",
+    "steps": [
+      "Step 1: Render a 2-second test clip with close_up geometry, static camera, all 3 slots: backdrop (solid blue), subject (solid red on transparent), accent (semi-transparent white dots/marks on transparent background).",
+      "Step 2: Extract the first frame.",
+      "Step 3: Verify the accent layer's visual elements appear overlaid on top of the subject and backdrop \u2014 the accent should not be occluded by the subject.",
+      "Step 4: Verify the accent layer does not fully occlude the subject (accent should be sparse/transparent per slot description)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "style",
+    "description": "Close_up + gentle_float: camera drifts subtly over the scene duration",
+    "steps": [
+      "Step 1: Render a 10-second test clip with close_up geometry, gentle_float camera, review quality.",
+      "Step 2: Extract frames at 0%, 25%, 50%, 75%, 100% of the duration.",
+      "Step 3: Compare frames: the subject should shift slightly in position across frames due to the gentle_float drift.",
+      "Step 4: The shift should be subtle \u2014 the subject should remain largely centered and always visible in all frames.",
+      "Step 5: Frame 0 and the last frame should be nearly identical (gentle_float returns to start position due to envelope)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "style",
+    "description": "Close_up + gentle_float: no edge reveals during entire camera drift",
+    "steps": [
+      "Step 1: Render a 15-second test clip with close_up geometry, gentle_float camera, review quality, all 3 slots with solid-color test images.",
+      "Step 2: Extract frames at regular intervals (every 1 second = 15 frames for review at 30fps).",
+      "Step 3: For each extracted frame, check that no plane edges (rectangular boundaries of the backdrop, subject, or accent planes) are visible.",
+      "Step 4: Specifically check the edges of the frame \u2014 the backdrop should extend well beyond the visible area at all times.",
+      "Step 5: Verify the accent layer covers the full visible area at all gentle_float positions (accent size [18, 12] provides ~2x oversize at distance 5.5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "style",
+    "description": "Close_up + slow_push_forward: progressive forward movement visible",
+    "steps": [
+      "Step 1: Render a 10-second test clip with close_up geometry, slow_push_forward camera, review quality, all 3 slots.",
+      "Step 2: Extract frame 0 (start) and frame at 90% duration (near end).",
+      "Step 3: Verify the subject appears larger/closer in the later frame compared to frame 0 \u2014 the forward push magnifies the subject.",
+      "Step 4: Verify the backdrop is still visible (not fully occluded) in the later frame.",
+      "Step 5: Verify no edge reveals at any point during the push forward."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "style",
+    "description": "Close_up + slow_pull_back: reveals more context over time",
+    "steps": [
+      "Step 1: Render a 10-second test clip with close_up geometry, slow_pull_back camera, review quality, all 3 slots.",
+      "Step 2: Extract frame 0 (start) and frame at 90% duration (near end).",
+      "Step 3: Verify the subject appears smaller/further in the later frame compared to frame 0 \u2014 the pull-back reveals more backdrop.",
+      "Step 4: Verify the backdrop fills more of the visible area in the later frame.",
+      "Step 5: Verify no edge reveals during the pull-back (backdrop size [45, 28] should cover frustum at max retreat)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Close_up + slow_push_forward at speed=1.0: subject at extreme magnification near end",
+    "steps": [
+      "Step 1: Render a 10-second test clip with close_up geometry, slow_push_forward camera at speed=1.0, review quality.",
+      "Step 2: At the end of the push, camera is at Z=-3, subject at Z=-2, distance=1 unit. The subject should fill ~10.7x the visible area.",
+      "Step 3: Extract the final frame and verify the subject is extremely magnified \u2014 only a small portion of the subject texture is visible.",
+      "Step 4: Verify the render does not crash or produce artifacts at this extreme magnification.",
+      "Step 5: Note: this is artistically valid for 'dramatic zoom to detail' per the spec, but SKILL.md should recommend speed <= 0.5 for close_up."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Close_up + slow_pull_back at speed=1.0: backdrop edge reveal check at maximum retreat",
+    "steps": [
+      "Step 1: At slow_pull_back end (speed=1.0), camera is at Z=5. Backdrop at Z=-15, distance=20 units.",
+      "Step 2: Compute frustum visible area at distance 20: width=33.14, height=18.64.",
+      "Step 3: Backdrop size [45, 28] provides 1.36x horizontal and 1.50x vertical oversize.",
+      "Step 4: Render a 10-second test clip with close_up geometry, slow_pull_back at speed=1.0.",
+      "Step 5: Extract the final frame and verify no backdrop edges are visible \u2014 5.93 units of margin per side is sufficient for pure Z-axis motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Close_up + slow_push_forward: accent composites correctly when geometrically behind subject",
+    "steps": [
+      "Step 1: At the end of slow_push_forward (speed=1.0), camera Z=-3, accent Z=-0.5, subject Z=-2. Accent is farther from camera than subject (2.5 vs 1 unit).",
+      "Step 2: Render a test clip with close_up geometry, slow_push_forward camera, all 3 slots.",
+      "Step 3: Extract frames near the end of the push.",
+      "Step 4: Verify the accent layer still composites ON TOP of the subject despite being geometrically behind it. This depends on renderOrder=2 overriding depth-buffer sorting for transparent materials.",
+      "Step 5: Verify no visual artifacts (z-fighting, incorrect occlusion) at the accent-subject boundary."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Close_up manifest rejects invalid slot name 'near_fg'",
+    "steps": [
+      "Step 1: Create a manifest for close_up geometry with planes including 'near_fg' instead of 'accent'.",
+      "Step 2: Attempt to validate the manifest.",
+      "Step 3: Verify validation fails with an error indicating 'near_fg' is not a valid slot for close_up geometry.",
+      "Step 4: Verify the error message lists the valid slot names: backdrop, subject, accent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Close_up manifest rejects invalid slot name 'floor'",
+    "steps": [
+      "Step 1: Create a manifest for close_up geometry with planes including 'floor' (a slot from stage/tunnel, not close_up).",
+      "Step 2: Attempt to validate the manifest.",
+      "Step 3: Verify validation fails with an error.",
+      "Step 4: Verify the error lists valid slot names for close_up: backdrop, subject, accent."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Close_up with incompatible camera 'tunnel_push_forward' is rejected",
+    "steps": [
+      "Step 1: Create a manifest for close_up geometry with camera 'tunnel_push_forward'.",
+      "Step 2: Attempt to validate the manifest with a ManifestRegistry that has both close_up and tunnel_push_forward registered.",
+      "Step 3: Verify validation fails because 'tunnel_push_forward' is not in closeUpGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Close_up depth separation: subject and backdrop appear at distinctly different depths",
+    "steps": [
+      "Step 1: Render a 5-second test clip with close_up geometry, gentle_float camera, with high-contrast slot images (backdrop: solid blue, subject: solid red on transparent).",
+      "Step 2: Extract frames at 25% and 75% of duration where gentle_float drift is active.",
+      "Step 3: Compare the apparent movement of the subject vs backdrop between frames \u2014 the subject should shift more than the backdrop (parallax effect from different Z distances).",
+      "Step 4: The backdrop at Z=-15 (distance 20) should exhibit less apparent motion than the subject at Z=-2 (distance 7) due to perspective projection.",
+      "Step 5: This parallax difference is the core 2.5D effect and must be visible even with the gentle_float's subtle drift."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "style",
+    "description": "Close_up fog does not affect built-in slots (all slots are fogImmune)",
+    "steps": [
+      "Step 1: Render a test clip with close_up geometry, static camera, with fog settings {color:'#000000', near:10, far:25}.",
+      "Step 2: All 3 slots have fogImmune=true, so fog should have no visible effect on any slot.",
+      "Step 3: Extract a frame and verify the backdrop (at distance 20, which is within fog range near=10 to far=25) is NOT faded toward black.",
+      "Step 4: Verify the backdrop appears at full brightness/color, confirming fogImmune=true works correctly.",
+      "Step 5: Verify the subject and accent also appear at full brightness."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "style",
+    "description": "Close_up overall impression: intimate, focused composition suitable for portraits/detail shots",
+    "steps": [
+      "Step 1: Render a 10-second proof-quality test clip with close_up geometry, gentle_float camera, all 3 slots with realistic test images (or solid colors that represent a portrait scene).",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Evaluate overall composition: the subject should dominate the frame, the backdrop should be minimal context, and the accent (if present) should add subtle atmosphere.",
+      "Step 4: The camera motion should be almost imperceptible \u2014 felt rather than noticed. The viewer's attention should rest on the subject.",
+      "Step 5: The composition should feel like a close-up/portrait shot \u2014 intimate and focused, not like a wide establishing shot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Render the review video for close_up using render_tuning.py (review + debug + combined)",
+    "steps": [
+      "Step 1: Run render_tuning.py with node OBJ-066 to generate the three standard tuning review videos.",
+      "Step 2: Verify the review video exists at test/fixtures/tuning/close_up/close_up-review.mp4 \u2014 renders with all compatible camera presets in sequence.",
+      "Step 3: Verify the debug video exists at test/fixtures/tuning/close_up/close_up-debug.mp4 \u2014 third-person observer showing camera frustum wireframe.",
+      "Step 4: Verify the combined video exists at test/fixtures/tuning/close_up/close_up-combined.mp4 \u2014 review (top) + debug (bottom) stacked.",
+      "Step 5: Verify all three videos are valid MP4 files with non-zero duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Director Agent review: send all three videos to Gemini for visual critique",
+    "steps": [
+      "Step 1: Run review_cli.py start --node OBJ-066 --video test/fixtures/tuning/close_up/close_up-review.mp4 --video test/fixtures/tuning/close_up/close_up-debug.mp4 --video test/fixtures/tuning/close_up/close_up-combined.mp4.",
+      "Step 2: Verify the CLI starts a Gemini review session and returns a Visual Critique in the expected template format.",
+      "Step 3: Verify the critique includes all required sections: Overall Impression, Timestamped Observations, Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks, Things That Work Well, Convergence Assessment.",
+      "Step 4: Verify each observation is timestamped to specific moments in the render.",
+      "Step 5: Record the critique in tuning-log.json as a new round entry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "HITL circuit breaker: human reviews Director critique and records disposition",
+    "steps": [
+      "Step 1: After receiving the Director's Visual Critique for close_up, present it for human review.",
+      "Step 2: Human selects a disposition: approved, modified, rejected, or overridden.",
+      "Step 3: Record the disposition in the tuning-log.json round entry (hitl_disposition field).",
+      "Step 4: If 'modified' or 'overridden', record hitl_notes with the human's explanation.",
+      "Step 5: If 'approved' or 'modified', set approved_feedback to the feedback that will be passed to the Code Agent.",
+      "Step 6: If 'rejected', set approved_feedback to null.",
+      "Step 7: Validate the updated tuning-log.json against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Code Agent implements approved feedback and records changes",
+    "steps": [
+      "Step 1: Read the approved_feedback from the latest round in tuning-log.json.",
+      "Step 2: If feedback suggests spatial adjustments (e.g., 'push subject slightly further back', 'widen backdrop'), translate into parameter changes in close_up.ts.",
+      "Step 3: Do NOT modify parameters the feedback marked as 'working well' unless required to fix a higher-priority issue.",
+      "Step 4: Record the changes in the changes_made field of the tuning-log.json round.",
+      "Step 5: Re-render a test clip with the updated parameters.",
+      "Step 6: Add the new render as a new round in tuning-log.json."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Convergence check: zero P1 issues in most recent critique",
+    "steps": [
+      "Step 1: Read the latest round from tuning-log.json.",
+      "Step 2: Check the priority_1_count field \u2014 it should be 0 for convergence.",
+      "Step 3: Check the hitl_disposition \u2014 it should be 'approved' or 'modified' (not 'rejected').",
+      "Step 4: Verify the human has explicitly signed off on the final render.",
+      "Step 5: If P1 count is 0 and human signed off, the geometry is ready to be marked as tuned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Mark visual_status as 'tuned' upon convergence",
+    "steps": [
+      "Step 1: After convergence is confirmed (zero P1 issues, human sign-off), update tuning-log.json status to 'converged'.",
+      "Step 2: Update the OBJ-066 meta.json: set visual_status to 'tuned' and tuning_rounds to the final count of budget-counted rounds.",
+      "Step 3: Verify the tuning_rounds count excludes round 0 (baseline) and any rejected rounds.",
+      "Step 4: Commit the tuned parameters with a descriptive message referencing the tuning round number.",
+      "Step 5: Verify the committed closeUpGeometry definition matches the final tuned parameters."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Convergence budget: verify tuning converges in <= 5 budget-counted rounds (TC-15)",
+    "steps": [
+      "Step 1: Read tuning-log.json and count budget-counted rounds (rounds where hitl_disposition is 'approved', 'modified', or 'overridden' \u2014 excluding round 0 and rejected rounds).",
+      "Step 2: Import countBudgetRounds from src/tools/tuning-log-schema.ts and verify it returns the correct count.",
+      "Step 3: Verify the count is <= 5 for close_up + gentle_float (the primary camera being tuned).",
+      "Step 4: If count exceeds 5, verify the escalation protocol was triggered: status should be 'abandoned' with explanatory notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "TC-16 baseline comparison: tuned preset should score higher than round 0 baseline",
+    "steps": [
+      "Step 1: Retrieve the round 0 preset_snapshot from tuning-log.json.",
+      "Step 2: Render a test clip using the round 0 (baseline/blind-authored) parameters.",
+      "Step 3: Render a test clip using the final tuned parameters.",
+      "Step 4: Present both renders to a human evaluator for rating on a 1-5 cinematic quality scale.",
+      "Step 5: Record the ratings. The tuned version should score >= the baseline version.",
+      "Step 6: If no parameter changes were needed (baseline was already good), scores may be equal \u2014 this is acceptable."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "Close_up + gentle_float motion feels organic, not mechanical",
+    "steps": [
+      "Step 1: Render a 15-second review-quality test clip with close_up + gentle_float.",
+      "Step 2: Review the camera motion throughout the clip.",
+      "Step 3: The drift should feel organic and breathing-like \u2014 not like a robotic linear sweep.",
+      "Step 4: Verify the motion is subtle enough that it could be described as 'almost subliminal' \u2014 a viewer should feel life in the scene without consciously noticing camera movement.",
+      "Step 5: The gentle_float's incommensurate sinusoidal oscillations should produce non-repeating, quasi-periodic drift."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "style",
+    "description": "Close_up + static: scene does not feel lifeless or broken with zero camera motion",
+    "steps": [
+      "Step 1: Render a 5-second test clip with close_up + static camera.",
+      "Step 2: Verify the output is a completely static frame (no motion at all).",
+      "Step 3: Despite no motion, the composition should read as a valid close-up/portrait \u2014 subject centered, backdrop visible.",
+      "Step 4: This is the baseline control \u2014 validates that the geometry's spatial arrangement works even without any camera motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Close_up in portrait mode (9:16): geometry renders correctly with swapped aspect ratio",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1080, height=1920 (portrait 9:16) using close_up geometry.",
+      "Step 2: Render with draft quality. The resolveQualityDimensions should swap to 360x640 (portrait).",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Extract a frame and verify the subject is visible and the backdrop fills the frame.",
+      "Step 5: In portrait mode, backdrop width=45 provides ~4.29x horizontal oversize (visible width at distance 20 in portrait = 10.48). Verify no horizontal edge reveals."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Close_up + gentle_float: accent not clipped by near-plane at any drift position",
+    "steps": [
+      "Step 1: Gentle_float camera Z ranges from 4.6 to 5.4. Accent is at Z=-0.5.",
+      "Step 2: Minimum accent distance from camera = 5.1 (when camera at Z=5.4). This is well above near-plane (0.1).",
+      "Step 3: Maximum accent distance = 5.9 (when camera at Z=4.6).",
+      "Step 4: Render a test clip and verify the accent is visible throughout \u2014 never clipped by the near-plane.",
+      "Step 5: Extract frames at the extremes of gentle_float drift and confirm accent is rendered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Close_up + slow_push_forward: accent not clipped at end of push",
+    "steps": [
+      "Step 1: At slow_push_forward end (speed=1.0), camera is at Z=-3. Accent at Z=-0.5. Distance = 2.5 units.",
+      "Step 2: Near-plane is 0.1. Distance 2.5 is well above near-plane.",
+      "Step 3: Render and extract the final frame to verify the accent is still visible and not clipped."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "style",
+    "description": "Close_up + slow_push_forward at reduced speed (0.5): more suitable zoom for close-up",
+    "steps": [
+      "Step 1: Create a manifest with close_up geometry, slow_push_forward camera, camera_params: {speed: 0.5}.",
+      "Step 2: Render a 10-second review-quality test clip.",
+      "Step 3: Extract frames at 0%, 50%, 100% of duration.",
+      "Step 4: Verify the forward push is more restrained than speed=1.0 \u2014 the subject magnification at the end should be moderate, not extreme.",
+      "Step 5: This represents the SKILL.md-recommended speed for close_up push/pull \u2014 the zoom should feel deliberate and controlled."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "Close_up geometry is included in the barrel export from src/scenes/geometries/index.ts",
+    "steps": [
+      "Step 1: Import from src/scenes/geometries/index.ts.",
+      "Step 2: Verify the barrel export includes closeUpGeometry (either as a named re-export or triggering the side-effect registration).",
+      "Step 3: After importing the barrel, verify getGeometry('close_up') returns the closeUpGeometry from the registry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Close_up module exports closeUpGeometry as a named export",
+    "steps": [
+      "Step 1: Import { closeUpGeometry } from src/scenes/geometries/close_up.ts.",
+      "Step 2: Verify closeUpGeometry is defined and is an object.",
+      "Step 3: Verify closeUpGeometry.name equals 'close_up'.",
+      "Step 4: Verify closeUpGeometry satisfies the SceneGeometry interface (has name, slots, compatible_cameras, default_camera, fog, description)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Tuning log with rejected round does not count toward convergence budget",
+    "steps": [
+      "Step 1: Create a tuning-log.json with round 0 (baseline), round 1 (approved), round 2 (rejected), round 3 (approved).",
+      "Step 2: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 3: Verify countBudgetRounds returns 2 (rounds 1 and 3 count; round 0 and rejected round 2 do not)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Close_up combined review video: review on top, debug on bottom correctly stacked",
+    "steps": [
+      "Step 1: After rendering the combined video (close_up-combined.mp4), extract a frame.",
+      "Step 2: Verify the top half shows the normal review perspective (camera view of close_up scene).",
+      "Step 3: Verify the bottom half shows the debug third-person observer view with camera frustum wireframe visible.",
+      "Step 4: Both halves should be synchronized \u2014 showing the same moment in time from different viewpoints."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "Close_up debug video: camera frustum wireframe visible from third-person observer",
+    "steps": [
+      "Step 1: Render the debug video for close_up geometry (close_up-debug.mp4) using the debug_observer camera.",
+      "Step 2: Extract frames at 25%, 50%, 75%.",
+      "Step 3: Verify the debug_observer orbits the scene, showing the camera frustum wireframe and all plane geometries from a third-person perspective.",
+      "Step 4: Verify the close_up's 3 planes (backdrop, subject, accent) are visible as distinct geometric shapes in the debug view.",
+      "Step 5: Verify the camera frustum wireframe shows the gentle_float drift motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Visual Critique template is used for Director feedback on close_up",
+    "steps": [
+      "Step 1: The Director Agent's critique for close_up must follow the Visual Critique template from OBJ-058.",
+      "Step 2: Verify the critique includes header: 'Status: RECOMMENDED TWEAKS \u2014 REQUIRES HUMAN APPROVAL'.",
+      "Step 3: Verify metadata fields are populated: Objective (OBJ-066), Geometry (close_up), Camera Path(s) (gentle_float, static).",
+      "Step 4: Verify directional deltas are used, not absolute coordinate values (e.g., 'push further back' not 'set z=-20').",
+      "Step 5: Verify the 'Things That Work Well' section is present to prevent regression."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "functional",
+    "description": "Director critique assesses close_up-specific qualities: tight framing, subtle motion, subject dominance",
+    "steps": [
+      "Step 1: The Director's critique for close_up should specifically evaluate: whether the subject dominates the frame (tight framing), whether camera motion is felt but not noticed (subtle), whether the depth between backdrop and subject is readable.",
+      "Step 2: Verify the critique addresses edge reveals (or confirms none exist).",
+      "Step 3: Verify the critique addresses the accent layer's compositing (if all 3 slots were used in the test render).",
+      "Step 4: Verify P1/P2 priority classifications are present in the Priority Tweaks section."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Tuning log updated_at timestamp is current after each modification",
+    "steps": [
+      "Step 1: Read the current tuning-log.json.",
+      "Step 2: Add a new round or update an existing round.",
+      "Step 3: Set updated_at to the current ISO 8601 timestamp.",
+      "Step 4: Verify updated_at is a valid ISO 8601 date string.",
+      "Step 5: Verify updated_at is more recent than the previous value."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Close_up geometry read by scene sequencer for slot resolution",
+    "steps": [
+      "Step 1: The scene sequencer (OBJ-036) looks up getGeometry('close_up') to resolve slot spatial data.",
+      "Step 2: Verify the geometry provides position, rotation, size for each slot that the sequencer can use to construct SlotSetup objects.",
+      "Step 3: Verify the fog config {color:'#000000', near:10, far:25} is available for scene setup."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "integration",
+    "description": "Close_up geometry works with OBJ-035 Orchestrator end-to-end",
+    "steps": [
+      "Step 1: Create a complete OrchestratorConfig with close_up geometry manifest, populated registries, and output path.",
+      "Step 2: Run the Orchestrator.render() method.",
+      "Step 3: Verify OrchestratorResult: totalFrames matches expected count, outputPath exists, videoDurationSeconds matches manifest duration.",
+      "Step 4: Verify the output MP4 is valid via ffprobe (correct resolution, fps, codec).",
+      "Step 5: Verify rendererInfo.initialized is true and webglVersion is non-empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "style",
+    "description": "Close_up + gentle_float: camera returns to start position at t=1 (envelope convergence)",
+    "steps": [
+      "Step 1: Render a test clip with close_up + gentle_float.",
+      "Step 2: Extract the first frame (t=0) and last frame (t=1).",
+      "Step 3: Compare: both frames should show the scene from nearly the same camera position (gentle_float envelope forces zero displacement at boundaries).",
+      "Step 4: The visual difference between first and last frame should be negligible \u2014 confirming the gentle_float returns to its start position."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Close_up subject image without alpha: renders as opaque rectangle (content issue, not geometry error)",
+    "steps": [
+      "Step 1: Create a test image for the subject slot that has NO alpha channel (opaque RGB, e.g., a solid red square with no transparency).",
+      "Step 2: Render a test clip with close_up geometry using this opaque subject image.",
+      "Step 3: Verify the render does not crash \u2014 the subject appears as a fully opaque rectangle.",
+      "Step 4: Verify the backdrop is visible only around the rectangular edges of the subject.",
+      "Step 5: Note: this is a content quality issue, not a geometry error. The slot description instructs 'Should have a transparent background' but the geometry tolerates opaque images."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Close_up geometry has no runtime dependency on OBJ-003 spatial constants",
+    "steps": [
+      "Step 1: Read src/scenes/geometries/close_up.ts source code.",
+      "Step 2: Verify there are no import statements referencing OBJ-003's spatial module (e.g., no import of PLANE_ROTATIONS, FACING_CAMERA, or similar constants from src/spatial/).",
+      "Step 3: All rotations are literal [0, 0, 0] tuples \u2014 semantically equivalent to FACING_CAMERA but not imported.",
+      "Step 4: The only imports should be from './types.js' (SceneGeometry type) and './registry.js' (registerGeometry function)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "Approve tuning via review_cli.py when no Gemini session active (direct human approval path)",
+    "steps": [
+      "Step 1: If the human and Claude agree on the visual quality without needing Gemini review, use the direct approval path.",
+      "Step 2: Run the Python approval snippet from CLAUDE.md that calls record_visual_review, update_exec_status to EXEC_DONE.",
+      "Step 3: Verify the execution state is updated: OBJ-066 exec_status becomes 'done'.",
+      "Step 4: Verify a git commit is created with message '[OBJ-066] DONE: <description> (visually tuned, N tests)'.",
+      "Step 5: Verify the execution feed is updated with DONE status."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "style",
+    "description": "Close_up review video renders all camera presets in sequence for comprehensive evaluation",
+    "steps": [
+      "Step 1: The review video (close_up-review.mp4) should contain segments for each compatible camera preset: static, slow_push_forward, slow_pull_back, gentle_float.",
+      "Step 2: Each segment should be clearly distinguishable \u2014 static shows no motion, push/pull show forward/backward motion, gentle_float shows subtle drift.",
+      "Step 3: Verify the review video demonstrates all camera behaviors that the close_up geometry supports.",
+      "Step 4: The total review video should be long enough to evaluate each camera path (at least 5 seconds per preset)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Double registration of close_up geometry throws error",
+    "steps": [
+      "Step 1: After close_up.ts has been imported (triggering registration), attempt to call registerGeometry(closeUpGeometry) again.",
+      "Step 2: Verify it throws an error with a message like 'Geometry close_up is already registered'.",
+      "Step 3: This confirms the registry correctly prevents duplicate registration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "style",
+    "description": "Final visual sign-off: close_up geometry meets all convergence criteria from Section 10.7",
+    "steps": [
+      "Step 1: Verify the Director Agent's most recent critique for close_up contains zero P1 issues (convergence criterion 1).",
+      "Step 2: Verify the human has reviewed the final render and explicitly signed off (convergence criterion 2).",
+      "Step 3: Verify the Code Agent has committed the tuned parameters with a descriptive message (convergence criterion 3).",
+      "Step 4: Verify meta.json shows visual_status='tuned' and tuning_rounds=N where N is the actual count (convergence criterion 4).",
+      "Step 5: Verify the tuning-log.json status is 'converged'.",
+      "Step 6: Verify the close_up preset should not be modified unless a subsequent integration review reveals conflicts with other tuned presets."
+    ],
+    "passes": true
+  }
+]

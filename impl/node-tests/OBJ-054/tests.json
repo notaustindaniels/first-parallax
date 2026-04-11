@@ -1,0 +1,925 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "src/cache/ directory contains a semantic caching middleware module file",
+    "steps": [
+      "Step 1: Verify that a middleware implementation file exists at src/cache/ (e.g., src/cache/semantic-cache.ts or src/cache/asset-cache-middleware.ts)",
+      "Step 2: Verify the file is a TypeScript file (.ts extension)",
+      "Step 3: Verify the file imports from './asset-library.types' or '../prompts' as needed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports a primary cache lookup/resolve function",
+    "steps": [
+      "Step 1: Verify that src/cache/index.ts (barrel export) re-exports a primary function for resolving an image asset (e.g., resolveAsset or getOrGenerateAsset)",
+      "Step 2: Verify the function signature accepts at minimum: a prompt (string), a slot_type or geometry+slotName for cache category resolution, and configuration/dependencies",
+      "Step 3: Verify the function returns a Promise that resolves to an object containing at minimum: image_url (string), cache_hit (boolean), and asset_id (string)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports a configuration type or interface for the middleware",
+    "steps": [
+      "Step 1: Verify src/cache/index.ts exports a configuration type (e.g., SemanticCacheConfig or AssetCacheConfig)",
+      "Step 2: Verify the config type includes: a similarity threshold (number, default 0.92), a Supabase client or connection config, an embedding function or service, an image generation function or service, an R2/S3 upload function or service",
+      "Step 3: Verify the config type includes an embedding_model identifier (string, default 'text-embedding-3-small')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports types for the cache result",
+    "steps": [
+      "Step 1: Verify src/cache/index.ts exports a CacheResult type (or equivalent) that distinguishes cache hits from cache misses",
+      "Step 2: Verify the CacheResult type includes: image_url (string), cache_hit (boolean), asset_id (string), similarity (number | null \u2014 null on cache miss)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Middleware imports SlotCacheCategory from src/prompts",
+    "steps": [
+      "Step 1: Verify the middleware module imports SlotCacheCategory from '../prompts' or '../prompts/types'",
+      "Step 2: Verify the middleware module imports getCacheCategory from '../prompts' or '../prompts/slot-prompt-registry'",
+      "Step 3: Verify the imports compile without errors (run tsc --noEmit on the file)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Middleware imports AssetLibraryRow, AssetLibraryInsert, AssetSimilarityResult from OBJ-053 types",
+    "steps": [
+      "Step 1: Verify the middleware module imports AssetLibraryInsert from './asset-library.types'",
+      "Step 2: Verify the middleware module imports AssetSimilarityResult from './asset-library.types'",
+      "Step 3: Verify these types are used in the implementation (not just imported)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Threshold gate constant defaults to 0.92",
+    "steps": [
+      "Step 1: Verify the module exports or defines a DEFAULT_SIMILARITY_THRESHOLD constant (or equivalent)",
+      "Step 2: Verify the constant value is 0.92",
+      "Step 3: Verify the threshold is configurable via the middleware config (not hardcoded in the logic)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Cache hit path: similarity > threshold returns cached image_url and marks cache_hit true",
+    "steps": [
+      "Step 1: Create a mock embedding function that returns a fixed 1536-dimensional vector",
+      "Step 2: Create a mock Supabase query function that returns a single AssetSimilarityResult with similarity = 0.95 and image_url = 'https://example.com/cached.png'",
+      "Step 3: Create a mock image generation function (should NOT be called)",
+      "Step 4: Call the middleware resolve function with prompt='ocean sunset', geometry='default', slotName='sky'",
+      "Step 5: Verify the result has cache_hit === true",
+      "Step 6: Verify the result has image_url === 'https://example.com/cached.png'",
+      "Step 7: Verify the mock image generation function was NOT called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Cache hit path: usage_count is incremented and last_used_at is updated",
+    "steps": [
+      "Step 1: Create a mock Supabase client that tracks update calls",
+      "Step 2: Create a mock similarity result with similarity = 0.95, id = 'test-uuid-123'",
+      "Step 3: Call the middleware resolve function triggering a cache hit",
+      "Step 4: Verify the mock Supabase client received an UPDATE call for id = 'test-uuid-123'",
+      "Step 5: Verify the UPDATE sets usage_count = usage_count + 1 and last_used_at = now() (or equivalent Supabase call)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Cache miss path: similarity <= threshold triggers image generation",
+    "steps": [
+      "Step 1: Create a mock embedding function returning a 1536-d vector",
+      "Step 2: Create a mock Supabase query that returns a result with similarity = 0.85 (below 0.92 threshold)",
+      "Step 3: Create a mock image generation function that returns a Buffer of PNG data",
+      "Step 4: Create a mock R2 upload function that returns a URL",
+      "Step 5: Call the middleware resolve function with prompt='mountain sunrise', geometry='default', slotName='sky'",
+      "Step 6: Verify the result has cache_hit === false",
+      "Step 7: Verify the mock image generation function WAS called with the prompt"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Cache miss path: no results from Supabase query treated as cache miss",
+    "steps": [
+      "Step 1: Create a mock Supabase query function that returns an empty array (no rows)",
+      "Step 2: Create a mock image generation function",
+      "Step 3: Call the middleware resolve function",
+      "Step 4: Verify cache_hit === false",
+      "Step 5: Verify the image generation function was called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Cache miss path: generated image is uploaded to R2 with correct key pattern",
+    "steps": [
+      "Step 1: Create a mock R2 upload function that records the key and data it receives",
+      "Step 2: Trigger a cache miss for geometry='tunnel', slotName='floor' (cacheCategory='floor')",
+      "Step 3: Verify the R2 upload was called with a key matching pattern 'assets/floor/{uuid}.png'",
+      "Step 4: Verify the key contains a valid UUID in the filename portion",
+      "Step 5: Verify the file extension is '.png'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Cache miss path: new asset is INSERTed into AssetLibrary with correct fields",
+    "steps": [
+      "Step 1: Create mocks for embedding (returns vector V), generation (returns image), R2 upload (returns URL U)",
+      "Step 2: Trigger a cache miss for prompt='coral reef', geometry='tunnel', slotName='floor'",
+      "Step 3: Verify an INSERT was issued to the asset_library table",
+      "Step 4: Verify the INSERT includes slot_type = 'floor' (resolved via getCacheCategory('tunnel', 'floor'))",
+      "Step 5: Verify the INSERT includes original_prompt = 'coral reef'",
+      "Step 6: Verify the INSERT includes prompt_embedding matching vector V",
+      "Step 7: Verify the INSERT includes image_url matching URL U",
+      "Step 8: Verify the INSERT includes embedding_model = 'text-embedding-3-small' (or configured model)",
+      "Step 9: Verify the INSERT returns the generated id"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Cache miss path: INSERT has_alpha is set correctly based on slot's requiresAlpha",
+    "steps": [
+      "Step 1: Trigger a cache miss for geometry='default', slotName='subject' (requiresAlpha=true per OBJ-051)",
+      "Step 2: Verify the INSERT sets has_alpha = true (or based on background removal result)",
+      "Step 3: Trigger a cache miss for geometry='default', slotName='sky' (requiresAlpha=false)",
+      "Step 4: Verify the INSERT sets has_alpha = false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Slot type resolution: getCacheCategory is called to normalize geometry slot name",
+    "steps": [
+      "Step 1: Call the middleware with geometry='tunnel', slotName='left_wall'",
+      "Step 2: Verify the Supabase similarity query filters by slot_type = 'wall' (not 'left_wall')",
+      "Step 3: Call the middleware with geometry='flyover', slotName='ground'",
+      "Step 4: Verify the Supabase similarity query filters by slot_type = 'floor' (not 'ground')",
+      "Step 5: Call the middleware with geometry='tunnel', slotName='end_wall'",
+      "Step 6: Verify the Supabase similarity query filters by slot_type = 'backdrop' (not 'end_wall')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Embedding: prompt is embedded before querying Supabase",
+    "steps": [
+      "Step 1: Create a mock embedding function that records the prompt it receives and returns a 1536-d vector",
+      "Step 2: Call the middleware with prompt='deep sea anglerfish'",
+      "Step 3: Verify the embedding function was called with 'deep sea anglerfish' (or the exact prompt provided)",
+      "Step 4: Verify the embedded vector was passed to the Supabase similarity query"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Embedding vector dimension must be 1536 for text-embedding-3-small",
+    "steps": [
+      "Step 1: Create a mock embedding function that returns a vector of length 1536",
+      "Step 2: Call the middleware and verify it passes the 1536-d vector to the similarity query without modification",
+      "Step 3: Verify the query includes embedding_model = 'text-embedding-3-small' in its filter"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Similarity query filters by both slot_type AND embedding_model",
+    "steps": [
+      "Step 1: Create a mock Supabase client that records the query parameters",
+      "Step 2: Call the middleware with a configured embedding_model = 'text-embedding-3-small'",
+      "Step 3: Verify the similarity query WHERE clause includes slot_type = <resolved category>",
+      "Step 4: Verify the similarity query WHERE clause includes embedding_model = 'text-embedding-3-small'",
+      "Step 5: Verify the query orders by cosine distance ascending and limits to 1 row"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Similarity score is computed as 1 - cosine_distance (range [0,1])",
+    "steps": [
+      "Step 1: Verify the similarity query or RPC function computes similarity as 1 - (prompt_embedding <=> query_embedding)",
+      "Step 2: Create a mock that returns similarity = 1.0 (identical vectors)",
+      "Step 3: Verify this is treated as a cache hit",
+      "Step 4: Create a mock that returns similarity = 0.0 (orthogonal vectors)",
+      "Step 5: Verify this is treated as a cache miss"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Threshold gate: similarity exactly 0.92 is a cache miss (<=, not <)",
+    "steps": [
+      "Step 1: Create a mock that returns similarity = 0.92 exactly",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === false (0.92 is NOT greater than 0.92)",
+      "Step 4: Verify the image generation function WAS called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Threshold gate: similarity 0.921 is a cache hit",
+    "steps": [
+      "Step 1: Create a mock that returns similarity = 0.921",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === true",
+      "Step 4: Verify the image generation function was NOT called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Custom threshold: middleware respects a non-default threshold value",
+    "steps": [
+      "Step 1: Configure the middleware with threshold = 0.85",
+      "Step 2: Create a mock that returns similarity = 0.87 (above custom threshold)",
+      "Step 3: Call the middleware resolve function",
+      "Step 4: Verify cache_hit === true (0.87 > 0.85)",
+      "Step 5: Reconfigure with threshold = 0.95",
+      "Step 6: Create a mock that returns similarity = 0.93",
+      "Step 7: Verify cache_hit === false (0.93 is not > 0.95)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Background removal is applied for requiresAlpha slots on cache miss",
+    "steps": [
+      "Step 1: Create a mock background removal function that records calls",
+      "Step 2: Create a mock resolvePromptGuidance that returns requiresAlpha=true for geometry='default', slotName='subject'",
+      "Step 3: Trigger a cache miss for a 'subject' slot",
+      "Step 4: Verify the background removal function was called on the generated image",
+      "Step 5: Verify the final uploaded image is the background-removed version"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Background removal is NOT applied for non-alpha slots on cache miss",
+    "steps": [
+      "Step 1: Create a mock background removal function",
+      "Step 2: Trigger a cache miss for geometry='default', slotName='sky' (requiresAlpha=false)",
+      "Step 3: Verify the background removal function was NOT called",
+      "Step 4: Verify has_alpha is false in the INSERT"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "R2 URL construction follows the storage convention pattern",
+    "steps": [
+      "Step 1: Configure the middleware with R2_PUBLIC_URL='https://pub-xyz.r2.dev' and R2_BUCKET_NAME='depthkit-assets'",
+      "Step 2: Trigger a cache miss for slot_type 'wall'",
+      "Step 3: Verify the stored image_url follows pattern: https://pub-xyz.r2.dev/depthkit-assets/assets/wall/{uuid}.png",
+      "Step 4: Verify the UUID in the URL is a valid UUID v4 format"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "TC-18: Slot-type filtering prevents cross-category cache contamination",
+    "steps": [
+      "Step 1: Create a mock Supabase with two cached assets: one with slot_type='subject', prompt='blue whale', similarity=0.96; one with slot_type='sky', prompt='blue sky', similarity=0.94",
+      "Step 2: Query the middleware for a 'sky' slot with prompt='blue ocean sky'",
+      "Step 3: Verify the query filters by slot_type='sky' only",
+      "Step 4: Verify the 'blue whale' subject entry is NOT returned even though its similarity (0.96) is higher",
+      "Step 5: Verify only the 'blue sky' sky entry is considered",
+      "Step 6: Query the middleware for a 'subject' slot with prompt='blue ocean creature'",
+      "Step 7: Verify the query filters by slot_type='subject' only"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "TC-18: Cross-category contamination test with confusable prompts across slot types",
+    "steps": [
+      "Step 1: Set up mock data: slot_type='subject' with prompt='deep blue whale' and slot_type='sky' with prompt='deep blue sky'",
+      "Step 2: Call middleware for geometry='default', slotName='sky' with prompt='deep blue atmosphere'",
+      "Step 3: Verify the similarity query includes WHERE slot_type = 'sky'",
+      "Step 4: Verify the subject 'deep blue whale' is never returned regardless of embedding similarity",
+      "Step 5: Call middleware for geometry='default', slotName='subject' with prompt='deep blue creature'",
+      "Step 6: Verify the similarity query includes WHERE slot_type = 'subject'",
+      "Step 7: Verify the sky 'deep blue sky' is never returned"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Cross-geometry cache reuse: tunnel floor and stage floor share cache category 'floor'",
+    "steps": [
+      "Step 1: Trigger a cache miss for geometry='tunnel', slotName='floor', prompt='stone corridor floor'",
+      "Step 2: Verify the INSERT uses slot_type='floor'",
+      "Step 3: Now query for geometry='stage', slotName='floor', prompt='stone room floor' with mock returning similarity=0.94",
+      "Step 4: Verify the query filters by slot_type='floor' (same as tunnel floor)",
+      "Step 5: Verify the cache hit returns the previously stored tunnel floor image (demonstrating cross-geometry reuse)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Cross-geometry cache reuse: tunnel left_wall and canyon left_wall both use category 'wall'",
+    "steps": [
+      "Step 1: Call middleware for geometry='tunnel', slotName='left_wall'",
+      "Step 2: Verify the query uses slot_type='wall'",
+      "Step 3: Call middleware for geometry='canyon', slotName='left_wall'",
+      "Step 4: Verify the query also uses slot_type='wall'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Middleware supports using match_asset RPC function for similarity search",
+    "steps": [
+      "Step 1: Verify the middleware can be configured to use either the match_asset RPC function or a raw SQL query for similarity search",
+      "Step 2: When using RPC, verify it calls supabase.rpc('match_asset', {query_embedding, query_slot_type, query_embedding_model, match_count: 1})",
+      "Step 3: Verify the RPC result is correctly mapped to an AssetSimilarityResult"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "End-to-end cache hit flow: embed, query, threshold pass, update stats, return",
+    "steps": [
+      "Step 1: Create mocks: embedPrompt returns [0.1, 0.2, ...] (1536-d), querySimilar returns {id: 'abc-123', image_url: 'https://r2.example/assets/sky/abc-123.png', similarity: 0.96, has_alpha: false}",
+      "Step 2: Call middleware resolve with prompt='sunset panorama', geometry='default', slotName='sky'",
+      "Step 3: Verify embedPrompt was called with 'sunset panorama'",
+      "Step 4: Verify querySimilar was called with the embedding vector, slot_type='sky', embedding_model='text-embedding-3-small'",
+      "Step 5: Verify the usage stats were updated (UPDATE on id='abc-123')",
+      "Step 6: Verify the result is {image_url: 'https://r2.example/assets/sky/abc-123.png', cache_hit: true, asset_id: 'abc-123', similarity: 0.96}",
+      "Step 7: Verify NO image generation was called",
+      "Step 8: Verify NO R2 upload was called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "End-to-end cache miss flow: embed, query, threshold fail, generate, remove bg, upload, insert, return",
+    "steps": [
+      "Step 1: Create mocks: embedPrompt returns vector V, querySimilar returns {similarity: 0.80} (below threshold), generateImage returns PNG buffer, removeBackground returns processed buffer, uploadToR2 returns 'https://r2.example/assets/subject/new-uuid.png', insertAsset returns {id: 'new-uuid'}",
+      "Step 2: Call middleware resolve with prompt='anglerfish', geometry='default', slotName='subject'",
+      "Step 3: Verify embedPrompt was called with 'anglerfish'",
+      "Step 4: Verify querySimilar was called with vector V, slot_type='subject', embedding_model",
+      "Step 5: Verify generateImage was called with 'anglerfish'",
+      "Step 6: Verify removeBackground was called (because subject slot has requiresAlpha=true)",
+      "Step 7: Verify uploadToR2 was called with key matching 'assets/subject/{uuid}.png' and the processed buffer",
+      "Step 8: Verify insertAsset was called with {slot_type: 'subject', original_prompt: 'anglerfish', prompt_embedding: V, image_url: '...', has_alpha: true, embedding_model: 'text-embedding-3-small'}",
+      "Step 9: Verify the result is {image_url: 'https://r2.example/assets/subject/new-uuid.png', cache_hit: false, asset_id: 'new-uuid', similarity: null}"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Empty table: similarity query returns 0 rows, treated as cache miss",
+    "steps": [
+      "Step 1: Create a mock Supabase query that returns an empty result set (no rows)",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === false",
+      "Step 4: Verify image generation is triggered",
+      "Step 5: Verify similarity in the result is null (no match found)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Unknown geometry + unknown slot: getCacheCategory returns undefined",
+    "steps": [
+      "Step 1: Call the middleware with geometry='nonexistent_geometry', slotName='nonexistent_slot'",
+      "Step 2: Verify the middleware throws an error or returns a clear error result",
+      "Step 3: Verify the error message indicates that no cache category could be resolved for the given geometry/slot combination"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Embedding function throws: error is propagated with clear message",
+    "steps": [
+      "Step 1: Create a mock embedding function that throws new Error('API rate limit exceeded')",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify the middleware throws or rejects with an error that indicates the embedding step failed",
+      "Step 4: Verify the original error message is preserved or wrapped"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Image generation function throws: error is propagated with clear message",
+    "steps": [
+      "Step 1: Set up a cache miss scenario (similarity < threshold)",
+      "Step 2: Create a mock image generation function that throws new Error('Flux API unavailable')",
+      "Step 3: Call the middleware resolve function",
+      "Step 4: Verify the middleware throws or rejects with an error indicating image generation failed",
+      "Step 5: Verify no INSERT was made to the asset_library table (generation failed before upload)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "R2 upload throws: error is propagated, no orphan DB row created",
+    "steps": [
+      "Step 1: Set up a cache miss scenario with successful image generation",
+      "Step 2: Create a mock R2 upload function that throws new Error('R2 upload failed')",
+      "Step 3: Call the middleware resolve function",
+      "Step 4: Verify the middleware throws or rejects with an error indicating upload failed",
+      "Step 5: Verify no INSERT was made to the asset_library table (upload failed, so no URL to store)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Supabase INSERT throws: error is propagated after upload",
+    "steps": [
+      "Step 1: Set up a cache miss scenario with successful generation and upload",
+      "Step 2: Create a mock Supabase INSERT that throws an error (e.g., dimension mismatch)",
+      "Step 3: Call the middleware resolve function",
+      "Step 4: Verify the middleware throws or rejects with an error indicating the database insert failed",
+      "Step 5: Verify the error message is actionable (mentions the DB operation)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Orphan reference: cached image_url returns 404 from R2",
+    "steps": [
+      "Step 1: Create a mock Supabase query that returns a cache hit (similarity=0.95, image_url='https://r2.example/deleted.png')",
+      "Step 2: Configure the middleware to validate image URLs (optional feature)",
+      "Step 3: If URL validation is implemented: verify the middleware treats a 404 response as a cache miss, optionally deletes the orphan row, and falls through to image generation",
+      "Step 4: If URL validation is NOT implemented: document that this is a known limitation and verify the middleware returns the URL as-is (the downstream consumer handles 404s)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Prompt exceeding 2000 characters: handled before DB insert",
+    "steps": [
+      "Step 1: Create a prompt string longer than 2000 characters",
+      "Step 2: Call the middleware resolve function with this long prompt",
+      "Step 3: Verify the middleware either truncates the prompt to 2000 chars before INSERT, or rejects with a clear error about prompt length",
+      "Step 4: Verify no CHECK constraint violation reaches the caller as a raw DB error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Empty prompt string: rejected with clear error",
+    "steps": [
+      "Step 1: Call the middleware resolve function with prompt='' (empty string)",
+      "Step 2: Verify the middleware throws or rejects with an error indicating the prompt cannot be empty",
+      "Step 3: Verify no embedding or Supabase query was attempted"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "Embedding returns wrong dimension vector: error is clear",
+    "steps": [
+      "Step 1: Create a mock embedding function that returns a 768-dimensional vector (wrong \u2014 expected 1536)",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify the middleware either catches the dimension mismatch before querying Supabase, or properly wraps the pgvector dimension mismatch error into a clear message",
+      "Step 4: Verify the error mentions expected vs actual dimension"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "Concurrent calls for the same prompt do not cause issues",
+    "steps": [
+      "Step 1: Create a mock with slow image generation (resolves after 100ms)",
+      "Step 2: Call the middleware twice concurrently with the same prompt and slot",
+      "Step 3: Verify both calls resolve without errors",
+      "Step 4: Verify that per OBJ-053 D7, duplicate inserts are acceptable (no uniqueness constraint)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Embedding model mismatch: query only matches same model",
+    "steps": [
+      "Step 1: Set up a mock with cached entries using embedding_model='text-embedding-3-small'",
+      "Step 2: Configure middleware with embedding_model='text-embedding-3-large'",
+      "Step 3: Verify the similarity query filters by embedding_model='text-embedding-3-large'",
+      "Step 4: Verify the query returns no results (model mismatch), treated as cache miss",
+      "Step 5: Verify the new INSERT uses embedding_model='text-embedding-3-large'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Width and height are stored in INSERT when available from generated image",
+    "steps": [
+      "Step 1: Create a mock image generation function that returns an image with known dimensions (e.g., 1024x1024)",
+      "Step 2: Trigger a cache miss",
+      "Step 3: Verify the INSERT includes width=1024 and height=1024",
+      "Step 4: If image dimensions cannot be determined, verify width and height are null (nullable per schema)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Cache analytics query support: module provides or documents hit rate estimation",
+    "steps": [
+      "Step 1: Verify the module exports a function for cache analytics (e.g., getCacheStats or getHitRateBySlotType) OR documents the Query 4 pattern from OBJ-053",
+      "Step 2: If a function exists: call it and verify it returns per-slot-type statistics including total_assets, avg_reuse, and total_cache_hits",
+      "Step 3: If no function: verify the module's documentation or comments reference Query 4 from OBJ-053 for monitoring"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Barrel export from src/cache/index.ts includes all OBJ-054 exports alongside OBJ-053 types",
+    "steps": [
+      "Step 1: Read src/cache/index.ts",
+      "Step 2: Verify it re-exports AssetLibraryRow, AssetLibraryInsert, AssetSimilarityResult (from OBJ-053)",
+      "Step 3: Verify it also exports the middleware's primary function (e.g., resolveAsset)",
+      "Step 4: Verify it exports the middleware's config type",
+      "Step 5: Verify it exports the CacheResult type (or equivalent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Middleware correctly uses getCacheCategory from src/prompts to resolve slot_type",
+    "steps": [
+      "Step 1: Import getCacheCategory from src/prompts",
+      "Step 2: Verify getCacheCategory('tunnel', 'left_wall') returns 'wall'",
+      "Step 3: Verify getCacheCategory('flyover', 'ground') returns 'floor'",
+      "Step 4: Verify getCacheCategory('default', 'subject') returns 'subject'",
+      "Step 5: Verify the middleware uses this exact function (not a reimplementation) for resolving slot_type"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Middleware uses resolvePromptGuidance from src/prompts to determine requiresAlpha",
+    "steps": [
+      "Step 1: Import resolvePromptGuidance from src/prompts",
+      "Step 2: Verify resolvePromptGuidance('default', 'subject') returns guidance with requiresAlpha=true",
+      "Step 3: Verify resolvePromptGuidance('default', 'sky') returns guidance with requiresAlpha=false",
+      "Step 4: Verify the middleware uses the requiresAlpha field to decide whether to apply background removal on cache miss"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "AssetLibraryInsert type is compatible with the middleware's insert payload",
+    "steps": [
+      "Step 1: Import AssetLibraryInsert from src/cache/asset-library.types",
+      "Step 2: Create an object conforming to AssetLibraryInsert with all required fields: slot_type, original_prompt, prompt_embedding, image_url, has_alpha",
+      "Step 3: Verify this object is assignment-compatible with the insert payload the middleware constructs",
+      "Step 4: Verify optional fields (width, height, embedding_model) are handled correctly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "AssetSimilarityResult type is compatible with the middleware's query result parsing",
+    "steps": [
+      "Step 1: Import AssetSimilarityResult from src/cache/asset-library.types",
+      "Step 2: Create a mock query result matching AssetSimilarityResult shape: {id, image_url, original_prompt, has_alpha, width, height, similarity}",
+      "Step 3: Verify the middleware correctly parses this result and uses the similarity field for threshold comparison"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Dependency injection: all external services are injected, not hardcoded",
+    "steps": [
+      "Step 1: Verify the middleware constructor/factory accepts injected dependencies for: embedding service, Supabase client, image generation service, R2 upload service, background removal service",
+      "Step 2: Verify none of these dependencies are instantiated inside the middleware module itself",
+      "Step 3: Verify the middleware can be fully tested with mocks (no real API calls needed)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Middleware does not import from src/engine/, src/scenes/, or src/spatial/ (separation of concerns per AP-04)",
+    "steps": [
+      "Step 1: Read all import statements in the middleware module file",
+      "Step 2: Verify no imports from '../engine/', '../scenes/', or '../spatial/'",
+      "Step 3: Verify the only imports from the project are from './asset-library.types' (OBJ-053) and '../prompts/' (OBJ-051)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Middleware file placement follows the project structure",
+    "steps": [
+      "Step 1: Verify the middleware implementation is in src/cache/ directory",
+      "Step 2: Verify no files are created outside of src/cache/ for this module",
+      "Step 3: Verify the barrel export at src/cache/index.ts includes all new exports"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "R2 environment variables are referenced in config, not hardcoded",
+    "steps": [
+      "Step 1: Verify the config type or initialization references R2_PUBLIC_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME",
+      "Step 2: Verify these values are configurable (passed in via config or read from environment)",
+      "Step 3: Verify no hardcoded R2 URLs or credentials exist in the source code"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "Cache category 'landmark' works for flyover geometry slots",
+    "steps": [
+      "Step 1: Call middleware for geometry='flyover', slotName='landmark_far'",
+      "Step 2: Verify getCacheCategory returns 'landmark'",
+      "Step 3: Verify the similarity query filters by slot_type='landmark'",
+      "Step 4: Verify a cache miss INSERT uses slot_type='landmark'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Cache category 'ceiling' works for tunnel ceiling slot",
+    "steps": [
+      "Step 1: Call middleware for geometry='tunnel', slotName='ceiling'",
+      "Step 2: Verify getCacheCategory returns 'ceiling'",
+      "Step 3: Verify the similarity query filters by slot_type='ceiling'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Multiple sequential calls: second call for same prompt gets cache hit from first's insert",
+    "steps": [
+      "Step 1: Create a mock Supabase that actually stores inserts and serves them on subsequent queries",
+      "Step 2: Call middleware with prompt='starry night sky', geometry='default', slotName='sky' \u2014 first call triggers cache miss",
+      "Step 3: Verify first call returns cache_hit=false",
+      "Step 4: Call middleware again with identical prompt, geometry, slotName \u2014 second call should find the first's insert",
+      "Step 5: Verify second call returns cache_hit=true with the same image_url"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Background removal: subject, foreground, and landmark categories trigger removal",
+    "steps": [
+      "Step 1: Trigger cache miss for geometry='default', slotName='subject' \u2014 verify background removal called",
+      "Step 2: Trigger cache miss for geometry='default', slotName='near_fg' \u2014 verify background removal called",
+      "Step 3: Trigger cache miss for geometry='flyover', slotName='landmark_far' \u2014 verify background removal called",
+      "Step 4: Trigger cache miss for geometry='default', slotName='sky' \u2014 verify background removal NOT called",
+      "Step 5: Trigger cache miss for geometry='tunnel', slotName='floor' \u2014 verify background removal NOT called",
+      "Step 6: Trigger cache miss for geometry='tunnel', slotName='left_wall' \u2014 verify background removal NOT called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Background removal function is optional: if not provided, images are used as-is",
+    "steps": [
+      "Step 1: Configure the middleware without a background removal function (undefined or null)",
+      "Step 2: Trigger a cache miss for a 'subject' slot (requiresAlpha=true)",
+      "Step 3: Verify the middleware does NOT throw an error",
+      "Step 4: Verify the image is uploaded without background removal",
+      "Step 5: Verify has_alpha is set to false (no removal was applied)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Supabase query uses LIMIT 1 \u2014 only the closest match is returned",
+    "steps": [
+      "Step 1: Verify the similarity query or RPC call specifies match_count=1 or LIMIT 1",
+      "Step 2: Even if multiple entries have similarity > 0.92, only the closest is considered",
+      "Step 3: Verify the middleware processes exactly one result (not an array of matches)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "R2 upload path uses the cache category (not raw slot name) as the directory",
+    "steps": [
+      "Step 1: Trigger a cache miss for geometry='tunnel', slotName='left_wall'",
+      "Step 2: Verify the R2 key uses 'assets/wall/{uuid}.png' (cacheCategory 'wall'), NOT 'assets/left_wall/{uuid}.png'",
+      "Step 3: Trigger a cache miss for geometry='flyover', slotName='ground'",
+      "Step 4: Verify the R2 key uses 'assets/floor/{uuid}.png' (cacheCategory 'floor'), NOT 'assets/ground/{uuid}.png'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Default geometry slot names work through the middleware",
+    "steps": [
+      "Step 1: Call middleware for each default taxonomy slot: sky, back_wall, midground, subject, near_fg",
+      "Step 2: Verify each resolves to the correct cache category: sky->sky, back_wall->backdrop, midground->midground, subject->subject, near_fg->foreground",
+      "Step 3: Verify no errors are thrown for any default slot"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "TypeScript compiles without errors",
+    "steps": [
+      "Step 1: Run tsc --noEmit on the project",
+      "Step 2: Verify there are no TypeScript compilation errors in src/cache/",
+      "Step 3: Verify the middleware module's types are compatible with its dependencies (OBJ-051, OBJ-053)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Module has zero runtime dependencies beyond standard Node.js built-ins and declared npm packages",
+    "steps": [
+      "Step 1: Verify the middleware module does not import any undeclared npm packages",
+      "Step 2: Verify it uses only standard built-ins (Map, Promise, string operations, crypto for UUID)",
+      "Step 3: Verify external services (Supabase, R2, embedding API) are accessed only through injected interfaces"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Supabase query timeout or network error: handled gracefully",
+    "steps": [
+      "Step 1: Create a mock Supabase client that rejects with a network timeout error",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify the error is propagated with context (e.g., 'Failed to query asset cache')",
+      "Step 4: Verify no partial state was written (no orphan R2 uploads, no incomplete DB rows)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Usage count update failure on cache hit: non-fatal, result still returned",
+    "steps": [
+      "Step 1: Create a mock where the similarity query succeeds (cache hit) but the UPDATE for usage_count fails",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify the middleware still returns the cached image_url successfully (the usage update failure is non-fatal)",
+      "Step 4: Verify the error is logged or reported but does not cause the entire operation to fail"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Vocabulary compliance: code uses 'plane' not 'layer', 'slot_type' not 'z-level'",
+    "steps": [
+      "Step 1: Read the middleware source code",
+      "Step 2: Verify the code uses 'plane' (not 'layer') when referring to scene elements in comments",
+      "Step 3: Verify the code uses 'slot_type' and 'cache category' (not 'z-level' or 'depth level')",
+      "Step 4: Verify terminology matches the seed document vocabulary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "Separation of concerns: middleware does NOT generate images directly (AP-04)",
+    "steps": [
+      "Step 1: Verify the middleware accepts an image generation function as an injected dependency",
+      "Step 2: Verify the middleware does NOT directly import or call Flux.1 API, replicate, or any image generation SDK",
+      "Step 3: Verify the middleware only calls the injected generation function when a cache miss occurs"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Middleware is compatible with n8n HTTP interface consumption",
+    "steps": [
+      "Step 1: Verify the middleware's primary function can be called from any Node.js context (no framework-specific requirements)",
+      "Step 2: Verify the function accepts simple JSON-serializable inputs (prompt string, geometry string, slot name string)",
+      "Step 3: Verify the function returns JSON-serializable output (image_url, cache_hit, asset_id)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "Batch processing: middleware can process multiple prompts sequentially",
+    "steps": [
+      "Step 1: Define 5 prompts with different geometries and slots",
+      "Step 2: Call the middleware resolve function for each prompt in sequence",
+      "Step 3: Verify all 5 calls resolve successfully",
+      "Step 4: Verify each call correctly uses its own slot_type for filtering",
+      "Step 5: Verify cache hits and misses are independently determined for each call"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Similarity = 1.0 (exact match): treated as cache hit",
+    "steps": [
+      "Step 1: Create a mock that returns similarity = 1.0",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === true",
+      "Step 4: Verify image generation was NOT called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Similarity = 0.0 (orthogonal): treated as cache miss",
+    "steps": [
+      "Step 1: Create a mock that returns similarity = 0.0",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === false",
+      "Step 4: Verify image generation WAS called"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "edge_case",
+    "description": "Negative similarity value: treated as cache miss",
+    "steps": [
+      "Step 1: Create a mock that returns similarity = -0.1 (theoretically possible with certain vector configurations)",
+      "Step 2: Call the middleware resolve function",
+      "Step 3: Verify cache_hit === false"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "The INSERT uses RETURNING id to get the new asset's ID",
+    "steps": [
+      "Step 1: Trigger a cache miss and successful insert",
+      "Step 2: Verify the Supabase insert call requests the 'id' field in the response (e.g., .select('id') or RETURNING id)",
+      "Step 3: Verify the returned id is included in the CacheResult as asset_id"
+    ],
+    "passes": true
+  }
+]

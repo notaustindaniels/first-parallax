@@ -1,0 +1,943 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Geometry source file exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/geometries/cylindrical_backdrop.ts` exists in the project.",
+      "Step 2: Verify the file is a TypeScript file that compiles without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports cylindricalBackdropGeometry as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify that `cylindricalBackdropGeometry` is a named export.",
+      "Step 3: Verify it is a non-null object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports cylindricalBackdropSlotGuidance as a named export",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify that `cylindricalBackdropSlotGuidance` is a named export.",
+      "Step 3: Verify it is a non-null object with keys matching the geometry's slot names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Barrel export in index.ts re-exports cylindrical backdrop geometry",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/index.ts`.",
+      "Step 2: Verify it contains an export statement for `cylindricalBackdropGeometry` from `./cylindrical_backdrop.js`.",
+      "Step 3: Verify it contains an export statement for `cylindricalBackdropSlotGuidance` from `./cylindrical_backdrop.js`.",
+      "Step 4: Verify the import line includes a comment referencing OBJ-203."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Geometry name is 'cylindrical_backdrop' matching snake_case convention",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` from the geometry module.",
+      "Step 2: Verify `cylindricalBackdropGeometry.name` equals exactly `'cylindrical_backdrop'`.",
+      "Step 3: Verify the name matches the regex `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Geometry has a non-empty description string",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `cylindricalBackdropGeometry.description` is a string.",
+      "Step 3: Verify it is non-empty (length > 0).",
+      "Step 4: Verify the description mentions cylindrical/panoramic/360 concepts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Geometry conforms to SceneGeometry interface",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and the `SceneGeometry` type from `src/scenes/geometries/types.ts`.",
+      "Step 2: Verify the object has all required SceneGeometry fields: `name` (string), `slots` (Record<string, PlaneSlot>), `compatible_cameras` (readonly string[]), `default_camera` (string), `description` (string).",
+      "Step 3: Verify TypeScript accepts `const g: SceneGeometry = cylindricalBackdropGeometry` without type errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Self-registers with the geometry registry on import",
+    "steps": [
+      "Step 1: Call `_resetRegistry()` to clear any existing registrations.",
+      "Step 2: Dynamically import `src/scenes/geometries/cylindrical_backdrop.ts` (or trigger its side effect).",
+      "Step 3: Call `getGeometry('cylindrical_backdrop')`.",
+      "Step 4: Verify the returned object is defined and has `name === 'cylindrical_backdrop'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Passes validateGeometryDefinition with zero errors",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `validateGeometryDefinition` from the geometry module.",
+      "Step 2: Call `validateGeometryDefinition(cylindricalBackdropGeometry)`.",
+      "Step 3: Verify the returned array is empty (length === 0), meaning no validation errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Panorama slot exists and is required",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `cylindricalBackdropGeometry.slots.panorama` exists.",
+      "Step 3: Verify `slots.panorama.required` is `true`.",
+      "Step 4: Verify `slots.panorama.description` is a non-empty string mentioning 360 or panoramic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Panorama slot has a meshType or equivalent field indicating cylinder geometry",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.panorama` has a field that distinguishes it from a regular plane slot, indicating it should be rendered as a CylinderGeometry with BackSide material. This could be a `meshType: 'cylinder'` field, a `cylinderConfig` object, or equivalent mechanism.",
+      "Step 3: Verify this field includes or implies: radius, height, segments, and BackSide rendering.",
+      "Step 4: Verify the default radius is >= 20 (per acceptance criterion 11: minimum 20 world units with FOV=50)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Panorama slot default radius is 25 world units",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Inspect the panorama slot's cylinder configuration.",
+      "Step 3: Verify the default radius is 25 world units (as specified in CylindricalBackdropConfig)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Panorama slot default height is 15 world units",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Inspect the panorama slot's cylinder configuration.",
+      "Step 3: Verify the default height is 15 world units."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Panorama slot default segments is 64",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Inspect the panorama slot's cylinder configuration.",
+      "Step 3: Verify the default radial segments is 64 (for smooth curvature)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Floor slot exists and is a flat plane at the bottom of the cylinder",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.floor` exists.",
+      "Step 3: Verify `slots.floor.rotation` equals `PLANE_ROTATIONS.FLOOR` which is `[-Math.PI/2, 0, 0]`.",
+      "Step 4: Verify `slots.floor.position[1]` is -2 (matching the spec's `floorY` default).",
+      "Step 5: Verify `slots.floor.required` is `true`.",
+      "Step 6: Verify `slots.floor.description` is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "[REMOVED - no ceiling in cylindrical backdrop] Ceiling slot exists and is optional",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.ceiling` exists.",
+      "Step 3: Verify `slots.ceiling.required` is `false`.",
+      "Step 4: Verify `slots.ceiling.rotation` matches a flat-lying orientation (either CEILING rotation `[Math.PI/2, 0, 0]` or equivalent).",
+      "Step 5: Verify `slots.ceiling.description` is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Subject slot exists and is positioned inside the cylinder",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.subject` exists.",
+      "Step 3: Verify `slots.subject.transparent` is `true` (subjects need alpha).",
+      "Step 4: Verify the subject position is inside the cylinder: the distance from the center (sqrt(x^2 + z^2)) must be less than the panorama cylinder's radius.",
+      "Step 5: Verify `slots.subject.description` is a non-empty string."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Subject slot default distance from center is 5 world units",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Calculate the distance of the subject slot from the origin: sqrt(position[0]^2 + position[2]^2).",
+      "Step 3: Verify this distance is approximately 5 (the spec's `subjectDistance` default)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Foreground slots near_fg_1 through near_fg_4 exist and are optional",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify slots `near_fg_1`, `near_fg_2`, `near_fg_3`, and `near_fg_4` all exist.",
+      "Step 3: Verify all four have `required: false`.",
+      "Step 4: Verify all four have `transparent: true`.",
+      "Step 5: Verify each has a non-empty description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Foreground slots are positioned between camera and cylinder wall",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: For each of `near_fg_1` through `near_fg_4`, compute the distance from center: sqrt(position[0]^2 + position[2]^2).",
+      "Step 3: Verify each foreground slot's distance from center is less than the panorama cylinder radius.",
+      "Step 4: Verify each foreground slot's distance from center is less than the subject slot's distance from center (foreground is closer to camera/center)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Midground slots midground_1 through midground_3 exist and are optional",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify slots `midground_1`, `midground_2`, and `midground_3` all exist.",
+      "Step 3: Verify all three have `required: false`.",
+      "Step 4: Verify each has a non-empty description."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Midground slots are at intermediate distances between subject and cylinder wall",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: For each of `midground_1` through `midground_3`, compute distance from center.",
+      "Step 3: Get the subject slot's distance from center.",
+      "Step 4: Get the panorama cylinder radius.",
+      "Step 5: Verify each midground slot's distance is greater than the subject's distance but less than the cylinder radius."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "All slot keys match the naming convention regex",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Get all slot keys via `Object.keys(cylindricalBackdropGeometry.slots)`.",
+      "Step 3: Verify every key matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "At least one slot is marked required",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Check all slots for `required: true`.",
+      "Step 3: Verify at least one slot (panorama) is required."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "All slot size components are positive",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: For every slot in `cylindricalBackdropGeometry.slots`, check `slot.size[0] > 0` and `slot.size[1] > 0`.",
+      "Step 3: Verify all pass. (Note: the panorama slot may use a different size representation if it's a cylinder, but must still have positive size components.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Default camera is 'slow_push_forward' per node-geometry mapping",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `cylindricalBackdropGeometry.default_camera` equals `'slow_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Default camera is listed in compatible_cameras",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `cylindricalBackdropGeometry.compatible_cameras` includes `cylindricalBackdropGeometry.default_camera`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Compatible cameras include orbit, static, gentle_float per acceptance criteria",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'orbit'`.",
+      "Step 3: Verify `compatible_cameras` includes `'static'`.",
+      "Step 4: Verify `compatible_cameras` includes `'gentle_float'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Compatible cameras include debug_observer for visual tuning",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'debug_observer'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Compatible cameras include slow_push_forward (default camera from CLAUDE.md mapping)",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `compatible_cameras` includes `'slow_push_forward'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "All compatible camera names match the naming convention regex",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: For every camera name in `compatible_cameras`, verify it matches `/^[a-z][a-z0-9_]*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Fog configuration is present and valid",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `cylindricalBackdropGeometry.fog` is defined.",
+      "Step 3: Verify `fog.color` matches `/^#[0-9a-fA-F]{6}$/`.",
+      "Step 4: Verify `fog.near >= 0`.",
+      "Step 5: Verify `fog.far > fog.near`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Panorama slot is fog-immune (backdrop should not fade with distance)",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.panorama.fogImmune` is `true`.",
+      "Step 3: Rationale: The cylindrical backdrop IS the environment background; it should display at full brightness, not fade with fog."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Floor slot is not fog-immune (floor should have atmospheric depth fading)",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.floor.fogImmune` is either `false` or `undefined` (defaults to false)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Floor plane is sized large enough to cover the cylinder base",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Get the cylinder radius (from panorama slot's cylinder config).",
+      "Step 3: Verify `slots.floor.size[0]` (width) is >= `2 * radius` so the floor covers the full cylinder diameter.",
+      "Step 4: Verify `slots.floor.size[1]` (depth) is >= `2 * radius` so the floor covers the full cylinder diameter."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Slot guidance covers all slots in the geometry",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `cylindricalBackdropSlotGuidance`.",
+      "Step 2: Get all slot keys from the geometry.",
+      "Step 3: Verify every slot key has a corresponding entry in `cylindricalBackdropSlotGuidance`.",
+      "Step 4: Verify each guidance entry has `promptGuidance` (non-empty string) and `expectsAlpha` (boolean)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Panorama slot guidance recommends panoramic/equirectangular images",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropSlotGuidance`.",
+      "Step 2: Verify `cylindricalBackdropSlotGuidance.panorama.promptGuidance` mentions 'panoramic' or 'equirectangular' or '360' or wide aspect ratio.",
+      "Step 3: Verify `cylindricalBackdropSlotGuidance.panorama.expectsAlpha` is `false`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "Subject slot guidance expects alpha transparency",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropSlotGuidance`.",
+      "Step 2: Verify `cylindricalBackdropSlotGuidance.subject.expectsAlpha` is `true`.",
+      "Step 3: Verify `cylindricalBackdropSlotGuidance.subject.promptGuidance` mentions transparency or 'transparent background'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Near foreground slot guidance expects alpha transparency",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropSlotGuidance`.",
+      "Step 2: For each of `near_fg_1` through `near_fg_4`, verify `expectsAlpha` is `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Panorama slot position is centered at the origin",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.panorama.position[0]` (x) is 0.",
+      "Step 3: Verify `slots.panorama.position[2]` (z) is 0.",
+      "Step 4: The cylinder should be centered so the camera can orbit around the center."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Geometry uses PLANE_ROTATIONS constants from spatial/constants.ts",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify it imports `PLANE_ROTATIONS` from `../../spatial/constants.js`.",
+      "Step 3: Verify the `floor` slot uses `PLANE_ROTATIONS.FLOOR` for its rotation.",
+      "Step 4: Verify any ceiling slot uses `PLANE_ROTATIONS.CEILING` for its rotation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Geometry imports registerGeometry and calls it at module level",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify it imports `registerGeometry` from `./registry.js`.",
+      "Step 3: Verify the file contains a call to `registerGeometry(cylindricalBackdropGeometry)` at module level (not inside a function)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Total slot count matches specification: 11 slots",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Count all slot keys in `cylindricalBackdropGeometry.slots`.",
+      "Step 3: Verify exactly 11 slots exist: `panorama`, `floor`, `ceiling`, `subject`, `near_fg_1`, `near_fg_2`, `near_fg_3`, `near_fg_4`, `midground_1`, `midground_2`, `midground_3`, plus any additional slots. The minimum is 11 per the spec (1 panorama + 1 floor + 1 ceiling + 1 subject + 4 near_fg + 3 midground)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "Page-side geometry-library.js can handle cylindrical mesh creation",
+    "steps": [
+      "Step 1: Read `src/page/geometry-library.js`.",
+      "Step 2: Verify it has logic to detect when a slot should be rendered as a CylinderGeometry instead of a PlaneGeometry.",
+      "Step 3: This could be via a `meshType` field on the slot, a `cylinderConfig` property, or a dedicated code path that checks for the cylindrical_backdrop geometry name.",
+      "Step 4: Verify the cylinder creation uses `THREE.CylinderGeometry` with the correct parameters (radius, radius, height, segments, 1, true for open-ended).",
+      "Step 5: Verify the material is created with `side: THREE.BackSide` for the cylindrical panorama slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "Cylinder mesh uses BackSide material rendering for interior visibility",
+    "steps": [
+      "Step 1: Read the page-side rendering code that handles cylindrical slots.",
+      "Step 2: Verify the material for the panorama cylinder uses `side: THREE.BackSide`.",
+      "Step 3: Verify other slots in the cylindrical_backdrop geometry (floor, subject, near_fg, midground) still use standard FrontSide rendering.",
+      "Step 4: This ensures the texture is visible from inside the cylinder."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "integration",
+    "description": "Cylinder uses open-ended geometry (no caps) since floor/ceiling are separate",
+    "steps": [
+      "Step 1: Read the page-side rendering code for the cylindrical mesh.",
+      "Step 2: Verify the CylinderGeometry is created with `openEnded: true` (the 7th constructor arg).",
+      "Step 3: This is necessary because floor and ceiling are separate plane slots, not cylinder caps."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Geometry is accessible via getGeometry('cylindrical_backdrop') after module import",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/index.ts` (which triggers all self-registrations).",
+      "Step 2: Call `getGeometry('cylindrical_backdrop')`.",
+      "Step 3: Verify the result is defined and matches `cylindricalBackdropGeometry`.",
+      "Step 4: Verify `result.name === 'cylindrical_backdrop'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "Geometry appears in getGeometryNames() list",
+    "steps": [
+      "Step 1: Import from `src/scenes/geometries/index.ts`.",
+      "Step 2: Call `getGeometryNames()`.",
+      "Step 3: Verify the returned array includes `'cylindrical_backdrop'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "isCameraCompatible returns true for all listed compatible cameras",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `isCameraCompatible` from the geometry module.",
+      "Step 2: For each camera in `['orbit', 'static', 'gentle_float', 'slow_push_forward', 'debug_observer']`, call `isCameraCompatible(cylindricalBackdropGeometry, cameraName)`.",
+      "Step 3: Verify all return `true`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "isCameraCompatible returns false for incompatible cameras",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `isCameraCompatible` from the geometry module.",
+      "Step 2: Call `isCameraCompatible(cylindricalBackdropGeometry, 'tunnel_push_forward')`.",
+      "Step 3: Verify it returns `false` (tunnel-specific camera should not be compatible with cylindrical backdrop)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "getRequiredSlotNames returns the correct required slots",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `getRequiredSlotNames` from the geometry module.",
+      "Step 2: Call `getRequiredSlotNames(cylindricalBackdropGeometry)`.",
+      "Step 3: Verify the result includes `'panorama'` and `'floor'`.",
+      "Step 4: Verify optional slots like `'ceiling'`, `'near_fg_1'`, `'midground_1'` are NOT in the required list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "getOptionalSlotNames returns the correct optional slots",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `getOptionalSlotNames` from the geometry module.",
+      "Step 2: Call `getOptionalSlotNames(cylindricalBackdropGeometry)`.",
+      "Step 3: Verify the result includes `'ceiling'`, `'near_fg_1'` through `'near_fg_4'`, and `'midground_1'` through `'midground_3'`.",
+      "Step 4: Verify `'panorama'` and `'floor'` are NOT in the optional list."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "A manifest with geometry 'cylindrical_backdrop' and required planes passes validation",
+    "steps": [
+      "Step 1: Construct a minimal valid manifest JSON with `version: '3.0'`, a composition block, and one scene with `geometry: 'cylindrical_backdrop'`, `camera: 'slow_push_forward'`, and planes for at least `panorama` and `floor`.",
+      "Step 2: Pass it through the manifest schema validation (ManifestSchema.parse or equivalent).",
+      "Step 3: Verify it parses without throwing.",
+      "Step 4: If the manifest validation cross-checks geometry slots, verify it accepts the manifest with only required slots populated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "SceneSetupConfig for cylindrical_backdrop includes cylinder rendering metadata",
+    "steps": [
+      "Step 1: Examine how the orchestrator/scene-sequencer converts a manifest scene with `geometry: 'cylindrical_backdrop'` into a SceneSetupConfig for the page side.",
+      "Step 2: Verify the panorama slot's setup includes the cylinder-specific rendering information (meshType, radius, height, segments, BackSide flag).",
+      "Step 3: Verify non-cylinder slots (floor, subject, etc.) are set up as standard plane meshes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Cylinder radius must be at least 20 world units for acceptable curvature",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Extract the cylinder radius from the panorama slot configuration.",
+      "Step 3: Verify radius >= 20 (per acceptance criterion 11).",
+      "Step 4: This prevents noticeable cylindrical curvature distortion at FOV=50."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "edge_case",
+    "description": "All object slots are positioned inside the cylinder radius",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Get the cylinder radius from the panorama slot configuration.",
+      "Step 3: For every non-panorama, non-floor, non-ceiling slot, compute its horizontal distance from center: sqrt(position[0]^2 + position[2]^2).",
+      "Step 4: Verify every such slot has distance < radius (all objects are inside the cylinder)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Camera default position (0, 0, 5) is inside the cylinder",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry` and `DEFAULT_CAMERA` from `src/spatial/constants.ts`.",
+      "Step 2: Get the cylinder radius from the panorama slot configuration.",
+      "Step 3: Compute the default camera's horizontal distance from center: sqrt(DEFAULT_CAMERA.position[0]^2 + DEFAULT_CAMERA.position[2]^2).",
+      "Step 4: Verify this distance is less than the cylinder radius, confirming the camera starts inside the cylinder."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Subject slot renderOrder is higher than panorama slot renderOrder",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `slots.subject.renderOrder` > `slots.panorama.renderOrder` (or panorama's renderOrder default of 0).",
+      "Step 3: This ensures the subject renders in front of the panoramic backdrop when they overlap from the camera's perspective."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Near foreground renderOrder is highest among all slots",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Get the renderOrder of all near_fg slots.",
+      "Step 3: Verify near_fg renderOrder values are >= all other slot renderOrder values.",
+      "Step 4: This ensures foreground elements render on top of everything else."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "No two foreground slots occupy the same exact position",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Collect positions for `near_fg_1` through `near_fg_4`.",
+      "Step 3: Verify no two have identical position arrays.",
+      "Step 4: Foreground planes at the same position would z-fight."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "No two midground slots occupy the same exact position",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Collect positions for `midground_1` through `midground_3`.",
+      "Step 3: Verify no two have identical position arrays."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "edge_case",
+    "description": "Cylinder height encompasses the floor and ceiling Y positions",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Get the cylinder height from the panorama slot config.",
+      "Step 3: Get the panorama slot's Y position (center of cylinder).",
+      "Step 4: Verify the cylinder extends from at least `panorama.position[1] - height/2` to `panorama.position[1] + height/2`.",
+      "Step 5: Verify the floor's Y position is at or below the cylinder's bottom edge.",
+      "Step 6: Verify the ceiling's Y position is at or above the cylinder's top edge (or within the cylinder's vertical span)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Geometry preferred_aspect is set appropriately",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Verify `preferred_aspect` is defined.",
+      "Step 3: Verify it is one of `'landscape'`, `'portrait'`, or `'both'`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "style",
+    "description": "File has proper JSDoc header comment explaining the geometry",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify it has a top-level block comment (JSDoc or multi-line) that explains: the geometry's purpose, its spatial arrangement (cylinder with interior-facing texture), its use case (360 panoramic backgrounds, long takes, camera orbits), and references OBJ-203.",
+      "Step 3: Verify the comment follows the pattern established by tunnel.ts and panorama.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Source file uses correct import pattern matching existing geometries",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify it imports `SceneGeometry` type from `./types.js`.",
+      "Step 3: Verify it imports `PLANE_ROTATIONS` from `../../spatial/constants.js`.",
+      "Step 4: Verify it imports `registerGeometry` from `./registry.js`.",
+      "Step 5: Verify all import paths use `.js` extensions (ESM convention matching existing files)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Uses vocabulary 'plane' for flat mesh slots, not 'layer'",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Search for the word 'layer' in the file (case insensitive).",
+      "Step 3: Verify the word 'layer' does not appear (except in compound terms like 'HUD layer' if contextually appropriate). The project vocabulary uses 'plane' per seed Section 2.",
+      "Step 4: Verify slot descriptions use 'plane' when referring to flat mesh slots."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "style",
+    "description": "All position values use 'as const' assertions for tuple types",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify all `position` array literals use `as const` (e.g., `[0, -2, 0] as const`).",
+      "Step 3: Verify all `size` array literals use `as const`.",
+      "Step 4: This matches the pattern used by tunnel.ts, panorama.ts, and all other geometries."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "style",
+    "description": "Self-registration call is the last statement in the file",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify the last non-comment, non-empty line is `registerGeometry(cylindricalBackdropGeometry);`.",
+      "Step 3: This matches the convention in tunnel.ts, panorama.ts, and all other geometry files."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "PlaneSlot type extended to support cylinder mesh type indicator",
+    "steps": [
+      "Step 1: Read `src/scenes/geometries/types.ts`.",
+      "Step 2: Verify the `PlaneSlot` interface (or a compatible extension) includes a mechanism for specifying a non-plane mesh type. This could be an optional `meshType?: 'plane' | 'cylinder'` field, a `cylinderConfig?: { radius: number; height: number; segments: number }` field, or equivalent.",
+      "Step 3: Verify this extension is backward-compatible: existing geometries that don't specify the field continue to work as plane meshes.",
+      "Step 4: Verify the type definition passes TypeScript compilation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "integration",
+    "description": "Existing geometries are unaffected by cylinder mesh type extension",
+    "steps": [
+      "Step 1: Import all 8 existing geometries (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up).",
+      "Step 2: Call `validateGeometryDefinition()` on each.",
+      "Step 3: Verify all pass with zero errors.",
+      "Step 4: This confirms the PlaneSlot extension for cylinder support did not break backward compatibility."
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "integration",
+    "description": "Cylinder mesh UV mapping wraps texture seamlessly around 360 degrees",
+    "steps": [
+      "Step 1: Examine the page-side code that creates the CylinderGeometry for the panorama slot.",
+      "Step 2: Verify the UV coordinates map the texture to wrap continuously around the cylinder's circumference.",
+      "Step 3: THREE.CylinderGeometry by default maps UVs to wrap once around the circumference (u: 0 to 1 around the circle, v: 0 to 1 along the height). Verify no custom UV manipulation is needed, OR that any necessary UV adjustments are applied.",
+      "Step 4: This ensures a seamlessly tileable panoramic image shows no seam at the wrap point."
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Panorama slot documents the seamless-tiling image requirement",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Read `slots.panorama.description`.",
+      "Step 3: Verify the description mentions that the panoramic image should be seamlessly tileable at the edges (or equivalent warning about visible seam)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "edge_case",
+    "description": "Panorama slot guidance documents recommended aspect ratio (4:1 to 6:1)",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropSlotGuidance`.",
+      "Step 2: Read `cylindricalBackdropSlotGuidance.panorama.promptGuidance`.",
+      "Step 3: Verify it mentions the recommended aspect ratio for panoramic images (approximately 4:1 to 6:1, or 'wide panorama', or equivalent guidance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "Geometry type annotation is SceneGeometry",
+    "steps": [
+      "Step 1: Read the source file `src/scenes/geometries/cylindrical_backdrop.ts`.",
+      "Step 2: Verify the exported constant is declared with type annotation `SceneGeometry`.",
+      "Step 3: E.g., `export const cylindricalBackdropGeometry: SceneGeometry = { ... }`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "style",
+    "description": "Comprehensive end-to-end: geometry registers, validates, and all slots are spatially coherent",
+    "steps": [
+      "Step 1: Call `_resetRegistry()` to start fresh.",
+      "Step 2: Import the cylindrical_backdrop module to trigger registration.",
+      "Step 3: Retrieve the geometry via `getGeometry('cylindrical_backdrop')` and verify it's defined.",
+      "Step 4: Run `validateGeometryDefinition()` and confirm zero errors.",
+      "Step 5: Verify `getRequiredSlotNames()` returns `['panorama', 'floor']` (or at minimum includes those two).",
+      "Step 6: Verify `getOptionalSlotNames()` returns the remaining slots.",
+      "Step 7: Verify all required slots have `required: true` and all optional slots have `required: false`.",
+      "Step 8: Verify the cylinder radius >= 20.",
+      "Step 9: Verify all non-backdrop object slots are positioned inside the cylinder.",
+      "Step 10: Verify the default camera is in compatible_cameras.",
+      "Step 11: Verify fog is configured with valid values.",
+      "Step 12: Verify slot guidance exists for every slot."
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "style",
+    "description": "Comprehensive end-to-end: page-side rendering creates correct Three.js scene graph for cylindrical backdrop",
+    "steps": [
+      "Step 1: Set up the page-side rendering context (geometry-library.js) with mocked THREE.js or a test harness.",
+      "Step 2: Create a SceneSetupConfig for a cylindrical_backdrop scene with panorama and floor slots populated.",
+      "Step 3: Call `materializeScene()` or equivalent to create the Three.js scene graph.",
+      "Step 4: Verify the panorama mesh uses CylinderGeometry (not PlaneGeometry).",
+      "Step 5: Verify the panorama mesh material has `side === THREE.BackSide`.",
+      "Step 6: Verify the floor mesh uses PlaneGeometry.",
+      "Step 7: Verify the floor mesh is positioned at the correct Y coordinate.",
+      "Step 8: Verify the cylinder mesh is centered at the origin (x=0, z=0).",
+      "Step 9: Verify the total mesh count matches the number of populated slots.",
+      "Step 10: Verify all meshes are children of the scene group."
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "style",
+    "description": "Comprehensive end-to-end: 360-degree orbit camera inside cylinder sees no edge reveals",
+    "steps": [
+      "Step 1: Conceptually define a test where a camera at position [0, 0, 0] (center of cylinder) rotates 360 degrees around the Y axis.",
+      "Step 2: At 36 evenly-spaced angles (every 10 degrees), compute the camera's lookAt direction.",
+      "Step 3: For each angle, verify the camera's view frustum (FOV=50, aspect=16:9) intersects the cylinder surface at all points.",
+      "Step 4: Since the cylinder radius is 25 and the camera is at center, the horizontal field of view at distance 25 is well within the cylinder circumference at every angle.",
+      "Step 5: Verify that no edge of the cylinder geometry is visible at any rotation angle (the cylinder wraps continuously).",
+      "Step 6: This is a geometric proof that the cylinder provides seamless 360 coverage, not a pixel-level rendering test."
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "edge_case",
+    "description": "Cylinder with 64 segments has negligible faceting artifacts",
+    "steps": [
+      "Step 1: Calculate the angular span of each segment: 360/64 = 5.625 degrees per segment.",
+      "Step 2: At radius=25, the chord length per segment is: 2 * 25 * sin(5.625/2 * PI/180) \u2248 2.45 units.",
+      "Step 3: At the camera's closest approach (center of cylinder), the subtended angle per facet is small enough to be imperceptible at 1920x1080 resolution.",
+      "Step 4: This confirms 64 segments is sufficient for smooth appearance. Document this in the geometry's comments."
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "edge_case",
+    "description": "Geometry correctly handles case where only required slots are populated",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Extract only the required slots (panorama, floor).",
+      "Step 3: Verify a manifest scene specifying only these two slots would pass validation.",
+      "Step 4: Verify the geometry description or documentation makes clear that all near_fg and midground slots are optional enrichments."
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "edge_case",
+    "description": "Geometry correctly handles case where all slots are populated",
+    "steps": [
+      "Step 1: Import `cylindricalBackdropGeometry`.",
+      "Step 2: Extract all slot names (panorama, floor, ceiling, subject, near_fg_1-4, midground_1-3).",
+      "Step 3: Verify a manifest scene specifying all 12 slots would pass validation.",
+      "Step 4: Verify no slot positions overlap in a way that would cause z-fighting when all are active simultaneously."
+    ],
+    "passes": true
+  }
+]

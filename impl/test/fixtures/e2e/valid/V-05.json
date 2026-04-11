@@ -1,0 +1,54 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 320,
+    "height": 240,
+    "fps": 10
+  },
+  "scenes": [
+    {
+      "id": "v05_001",
+      "duration": 2,
+      "start_time": 0,
+      "geometry": "canyon",
+      "camera": "static",
+      "transition_out": {
+        "type": "dip_to_black",
+        "duration": 0.5
+      },
+      "planes": {
+        "sky": {
+          "src": "./images/v05a_sky.png"
+        },
+        "left_wall": {
+          "src": "./images/v05a_left_wall.png"
+        },
+        "right_wall": {
+          "src": "./images/v05a_right_wall.png"
+        },
+        "floor": {
+          "src": "./images/v05a_floor.png"
+        }
+      }
+    },
+    {
+      "id": "v05_002",
+      "duration": 2,
+      "start_time": 1.5,
+      "geometry": "flyover",
+      "camera": "static",
+      "transition_in": {
+        "type": "dip_to_black",
+        "duration": 0.5
+      },
+      "planes": {
+        "sky": {
+          "src": "./images/v05b_sky.png"
+        },
+        "ground": {
+          "src": "./images/v05b_ground.png"
+        }
+      }
+    }
+  ]
+}

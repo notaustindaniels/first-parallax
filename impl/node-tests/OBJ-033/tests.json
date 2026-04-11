@@ -1,0 +1,801 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Preset file exists at src/camera/presets/crane_up.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/camera/presets/crane_up.ts` exists in the project.",
+      "Step 2: Verify that the file is not empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "crane_up.ts exports a named export called craneUp",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Verify that `craneUp` is a named export and is an object (not undefined, not null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "integration",
+    "description": "Presets barrel file src/camera/presets/index.ts re-exports craneUp",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/index.ts`.",
+      "Step 2: Verify that `craneUp` is exported from the barrel file.",
+      "Step 3: Verify that `craneUp` is the same object as imported directly from `src/camera/presets/crane_up.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "craneUp conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Verify `craneUp.name` is a string.",
+      "Step 3: Verify `craneUp.description` is a string.",
+      "Step 4: Verify `craneUp.evaluate` is a function.",
+      "Step 5: Verify `craneUp.defaultStartState` is an object with `position` (array of 3 numbers), `lookAt` (array of 3 numbers), and `fov` (number).",
+      "Step 6: Verify `craneUp.defaultEndState` is an object with `position` (array of 3 numbers), `lookAt` (array of 3 numbers), and `fov` (number).",
+      "Step 7: Verify `craneUp.defaultEasing` is a string.",
+      "Step 8: Verify `craneUp.compatibleGeometries` is an array of strings.",
+      "Step 9: Verify `craneUp.oversizeRequirements` is an object with `maxDisplacementX`, `maxDisplacementY`, `maxDisplacementZ`, `fovRange`, and `recommendedOversizeFactor` properties.",
+      "Step 10: Verify `craneUp.tags` is an array of strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "craneUp.name is 'crane_up' and matches snake_case regex",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.name === 'crane_up'`.",
+      "Step 3: Assert `craneUp.name` matches regex `/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "craneUp.description is a non-empty string describing a Y-axis rise / crane motion",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.description` is a string with length > 0.",
+      "Step 3: Assert the description mentions at least one of: 'crane', 'rise', 'vertical', 'Y-axis', 'upward' (keywords conveying the preset's Y-axis rising purpose)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "craneUp.defaultEasing is a valid EasingName with ease-out or ease-in-out character",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `isEasingName` from `src/interpolation/easings.ts`.",
+      "Step 3: Assert `isEasingName(craneUp.defaultEasing)` returns true.",
+      "Step 4: Assert `craneUp.defaultEasing` is one of 'ease_out', 'ease_out_cubic', 'ease_in_out', or 'ease_in_out_cubic' -- a crane motion should decelerate gently as it reaches the top, not stop abruptly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "craneUp has tags including 'crane' and 'vertical' or 'up'",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.tags` is an array.",
+      "Step 3: Assert the tags include 'crane'.",
+      "Step 4: Assert the tags include at least one of 'vertical', 'up', 'rise', or 'y_axis'.",
+      "Step 5: Assert all tags are lowercase strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "craneUp is compatible with canyon and stage geometries per OBJ-033 spec",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.compatibleGeometries` includes 'canyon'.",
+      "Step 3: Assert `craneUp.compatibleGeometries` includes 'stage'.",
+      "Step 4: Assert `craneUp.compatibleGeometries` is non-empty (length >= 2)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "craneUp is NOT compatible with tunnel geometry (Y-axis rise is inappropriate for enclosed tunnel)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.compatibleGeometries` does NOT include 'tunnel' -- crane rising through a tunnel ceiling makes no spatial sense."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "evaluate(0) returns the defaultStartState within tolerance 1e-6",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0)` and store the result.",
+      "Step 3: Assert result.position[0] is within 1e-6 of craneUp.defaultStartState.position[0].",
+      "Step 4: Assert result.position[1] is within 1e-6 of craneUp.defaultStartState.position[1].",
+      "Step 5: Assert result.position[2] is within 1e-6 of craneUp.defaultStartState.position[2].",
+      "Step 6: Assert result.lookAt[0] is within 1e-6 of craneUp.defaultStartState.lookAt[0].",
+      "Step 7: Assert result.lookAt[1] is within 1e-6 of craneUp.defaultStartState.lookAt[1].",
+      "Step 8: Assert result.lookAt[2] is within 1e-6 of craneUp.defaultStartState.lookAt[2].",
+      "Step 9: Assert result.fov is within 1e-6 of craneUp.defaultStartState.fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "evaluate(1) returns the defaultEndState within tolerance 1e-6",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(1)` and store the result.",
+      "Step 3: Assert result.position[0] is within 1e-6 of craneUp.defaultEndState.position[0].",
+      "Step 4: Assert result.position[1] is within 1e-6 of craneUp.defaultEndState.position[1].",
+      "Step 5: Assert result.position[2] is within 1e-6 of craneUp.defaultEndState.position[2].",
+      "Step 6: Assert result.lookAt[0] is within 1e-6 of craneUp.defaultEndState.lookAt[0].",
+      "Step 7: Assert result.lookAt[1] is within 1e-6 of craneUp.defaultEndState.lookAt[1].",
+      "Step 8: Assert result.lookAt[2] is within 1e-6 of craneUp.defaultEndState.lookAt[2].",
+      "Step 9: Assert result.fov is within 1e-6 of craneUp.defaultEndState.fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Camera Y-axis rises from start to end -- endState.position[1] > startState.position[1]",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.defaultEndState.position[1] > craneUp.defaultStartState.position[1]` -- the crane rises on Y."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Camera Y position increases monotonically from t=0 to t=1 with default params",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 101 evenly-spaced points: t = 0, 0.01, 0.02, ..., 1.0.",
+      "Step 3: Extract position[1] (Y) from each sample.",
+      "Step 4: Assert that Y is monotonically non-decreasing across all 101 samples: Y(t_i+1) >= Y(t_i) for all consecutive pairs.",
+      "Step 5: Assert that Y(1.0) > Y(0.0) -- net upward movement occurred."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Primary motion is on Y-axis -- Y displacement is the dominant axis of motion",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Compute total Y displacement: abs(defaultEndState.position[1] - defaultStartState.position[1]).",
+      "Step 3: Compute total X displacement: abs(defaultEndState.position[0] - defaultStartState.position[0]).",
+      "Step 4: Compute total Z displacement: abs(defaultEndState.position[2] - defaultStartState.position[2]).",
+      "Step 5: Assert Y displacement is strictly greater than X displacement.",
+      "Step 6: Assert Y displacement is strictly greater than or equal to Z displacement -- Y is the primary motion axis for a crane."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "lookAt target remains steady (constant or near-constant) throughout the motion",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 21 evenly-spaced points: t = 0, 0.05, 0.10, ..., 1.0.",
+      "Step 3: Extract lookAt from each sample.",
+      "Step 4: For each sample, assert that lookAt[0], lookAt[1], and lookAt[2] are each within 1.0 of the lookAt at t=0 -- the lookAt target stays steady (per OBJ-033 spec: 'keeping the lookAt target steady').",
+      "Step 5: Specifically verify that lookAt does NOT rise proportionally with position -- the camera tilts as it rises because it keeps looking at the same target."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "FOV is static throughout the crane_up motion (no FOV animation)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 21 evenly-spaced points: t = 0, 0.05, ..., 1.0.",
+      "Step 3: Assert all FOV values are identical (within 1e-6 tolerance).",
+      "Step 4: Assert `craneUp.oversizeRequirements.fovRange[0] === craneUp.oversizeRequirements.fovRange[1]` -- no FOV animation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "FOV is a reasonable default (50 degrees per seed Section 8.2)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.defaultStartState.fov === 50`.",
+      "Step 3: Assert `craneUp.defaultEndState.fov === 50`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "evaluate() returns finite values (no NaN/Infinity) at 100 sample points",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced points: t = i/99 for i = 0..99.",
+      "Step 3: For each sample, assert position[0], position[1], position[2] are all finite numbers (not NaN, not Infinity).",
+      "Step 4: For each sample, assert lookAt[0], lookAt[1], lookAt[2] are all finite numbers.",
+      "Step 5: For each sample, assert fov is a finite number."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "FOV stays within valid range (0, 180) at all sample points",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced points: t = i/99 for i = 0..99.",
+      "Step 3: For each sample, assert fov > 0 and fov < 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Determinism -- evaluate(t) returns identical results across multiple calls",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5)` 100 times, storing each result.",
+      "Step 3: Assert that all 100 results have identical position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], and fov values (exact equality, no tolerance needed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "evaluate() returns fresh objects each call (no mutation risk)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5)` and store as result1.",
+      "Step 3: Call `craneUp.evaluate(0.5)` and store as result2.",
+      "Step 4: Assert result1 !== result2 (different object references).",
+      "Step 5: Assert result1.position !== result2.position (different array references).",
+      "Step 6: Assert result1.lookAt !== result2.lookAt (different array references)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Speed parameter scales Y-axis displacement",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(1.0)` to get end position at default speed (speed=1.0). Compute Y displacement = endPos[1] - startPos[1] where startPos = evaluate(0).position.",
+      "Step 3: Call `craneUp.evaluate(1.0, { speed: 0.5 })` to get end position at half speed. Compute Y displacement at half speed.",
+      "Step 4: Assert Y displacement at speed=0.5 is approximately half (within 10% tolerance) of Y displacement at speed=1.0.",
+      "Step 5: Call `craneUp.evaluate(1.0, { speed: 2.0 })` to get end position at double speed. Compute Y displacement at double speed.",
+      "Step 6: Assert Y displacement at speed=2.0 is approximately double (within 10% tolerance) of Y displacement at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Speed parameter does not affect temporal easing shape (same easing, different amplitude)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call evaluate(0.5) with default params. Get Y position.",
+      "Step 3: Call evaluate(0.5, { speed: 0.5 }). Get Y position.",
+      "Step 4: Compute the normalized progress at t=0.5 for both: (Y(0.5) - Y(0)) / (Y(1) - Y(0)) for each speed.",
+      "Step 5: Assert both normalized progress values are within 0.01 of each other -- same easing curve shape, just scaled amplitude."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Easing override changes the motion curve",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.25)` with default easing. Store position[1] as Y_default.",
+      "Step 3: Call `craneUp.evaluate(0.25, { easing: 'linear' })`. Store position[1] as Y_linear.",
+      "Step 4: If the preset's default easing is NOT 'linear', assert Y_default !== Y_linear (different Y positions at t=0.25 under different easings).",
+      "Step 5: Call `craneUp.evaluate(0.25, { easing: 'ease_in' })`. Store position[1] as Y_ease_in.",
+      "Step 6: Assert Y_ease_in !== Y_linear (ease_in and linear produce different values at t=0.25)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Calling evaluate with undefined params uses defaults",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, undefined)` and store result.",
+      "Step 3: Call `craneUp.evaluate(0.5)` (no second argument) and store result2.",
+      "Step 4: Assert result.position[0] === result2.position[0], result.position[1] === result2.position[1], result.position[2] === result2.position[2], result.fov === result2.fov."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Calling evaluate with empty params object uses all defaults",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, {})` and store result.",
+      "Step 3: Call `craneUp.evaluate(0.5)` and store result2.",
+      "Step 4: Assert result and result2 have the same position, lookAt, and fov values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "evaluate throws or handles speed=0 via resolveCameraParams",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { speed: 0 })` inside a try/catch.",
+      "Step 3: Assert that an Error is thrown.",
+      "Step 4: Assert the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "evaluate throws for negative speed via resolveCameraParams",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { speed: -1 })` inside a try/catch.",
+      "Step 3: Assert that an Error is thrown.",
+      "Step 4: Assert the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "evaluate throws for invalid easing name via resolveCameraParams",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { easing: 'not_a_real_easing' as any })` inside a try/catch.",
+      "Step 3: Assert that an Error is thrown.",
+      "Step 4: Assert the error message includes the invalid name 'not_a_real_easing'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementY > 0 (Y-axis is the primary motion axis)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.maxDisplacementY > 0` -- crane motion has significant Y displacement."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementY is the largest or equal-largest displacement axis",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.maxDisplacementY >= craneUp.oversizeRequirements.maxDisplacementX` -- Y is dominant over X.",
+      "Step 3: Assert `craneUp.oversizeRequirements.maxDisplacementY >= craneUp.oversizeRequirements.maxDisplacementZ` or verify maxDisplacementZ is modest -- Y-axis rise is the defining motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementY matches actual Y displacement at default speed",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Compute actual Y displacement: abs(defaultEndState.position[1] - defaultStartState.position[1]).",
+      "Step 3: Assert `craneUp.oversizeRequirements.maxDisplacementY` is within 1e-6 of the computed Y displacement.",
+      "Step 4: Alternatively, sample evaluate(t) at 101 points and find the max Y range. Assert maxDisplacementY >= that range."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "oversizeRequirements.recommendedOversizeFactor >= 1.0",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.recommendedOversizeFactor >= 1.0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "oversizeRequirements.recommendedOversizeFactor > 1.0 (non-trivial since crane has significant motion)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.recommendedOversizeFactor > 1.0` -- crane motion requires vertical oversizing to prevent edge reveals."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "All oversizeRequirements displacement values are >= 0",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.maxDisplacementX >= 0`.",
+      "Step 3: Assert `craneUp.oversizeRequirements.maxDisplacementY >= 0`.",
+      "Step 4: Assert `craneUp.oversizeRequirements.maxDisplacementZ >= 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "oversizeRequirements.fovRange is valid -- min <= max, both in (0, 180)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.oversizeRequirements.fovRange[0] > 0`.",
+      "Step 3: Assert `craneUp.oversizeRequirements.fovRange[1] < 180`.",
+      "Step 4: Assert `craneUp.oversizeRequirements.fovRange[0] <= craneUp.oversizeRequirements.fovRange[1]`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "All sampled FOV values fall within declared oversizeRequirements.fovRange",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 100 evenly-spaced points: t = i/99 for i = 0..99.",
+      "Step 3: For each sample, assert fov >= oversizeRequirements.fovRange[0] - 1e-6 and fov <= oversizeRequirements.fovRange[1] + 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "validateCameraPathPreset returns empty array for craneUp",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Call `validateCameraPathPreset(craneUp)` and store the result.",
+      "Step 4: Assert the result is an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "craneUp can be registered in a CameraPathRegistry and retrieved by name",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `getCameraPath`, `isCameraPathName` from `src/camera/registry.ts`.",
+      "Step 3: Create a registry object: `{ crane_up: craneUp }`.",
+      "Step 4: Assert `isCameraPathName(registry, 'crane_up')` returns true.",
+      "Step 5: Assert `getCameraPath(registry, 'crane_up')` returns the craneUp object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry finds craneUp for compatible geometries",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 3: Create a registry: `{ crane_up: craneUp }`.",
+      "Step 4: Assert `getCameraPathsForGeometry(registry, 'canyon')` includes craneUp.",
+      "Step 5: Assert `getCameraPathsForGeometry(registry, 'stage')` includes craneUp."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "getCameraPathsForGeometry does NOT return craneUp for incompatible geometries",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 3: Create a registry: `{ crane_up: craneUp }`.",
+      "Step 4: For any geometry NOT in craneUp.compatibleGeometries, assert getCameraPathsForGeometry returns an array that does NOT include craneUp."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "integration",
+    "description": "toCameraState produces valid CameraState from craneUp evaluate output",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `toCameraState` from `src/camera/types.ts`.",
+      "Step 3: Call `craneUp.evaluate(0.5)` to get a CameraFrameState.",
+      "Step 4: Call `toCameraState(frameState, 16/9)` to merge with composition-level defaults.",
+      "Step 5: Assert the result has `position`, `lookAt`, `fov` matching the frameState values.",
+      "Step 6: Assert the result has `aspectRatio` equal to 16/9.",
+      "Step 7: Assert the result has `near` equal to 0.1 and `far` equal to 100 (OBJ-003 defaults)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Camera starts near default Three.js camera height or at a reasonable Y for the scene",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert `craneUp.defaultStartState.position[1]` is a finite number.",
+      "Step 3: Assert the start Y position is in a reasonable range for scene viewing (e.g., between -5 and 5 world units).",
+      "Step 4: Assert the end Y position is notably higher than the start Y position (at least 3 world units higher for meaningful crane motion)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "lookAt target is pointed at the scene center region",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Inspect defaultStartState.lookAt.",
+      "Step 3: Assert lookAt[2] is negative (looking into the scene, per Three.js convention where negative Z is 'into' the scene).",
+      "Step 4: Assert lookAt[0] is near 0 (centered horizontally, reasonable for a vertical motion preset)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Camera X position remains constant or near-constant throughout motion (pure Y-axis crane)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 21 evenly-spaced points.",
+      "Step 3: Extract position[0] (X) from each sample.",
+      "Step 4: Assert all X values are within 0.5 of the mean X value -- crane motion is primarily vertical, not lateral."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "evaluate(0.5) returns an intermediate Y position between start and end",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5)` with default params.",
+      "Step 3: Get the Y position: mid = result.position[1].",
+      "Step 4: Get start Y and end Y from defaultStartState and defaultEndState.",
+      "Step 5: Assert mid > startY and mid < endY (strictly between start and end)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Speed scaling preserves Y monotonicity at speed=0.5",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t, { speed: 0.5 }) at 101 evenly-spaced points.",
+      "Step 3: Assert Y position is monotonically non-decreasing at speed=0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Speed scaling preserves Y monotonicity at speed=2.0",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t, { speed: 2.0 }) at 101 evenly-spaced points.",
+      "Step 3: Assert Y position is monotonically non-decreasing at speed=2.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "evaluate at t=0 and t=1 boundary are exact regardless of easing override",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call evaluate(0, { easing: 'ease_in' }) -- should match defaultStartState since all easings map 0 -> 0.",
+      "Step 3: Assert result.position matches defaultStartState.position within 1e-6.",
+      "Step 4: Call evaluate(1, { easing: 'ease_in' }) -- should match defaultEndState since all easings map 1 -> 1.",
+      "Step 5: Assert result.position matches defaultEndState.position within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Very small speed (0.01) still produces valid finite output",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { speed: 0.01 })` and store result.",
+      "Step 3: Assert position[0], position[1], position[2] are all finite.",
+      "Step 4: Assert fov is finite and in (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Large speed (10.0) still produces valid finite output",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { speed: 10.0 })` and store result.",
+      "Step 3: Assert position[0], position[1], position[2] are all finite.",
+      "Step 4: Assert fov is finite and in (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Module uses resolveCameraParams internally for param validation",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call `craneUp.evaluate(0.5, { speed: -1 })` inside a try/catch.",
+      "Step 3: Assert an error is thrown -- this confirms resolveCameraParams is being called inside evaluate, since speed=-1 is only rejected by resolveCameraParams.",
+      "Step 4: Call `craneUp.evaluate(0.5, { easing: 'bogus_easing' as any })` inside a try/catch.",
+      "Step 5: Assert an error is thrown with message mentioning the invalid easing name."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Module imports only from src/camera/ and src/interpolation/ (isomorphic, no platform APIs)",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/crane_up.ts`.",
+      "Step 2: Check all import statements in the file.",
+      "Step 3: Assert imports only reference modules from `../types`, `../` (camera parent), or `../../interpolation/` paths.",
+      "Step 4: Assert there are no imports of 'fs', 'path', 'process', 'window', 'document', 'three', 'puppeteer', or other platform-specific modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "Crane-up motion produces a reveal effect -- more of the scene becomes visible as camera rises",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: At t=0, camera is at start position looking at the target. Compute the viewing angle: the angle between the camera's forward direction (target - position) and the horizontal plane.",
+      "Step 3: At t=1, camera is at end position looking at the same target. Compute the viewing angle.",
+      "Step 4: Assert that at t=1, the camera is looking more downward (or at least differently) than at t=0 -- rising while looking at a fixed target creates a 'reveal' as the camera sees more of the ground/scene below.",
+      "Step 5: Specifically: the dot product of the camera's forward vector with the Y-axis should be more negative at t=1 than at t=0 (looking more downward)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "Y displacement is significant enough for visible crane effect (at least 3 world units)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Compute total Y displacement: defaultEndState.position[1] - defaultStartState.position[1].",
+      "Step 3: Assert Y displacement >= 3.0 world units -- too little displacement makes the crane effect invisible at typical scene scales."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "Y displacement is not excessive (no more than 15 world units to avoid flying out of scene)",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Compute total Y displacement: defaultEndState.position[1] - defaultStartState.position[1].",
+      "Step 3: Assert Y displacement <= 15.0 world units -- too much Y travel would fly above canyon walls or stage content."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "craneUp is registered in the canonical camera path registry (src/registry.ts or equivalent)",
+    "steps": [
+      "Step 1: Import the canonical registry from `src/registry.ts` (or wherever the app assembles all presets).",
+      "Step 2: Assert the registry contains a key 'crane_up'.",
+      "Step 3: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 4: Assert the registry's 'crane_up' entry is the same object as craneUp."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Canyon geometry lists crane_up as a compatible camera",
+    "steps": [
+      "Step 1: Import the canyon geometry definition from `src/scenes/geometries/canyon.ts`.",
+      "Step 2: Assert the canyon geometry's `compatible_cameras` (or equivalent field) includes 'crane_up'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Stage geometry lists crane_up as a compatible camera",
+    "steps": [
+      "Step 1: Import the stage geometry definition from `src/scenes/geometries/stage.ts`.",
+      "Step 2: Assert the stage geometry's `compatible_cameras` (or equivalent field) includes 'crane_up'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Speed scaling contract -- max distance from start at speed=0.5 is strictly less than at speed=1.0",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t) at 100 points with default speed. Compute max Euclidean distance from evaluate(0).position across all samples.",
+      "Step 3: Sample evaluate(t, { speed: 0.5 }) at 100 points. Compute max Euclidean distance from evaluate(0, { speed: 0.5 }).position across all samples.",
+      "Step 4: Assert max distance at speed=0.5 < max distance at speed=1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: crane_up with linear easing produces uniformly spaced Y values",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Sample evaluate(t, { easing: 'linear' }) at 11 points: t = 0.0, 0.1, ..., 1.0.",
+      "Step 3: Extract Y positions from all samples.",
+      "Step 4: Compute Y increments between consecutive samples: delta_i = Y(t_i+1) - Y(t_i).",
+      "Step 5: Assert all 10 deltas are approximately equal (within 5% of the mean delta) -- linear easing should produce uniform spacing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: crane_up preset passes all OBJ-006 conformance checks",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Run validateCameraPathPreset(craneUp) and assert empty errors array.",
+      "Step 4: Verify evaluate(0) matches defaultStartState within 1e-6 per component.",
+      "Step 5: Verify evaluate(1) matches defaultEndState within 1e-6 per component.",
+      "Step 6: Sample 100 points and verify all FOV values are within (0, 180).",
+      "Step 7: Sample 100 points and verify no NaN/Infinity in position, lookAt, or fov.",
+      "Step 8: Verify name matches snake_case regex.",
+      "Step 9: Verify compatibleGeometries is non-empty.",
+      "Step 10: Verify defaultEasing is a valid EasingName.",
+      "Step 11: Verify all sampled FOV values fall within declared fovRange.",
+      "Step 12: Verify recommendedOversizeFactor >= 1.0.",
+      "Step 13: Verify all displacement values >= 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "evaluate at t very close to boundaries (t=1e-10, t=1-1e-10) produces finite output",
+    "steps": [
+      "Step 1: Import `craneUp` from `src/camera/presets/crane_up.ts`.",
+      "Step 2: Call evaluate(1e-10) -- just past 0.",
+      "Step 3: Assert all position, lookAt, and fov values are finite.",
+      "Step 4: Call evaluate(1 - 1e-10) -- just before 1.",
+      "Step 5: Assert all position, lookAt, and fov values are finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Module file header documents the preset purpose as an isomorphic module",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/crane_up.ts`.",
+      "Step 2: Assert the file contains a JSDoc comment or header comment.",
+      "Step 3: Assert the comment mentions 'crane' or 'Y-axis' or 'vertical' to describe the preset's purpose.",
+      "Step 4: Assert the file mentions 'isomorphic' or explicitly notes no platform-specific APIs."
+    ],
+    "passes": true
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "panorama_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "panorama",
+      "camera": "static",
+      "planes": {
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "sky": {
+          "src": "./sky.png"
+        },
+        "ground": {
+          "src": "./ground.png"
+        }
+      }
+    },
+    {
+      "id": "panorama_gentle_float",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "panorama",
+      "camera": "gentle_float",
+      "planes": {
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "sky": {
+          "src": "./sky.png"
+        },
+        "ground": {
+          "src": "./ground.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      }
+    }
+  ]
+}

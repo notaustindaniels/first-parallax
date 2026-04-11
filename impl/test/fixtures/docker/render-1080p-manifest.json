@@ -1,0 +1,22 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "docker_1080p_001",
+      "duration": 1.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "static",
+      "planes": {
+        "backdrop": { "src": "./images/red.png" },
+        "floor": { "src": "./images/green.png" },
+        "subject": { "src": "./images/blue.png" }
+      }
+    }
+  ]
+}

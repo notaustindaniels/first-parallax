@@ -1,0 +1,772 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Preset file exists at src/camera/presets/dramatic_push.ts",
+    "steps": [
+      "Step 1: Verify that the file `src/camera/presets/dramatic_push.ts` exists in the project.",
+      "Step 2: Verify that the file is not empty."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "dramatic_push.ts exports a named export called dramaticPush",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Verify that `dramaticPush` is a named export and is an object (not undefined, not null)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Presets barrel file src/camera/presets/index.ts re-exports dramaticPush",
+    "steps": [
+      "Step 1: Import from `src/camera/presets/index.ts`.",
+      "Step 2: Verify that `dramaticPush` is exported from the barrel file.",
+      "Step 3: Verify that `dramaticPush` is the same object as imported directly from `src/camera/presets/dramatic_push.ts`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "dramaticPush conforms to the CameraPathPreset interface shape",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Verify `dramaticPush.name` is a string.",
+      "Step 3: Verify `dramaticPush.description` is a string.",
+      "Step 4: Verify `dramaticPush.evaluate` is a function.",
+      "Step 5: Verify `dramaticPush.defaultStartState` is an object with `position`, `lookAt`, and `fov` properties, each being an array of 3 numbers or a number respectively.",
+      "Step 6: Verify `dramaticPush.defaultEndState` is an object with `position`, `lookAt`, and `fov` properties.",
+      "Step 7: Verify `dramaticPush.defaultEasing` is a string.",
+      "Step 8: Verify `dramaticPush.compatibleGeometries` is an array of strings.",
+      "Step 9: Verify `dramaticPush.oversizeRequirements` is an object with `maxDisplacementX`, `maxDisplacementY`, `maxDisplacementZ`, `fovRange`, and `recommendedOversizeFactor` properties.",
+      "Step 10: Verify `dramaticPush.tags` is an array of strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "dramaticPush.name is 'dramatic_push' and matches snake_case regex",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.name === 'dramatic_push'`.",
+      "Step 3: Assert `dramaticPush.name` matches regex `/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "dramaticPush.description is a non-empty string describing a faster/dramatic forward push",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.description` is a string with length > 0.",
+      "Step 3: Assert the description mentions 'push' or 'forward' or 'dramatic' or 'emphasis' (at least one keyword conveying the preset's purpose)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "dramaticPush.defaultEasing is a strong ease-out variant (ease_out or ease_out_cubic)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `isEasingName` from `src/interpolation/easings.ts`.",
+      "Step 3: Assert `isEasingName(dramaticPush.defaultEasing)` returns true.",
+      "Step 4: Assert `dramaticPush.defaultEasing` is either 'ease_out' or 'ease_out_cubic' — a strong ease-out variant appropriate for dramatic emphasis (fast start, slow finish)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "dramaticPush has tags including 'push', 'dramatic', and 'forward'",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.tags` is an array.",
+      "Step 3: Assert the tags include 'push' and 'dramatic'.",
+      "Step 4: Assert all tags are lowercase strings."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "dramaticPush is compatible with stage, tunnel, canyon, flyover, diorama, portal, close_up (all except panorama)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.compatibleGeometries` includes 'stage'.",
+      "Step 3: Assert `dramaticPush.compatibleGeometries` includes 'tunnel'.",
+      "Step 4: Assert `dramaticPush.compatibleGeometries` includes 'canyon'.",
+      "Step 5: Assert `dramaticPush.compatibleGeometries` includes 'diorama'.",
+      "Step 6: Assert `dramaticPush.compatibleGeometries` includes 'portal'.",
+      "Step 7: Assert `dramaticPush.compatibleGeometries` includes 'close_up'.",
+      "Step 8: Assert `dramaticPush.compatibleGeometries` does NOT include 'panorama' (push motion is incompatible with panoramic rotation-based geometry).",
+      "Step 9: Assert `dramaticPush.compatibleGeometries` is non-empty (length > 0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "evaluate(0) returns the defaultStartState within tolerance 1e-6",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0)` and store the result.",
+      "Step 3: Compare result.position with `dramaticPush.defaultStartState.position` — each component must be within 1e-6.",
+      "Step 4: Compare result.lookAt with `dramaticPush.defaultStartState.lookAt` — each component must be within 1e-6.",
+      "Step 5: Compare result.fov with `dramaticPush.defaultStartState.fov` — must be within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "evaluate(1) returns the defaultEndState within tolerance 1e-6",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(1)` and store the result.",
+      "Step 3: Compare result.position with `dramaticPush.defaultEndState.position` — each component must be within 1e-6.",
+      "Step 4: Compare result.lookAt with `dramaticPush.defaultEndState.lookAt` — each component must be within 1e-6.",
+      "Step 5: Compare result.fov with `dramaticPush.defaultEndState.fov` — must be within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Camera pushes forward on Z axis — end Z is more negative than start Z",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0)` to get start state.",
+      "Step 3: Call `dramaticPush.evaluate(1)` to get end state.",
+      "Step 4: Assert `endState.position[2] < startState.position[2]` — the camera must move in the negative Z direction (into the scene)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Z displacement is greater than slow_push_forward's 8 units — dramatic push covers more ground",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0)` and `dramaticPush.evaluate(1)` with default params.",
+      "Step 3: Compute total Z displacement = Math.abs(endState.position[2] - startState.position[2]).",
+      "Step 4: Assert the total Z displacement is strictly greater than 8 (slow_push_forward's displacement), confirming the dramatic push is more aggressive."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Camera position X and Y remain at 0 throughout the path (pure Z motion)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate() at 11 evenly-spaced t values: 0, 0.1, 0.2, ..., 1.0.",
+      "Step 3: For each sample, assert position[0] (X) is exactly 0.",
+      "Step 4: For each sample, assert position[1] (Y) is exactly 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "FOV is static throughout the path (no FOV animation)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate() at 11 evenly-spaced t values: 0, 0.1, 0.2, ..., 1.0.",
+      "Step 3: Assert fov is exactly 50 at every sample point.",
+      "Step 4: Verify `dramaticPush.oversizeRequirements.fovRange[0] === dramaticPush.oversizeRequirements.fovRange[1]` confirming no FOV animation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "lookAt target is fixed deep in the scene and does not change with t",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate() at 11 evenly-spaced t values: 0, 0.1, 0.2, ..., 1.0.",
+      "Step 3: Store the lookAt from evaluate(0) as the reference.",
+      "Step 4: For each subsequent sample, assert lookAt matches the reference (each component within 1e-6).",
+      "Step 5: Assert the lookAt target Z is significantly negative (deeper than the camera end position), confirming the camera looks into the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Z position monotonically decreases from t=0 to t=1 (camera only moves forward)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate() at 101 evenly-spaced t values: 0, 0.01, 0.02, ..., 1.0.",
+      "Step 3: For each consecutive pair of samples (t_i, t_{i+1}), assert position[2] at t_{i+1} <= position[2] at t_i (Z never increases)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Ease-out behavior: camera moves faster in the first half than the second half",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0), evaluate(0.5), and evaluate(1) with no params (using default easing).",
+      "Step 3: Compute Z displacement in first half: Math.abs(evaluate(0.5).position[2] - evaluate(0).position[2]).",
+      "Step 4: Compute Z displacement in second half: Math.abs(evaluate(1).position[2] - evaluate(0.5).position[2]).",
+      "Step 5: Assert the first-half displacement is strictly greater than the second-half displacement. This confirms ease-out behavior: fast initial motion that decelerates."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "More aggressive ease-out than slow_push_forward — first-half ratio is higher",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 3: For dramaticPush, compute the fraction of total displacement covered in the first half (t=0 to t=0.5) using default params.",
+      "Step 4: For slowPushForward, compute the same fraction using default params.",
+      "Step 5: Assert dramaticPush's first-half fraction is greater than slowPushForward's first-half fraction, confirming the dramatic push has a stronger ease-out (more front-loaded motion)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "speed param scales Z displacement — speed=0.5 covers half the distance",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 1.0 }) and evaluate(1, { speed: 1.0 }) to get default displacement.",
+      "Step 3: Call evaluate(0, { speed: 0.5 }) and evaluate(1, { speed: 0.5 }) to get half-speed displacement.",
+      "Step 4: Compute totalDisplacement = Math.abs(end.position[2] - start.position[2]) for both.",
+      "Step 5: Assert the half-speed displacement is approximately half the default displacement (within 1e-6 tolerance)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "speed param scales Z displacement — speed=2.0 covers double the distance",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 2.0 }) and evaluate(1, { speed: 2.0 }) to get double-speed displacement.",
+      "Step 3: Call evaluate(0, { speed: 1.0 }) and evaluate(1, { speed: 1.0 }) to get default displacement.",
+      "Step 4: Compute totalDisplacement for both.",
+      "Step 5: Assert the double-speed displacement is approximately double the default displacement (within 1e-6)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "easing param overrides default easing — linear produces different midpoint than default",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5) with no params (uses default ease-out easing).",
+      "Step 3: Call evaluate(0.5, { easing: 'linear' }).",
+      "Step 4: Assert the two position[2] values differ by more than 0.01 (linear vs ease-out produce different midpoints)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "easing param 'linear' produces exactly halfway Z at t=0.5",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { easing: 'linear' }) and evaluate(1, { easing: 'linear' }).",
+      "Step 3: Compute expectedMidZ = (start.position[2] + end.position[2]) / 2.",
+      "Step 4: Call evaluate(0.5, { easing: 'linear' }).",
+      "Step 5: Assert position[2] at t=0.5 equals expectedMidZ within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Combined speed and easing params work together",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 0.5, easing: 'linear' }) and evaluate(1, { speed: 0.5, easing: 'linear' }).",
+      "Step 3: Verify the total Z displacement is half the default displacement.",
+      "Step 4: Call evaluate(0.5, { speed: 0.5, easing: 'linear' }).",
+      "Step 5: Assert t=0.5 is exactly at the midpoint of the half-displacement range (linear easing + half speed)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "evaluate returns fresh objects — mutating one result does not affect subsequent calls",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5) and store as result1.",
+      "Step 3: Mutate result1.position[0] = 999.",
+      "Step 4: Call evaluate(0.5) again and store as result2.",
+      "Step 5: Assert result2.position[0] is NOT 999 (the second call returns a fresh object, unaffected by the mutation)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Determinism — evaluate(t) with same t and params produces identical results across 1000 calls",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.37, { speed: 1.5, easing: 'ease_out' }) and store the result as reference.",
+      "Step 3: Call evaluate(0.37, { speed: 1.5, easing: 'ease_out' }) 999 more times.",
+      "Step 4: Assert every call returns identical position[0], position[1], position[2], lookAt[0], lookAt[1], lookAt[2], and fov to the reference (bitwise equality, not approximate)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementX is 0 (no lateral motion)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.oversizeRequirements.maxDisplacementX === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementY is 0 (no vertical motion)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.oversizeRequirements.maxDisplacementY === 0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "oversizeRequirements.maxDisplacementZ matches the actual Z displacement at speed=1.0",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0) and evaluate(1) with default params.",
+      "Step 3: Compute actualDisplacement = Math.abs(end.position[2] - start.position[2]).",
+      "Step 4: Assert `dramaticPush.oversizeRequirements.maxDisplacementZ` equals actualDisplacement within 1e-6.",
+      "Step 5: Assert maxDisplacementZ > 8 (must exceed slow_push_forward's 8 units)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "oversizeRequirements.recommendedOversizeFactor >= 1.0",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.oversizeRequirements.recommendedOversizeFactor >= 1.0`."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "oversizeRequirements.fovRange reflects static FOV",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert `dramaticPush.oversizeRequirements.fovRange[0] === dramaticPush.oversizeRequirements.fovRange[1]`.",
+      "Step 3: Assert `dramaticPush.oversizeRequirements.fovRange[0] === 50`.",
+      "Step 4: Assert fovRange[0] > 0 and fovRange[1] < 180."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "evaluate(undefined) for params uses defaults — same as evaluate(0) without params",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5, undefined) and evaluate(0.5).",
+      "Step 3: Assert both return identical position, lookAt, and fov values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "evaluate with empty params object {} uses defaults",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5, {}) and evaluate(0.5).",
+      "Step 3: Assert both return identical position, lookAt, and fov values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "integration",
+    "description": "validateCameraPathPreset returns empty array for dramaticPush (full contract validation)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 3: Call `validateCameraPathPreset(dramaticPush)`.",
+      "Step 4: Assert the result is an empty array (no validation errors)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "integration",
+    "description": "dramaticPush can be registered in a CameraPathRegistry and retrieved by name",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `getCameraPath`, `isCameraPathName` from `src/camera/registry.ts`.",
+      "Step 3: Create a registry: `{ dramatic_push: dramaticPush }` as CameraPathRegistry.",
+      "Step 4: Assert `isCameraPathName(registry, 'dramatic_push')` returns true.",
+      "Step 5: Assert `getCameraPath(registry, 'dramatic_push')` returns the dramaticPush object."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "dramaticPush appears in getCameraPathsForGeometry for all compatible geometries",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `getCameraPathsForGeometry` from `src/camera/registry.ts`.",
+      "Step 3: Create a registry containing dramaticPush.",
+      "Step 4: For each geometry in dramaticPush.compatibleGeometries, call getCameraPathsForGeometry(registry, geo) and assert the result includes dramaticPush.",
+      "Step 5: Call getCameraPathsForGeometry(registry, 'panorama') and assert it does NOT include dramaticPush."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "toCameraState correctly merges dramaticPush evaluate output with composition constants",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `toCameraState` from `src/camera/types.ts`.",
+      "Step 3: Call `dramaticPush.evaluate(0.5)` to get a CameraFrameState.",
+      "Step 4: Call `toCameraState(frameState, 16/9)` to get a full CameraState.",
+      "Step 5: Assert the CameraState has position, lookAt, fov from the frame state, plus aspectRatio: 16/9, near: 0.1, far: 100."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "resolveCameraParams works correctly with dramaticPush's defaultEasing",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `resolveCameraParams` from `src/camera/types.ts`.",
+      "Step 3: Call `resolveCameraParams(undefined, dramaticPush.defaultEasing)`.",
+      "Step 4: Assert the result has speed: 1.0 and easing is a function.",
+      "Step 5: Call the resolved easing function with 0 and assert it returns 0.",
+      "Step 6: Call the resolved easing function with 1 and assert it returns 1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "dramaticPush is registered in the canonical buildCameraRegistry",
+    "steps": [
+      "Step 1: Import `buildCameraRegistry` from `src/registry.ts` (or wherever the canonical registry builder lives).",
+      "Step 2: Call `buildCameraRegistry()` to get the full registry.",
+      "Step 3: Assert the registry contains a key 'dramatic_push'.",
+      "Step 4: Assert the registered preset's name is 'dramatic_push'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "evaluate with speed: 0 throws an error (via resolveCameraParams)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0.5, { speed: 0 })` inside a try/catch.",
+      "Step 3: Assert that the call throws an Error.",
+      "Step 4: Assert the error message indicates speed must be greater than 0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "evaluate with speed: -1 throws an error",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0.5, { speed: -1 })` inside a try/catch.",
+      "Step 3: Assert the call throws an Error."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "edge_case",
+    "description": "evaluate with invalid easing name throws an error",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call `dramaticPush.evaluate(0.5, { easing: 'invalid_easing' as any })` inside a try/catch.",
+      "Step 3: Assert the call throws an Error.",
+      "Step 4: Assert the error message includes 'invalid_easing' and lists valid easing names."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "edge_case",
+    "description": "No NaN or Infinity in evaluate output across 100 evenly-spaced samples",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: For i = 0 to 100, compute t = i / 100 and call evaluate(t).",
+      "Step 3: For each result, assert all position components are finite (not NaN, not Infinity).",
+      "Step 4: For each result, assert all lookAt components are finite.",
+      "Step 5: For each result, assert fov is finite and in the range (0, 180)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "FOV at all sample points falls within declared oversizeRequirements.fovRange",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: For i = 0 to 100, compute t = i / 100 and call evaluate(t).",
+      "Step 3: For each result, assert fov >= oversizeRequirements.fovRange[0] - 1e-6.",
+      "Step 4: For each result, assert fov <= oversizeRequirements.fovRange[1] + 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "evaluate(0) with speed=0.5 still matches a recalculated start state at that speed",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 0.5 }) and store result.",
+      "Step 3: The start position should match the default start position (at t=0 with ease-out easing, eased(0)=0, so displacement is 0 regardless of speed).",
+      "Step 4: Assert result.position matches defaultStartState.position within 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "evaluate with very small speed (0.001) produces a very short Z displacement",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 0.001 }) and evaluate(1, { speed: 0.001 }).",
+      "Step 3: Compute total displacement = Math.abs(end.position[2] - start.position[2]).",
+      "Step 4: Assert total displacement is approximately 0.001 times the default displacement (within 1e-6 tolerance).",
+      "Step 5: Assert all values remain finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "evaluate with very large speed (10.0) produces large Z displacement without NaN/Infinity",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0, { speed: 10.0 }) and evaluate(1, { speed: 10.0 }).",
+      "Step 3: Compute total displacement.",
+      "Step 4: Assert total displacement is approximately 10 times the default displacement (within 1e-3 tolerance).",
+      "Step 5: Assert all values remain finite."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Speed scaling works for the maximum displacement in oversizeRequirements",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate at 101 t-values (0 to 1, step 0.01) with speed=1.0.",
+      "Step 3: Compute the maximum absolute Z displacement from the start across all samples.",
+      "Step 4: Assert this does not exceed oversizeRequirements.maxDisplacementZ + 1e-6.",
+      "Step 5: Repeat with speed=2.0 and assert max displacement does not exceed 2 * oversizeRequirements.maxDisplacementZ + 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Continuity — position changes smoothly between adjacent samples (no discontinuities)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate at 1001 t-values from 0 to 1 (step 0.001).",
+      "Step 3: For each consecutive pair, compute the Euclidean distance between their positions.",
+      "Step 4: Assert no single step's distance exceeds 1.0 world unit (a reasonable upper bound for 0.001 t-step on a ~15 unit path). This guards against discontinuities."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "All easing overrides produce valid monotonic Z motion",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: For each valid easing name ('linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'):",
+      "Step 3: Sample evaluate at 101 t-values from 0 to 1 with { easing: easingName }.",
+      "Step 4: Assert Z is monotonically non-increasing (each Z <= previous Z) for all easing variants."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Isomorphic module — no Node.js-specific or browser-specific APIs",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert the file does NOT contain imports from 'fs', 'path', 'process', 'child_process', 'http', 'https', or any Node.js built-in modules.",
+      "Step 3: Assert the file does NOT reference 'window', 'document', 'navigator', 'requestAnimationFrame', or any browser-specific APIs.",
+      "Step 4: Assert the file only imports from `src/camera/`, `src/spatial/`, or `src/interpolation/` modules."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Module only imports from allowed dependencies (camera, spatial, interpolation)",
+    "steps": [
+      "Step 1: Read the source file `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Parse all import statements.",
+      "Step 3: Verify every import path resolves to `../types`, `../../spatial/`, `../../interpolation/`, or sibling preset files.",
+      "Step 4: No imports from `three`, `puppeteer`, `ffmpeg`, or any external packages."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Contract conformance: speed scaling reduces max displacement",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Sample evaluate at 100 t-values with speed=0.5. Compute max Euclidean distance from defaultStartState.position.",
+      "Step 3: Sample evaluate at 100 t-values with speed=1.0. Compute max Euclidean distance from defaultStartState.position.",
+      "Step 4: Assert speed=0.5 max distance is strictly less than speed=1.0 max distance."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Contract conformance: easing override produces different midpoint",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5, { easing: 'linear' }) and evaluate(0.5, { easing: 'ease_in' }).",
+      "Step 3: Assert the two results differ in at least one position component by more than 1e-6."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "dramaticPush start position matches conventional camera start (z=5 or nearby)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Assert defaultStartState.position[2] is approximately 5 (the Three.js default camera Z per seed Section 8.1), or at least positive (camera starts in front of the origin).",
+      "Step 3: Assert defaultStartState.position[0] === 0 and defaultStartState.position[1] === 0 (centered start)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "dramaticPush end position is significantly into the scene (more negative Z than slow_push)",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 3: Assert dramaticPush.defaultEndState.position[2] < slowPushForward.defaultEndState.position[2] — the dramatic push ends deeper in the scene.",
+      "Step 4: Assert dramaticPush.defaultEndState.position[2] < 0 — the end position is past the origin."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "The recommended oversize factor accounts for the larger Z displacement",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 3: Assert dramaticPush.oversizeRequirements.recommendedOversizeFactor >= slowPushForward.oversizeRequirements.recommendedOversizeFactor — equal or larger factor due to more aggressive motion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Unrecognized CameraParams fields are silently ignored",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5, { speed: 1.0, unknownField: 'test' } as any).",
+      "Step 3: Assert the call does NOT throw.",
+      "Step 4: Assert the result matches evaluate(0.5, { speed: 1.0 }) exactly."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "offset param is NOT consumed by evaluate — same result with and without offset",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Call evaluate(0.5, { offset: [5, 5, 5] }).",
+      "Step 3: Call evaluate(0.5, {}).",
+      "Step 4: Assert both results have identical position, lookAt, and fov values. The offset is applied externally by the renderer, not inside evaluate()."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: full trajectory sample with validation and comparison to slow_push",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Import `slowPushForward` from `src/camera/presets/push_pull.ts`.",
+      "Step 3: Import `validateCameraPathPreset` from `src/camera/validate.ts`.",
+      "Step 4: Assert validateCameraPathPreset(dramaticPush) returns empty array.",
+      "Step 5: Sample dramatic_push at 101 points from t=0 to t=1. Record all Z positions.",
+      "Step 6: Verify Z monotonically decreases.",
+      "Step 7: Verify total Z displacement > 8 (exceeds slow_push_forward).",
+      "Step 8: Verify the first-half Z displacement fraction (t=0 to t=0.5) is > 0.5 (ease-out: front-loaded).",
+      "Step 9: Sample slow_push_forward at 101 points. Compare first-half fractions.",
+      "Step 10: Assert dramatic_push first-half fraction > slow_push_forward first-half fraction.",
+      "Step 11: Verify all positions have X=0, Y=0 (pure Z motion).",
+      "Step 12: Verify all FOV values are exactly 50.",
+      "Step 13: Verify all lookAt values are identical and point deep into the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Comprehensive: all valid easing overrides produce valid output",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: Define the list of all valid easing names: ['linear', 'ease_in', 'ease_out', 'ease_in_out', 'ease_out_cubic', 'ease_in_out_cubic'].",
+      "Step 3: For each easing name, call evaluate at t=0, t=0.25, t=0.5, t=0.75, t=1 with { easing: easingName }.",
+      "Step 4: Assert all results have finite position, lookAt, and fov values.",
+      "Step 5: Assert evaluate(0, { easing: easingName }).position matches defaultStartState.position within 1e-6 for ALL easings (easing(0) always = 0).",
+      "Step 6: Assert evaluate(1, { easing: easingName }).position matches defaultEndState.position within 1e-6 for ALL easings (easing(1) always = 1).",
+      "Step 7: Assert evaluate(0.5, { easing: 'ease_in' }).position[2] differs from evaluate(0.5, { easing: 'ease_out' }).position[2] — different easings produce different midpoints."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Comprehensive: speed parameter scales proportionally across the entire trajectory",
+    "steps": [
+      "Step 1: Import `dramaticPush` from `src/camera/presets/dramatic_push.ts`.",
+      "Step 2: For speeds [0.25, 0.5, 1.0, 2.0, 4.0], sample evaluate at t=0 and t=1.",
+      "Step 3: Compute total Z displacement for each speed.",
+      "Step 4: Assert displacement ratios match speed ratios within tolerance. E.g., speed=2.0 displacement / speed=1.0 displacement ≈ 2.0.",
+      "Step 5: For each speed, verify Z is monotonically non-increasing across 101 sample points.",
+      "Step 6: For each speed, verify start position matches defaultStartState.position (ease-out: eased(0)=0 so no displacement at t=0).",
+      "Step 7: Assert no NaN or Infinity in any sample at any speed."
+    ],
+    "passes": true
+  }
+]

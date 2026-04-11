@@ -1,0 +1,827 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File structure: portrait adaptation module exists at correct path",
+    "steps": [
+      "Step 1: Verify file exists at `src/spatial/portrait-adaptation.ts` (or equivalent location within the spatial module)",
+      "Step 2: Verify the module is re-exported from `src/spatial/index.ts` barrel export",
+      "Step 3: Verify the file compiles without TypeScript errors"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports: all portrait adaptation types and functions are exported",
+    "steps": [
+      "Step 1: Import from the portrait adaptation module",
+      "Step 2: Verify an `AspectRatioContext` type or interface is exported, containing at least `aspectRatio: number` and `orientation: 'landscape' | 'portrait' | 'square'`",
+      "Step 3: Verify a `computeAspectRatioContext(width: number, height: number)` function is exported that returns an `AspectRatioContext`",
+      "Step 4: Verify a function for computing adapted/scaled plane sizes for a given aspect ratio is exported (e.g., `adaptSlotSizeForAspect` or `computePortraitSlotSize`)",
+      "Step 5: Verify a function for computing FOV adjustments for portrait mode is exported (e.g., `computePortraitFov` or `adaptFovForAspect`)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Zero rendering dependencies: module imports only spatial types and geometry types",
+    "steps": [
+      "Step 1: Read the portrait adaptation module source file",
+      "Step 2: Verify it does NOT import from `three`, `puppeteer`, `zod`, or any browser/Node-specific API",
+      "Step 3: Verify it only imports from `../spatial`, `../scenes/geometries/types`, `../camera/types`, and standard JavaScript",
+      "Step 4: Verify it is a pure math/logic module \u2014 isomorphic across Node.js and browser environments"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "AspectRatioContext: correctly classifies landscape orientation",
+    "steps": [
+      "Step 1: Call `computeAspectRatioContext(1920, 1080)`",
+      "Step 2: Verify the returned `aspectRatio` is approximately 1.778 (16/9)",
+      "Step 3: Verify the returned `orientation` is `'landscape'`",
+      "Step 4: Call `computeAspectRatioContext(2560, 1440)` and verify orientation is `'landscape'`"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "AspectRatioContext: correctly classifies portrait orientation",
+    "steps": [
+      "Step 1: Call `computeAspectRatioContext(1080, 1920)`",
+      "Step 2: Verify the returned `aspectRatio` is approximately 0.5625 (9/16)",
+      "Step 3: Verify the returned `orientation` is `'portrait'`",
+      "Step 4: Call `computeAspectRatioContext(720, 1280)` and verify orientation is `'portrait'`"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "AspectRatioContext: correctly classifies square orientation",
+    "steps": [
+      "Step 1: Call `computeAspectRatioContext(1080, 1080)`",
+      "Step 2: Verify the returned `aspectRatio` is exactly 1.0",
+      "Step 3: Verify the returned `orientation` is `'square'`"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Frustum dimensions: portrait aspect ratio produces taller-than-wide frustum",
+    "steps": [
+      "Step 1: Import `computeFrustumRect` from `src/spatial/math.ts`",
+      "Step 2: Compute frustum at distance=30, FOV=50, aspectRatio=16/9 (landscape). Record visibleWidth and visibleHeight.",
+      "Step 3: Compute frustum at distance=30, FOV=50, aspectRatio=9/16 (portrait). Record visibleWidth and visibleHeight.",
+      "Step 4: Verify landscape frustum has visibleWidth > visibleHeight",
+      "Step 5: Verify portrait frustum has visibleHeight > visibleWidth",
+      "Step 6: Verify both frustums have the SAME visibleHeight (FOV is vertical, so vertical extent is aspect-ratio-independent)",
+      "Step 7: Verify portrait frustum visibleWidth is approximately visibleHeight * (9/16), much narrower than landscape"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "FOV adaptation: portrait mode uses a wider FOV to compensate for narrow width",
+    "steps": [
+      "Step 1: Call the FOV adaptation function with a base FOV of 50 degrees and portrait aspect ratio (9/16)",
+      "Step 2: Verify the adapted FOV is greater than 50 degrees (wider FOV compensates for narrow horizontal view)",
+      "Step 3: Call with landscape aspect ratio (16/9) and verify the FOV is returned unchanged (or minimally adjusted)",
+      "Step 4: Verify the adapted FOV is within the valid range (10, 120) as per the manifest schema's `fov_start`/`fov_end` bounds",
+      "Step 5: Verify the adapted FOV never exceeds 120 degrees (manifest schema maximum)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "FOV adaptation: adapted FOV produces sufficient horizontal coverage for portrait tunnel walls",
+    "steps": [
+      "Step 1: Get the tunnel geometry's wall half-width (walls at x=\u00b14, so cross-section is 8 units wide)",
+      "Step 2: Compute the adapted FOV for portrait mode (9/16) at the tunnel's camera start position",
+      "Step 3: Compute `computeFrustumRect` at the camera start distance using the adapted FOV and portrait aspect ratio",
+      "Step 4: Verify the frustum's visibleWidth is at least 8 units (enough to see both walls without clipping)",
+      "Step 5: This ensures a portrait tunnel doesn't crop the walls out of view"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Slot size adaptation: facing-camera planes are scaled wider for landscape, taller for portrait",
+    "steps": [
+      "Step 1: Take the stage geometry's backdrop slot (size [75, 45], position [0, 0, -30])",
+      "Step 2: Compute the adapted size for landscape (16/9) with FOV=50",
+      "Step 3: Compute the adapted size for portrait (9/16) with adapted FOV",
+      "Step 4: Verify the portrait-adapted backdrop is taller relative to its width compared to the landscape version",
+      "Step 5: Verify neither adapted size has any component <= 0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Slot size adaptation: floor plane dimensions adapt correctly for portrait",
+    "steps": [
+      "Step 1: Take the stage geometry's floor slot (size [20, 40], position [0, -3, -10], FLOOR rotation)",
+      "Step 2: Compute the adapted floor size for portrait (9/16)",
+      "Step 3: For a floor plane in portrait, the floor width (X extent) should be narrower since the viewport is narrower",
+      "Step 4: The floor depth (Z extent, mapped to size[1] for FLOOR rotation) should remain sufficient to prevent edge reveals",
+      "Step 5: Verify both adapted dimensions are > 0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Slot size adaptation: tunnel walls adapt for portrait \u2014 taller walls needed",
+    "steps": [
+      "Step 1: Take the tunnel geometry's left_wall slot (size [50, 6], position [-4, 0, -20], LEFT_WALL rotation)",
+      "Step 2: In portrait mode, the vertical FOV is the same but viewport is taller, so walls need to be taller",
+      "Step 3: Compute adapted wall size for portrait (9/16)",
+      "Step 4: Verify the adapted wall height (size[1]) is >= the landscape wall height (6 units) \u2014 likely larger to prevent top/bottom of wall being visible",
+      "Step 5: Verify wall depth (size[0]) remains sufficient for the camera path"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Slot size adaptation: tunnel floor adapts for portrait \u2014 narrower floor acceptable",
+    "steps": [
+      "Step 1: Take the tunnel geometry's floor slot (size [8, 50], position [0, -3, -20], FLOOR rotation)",
+      "Step 2: In portrait mode, horizontal extent is narrower so the floor width (8 units matching cross-section) may need less width",
+      "Step 3: Compute adapted floor size for portrait (9/16)",
+      "Step 4: Verify the adapted width is still at least as wide as the tunnel cross-section (8 units) to maintain the corridor feel",
+      "Step 5: Verify the depth dimension remains sufficient for camera travel"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Geometry auto-adaptation: adaptGeometryForAspect returns a full SceneGeometry with adapted slot sizes",
+    "steps": [
+      "Step 1: Import the geometry adaptation function (e.g., `adaptGeometryForAspect`)",
+      "Step 2: Call it with the stage geometry and portrait aspect ratio (9/16)",
+      "Step 3: Verify it returns a SceneGeometry-compatible object with the same `name`, `description`, `compatible_cameras`, `default_camera`, and `fog` as the original",
+      "Step 4: Verify the returned geometry's slot positions are the same as the original (positions don't change)",
+      "Step 5: Verify the returned geometry's slot rotations are the same as the original (rotations don't change)",
+      "Step 6: Verify the returned geometry's slot sizes have been adapted (at least some differ from original)",
+      "Step 7: Verify all metadata fields (required, description, renderOrder, transparent, fogImmune) are preserved unchanged"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Geometry auto-adaptation: landscape aspect returns sizes unchanged or minimally adjusted",
+    "steps": [
+      "Step 1: Call the geometry adaptation function with the stage geometry and landscape aspect ratio (16/9)",
+      "Step 2: Since the stage geometry's preferred_aspect is 'both' and it was designed for landscape, sizes should remain the same or very close",
+      "Step 3: Compare each slot's adapted size to its original size",
+      "Step 4: Verify differences are minimal (within 10% or zero) for the landscape case"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Geometry auto-adaptation: all 8 geometries can be adapted without errors",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up)",
+      "Step 2: For each geometry, call the adaptation function with portrait aspect ratio (9/16)",
+      "Step 3: Verify no geometry throws an error during adaptation",
+      "Step 4: Verify each adapted geometry has the same slot count as the original",
+      "Step 5: Verify each adapted geometry's slot sizes have both components > 0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "No parallel geometry variants needed: single geometry with adaptation function covers both orientations",
+    "steps": [
+      "Step 1: Verify there is NOT a separate 'stage_portrait' or 'tunnel_portrait' geometry in the registry",
+      "Step 2: Verify the adaptation is done at runtime via a function, not via separate geometry definitions",
+      "Step 3: Confirm the geometry registry contains only the 8 standard geometries (stage, tunnel, canyon, flyover, diorama, portal, panorama, close_up) \u2014 no portrait variants"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "preferred_aspect advisory: geometry with preferred_aspect='landscape' still adapts for portrait without error",
+    "steps": [
+      "Step 1: Take the tunnel geometry (preferred_aspect='landscape')",
+      "Step 2: Call the adaptation function with portrait aspect ratio (9/16)",
+      "Step 3: Verify it succeeds \u2014 preferred_aspect is advisory, not restrictive (per OBJ-005 D5)",
+      "Step 4: Verify the adapted geometry has valid slot sizes that could render in portrait mode"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "preferred_aspect advisory: geometry with preferred_aspect='both' adapts cleanly for both orientations",
+    "steps": [
+      "Step 1: Take the stage geometry (preferred_aspect='both')",
+      "Step 2: Adapt for landscape (16/9) \u2014 verify success",
+      "Step 3: Adapt for portrait (9/16) \u2014 verify success",
+      "Step 4: Adapt for square (1/1) \u2014 verify success",
+      "Step 5: All three produce valid slot sizes with both components > 0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Edge reveal safety: stage backdrop is sized large enough to prevent edge reveals in portrait mode",
+    "steps": [
+      "Step 1: Adapt the stage geometry for portrait (9/16)",
+      "Step 2: Import `validateGeometryEdgeReveal` from `src/spatial/edge-reveal.ts`",
+      "Step 3: Import the `slow_push_forward` camera preset",
+      "Step 4: Run edge reveal validation on the adapted stage geometry with the slow_push_forward camera at portrait aspect ratio (9/16)",
+      "Step 5: Verify the report shows `safe: true` for all facing-camera slots (backdrop, midground, subject, near_fg, sky)",
+      "Step 6: If any slot reports `safe: false`, the adaptation function needs to produce larger sizes"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Edge reveal safety: tunnel end_wall is sized large enough in portrait mode",
+    "steps": [
+      "Step 1: Adapt the tunnel geometry for portrait (9/16)",
+      "Step 2: Import `validateGeometryEdgeReveal` from `src/spatial/edge-reveal.ts`",
+      "Step 3: Import the `tunnel_push_forward` camera preset",
+      "Step 4: Run edge reveal validation on the adapted tunnel geometry with tunnel_push_forward at portrait aspect ratio (9/16)",
+      "Step 5: Verify the end_wall slot (facing-camera) reports `safe: true`",
+      "Step 6: The end_wall in portrait needs more height than in landscape to avoid vertical edge reveals"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "FOV adaptation: square aspect ratio (1:1) gets moderate FOV adjustment",
+    "steps": [
+      "Step 1: Call the FOV adaptation function with base FOV=50 and square aspect ratio (1/1)",
+      "Step 2: Verify the adapted FOV is between 50 and the portrait-adapted FOV",
+      "Step 3: Square is wider than portrait but narrower than landscape, so FOV adjustment should be moderate"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "FOV adaptation: extreme portrait aspect ratio (9:21 phone) still produces valid FOV",
+    "steps": [
+      "Step 1: Call the FOV adaptation function with base FOV=50 and ultra-tall portrait aspect ratio (9/21 \u2248 0.4286)",
+      "Step 2: Verify the adapted FOV is within valid range (10, 120)",
+      "Step 3: Verify the adapted FOV is greater than the 9:16 portrait adaptation (narrower viewport needs more compensation)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Plane sizing formula: portrait visible area calculations are mathematically correct",
+    "steps": [
+      "Step 1: For FOV=50, distance=30, portrait aspectRatio=9/16:",
+      "Step 2: Compute expected visibleHeight = 2 * 30 * tan(25\u00b0) \u2248 27.98 units",
+      "Step 3: Compute expected visibleWidth = 27.98 * (9/16) \u2248 15.74 units",
+      "Step 4: Call `computeFrustumRect(30, 50, 9/16)` and verify visibleHeight \u2248 27.98 and visibleWidth \u2248 15.74",
+      "Step 5: Note: landscape at same FOV+distance would have visibleWidth \u2248 49.74 \u2014 portrait is ~68% narrower"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "Integration with manifest schema: portrait composition (1080x1920) passes manifest validation",
+    "steps": [
+      "Step 1: Create a manifest with `composition: { width: 1080, height: 1920, fps: 30 }`",
+      "Step 2: Add a single scene using the stage geometry with all required slots",
+      "Step 3: Parse with `parseManifest()` from `src/manifest/loader.ts`",
+      "Step 4: Verify structural validation succeeds",
+      "Step 5: Verify the parsed composition has width=1080, height=1920, fps=30"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Integration with manifest schema: both C-04 baseline portrait combinations work",
+    "steps": [
+      "Step 1: Create and validate a manifest with `{ width: 1080, height: 1920, fps: 24 }` \u2014 verify success",
+      "Step 2: Create and validate a manifest with `{ width: 1080, height: 1920, fps: 30 }` \u2014 verify success",
+      "Step 3: Both are required by C-04 (must support 1080x1920 at 24fps and 30fps)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 27,
+    "category": "integration",
+    "description": "Integration with edge-reveal: validateGeometryEdgeReveal accepts portrait aspect ratio",
+    "steps": [
+      "Step 1: Import `validateGeometryEdgeReveal` from `src/spatial/edge-reveal.ts`",
+      "Step 2: Call it with the stage geometry, a camera preset, and portrait aspectRatio=9/16",
+      "Step 3: Verify it returns a valid `GeometryEdgeRevealReport` with `aspectRatio: 9/16`",
+      "Step 4: Verify the report contains results for all slots in the geometry"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 28,
+    "category": "integration",
+    "description": "Integration with computeFrustumRect: portrait aspect ratio is handled correctly",
+    "steps": [
+      "Step 1: Call `computeFrustumRect(30, 50, 9/16)` \u2014 no error",
+      "Step 2: Call `computeFrustumRect(30, 50, 16/9)` \u2014 no error",
+      "Step 3: Verify portrait frustum visibleWidth < landscape visibleWidth",
+      "Step 4: Verify both frustums have identical visibleHeight (50\u00b0 vertical FOV is aspect-independent)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 29,
+    "category": "integration",
+    "description": "Integration with computePlaneSize: portrait plane sizing produces taller-than-wide results",
+    "steps": [
+      "Step 1: Call `computePlaneSize({ distanceFromCamera: 30, fov: 50, aspectRatio: 9/16, oversizeFactor: 1.2 })`",
+      "Step 2: Verify the result's `size[1]` (height) > `size[0]` (width) for portrait",
+      "Step 3: Call with aspectRatio: 16/9 and verify `size[0]` (width) > `size[1]` (height) for landscape",
+      "Step 4: Verify portrait plane is appropriately sized to fill the portrait viewport"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 30,
+    "category": "integration",
+    "description": "Integration with camera presets: camera evaluate() output is aspect-ratio-agnostic",
+    "steps": [
+      "Step 1: Import the `slow_push_forward` camera preset",
+      "Step 2: Call `evaluate(0.5)` \u2014 get a CameraFrameState",
+      "Step 3: Verify the CameraFrameState does NOT contain an aspectRatio field (it's path-controlled only: position, lookAt, fov)",
+      "Step 4: This confirms camera paths are aspect-ratio-independent \u2014 adaptation happens at the geometry/sizing layer, not the camera layer"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 31,
+    "category": "integration",
+    "description": "Integration with toCameraState: portrait aspect ratio flows through to CameraState",
+    "steps": [
+      "Step 1: Import `toCameraState` from `src/camera/types.ts`",
+      "Step 2: Create a CameraFrameState: `{ position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 }`",
+      "Step 3: Call `toCameraState(frameState, 9/16)` with portrait aspect ratio",
+      "Step 4: Verify the returned CameraState has `aspectRatio` approximately 0.5625",
+      "Step 5: This CameraState would be used by the renderer to set up the Three.js PerspectiveCamera"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 32,
+    "category": "integration",
+    "description": "Integration with COMPOSITION_PRESETS: portrait preset values are available",
+    "steps": [
+      "Step 1: Import `COMPOSITION_PRESETS` from `src/spatial/constants.ts`",
+      "Step 2: Verify `COMPOSITION_PRESETS.PORTRAIT_1080P` exists",
+      "Step 3: Verify it has `width: 1080`, `height: 1920`, `aspectRatio: 9/16`",
+      "Step 4: Verify `COMPOSITION_PRESETS.LANDSCAPE_1080P.aspectRatio` is approximately 1.778 (16/9)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Edge case: very narrow portrait aspect ratio (1:3)",
+    "steps": [
+      "Step 1: Call the adaptation function with aspect ratio 1/3 (very narrow portrait, 360x1080)",
+      "Step 2: Verify it does not throw an error",
+      "Step 3: Verify all adapted slot sizes have both components > 0",
+      "Step 4: Verify facing-camera planes are significantly taller than wide to cover the viewport"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Edge case: very wide landscape aspect ratio (3:1)",
+    "steps": [
+      "Step 1: Call the adaptation function with aspect ratio 3/1 (ultra-wide landscape, 3240x1080)",
+      "Step 2: Verify it does not throw an error",
+      "Step 3: Verify all adapted slot sizes have both components > 0",
+      "Step 4: Verify facing-camera planes are significantly wider than tall to cover the viewport"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "Edge case: square aspect ratio (1:1)",
+    "steps": [
+      "Step 1: Call the adaptation function with aspect ratio 1/1",
+      "Step 2: Verify it does not throw an error",
+      "Step 3: Verify adapted facing-camera plane sizes are roughly square (width \u2248 height) for planes that face the camera"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Edge case: adaptation preserves slot immutability \u2014 original geometry is not mutated",
+    "steps": [
+      "Step 1: Record the stage geometry's backdrop slot size before adaptation",
+      "Step 2: Call the adaptation function with portrait (9/16)",
+      "Step 3: Re-read the original stage geometry's backdrop slot size",
+      "Step 4: Verify the original size is unchanged (still [75, 45])",
+      "Step 5: This is critical \u2014 registered geometries are deep-frozen per OBJ-005 D9/D10"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "Edge case: adaptation with zero or negative width throws",
+    "steps": [
+      "Step 1: Call `computeAspectRatioContext(0, 1080)` \u2014 verify it throws (width must be positive)",
+      "Step 2: Call `computeAspectRatioContext(-1920, 1080)` \u2014 verify it throws",
+      "Step 3: Call `computeAspectRatioContext(1920, 0)` \u2014 verify it throws (height must be positive)",
+      "Step 4: Error messages should indicate which parameter was invalid"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Edge case: adaptation with non-finite aspect ratio is rejected",
+    "steps": [
+      "Step 1: Attempt to adapt a geometry with aspectRatio=NaN \u2014 verify it throws or returns an error",
+      "Step 2: Attempt with aspectRatio=Infinity \u2014 verify it throws or returns an error",
+      "Step 3: Attempt with aspectRatio=0 \u2014 verify it throws or returns an error"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Edge case: FOV adaptation with already-high base FOV doesn't exceed maximum",
+    "steps": [
+      "Step 1: Call the FOV adaptation function with base FOV=110 and portrait aspect ratio (9/16)",
+      "Step 2: Verify the adapted FOV does not exceed 120 degrees (manifest schema maximum from CameraParamsSchema)",
+      "Step 3: Call with base FOV=120 and portrait \u2014 verify it does not go above 120",
+      "Step 4: The function should clamp or cap the FOV to prevent impractical values"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Edge case: FOV adaptation with low base FOV still produces reasonable result",
+    "steps": [
+      "Step 1: Call the FOV adaptation function with base FOV=10 (minimum) and portrait aspect ratio (9/16)",
+      "Step 2: Verify the adapted FOV is >= 10 (doesn't go below minimum)",
+      "Step 3: Verify the adapted FOV is > 10 (portrait needs some compensation)",
+      "Step 4: Verify result is within valid range (10, 120)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Adaptation strategy: wall planes in tunnel get taller for portrait (narrower floor, taller walls)",
+    "steps": [
+      "Step 1: Adapt the tunnel geometry for portrait (9/16)",
+      "Step 2: The tunnel has a cross-section of 8 wide x 6 tall (walls at x=\u00b14, floor/ceiling at y=\u00b13)",
+      "Step 3: In portrait, the vertical extent visible is the same (FOV controls vertical), but we see less horizontal",
+      "Step 4: Verify adapted wall height (left_wall, right_wall size[1]) is >= 6 units (possibly larger if FOV is adjusted)",
+      "Step 5: If FOV is widened for portrait, the vertical visible area increases, requiring taller walls",
+      "Step 6: Verify the adaptation accounts for this relationship between FOV adjustment and wall size"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Adaptation strategy: close_up geometry adapts cleanly for portrait \u2014 subject fills frame vertically",
+    "steps": [
+      "Step 1: Import the close_up geometry (preferred_aspect='both')",
+      "Step 2: Adapt for portrait (9/16)",
+      "Step 3: The close_up subject should still be prominent in portrait mode",
+      "Step 4: Verify the adapted subject slot size is reasonable for portrait (taller than wide)",
+      "Step 5: Verify backdrop slot (if any) covers the narrower portrait viewport"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Adaptation strategy: canyon geometry wall adaptation for portrait \u2014 walls taller to fill vertical space",
+    "steps": [
+      "Step 1: Import the canyon geometry",
+      "Step 2: Adapt for portrait (9/16)",
+      "Step 3: Canyon walls should appear even more dramatically tall in portrait",
+      "Step 4: Verify adapted wall plane heights are >= original heights",
+      "Step 5: Verify sky/top plane (if present) is sized to cover the wider vertical view"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Adaptation strategy: flyover geometry ground plane adapts for portrait",
+    "steps": [
+      "Step 1: Import the flyover geometry",
+      "Step 2: Adapt for portrait (9/16)",
+      "Step 3: The flyover has a large ground plane and sky \u2014 in portrait mode, horizontal ground coverage can be narrower",
+      "Step 4: Verify the ground plane width is adjusted (may be narrower since horizontal view is narrower)",
+      "Step 5: Verify sky plane covers the full portrait viewport vertically"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "Adaptation preserves geometry identity: adapted geometry name matches original",
+    "steps": [
+      "Step 1: Adapt the stage geometry for portrait",
+      "Step 2: Verify `adaptedGeometry.name === 'stage'` \u2014 the identity doesn't change",
+      "Step 3: Verify `adaptedGeometry.default_camera === stageGeometry.default_camera`",
+      "Step 4: Verify `adaptedGeometry.compatible_cameras` deep equals the original",
+      "Step 5: Verify `adaptedGeometry.description === stageGeometry.description`"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Adaptation preserves fog config unchanged",
+    "steps": [
+      "Step 1: Take the tunnel geometry which has fog: { color: '#000000', near: 15, far: 50 }",
+      "Step 2: Adapt for portrait (9/16)",
+      "Step 3: Verify the adapted geometry's fog is identical: color='#000000', near=15, far=50",
+      "Step 4: Fog parameters are distance-based, not viewport-based, so they should not change with aspect ratio"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Adaptation preserves slot positions unchanged \u2014 only sizes adapt",
+    "steps": [
+      "Step 1: Adapt the tunnel geometry for portrait (9/16)",
+      "Step 2: For each slot in the adapted geometry, verify `slot.position` matches the original",
+      "Step 3: Floor at [0, -3, -20], ceiling at [0, 3, -20], left_wall at [-4, 0, -20], right_wall at [4, 0, -20], end_wall at [0, 0, -45]",
+      "Step 4: Positions define the 3D spatial structure \u2014 they must not change with aspect ratio"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Adaptation preserves slot rotations unchanged",
+    "steps": [
+      "Step 1: Adapt the tunnel geometry for portrait (9/16)",
+      "Step 2: Verify floor rotation is still FLOOR ([-PI/2, 0, 0])",
+      "Step 3: Verify ceiling rotation is still CEILING ([PI/2, 0, 0])",
+      "Step 4: Verify left_wall rotation is still LEFT_WALL ([0, PI/2, 0])",
+      "Step 5: Verify right_wall rotation is still RIGHT_WALL ([0, -PI/2, 0])",
+      "Step 6: Verify end_wall rotation is still FACING_CAMERA ([0, 0, 0])"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Comprehensive: full portrait pipeline \u2014 manifest \u2192 adaptation \u2192 edge reveal check",
+    "steps": [
+      "Step 1: Create a portrait manifest: composition { width: 1080, height: 1920, fps: 30 }",
+      "Step 2: Parse and validate the manifest structurally",
+      "Step 3: Compute aspectRatio = 1080/1920 = 9/16",
+      "Step 4: For the stage geometry scene, call the adaptation function with portrait aspect ratio",
+      "Step 5: Optionally compute adapted FOV",
+      "Step 6: Run edge reveal validation on the adapted geometry with the scene's camera at portrait aspect ratio",
+      "Step 7: Verify the edge reveal report shows safe: true for all facing-camera slots",
+      "Step 8: Verify the complete pipeline produces valid adapted geometry data without errors"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Comprehensive: portrait tunnel pipeline \u2014 the most challenging geometry for portrait",
+    "steps": [
+      "Step 1: Create a portrait manifest with a tunnel scene: composition { width: 1080, height: 1920, fps: 30 }",
+      "Step 2: Parse the manifest",
+      "Step 3: Compute aspect ratio context \u2014 should be portrait orientation",
+      "Step 4: Adapt the tunnel geometry for portrait",
+      "Step 5: Compute adapted FOV if applicable",
+      "Step 6: Run edge reveal validation on adapted tunnel with tunnel_push_forward camera at portrait aspect ratio",
+      "Step 7: Verify end_wall (only facing-camera slot in tunnel) reports safe",
+      "Step 8: Verify wall dimensions are sufficient to cover the portrait viewport vertically",
+      "Step 9: Verify the tunnel cross-section still makes visual sense (walls at \u00b14, floor/ceiling at \u00b13 or adapted)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Comprehensive: adaptation roundtrip \u2014 adapt then validate adapted geometry definition",
+    "steps": [
+      "Step 1: Import `validateGeometryDefinition` from `src/scenes/geometries/validate.ts`",
+      "Step 2: Adapt the stage geometry for portrait (9/16)",
+      "Step 3: Run `validateGeometryDefinition` on the adapted geometry",
+      "Step 4: Verify it returns an empty error array (the adapted geometry is structurally valid)",
+      "Step 5: Adapt the tunnel geometry for portrait (9/16)",
+      "Step 6: Run `validateGeometryDefinition` on the adapted tunnel geometry",
+      "Step 7: Verify it returns an empty error array",
+      "Step 8: This ensures the adaptation function produces geometries that pass all 11 validation rules from OBJ-005"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Determinism: same inputs produce identical adaptation results (C-05)",
+    "steps": [
+      "Step 1: Adapt the stage geometry for portrait (9/16) \u2014 record all slot sizes",
+      "Step 2: Adapt the same geometry with the same aspect ratio again",
+      "Step 3: Verify all slot sizes are byte-identical between the two calls",
+      "Step 4: Repeat for the tunnel geometry \u2014 verify identical results",
+      "Step 5: This satisfies C-05 (deterministic output)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Edge case: geometry with no fog adapts without error",
+    "steps": [
+      "Step 1: Find or create a geometry definition with `fog: undefined`",
+      "Step 2: Call the adaptation function with portrait aspect ratio",
+      "Step 3: Verify the adapted geometry also has `fog: undefined`",
+      "Step 4: Verify no null pointer or undefined access errors"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 54,
+    "category": "edge_case",
+    "description": "Edge case: geometry with a single slot adapts correctly",
+    "steps": [
+      "Step 1: The close_up geometry may have very few slots \u2014 use it or create a minimal test geometry with one required slot",
+      "Step 2: Adapt for portrait (9/16)",
+      "Step 3: Verify the single slot's size is adapted and both components > 0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 55,
+    "category": "edge_case",
+    "description": "Edge case: adaptation with aspect ratio very close to 1.0 (e.g., 1.01)",
+    "steps": [
+      "Step 1: Call adaptation with aspect ratio 1.01 (barely landscape)",
+      "Step 2: Verify orientation is classified as 'landscape' (or however the threshold is defined)",
+      "Step 3: Verify sizes are very close to the base landscape sizes",
+      "Step 4: Call with aspect ratio 0.99 (barely portrait) and verify sizes are very close to square adaptation"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "FOV adaptation formula: verify the mathematical relationship between FOV and aspect ratio",
+    "steps": [
+      "Step 1: The goal of FOV adaptation is to ensure the horizontal visible width at a reference distance is 'sufficient' for the scene geometry",
+      "Step 2: For landscape 16/9 with FOV=50: horizontal FOV \u2248 2*atan(tan(25\u00b0)*16/9) \u2248 79.8\u00b0",
+      "Step 3: For portrait 9/16 with FOV=50: horizontal FOV \u2248 2*atan(tan(25\u00b0)*9/16) \u2248 29.7\u00b0",
+      "Step 4: The adaptation should increase vertical FOV so that horizontal coverage is acceptable",
+      "Step 5: Compute the adapted FOV and verify the resulting horizontal FOV is within a reasonable range for the geometry",
+      "Step 6: The adapted horizontal FOV should be at least wide enough to see the tunnel walls (\u2265 the angle subtended by walls at the camera's position)"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Integration with OversizeRequirements: portrait oversize factors account for aspect ratio",
+    "steps": [
+      "Step 1: Import `computeOversizeFactor` from `src/spatial/edge-reveal.ts`",
+      "Step 2: Compute oversize factor for the stage backdrop at landscape aspect ratio (16/9)",
+      "Step 3: Compute oversize factor for the stage backdrop at portrait aspect ratio (9/16)",
+      "Step 4: The oversize factors should differ \u2014 portrait needs different (likely less horizontal, more vertical) oversizing",
+      "Step 5: Verify both factors are >= 1.0"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Integration with computeMinimumFacingPlaneSize: portrait produces different minimum sizes than landscape",
+    "steps": [
+      "Step 1: Import `computeMinimumFacingPlaneSize` from `src/spatial/edge-reveal.ts`",
+      "Step 2: Import the slow_push_forward camera preset",
+      "Step 3: Compute minimum plane size for backdrop position [0, 0, -30] at landscape (16/9)",
+      "Step 4: Compute minimum plane size for the same position at portrait (9/16)",
+      "Step 5: Verify landscape minimum is wider than tall, portrait minimum is taller than wide",
+      "Step 6: Verify the adaptation function's output sizes are >= these minimums for both orientations"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 59,
+    "category": "functional",
+    "description": "Comprehensive: all geometry + camera combinations pass edge reveal in portrait mode",
+    "steps": [
+      "Step 1: For each of the 8 geometries, get the geometry definition",
+      "Step 2: Adapt each geometry for portrait (9/16)",
+      "Step 3: For each adapted geometry, test with its default camera preset",
+      "Step 4: Run `validateGeometryEdgeReveal` with portrait aspect ratio",
+      "Step 5: Collect results \u2014 at minimum, geometries with preferred_aspect='both' should pass",
+      "Step 6: For geometries with preferred_aspect='landscape', document if any facing-camera slots fail",
+      "Step 7: Log all results for transparency",
+      "Step 8: Verify at least stage and close_up (preferred_aspect='both') pass cleanly"
+    ],
+    "passes": true,
+    "passed": true
+  },
+  {
+    "id": 60,
+    "category": "functional",
+    "description": "Documentation: the adaptation function or module includes JSDoc explaining the strategy",
+    "steps": [
+      "Step 1: Read the portrait adaptation module source",
+      "Step 2: Verify there is a module-level JSDoc comment explaining the adaptation strategy",
+      "Step 3: Verify the main adaptation function has JSDoc documenting: parameters, return value, and how it decides to resize planes",
+      "Step 4: Verify the FOV adaptation function has JSDoc documenting the formula or heuristic used"
+    ],
+    "passes": true,
+    "passed": true
+  }
+]

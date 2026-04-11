@@ -1,0 +1,633 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Physics camera module exists at correct file path",
+    "steps": [
+      "Step 1: Verify that the file `src/scenes/cameras/physics-camera.ts` exists",
+      "Step 2: Verify the file is valid TypeScript (no syntax errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Module exports PhysicsCamera class",
+    "steps": [
+      "Step 1: Import from `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Verify that `PhysicsCamera` is exported and is a class (can be instantiated with `new`)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports PhysicsCameraConfig interface type",
+    "steps": [
+      "Step 1: Import `PhysicsCameraConfig` from `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Verify the type is exported (TypeScript compilation succeeds when using it as a type annotation)",
+      "Step 3: Verify a value conforming to `{ mass: number, attractorStrength: number, drag: number, lookAtSmoothing: number, maxSpeed: number, attractorLeadTime: number }` is assignable to `PhysicsCameraConfig`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module exports PhysicsCameraState interface type",
+    "steps": [
+      "Step 1: Import `PhysicsCameraState` from `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Verify the type is exported (TypeScript compilation succeeds when using it as a type annotation)",
+      "Step 3: Verify a value conforming to `{ position: [number, number, number], velocity: [number, number, number], lookAt: [number, number, number], attractorPosition: [number, number, number], frame: number }` is assignable to `PhysicsCameraState`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Constructor accepts empty config and fills all defaults",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: The instance should be created without errors",
+      "Step 3: Internally the config should use defaults: mass=1.0, attractorStrength=300, drag=0.15, lookAtSmoothing=0.08, maxSpeed=50, attractorLeadTime=0.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Constructor accepts partial config and merges with defaults",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 2.5, drag: 0.3 })`",
+      "Step 2: The instance should be created without errors",
+      "Step 3: Verify mass is 2.5 and drag is 0.3 (overridden), while attractorStrength=300, lookAtSmoothing=0.08, maxSpeed=50, attractorLeadTime=0.05 (defaults preserved)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Constructor accepts full config with all fields specified",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.2, attractorStrength: 350, drag: 0.12, lookAtSmoothing: 0.06, maxSpeed: 40, attractorLeadTime: 0.1 })`",
+      "Step 2: The instance should be created without errors",
+      "Step 3: All config values should match the provided values exactly"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "reset() sets position and zeroes velocity",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, -30])`",
+      "Step 3: Call `cam.getState()` and verify position is `[0, 0, 5]`",
+      "Step 4: Verify velocity is `[0, 0, 0]`",
+      "Step 5: Verify lookAt is `[0, 0, -30]`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "reset() clears state from previous simulation",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, -30])`",
+      "Step 3: Run 30 steps with attractor at `[0, 0, -20]` and dt=1/30",
+      "Step 4: Verify velocity is non-zero (camera has been moving)",
+      "Step 5: Call `cam.reset([10, 5, 0], [0, 0, 0])`",
+      "Step 6: Verify position is `[10, 5, 0]`, velocity is `[0, 0, 0]`, lookAt is `[0, 0, 0]`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "step() returns a PhysicsCameraState object with all required fields",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Call `const state = cam.step([0, 0, -10], [0, 0, -30], 1/30)`",
+      "Step 4: Verify `state` has `position` as a 3-element number array",
+      "Step 5: Verify `state` has `velocity` as a 3-element number array",
+      "Step 6: Verify `state` has `lookAt` as a 3-element number array",
+      "Step 7: Verify `state` has `attractorPosition` as a 3-element number array",
+      "Step 8: Verify `state` has `frame` as a number"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "step() moves camera toward attractor on first frame",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Call `cam.step([0, 0, -10], [0, 0, -30], 1/30)`",
+      "Step 4: Verify the returned position's Z component is less than 5 (camera moved toward attractor in negative Z direction)",
+      "Step 5: Verify velocity Z component is negative (camera is moving toward attractor)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "step() increments frame counter each call",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Call step 5 times with any valid attractor and dt=1/30",
+      "Step 4: Verify `getState().frame` equals 5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "getState() returns current state without advancing simulation",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 10 steps",
+      "Step 4: Call `getState()` and record position",
+      "Step 5: Call `getState()` again and verify position is identical",
+      "Step 6: Verify frame count has not changed between the two getState() calls"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Camera converges toward attractor within 60 frames with zero drag and high strength",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 500, drag: 0.0, maxSpeed: 100 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 60 steps with a fixed attractor at `[0, 0, -10]` and dt=1/30",
+      "Step 4: Compute distance between final camera position and attractor `[0, 0, -10]`",
+      "Step 5: Note: with zero drag, the camera will oscillate around the attractor (pendulum behavior). Verify it has passed through/near the attractor point — the minimum distance across all 60 frames should be less than 1.0 world unit"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Camera with moderate settings follows straight-line attractor at roughly constant speed after initial acceleration",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 120 steps (4 seconds at 30fps). Each step, move the attractor linearly from `[0, 0, 5]` to `[0, 0, -35]` (i.e., attractor Z = 5 - (40 * frame/120))",
+      "Step 4: Record the camera's Z velocity at frames 60-90 (second half of the motion)",
+      "Step 5: Verify that the Z velocity values in the 60-90 range have a standard deviation less than 30% of their mean — indicating roughly constant speed tracking after the initial acceleration phase"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "High mass causes camera to overshoot when attractor changes direction (90-degree corner test)",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 2.0, attractorStrength: 300, drag: 0.1 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: For frames 0-59 (2 seconds), move attractor along Z: from `[0, 0, 0]` to `[0, 0, -20]` linearly",
+      "Step 4: At frame 60, abruptly change attractor direction: for frames 60-119, move attractor along X: from `[0, 0, -20]` to `[20, 0, -20]` linearly",
+      "Step 5: Record camera Z positions for frames 60-90 (just after the corner)",
+      "Step 6: Verify that at least one frame in 60-90 has camera Z < -20 (the camera overshot the corner in the Z direction due to momentum)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "lookAtSmoothing causes gradual orientation change",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ lookAtSmoothing: 0.05 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -10])`",
+      "Step 3: Run 1 step with lookAt target at `[10, 0, -10]` (90-degree change in X)",
+      "Step 4: Verify the returned lookAt X component is much less than 10 (has not snapped to target)",
+      "Step 5: Run 30 more steps with the same lookAt target `[10, 0, -10]`",
+      "Step 6: Verify the lookAt X component after 30 frames is closer to 10 but may still not be exactly 10",
+      "Step 7: Run 60 more steps (total ~91 frames)",
+      "Step 8: Verify the lookAt X component is within 1.0 of 10 (has mostly converged)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "lookAtSmoothing=1.0 snaps lookAt near-instantly to target",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ lookAtSmoothing: 1.0 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -10])`",
+      "Step 3: Run 1 step with lookAt target at `[10, 0, -10]`",
+      "Step 4: Verify the returned lookAt is at or very near `[10, 0, -10]` (within 0.5 units)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "maxSpeed caps velocity magnitude",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 0.1, attractorStrength: 10000, drag: 0.0, maxSpeed: 5.0 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Run 30 steps with attractor far away at `[0, 0, -100]`, dt=1/30",
+      "Step 4: After each step, compute velocity magnitude: `sqrt(vx² + vy² + vz²)`",
+      "Step 5: Verify that velocity magnitude never exceeds 5.0 (the maxSpeed cap) at any frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Determinism: identical inputs produce identical outputs across runs",
+    "steps": [
+      "Step 1: Create `const cam1 = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam1.reset([0, 0, 5], [0, 0, -30])`",
+      "Step 3: Run 90 frames with attractor moving linearly from `[0, 0, 5]` to `[0, 0, -25]`, dt=1/30. Record all 90 states.",
+      "Step 4: Create `const cam2 = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 5: Call `cam2.reset([0, 0, 5], [0, 0, -30])`",
+      "Step 6: Run the exact same 90 frames with the same attractor positions and dt",
+      "Step 7: Verify that every state from cam1 matches the corresponding state from cam2 exactly (bitwise identical floating point values)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "attractorPosition in returned state matches the target passed to step()",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Call `const state = cam.step([3, 7, -15], [0, 0, -30], 1/30)`",
+      "Step 4: Verify `state.attractorPosition` equals `[3, 7, -15]`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Inverse-square force: stronger pull when far, weaker when close",
+    "steps": [
+      "Step 1: Create two cameras with identical config: `{ mass: 1.0, attractorStrength: 300, drag: 0.0 }`",
+      "Step 2: Reset cam1 at `[0, 0, 0]` (far from attractor at `[0, 0, -20]`, distance=20)",
+      "Step 3: Reset cam2 at `[0, 0, -18]` (close to attractor at `[0, 0, -20]`, distance=2)",
+      "Step 4: Run one step on each with attractor at `[0, 0, -20]`, dt=1/30",
+      "Step 5: Compute the acceleration magnitude for each (velocity after one step / dt, since initial velocity was 0)",
+      "Step 6: Verify cam1's acceleration is LESS than cam2's acceleration (inverse-square: closer = stronger per unit, but wait — inverse-square means force ~ 1/d², so CLOSER = STRONGER force). Actually verify: cam2 (distance=2) has stronger acceleration than cam1 (distance=20). Wait, inverse-square: F = strength/d². At d=2: F=300/4=75. At d=20: F=300/400=0.75. So cam2 acceleration should be ~100x larger.",
+      "Step 7: Verify cam2's first-frame acceleration magnitude is significantly larger (at least 10x) than cam1's"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Drag force opposes velocity direction",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.5 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 60 frames with attractor at `[0, 0, -10]`, dt=1/30",
+      "Step 4: Record the maximum velocity magnitude reached",
+      "Step 5: Create another camera with `drag: 0.0` but otherwise identical",
+      "Step 6: Run the same 60 frames",
+      "Step 7: Record the maximum velocity magnitude reached",
+      "Step 8: Verify the high-drag camera's max velocity is significantly less than the zero-drag camera's max velocity"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Camera moves in 3D — force works along all three axes simultaneously",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Run 60 frames with attractor at `[10, 5, -20]`, dt=1/30",
+      "Step 4: Verify camera position X > 0 (moved right toward attractor)",
+      "Step 5: Verify camera position Y > 0 (moved up toward attractor)",
+      "Step 6: Verify camera position Z < 0 (moved forward toward attractor)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "edge_case",
+    "description": "Attractor and camera at same position: no division by zero, force is zero",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Call `cam.step([0, 0, 0], [0, 0, -1], 1/30)` — attractor at same position as camera",
+      "Step 4: Verify no error is thrown (no NaN, no Infinity, no division by zero)",
+      "Step 5: Verify returned position is `[0, 0, 0]` (no force, no movement)",
+      "Step 6: Verify returned velocity is `[0, 0, 0]`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "edge_case",
+    "description": "Very high mass (100+): camera barely moves but does not blow up",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 100, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 60 frames with attractor at `[0, 0, -10]`, dt=1/30",
+      "Step 4: Verify no NaN or Infinity values in any state field",
+      "Step 5: Verify the camera has moved very little — position Z should still be greater than 4.0 (barely moved from starting Z=5)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "edge_case",
+    "description": "Very low mass (0.01): camera is responsive and jittery but no NaN",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 0.01, attractorStrength: 300, drag: 0.15, maxSpeed: 100 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 60 frames with attractor at `[0, 0, -10]`, dt=1/30",
+      "Step 4: Verify no NaN or Infinity values in any state field across all 60 frames",
+      "Step 5: Verify the camera moved significantly — position Z should be well past the starting position"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "edge_case",
+    "description": "Zero drag: camera oscillates around attractor (pendulum behavior)",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.0, maxSpeed: 100 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 120 frames with a fixed attractor at `[0, 0, -5]`, dt=1/30",
+      "Step 4: Record the camera Z position at each frame",
+      "Step 5: Verify the camera crosses Z=-5 (the attractor Z) at least twice, indicating oscillation",
+      "Step 6: Verify no NaN or Infinity values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Negative attractorStrength: camera is repelled from attractor, does not crash",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ attractorStrength: -300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Run 30 frames with attractor at `[0, 0, -10]`, dt=1/30",
+      "Step 4: Verify no error is thrown and no NaN values",
+      "Step 5: Verify camera Z position is greater than 0 (camera moved away from attractor, not toward it)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Very small dt (1/120 for 120fps) produces stable simulation",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 240 frames with dt=1/120, attractor moving linearly from `[0,0,5]` to `[0,0,-10]`",
+      "Step 4: Verify no NaN or Infinity values in any frame",
+      "Step 5: Verify camera position is finite and reasonable (Z between 10 and -20)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Large dt (1/10) still produces stable simulation without explosion",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15, maxSpeed: 50 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 30 frames with dt=1/10 (0.1), attractor at `[0, 0, -10]`",
+      "Step 4: Verify no NaN or Infinity values in any frame",
+      "Step 5: Verify position components are all finite numbers"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Attractor far away (distance > 1000) does not cause overflow",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Run 10 steps with attractor at `[0, 0, -10000]`, dt=1/30",
+      "Step 4: Verify no NaN or Infinity values",
+      "Step 5: Verify the camera moved toward the attractor (Z < 0) but with very small force due to inverse-square falloff at large distance"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Physics simulation handles multi-axis attractor path correctly",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.2 })`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Run a circular attractor path: for frame i (0 to 89), attractor = [5*cos(2*PI*i/90), 0, 5*sin(2*PI*i/90)], dt=1/30",
+      "Step 4: Verify no NaN in any frame",
+      "Step 5: Verify the camera traces an approximately circular path (position stays within a reasonable envelope of the attractor circle)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Higher drag causes faster convergence to attractor (less overshoot)",
+    "steps": [
+      "Step 1: Create cam_low with `{ mass: 1.0, attractorStrength: 300, drag: 0.05 }`",
+      "Step 2: Create cam_high with `{ mass: 1.0, attractorStrength: 300, drag: 0.5 }`",
+      "Step 3: Reset both at `[0, 0, 5]`",
+      "Step 4: Run 90 frames on both with a fixed attractor at `[0, 0, -5]`, dt=1/30",
+      "Step 5: Compute overshoot for each: the maximum amount by which camera Z goes past -5",
+      "Step 6: Verify cam_high has less overshoot than cam_low (high drag reduces overshoot)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Camera with high mass has more momentum and larger overshoot than low mass",
+    "steps": [
+      "Step 1: Create cam_light with `{ mass: 0.5, attractorStrength: 300, drag: 0.1 }`",
+      "Step 2: Create cam_heavy with `{ mass: 3.0, attractorStrength: 300, drag: 0.1 }`",
+      "Step 3: Reset both at `[0, 0, 5]`",
+      "Step 4: Run 30 frames with attractor moving from `[0,0,5]` to `[0,0,-5]`, then at frame 30 attractor stops at `[0,0,-5]` for 60 more frames",
+      "Step 5: After the attractor stops, cam_heavy should overshoot further past `[0,0,-5]` than cam_light due to greater momentum"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "integration",
+    "description": "Manifest schema accepts physics block in camera_params",
+    "steps": [
+      "Step 1: Locate the manifest Zod schema (expected in `src/manifest/schema.ts` or similar)",
+      "Step 2: Create a manifest object with a scene that includes `camera_params.physics` with `{ enabled: true, mass: 1.2, attractorStrength: 350, drag: 0.12, lookAtSmoothing: 0.06, maxSpeed: 40 }`",
+      "Step 3: Validate the manifest against the Zod schema",
+      "Step 4: Verify validation passes without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Manifest schema accepts physics block with only enabled:true (defaults for rest)",
+    "steps": [
+      "Step 1: Create a manifest object with a scene that includes `camera_params.physics` with only `{ enabled: true }`",
+      "Step 2: Validate the manifest against the Zod schema",
+      "Step 3: Verify validation passes — all other physics fields should be optional with defaults"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Manifest schema accepts camera_params without physics block (backward compatible)",
+    "steps": [
+      "Step 1: Create a manifest object with a scene that has `camera_params: { speed: 1.0, easing: 'ease_in_out' }` but NO `physics` field",
+      "Step 2: Validate the manifest against the Zod schema",
+      "Step 3: Verify validation passes without errors — physics block is entirely optional"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Manifest schema accepts physics.enabled = false",
+    "steps": [
+      "Step 1: Create a manifest object with `camera_params.physics.enabled` set to `false`",
+      "Step 2: Validate the manifest against the Zod schema",
+      "Step 3: Verify validation passes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "When physics.enabled is false, camera motion is pure interpolation (no physics applied)",
+    "steps": [
+      "Step 1: Set up a test scenario where a camera path preset provides position(t) as a simple linear interpolation from `[0,0,5]` to `[0,0,-20]`",
+      "Step 2: With physics.enabled = false (or physics block absent), the camera position at t=0.5 should be exactly `[0, 0, -7.5]` (midpoint of linear interpolation)",
+      "Step 3: Verify that no physics simulation runs — position exactly matches the path preset's output at each time step"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "When physics.enabled is true, camera position differs from raw path interpolation",
+    "steps": [
+      "Step 1: Set up the same camera path preset as test 40 (linear from `[0,0,5]` to `[0,0,-20]`)",
+      "Step 2: Create a PhysicsCamera with physics.enabled = true, default config",
+      "Step 3: Step through 30 frames, passing the interpolated path position as attractor each frame",
+      "Step 4: Verify that the camera position differs from the raw interpolated position at most frames (the physics simulation introduces lag/overshoot)",
+      "Step 5: Verify the camera still generally follows the same direction as the path"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "PhysicsCamera can be used with the page-side scene renderer integration pattern",
+    "steps": [
+      "Step 1: Verify that the PhysicsCamera class can be imported and used in the pattern described in the spec:",
+      "Step 2: Create a mock pathPreset with `getPosition(t)` and `getLookAt(t)` methods",
+      "Step 3: Create a PhysicsCamera, reset it to the pathPreset's t=0 position",
+      "Step 4: For each frame from 0 to 29, compute t = frame/totalFrames, get attractorPos from pathPreset.getPosition(t), get lookAt from pathPreset.getLookAt(t), call physicsCamera.step(attractorPos, lookAt, 1/30)",
+      "Step 5: Verify the returned state has valid position and lookAt values for each frame"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "reset() followed by getState() returns frame=0",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({})`",
+      "Step 2: Call `cam.reset([0, 0, 0], [0, 0, -1])`",
+      "Step 3: Verify `cam.getState().frame` equals 0"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "Convergence with drag: camera reaches near-attractor and stays close",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 1.0, attractorStrength: 300, drag: 0.15 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 180 frames (6 seconds) with fixed attractor at `[0, 0, -5]`, dt=1/30",
+      "Step 4: Verify final camera position is within 0.5 units of `[0, 0, -5]`",
+      "Step 5: Verify velocity magnitude is less than 0.5 (camera has settled/damped)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "All position components are NaN-free after 1000 steps with varied inputs",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ mass: 0.5, attractorStrength: 500, drag: 0.1, maxSpeed: 80 })`",
+      "Step 2: Call `cam.reset([0, 0, 5], [0, 0, 0])`",
+      "Step 3: Run 1000 steps. Vary attractor position each frame: `[10*sin(i*0.1), 5*cos(i*0.07), -10 - 20*(i/1000)]`, dt=1/30",
+      "Step 4: After every step, verify that position, velocity, and lookAt contain no NaN or Infinity values",
+      "Step 5: All 1000 frames must pass the NaN/Infinity check"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "attractorLeadTime config field is stored and accessible",
+    "steps": [
+      "Step 1: Create `const cam = new PhysicsCamera({ attractorLeadTime: 0.1 })`",
+      "Step 2: Verify the config stores attractorLeadTime = 0.1",
+      "Step 3: Create another camera with `{}` (empty config)",
+      "Step 4: Verify the default attractorLeadTime is 0.05"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Unit test file exists at correct path",
+    "steps": [
+      "Step 1: Verify that a test file exists at `src/scenes/cameras/physics-camera.test.ts` (or `.spec.ts`)",
+      "Step 2: Verify the test file imports PhysicsCamera from `./physics-camera`",
+      "Step 3: Verify the test file contains at least 10 test cases"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "integration",
+    "description": "PhysicsCamera module uses only allowed dependencies (C-01 compliance)",
+    "steps": [
+      "Step 1: Read the file `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Verify it does not import from any third-party video framework (no remotion, no creatomate, no shotstack)",
+      "Step 3: Verify it uses only standard math operations and possibly Three.js vector types (or no external dependencies at all — pure math is preferred for the physics module)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "PhysicsCamera is a pure simulation — no Three.js runtime dependency required",
+    "steps": [
+      "Step 1: Read the imports in `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Verify the class can be instantiated and stepped without a Three.js scene, camera, or renderer being present",
+      "Step 3: The physics simulation should work with plain number arrays `[x, y, z]` — it should not require THREE.Vector3 at runtime (though it may accept them)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Vocabulary compliance: uses 'plane' not 'layer' in any comments/docs",
+    "steps": [
+      "Step 1: Read the contents of `src/scenes/cameras/physics-camera.ts`",
+      "Step 2: Search for the word 'layer' used to describe visual elements",
+      "Step 3: Verify it uses 'plane' terminology consistent with the seed document vocabulary"
+    ],
+    "passes": true
+  }
+]

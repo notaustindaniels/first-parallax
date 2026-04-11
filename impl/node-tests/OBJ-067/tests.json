@@ -1,0 +1,957 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Test infrastructure: cross-geometry validation test file exists at expected path",
+    "steps": [
+      "Step 1: Verify a test file exists at `src/camera/__tests__/cross-geometry-validation.test.ts` (or `test/unit/camera/cross-geometry-validation.test.ts`)",
+      "Step 2: Verify the file imports from `../presets/index.js`, `../registry.js`, `../types.js`, and `../../scenes/geometries/registry.js`",
+      "Step 3: Verify the file can be compiled by TypeScript without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Static preset is compatible with all 8 geometries per its compatibleGeometries array",
+    "steps": [
+      "Step 1: Import `staticPreset` from `src/camera/presets/static.ts`",
+      "Step 2: Verify `staticPreset.compatibleGeometries` contains exactly: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama', 'close_up'",
+      "Step 3: Verify the array length is exactly 8"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Gentle_float preset is compatible with all 8 geometries per its compatibleGeometries array",
+    "steps": [
+      "Step 1: Import `gentleFloat` from `src/camera/presets/gentle_float.ts`",
+      "Step 2: Verify `gentleFloat.compatibleGeometries` contains exactly: 'stage', 'tunnel', 'canyon', 'flyover', 'diorama', 'portal', 'panorama', 'close_up'",
+      "Step 3: Verify the array length is exactly 8"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Bidirectional compatibility: every geometry that lists 'static' in compatible_cameras also appears in staticPreset.compatibleGeometries",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions from `src/scenes/geometries/`",
+      "Step 2: For each geometry, check if its `compatible_cameras` array includes 'static'",
+      "Step 3: Verify that every geometry listing 'static' also appears in `staticPreset.compatibleGeometries`",
+      "Step 4: Verify the reverse: every geometry in `staticPreset.compatibleGeometries` lists 'static' in its `compatible_cameras`",
+      "Step 5: Confirm no mismatches exist in either direction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Bidirectional compatibility: every geometry that lists 'gentle_float' in compatible_cameras also appears in gentleFloat.compatibleGeometries",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions from `src/scenes/geometries/`",
+      "Step 2: For each geometry, check if its `compatible_cameras` array includes 'gentle_float'",
+      "Step 3: Verify that every geometry listing 'gentle_float' also appears in `gentleFloat.compatibleGeometries`",
+      "Step 4: Verify the reverse: every geometry in `gentleFloat.compatibleGeometries` lists 'gentle_float' in its `compatible_cameras`",
+      "Step 5: Confirm no mismatches exist in either direction"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Static preset evaluate() returns identical CameraFrameState at t=0 and t=1",
+    "steps": [
+      "Step 1: Call `staticPreset.evaluate(0)` and store the result as `state0`",
+      "Step 2: Call `staticPreset.evaluate(1)` and store the result as `state1`",
+      "Step 3: Verify `state0.position` deep-equals `state1.position` (both [0, 0, 5])",
+      "Step 4: Verify `state0.lookAt` deep-equals `state1.lookAt` (both [0, 0, 0])",
+      "Step 5: Verify `state0.fov === state1.fov` (both 50)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Static preset evaluate() returns identical CameraFrameState for any t in [0, 1]",
+    "steps": [
+      "Step 1: Sample 11 values of t: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]",
+      "Step 2: Call `staticPreset.evaluate(t)` for each value",
+      "Step 3: Verify all 11 results have position [0, 0, 5]",
+      "Step 4: Verify all 11 results have lookAt [0, 0, 0]",
+      "Step 5: Verify all 11 results have fov 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Static preset ignores speed and easing params (no motion to modify)",
+    "steps": [
+      "Step 1: Call `staticPreset.evaluate(0.5)` with no params",
+      "Step 2: Call `staticPreset.evaluate(0.5, { speed: 2.0, easing: 'ease_in_out_cubic' })`",
+      "Step 3: Verify both calls return identical position [0, 0, 5]",
+      "Step 4: Verify both calls return identical lookAt [0, 0, 0]",
+      "Step 5: Verify both calls return identical fov 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Gentle_float evaluate() returns start position at t=0 (oscillation envelope is zero)",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0)` and store result",
+      "Step 2: Verify position is [0, 0, 5] (the envelope sin(pi*0)=0 means no displacement)",
+      "Step 3: Verify lookAt is [0, 0, 0] (the lookAt envelope sin(pi*0)=0 means no displacement)",
+      "Step 4: Verify fov is 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Gentle_float evaluate() returns start position at t=1 (oscillation envelope is zero at boundaries)",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(1)` and store result",
+      "Step 2: Verify position is [0, 0, 5] (the envelope sin(pi*1)=0 means no displacement)",
+      "Step 3: Verify lookAt is [0, 0, 0]",
+      "Step 4: Verify fov is 50"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Gentle_float evaluate() produces non-zero displacement at t=0.5 (envelope peak)",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.5)` and store result",
+      "Step 2: Verify position is NOT exactly [0, 0, 5] — at least one axis should be displaced",
+      "Step 3: Verify the displacement magnitudes are within the documented bounds: |X| <= 0.3, |Y| <= 0.2, |Z-5| <= 0.4",
+      "Step 4: Verify lookAt is NOT exactly [0, 0, 0] — at least one axis should be displaced",
+      "Step 5: Verify lookAt displacement is within documented bounds: |X| <= 0.15, |Y| <= 0.1, |Z| <= 0.2"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Gentle_float position stays within spatial envelope across full t range",
+    "steps": [
+      "Step 1: Sample 101 values of t: 0, 0.01, 0.02, ..., 1.0",
+      "Step 2: Call `gentleFloat.evaluate(t)` for each value",
+      "Step 3: Verify every position[0] (X) is within [0 - 0.3, 0 + 0.3]",
+      "Step 4: Verify every position[1] (Y) is within [0 - 0.2, 0 + 0.2]",
+      "Step 5: Verify every position[2] (Z) is within [5 - 0.4, 5 + 0.4]",
+      "Step 6: Verify every lookAt[0] (X) is within [0 - 0.15, 0 + 0.15]",
+      "Step 7: Verify every lookAt[1] (Y) is within [0 - 0.1, 0 + 0.1]",
+      "Step 8: Verify every lookAt[2] (Z) is within [0 - 0.2, 0 + 0.2]"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Gentle_float speed parameter scales position amplitude but not lookAt",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.5, { speed: 1.0 })` and store as `normal`",
+      "Step 2: Call `gentleFloat.evaluate(0.5, { speed: 2.0 })` and store as `fast`",
+      "Step 3: Compute position displacement for both: deltaX = pos[0] - 0, deltaY = pos[1] - 0, deltaZ = pos[2] - 5",
+      "Step 4: Verify that `fast` position displacements are approximately 2x `normal` position displacements (within 1e-10 tolerance)",
+      "Step 5: Verify that `fast.lookAt` equals `normal.lookAt` exactly (lookAt is speed-independent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Gentle_float easing parameter affects the position envelope shape",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.25, { easing: 'linear' })` and store as `linearResult`",
+      "Step 2: Call `gentleFloat.evaluate(0.25, { easing: 'ease_in_out_cubic' })` and store as `easedResult`",
+      "Step 3: Verify the two results have different position values (because ease_in_out_cubic(0.25) != linear(0.25))",
+      "Step 4: Verify both results have the same lookAt values (lookAt is easing-independent)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Static preset evaluate() returns fresh objects each call (no mutation risk)",
+    "steps": [
+      "Step 1: Call `staticPreset.evaluate(0.5)` and store as `a`",
+      "Step 2: Call `staticPreset.evaluate(0.5)` and store as `b`",
+      "Step 3: Verify `a !== b` (not the same reference)",
+      "Step 4: Verify `a.position !== b.position` (not the same array reference)",
+      "Step 5: Mutate `a.position[0] = 999`",
+      "Step 6: Verify `b.position[0]` is still 0 (mutation did not propagate)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "Gentle_float evaluate() returns fresh objects each call (no mutation risk)",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.5)` and store as `a`",
+      "Step 2: Call `gentleFloat.evaluate(0.5)` and store as `b`",
+      "Step 3: Verify `a !== b` (not the same reference)",
+      "Step 4: Verify `a.position !== b.position`",
+      "Step 5: Mutate `a.position[0] = 999`",
+      "Step 6: Verify `b.position[0]` is unchanged"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "All shared camera paths (static, gentle_float) are retrievable from the camera registry for every geometry",
+    "steps": [
+      "Step 1: Build or obtain the camera path registry containing all presets",
+      "Step 2: Call `getCameraPathsForGeometry(registry, geometryName)` for each of the 8 geometries",
+      "Step 3: Verify the result for every geometry includes a preset named 'static'",
+      "Step 4: Verify the result for every geometry includes a preset named 'gentle_float'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Comprehensive bidirectional compatibility check for ALL camera presets across ALL geometries",
+    "steps": [
+      "Step 1: Import all camera presets and all geometry definitions",
+      "Step 2: For each camera preset, iterate its `compatibleGeometries` array",
+      "Step 3: For each geometry name in that array, verify the geometry's `compatible_cameras` includes the preset's name",
+      "Step 4: For each geometry, iterate its `compatible_cameras` array",
+      "Step 5: For each camera name in that array, verify the preset's `compatibleGeometries` includes the geometry's name",
+      "Step 6: Collect all mismatches and verify the list is empty",
+      "Step 7: Log any mismatches found for debugging"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Every geometry has at least one compatible camera preset",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions",
+      "Step 2: For each geometry, verify `compatible_cameras.length >= 1`",
+      "Step 3: Verify each listed camera name corresponds to an actual registered camera preset"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Every camera preset has at least one compatible geometry",
+    "steps": [
+      "Step 1: Import all camera presets",
+      "Step 2: For each preset, verify `compatibleGeometries.length >= 1`",
+      "Step 3: Verify each listed geometry name corresponds to an actual registered geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "TC-09: Eased camera paths produce non-linear position distribution vs linear",
+    "steps": [
+      "Step 1: Import `slowPushForward` from `src/camera/presets/push_pull.ts`",
+      "Step 2: Evaluate at 11 t-values [0, 0.1, ..., 1.0] with `{ easing: 'linear' }` and collect Z positions",
+      "Step 3: Evaluate at the same t-values with `{ easing: 'ease_in_out' }` and collect Z positions",
+      "Step 4: Verify the linear Z positions form a uniform (equal-spaced) progression",
+      "Step 5: Verify the ease_in_out Z positions do NOT form a uniform progression — gaps should be smaller at the extremes and larger in the middle",
+      "Step 6: Verify the first step (t=0 to t=0.1) in ease_in_out is smaller than the corresponding linear step (slower start)",
+      "Step 7: Verify the last step (t=0.9 to t=1.0) in ease_in_out is smaller than the corresponding linear step (slower end)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "TC-09: Eased paths match at boundary values t=0 and t=1 regardless of easing",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0 with linear easing, ease_in, ease_out, ease_in_out, ease_out_cubic, ease_in_out_cubic",
+      "Step 3: Verify all 6 evaluations produce the same position at t=0 (the start position)",
+      "Step 4: Evaluate at t=1 with all 6 easings",
+      "Step 5: Verify all 6 evaluations produce the same position at t=1 (the end position)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "TC-09: ease_in produces slower motion at start, faster at end (Z displacement distribution)",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0.25 with `{ easing: 'ease_in' }` and with `{ easing: 'linear' }`",
+      "Step 3: Verify ease_in has traveled LESS distance than linear at t=0.25 (higher Z value, closer to start)",
+      "Step 4: Evaluate at t=0.75 with both easings",
+      "Step 5: Verify ease_in has traveled MORE distance than linear at t=0.75 (lower Z value, closer to end)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "TC-09: ease_out produces faster motion at start, slower at end",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0.25 with `{ easing: 'ease_out' }` and with `{ easing: 'linear' }`",
+      "Step 3: Verify ease_out has traveled MORE distance than linear at t=0.25",
+      "Step 4: Evaluate at t=0.75 with both easings",
+      "Step 5: Verify ease_out has traveled LESS remaining distance than linear at t=0.75 (closer to final Z)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "TC-09: ease_in_out is symmetric around t=0.5",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0.25 and t=0.75 with `{ easing: 'ease_in_out' }`",
+      "Step 3: Compute the distance traveled from start at t=0.25: |Z(0.25) - Z(0)|",
+      "Step 4: Compute the distance remaining at t=0.75: |Z(1) - Z(0.75)|",
+      "Step 5: Verify these two distances are approximately equal (within 1e-10), confirming symmetry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "TC-09: Cubic easings produce stronger acceleration/deceleration than quadratic",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0.1 with `{ easing: 'ease_in_out' }` (quadratic) — store Z",
+      "Step 3: Evaluate at t=0.1 with `{ easing: 'ease_in_out_cubic' }` (cubic) — store Z",
+      "Step 4: Verify cubic has traveled LESS distance than quadratic at t=0.1 (stronger ease-in)",
+      "Step 5: Evaluate at t=0.5 with both — verify both are at the midpoint (Z should be equal at midpoint for symmetric easings)",
+      "Step 6: Evaluate at t=0.9 with both",
+      "Step 7: Verify cubic has traveled MORE distance than quadratic at t=0.9 (stronger ease-out catch-up)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "All 6 easing functions produce identical results at t=0 and t=1",
+    "steps": [
+      "Step 1: Import all 6 easing functions from `src/interpolation/easings.ts`",
+      "Step 2: For each easing, call with t=0",
+      "Step 3: Verify all return exactly 0",
+      "Step 4: For each easing, call with t=1",
+      "Step 5: Verify all return exactly 1"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "All 6 easing functions are monotonically non-decreasing on [0, 1]",
+    "steps": [
+      "Step 1: Import all 6 easing functions",
+      "Step 2: For each easing, sample 1001 points from t=0 to t=1 (step 0.001)",
+      "Step 3: Verify f(t[i+1]) >= f(t[i]) for all consecutive pairs",
+      "Step 4: Report any monotonicity violations with the easing name, t value, and f(t) values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Static preset applied to stage geometry: camera at [0,0,5] sees all required stage planes without edge reveals",
+    "steps": [
+      "Step 1: Import the stage geometry definition and static preset",
+      "Step 2: Verify static camera position [0,0,5] with FOV 50 and aspect ratio 16/9",
+      "Step 3: Compute visible area at each plane's Z depth using: visible_height = 2 * |z_camera - z_plane| * tan(fov/2), visible_width = visible_height * aspect",
+      "Step 4: For each stage plane slot, verify the plane's size (width, height) is >= the visible area at its depth",
+      "Step 5: If any plane is smaller than visible area, flag it as a potential edge reveal"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Static preset applied to tunnel geometry: camera at [0,0,5] can see the end wall",
+    "steps": [
+      "Step 1: Import the tunnel geometry definition and static preset",
+      "Step 2: Get static camera state: position [0,0,5], lookAt [0,0,0], FOV 50",
+      "Step 3: Verify the end_wall slot is at a Z position more negative than the camera (visible in front)",
+      "Step 4: Compute the visible area at the end_wall's Z depth from the camera position",
+      "Step 5: Verify the end_wall plane exists at the expected position and would be visible from the static camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Gentle_float applied to stage geometry: maximum drift stays within safe bounds",
+    "steps": [
+      "Step 1: Import the stage geometry and gentle_float preset",
+      "Step 2: The gentle_float oversizeRequirements report maxDisplacementX=0.3, maxDisplacementY=0.2, maxDisplacementZ=0.4",
+      "Step 3: Evaluate gentle_float at 101 t-values (0 to 1, step 0.01) with speed=1.0",
+      "Step 4: Track maximum absolute displacement from [0,0,5] in each axis",
+      "Step 5: Verify max X displacement <= 0.3, max Y displacement <= 0.2, max Z displacement <= 0.4",
+      "Step 6: Using the stage geometry's plane sizes, verify the oversizeRequirements.recommendedOversizeFactor (1.05) is sufficient to prevent edge reveals given the maximum displacement"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Gentle_float applied to tunnel geometry: drift does not cause camera to exit tunnel bounds",
+    "steps": [
+      "Step 1: Import the tunnel geometry and gentle_float preset",
+      "Step 2: Get tunnel wall positions: left_wall at x=-4, right_wall at x=4, floor at y=-2, ceiling at y=2",
+      "Step 3: Evaluate gentle_float at 101 t-values with speed=1.0",
+      "Step 4: Verify camera X position never goes below -4 or above 4 (within walls)",
+      "Step 5: Verify camera Y position never goes below -2 or above 2 (within floor/ceiling)",
+      "Step 6: The maximum drift is ±0.3 X, ±0.2 Y — verify these are well within tunnel bounds"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "Gentle_float applied to close_up geometry: subtle motion is appropriate for close-up framing",
+    "steps": [
+      "Step 1: Import the close_up geometry and gentle_float preset",
+      "Step 2: Verify gentle_float is the default_camera for close_up geometry",
+      "Step 3: Evaluate at 101 t-values with speed=1.0",
+      "Step 4: Verify the maximum total spatial displacement (Euclidean distance from [0,0,5]) is less than 1.0 world unit",
+      "Step 5: This confirms the motion is subtle enough for close-up framing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "Gentle_float applied to panorama geometry: drift does not reveal panorama edges",
+    "steps": [
+      "Step 1: Import the panorama geometry and gentle_float preset",
+      "Step 2: Get the panorama backdrop plane size and position",
+      "Step 3: Evaluate gentle_float at 101 t-values with speed=1.0",
+      "Step 4: For each evaluation, compute visible area at the backdrop's Z depth from the current camera position",
+      "Step 5: Verify the backdrop plane is larger than the visible area for ALL camera positions in the drift"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Static preset oversizeRequirements are all zero (no motion = no edge reveal risk)",
+    "steps": [
+      "Step 1: Import `staticPreset`",
+      "Step 2: Verify `oversizeRequirements.maxDisplacementX === 0`",
+      "Step 3: Verify `oversizeRequirements.maxDisplacementY === 0`",
+      "Step 4: Verify `oversizeRequirements.maxDisplacementZ === 0`",
+      "Step 5: Verify `oversizeRequirements.fovRange` is [50, 50]",
+      "Step 6: Verify `oversizeRequirements.recommendedOversizeFactor === 1.0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Gentle_float oversizeRequirements match documented drift envelope",
+    "steps": [
+      "Step 1: Import `gentleFloat`",
+      "Step 2: Verify `oversizeRequirements.maxDisplacementX === 0.3`",
+      "Step 3: Verify `oversizeRequirements.maxDisplacementY === 0.2`",
+      "Step 4: Verify `oversizeRequirements.maxDisplacementZ === 0.4`",
+      "Step 5: Verify `oversizeRequirements.fovRange` is [50, 50]",
+      "Step 6: Verify `oversizeRequirements.recommendedOversizeFactor === 1.05`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "Camera registry getCameraPathsForGeometry returns consistent results for all 8 geometries",
+    "steps": [
+      "Step 1: Build the camera path registry with all presets",
+      "Step 2: For each of the 8 geometry names, call `getCameraPathsForGeometry(registry, name)`",
+      "Step 3: Verify each result is a non-empty array",
+      "Step 4: Verify each result contains presets named 'static' and 'gentle_float'",
+      "Step 5: Verify no result contains a preset whose `compatibleGeometries` does NOT include that geometry name"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "Manifest validation accepts static camera for all 8 geometries",
+    "steps": [
+      "Step 1: For each of the 8 geometry names, construct a minimal valid scene object with `geometry: geometryName, camera: 'static'`",
+      "Step 2: Run the manifest/scene validation logic on each scene",
+      "Step 3: Verify no validation errors related to camera-geometry incompatibility for any of the 8 geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "Manifest validation accepts gentle_float camera for all 8 geometries",
+    "steps": [
+      "Step 1: For each of the 8 geometry names, construct a minimal valid scene object with `geometry: geometryName, camera: 'gentle_float'`",
+      "Step 2: Run the manifest/scene validation logic on each scene",
+      "Step 3: Verify no validation errors related to camera-geometry incompatibility for any of the 8 geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "Cross-geometry: slow_push_forward is compatible with exactly 7 geometries (all except panorama)",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Verify `compatibleGeometries` has length 7",
+      "Step 3: Verify it contains: stage, tunnel, canyon, flyover, diorama, portal, close_up",
+      "Step 4: Verify it does NOT contain 'panorama'",
+      "Step 5: For each of the 7 compatible geometries, verify the geometry definition lists 'slow_push_forward' in its `compatible_cameras`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "integration",
+    "description": "Cross-geometry: tunnel_push_forward is compatible with only tunnel geometry",
+    "steps": [
+      "Step 1: Import `tunnelPushForward`",
+      "Step 2: Verify `compatibleGeometries` contains only 'tunnel'",
+      "Step 3: Verify the tunnel geometry definition lists 'tunnel_push_forward' in its `compatible_cameras`",
+      "Step 4: Verify NO other geometry lists 'tunnel_push_forward' in its `compatible_cameras`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "integration",
+    "description": "Cross-geometry: flyover_glide is compatible with only flyover geometry",
+    "steps": [
+      "Step 1: Import `flyoverGlide`",
+      "Step 2: Verify `compatibleGeometries` contains only 'flyover'",
+      "Step 3: Verify the flyover geometry definition lists 'flyover_glide' in its `compatible_cameras`",
+      "Step 4: Verify NO other geometry lists 'flyover_glide' in its `compatible_cameras`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "TC-09 comparison: slow_push_forward with ease_in_out vs linear produces measurably different frame-by-frame Z positions",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Simulate a 150-frame (5s @ 30fps) scene",
+      "Step 3: For each frame 0-149, compute t = frame/150 and evaluate with `{ easing: 'linear' }`",
+      "Step 4: For each frame 0-149, compute t = frame/150 and evaluate with `{ easing: 'ease_in_out' }`",
+      "Step 5: Verify frames 0 and 149 produce identical Z for both easings",
+      "Step 6: Verify at least 50% of intermediate frames (1-148) have different Z positions (within 1e-6 tolerance)",
+      "Step 7: Compute per-frame delta Z for both sequences",
+      "Step 8: Verify that linear has constant per-frame delta Z (within 1e-10)",
+      "Step 9: Verify that ease_in_out has non-constant per-frame delta Z (varying by more than 1e-6)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "functional",
+    "description": "TC-09 comparison: ease_in_out produces camera deceleration near start and end of motion",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: Evaluate at t=0.01 and t=0.02 with ease_in_out — compute delta_start = |Z(0.02) - Z(0.01)|",
+      "Step 3: Evaluate at t=0.49 and t=0.50 with ease_in_out — compute delta_mid = |Z(0.50) - Z(0.49)|",
+      "Step 4: Evaluate at t=0.98 and t=0.99 with ease_in_out — compute delta_end = |Z(0.99) - Z(0.98)|",
+      "Step 5: Verify delta_mid > delta_start (faster in the middle than at start)",
+      "Step 6: Verify delta_mid > delta_end (faster in the middle than at end)",
+      "Step 7: This demonstrates the 'feel more natural' property: gentle acceleration and deceleration vs abrupt constant speed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "functional",
+    "description": "TC-09: All 6 easing variants of slow_push_forward travel the same total distance",
+    "steps": [
+      "Step 1: Import `slowPushForward`",
+      "Step 2: For each of the 6 easing names, evaluate at t=0 and t=1",
+      "Step 3: Compute total Z displacement: |Z(1) - Z(0)| for each easing",
+      "Step 4: Verify all 6 produce the same total displacement (8 units at speed=1.0)",
+      "Step 5: This confirms that easing only affects timing distribution, not total travel distance"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "Static preset handles speed=0 gracefully (should throw or clamp)",
+    "steps": [
+      "Step 1: Call `staticPreset.evaluate(0.5, { speed: 0 })`",
+      "Step 2: Verify it throws an Error with a message containing 'speed' and 'greater than 0'",
+      "Step 3: This validates that even for a no-motion preset, the speed validation is consistent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "Static preset handles negative speed (should throw)",
+    "steps": [
+      "Step 1: Call `staticPreset.evaluate(0.5, { speed: -1 })`",
+      "Step 2: Verify it throws an Error with message containing 'speed' and 'greater than 0'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "Gentle_float handles invalid easing name gracefully",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.5, { easing: 'invalid_easing' as any })`",
+      "Step 2: Verify it throws an Error with a message containing 'Unknown easing' and listing valid names"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "Gentle_float with speed=0.01 produces near-zero displacement",
+    "steps": [
+      "Step 1: Call `gentleFloat.evaluate(0.5, { speed: 0.01 })`",
+      "Step 2: Verify position displacement from [0,0,5] in each axis is less than 0.005 world units",
+      "Step 3: This confirms very low speed scales the drift to near-nothing"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "edge_case",
+    "description": "Gentle_float with speed=3.0 stays well within typical geometry bounds",
+    "steps": [
+      "Step 1: Evaluate `gentleFloat` at 101 t-values with `{ speed: 3.0 }`",
+      "Step 2: Verify max X displacement <= 0.9 (0.3 * 3)",
+      "Step 3: Verify max Y displacement <= 0.6 (0.2 * 3)",
+      "Step 4: Verify max Z displacement from 5 <= 1.2 (0.4 * 3)",
+      "Step 5: Verify all positions still fall within typical geometry safe bounds (camera doesn't exit any geometry's volume)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "edge_case",
+    "description": "Camera evaluate at exact boundary t=0 and t=1 returns exact (not approximate) boundary states",
+    "steps": [
+      "Step 1: For both static and gentle_float presets, evaluate at t=0",
+      "Step 2: Verify the returned state exactly matches defaultStartState (use strict equality on numbers, not approximate comparison)",
+      "Step 3: For both presets, evaluate at t=1",
+      "Step 4: Verify the returned state exactly matches defaultEndState"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "style",
+    "description": "Cross-geometry visual validation: static camera renders a stable frame for stage geometry",
+    "steps": [
+      "Step 1: Set up a test manifest with stage geometry, static camera, 30 frames (1 second at 30fps)",
+      "Step 2: Render (or simulate rendering) the first and last frame",
+      "Step 3: Verify both frames produce identical camera state (position, lookAt, fov)",
+      "Step 4: This confirms no visual drift or jitter across the timeline for static camera"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "style",
+    "description": "Cross-geometry visual validation: static camera renders a stable frame for tunnel geometry",
+    "steps": [
+      "Step 1: Set up a test manifest with tunnel geometry, static camera, 30 frames",
+      "Step 2: Evaluate static preset at t=0 and t=1",
+      "Step 3: Verify identical camera state at both ends",
+      "Step 4: Verify the camera position [0,0,5] is inside the tunnel's spatial envelope (between walls, floor, ceiling)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "style",
+    "description": "Cross-geometry visual validation: gentle_float drift is perceptible but not distracting across all geometries",
+    "steps": [
+      "Step 1: For each of the 8 geometries, evaluate gentle_float at t=0.5 (peak envelope)",
+      "Step 2: Compute total displacement from origin: sqrt(dx^2 + dy^2 + dz^2)",
+      "Step 3: Verify displacement is > 0.1 world units (perceptible) and < 1.0 world units (not distracting)",
+      "Step 4: The consistent displacement across geometries confirms 'almost subliminal' motion character"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "Cross-geometry visual validation: gentle_float envelope produces smooth start and end (no snap)",
+    "steps": [
+      "Step 1: Evaluate gentle_float at t=0.001 and t=0.999",
+      "Step 2: Compute position displacement from the start/end resting position [0,0,5]",
+      "Step 3: Verify displacement at t=0.001 is < 0.01 world units (smooth departure from rest)",
+      "Step 4: Verify displacement at t=0.999 is < 0.01 world units (smooth return to rest)",
+      "Step 5: This confirms the sin(pi*t) envelope produces gentle entry/exit rather than abrupt jumps"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "style",
+    "description": "TC-09 qualitative: eased push motion has 'camera on dolly' feel (variable speed profile)",
+    "steps": [
+      "Step 1: Simulate 300 frames of slow_push_forward with ease_in_out easing",
+      "Step 2: Compute per-frame velocity (delta Z between consecutive frames) for each frame",
+      "Step 3: Verify velocity at frame 0 is near zero (gentle start)",
+      "Step 4: Verify velocity at frame 150 (midpoint) is maximum",
+      "Step 5: Verify velocity at frame 299 is near zero (gentle stop)",
+      "Step 6: Verify velocity curve is approximately bell-shaped (increases then decreases)",
+      "Step 7: This bell-shaped velocity profile is what makes eased motion feel 'natural' vs linear's constant velocity"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "style",
+    "description": "TC-09 qualitative: linear push motion has robotic constant-speed feel (uniform velocity)",
+    "steps": [
+      "Step 1: Simulate 300 frames of slow_push_forward with linear easing",
+      "Step 2: Compute per-frame velocity (delta Z between consecutive frames)",
+      "Step 3: Verify all per-frame velocities are equal (within 1e-10 tolerance)",
+      "Step 4: This uniform velocity is what makes linear motion feel 'robotic'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "Every geometry's default_camera is in its own compatible_cameras list",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions",
+      "Step 2: For each geometry, get its `default_camera` name",
+      "Step 3: Verify the `default_camera` appears in the geometry's `compatible_cameras` array",
+      "Step 4: Verify the `default_camera` exists as a registered camera preset",
+      "Step 5: Verify the preset's `compatibleGeometries` includes this geometry"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "No geometry lists a camera preset name that doesn't exist in the registry",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions and build camera registry",
+      "Step 2: Collect all camera names referenced across all geometries' compatible_cameras arrays",
+      "Step 3: Verify every referenced camera name exists in the camera path registry",
+      "Step 4: Log any missing camera preset names as errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "No camera preset lists a geometry name that doesn't exist in the geometry registry",
+    "steps": [
+      "Step 1: Import all camera presets and build geometry registry",
+      "Step 2: Collect all geometry names referenced across all presets' compatibleGeometries arrays",
+      "Step 3: Verify every referenced geometry name exists in the geometry registry",
+      "Step 4: Log any missing geometry names as errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "functional",
+    "description": "Gentle_float oscillation frequencies are incommensurate (non-repeating within typical durations)",
+    "steps": [
+      "Step 1: The X, Y, Z position frequencies are 0.7, 1.1, 0.5 respectively",
+      "Step 2: Compute the least common multiple of these frequencies (or verify they share no simple rational ratio)",
+      "Step 3: Verify that 0.7/1.1, 0.7/0.5, and 1.1/0.5 are all irrational or have LCM period > 10 (longer than typical scene)",
+      "Step 4: This confirms the motion pattern does not visibly loop during a 5-30 second scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Gentle_float FOV remains constant at 50 for all t values and all parameter combinations",
+    "steps": [
+      "Step 1: Evaluate gentle_float at 11 t-values [0, 0.1, ..., 1.0] with default params",
+      "Step 2: Verify all return fov === 50",
+      "Step 3: Evaluate at t=0.5 with speed=2.0, easing='ease_in_out_cubic'",
+      "Step 4: Verify fov === 50",
+      "Step 5: This confirms gentle_float never animates FOV"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "Static preset FOV remains constant at 50 for all t values",
+    "steps": [
+      "Step 1: Evaluate static preset at 11 t-values [0, 0.1, ..., 1.0]",
+      "Step 2: Verify all return fov === 50",
+      "Step 3: Verify `staticPreset.oversizeRequirements.fovRange[0] === staticPreset.oversizeRequirements.fovRange[1]`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "Cross-geometry: static and gentle_float tags include 'universal' or cover all geometries",
+    "steps": [
+      "Step 1: Import staticPreset and verify `tags` includes useful categorization terms",
+      "Step 2: Import gentleFloat and verify `tags` includes 'universal' or equivalent",
+      "Step 3: Verify both presets have non-empty `tags` arrays",
+      "Step 4: Verify both presets have non-empty `description` strings"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Camera paths with easing produce continuous (non-jumping) position trajectories",
+    "steps": [
+      "Step 1: For slow_push_forward with ease_in_out, evaluate at 1001 t-values (0 to 1, step 0.001)",
+      "Step 2: Compute per-step delta Z between consecutive evaluations",
+      "Step 3: Verify no single step has a delta Z that is more than 5x the average delta Z (no discontinuities)",
+      "Step 4: Repeat for ease_out_cubic and ease_in_out_cubic",
+      "Step 5: This ensures easing functions don't introduce positional jumps"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Gentle_float with all 6 easing variants stays within spatial envelope",
+    "steps": [
+      "Step 1: For each of the 6 easing names, evaluate gentle_float at 101 t-values with that easing",
+      "Step 2: For each evaluation, verify position stays within the documented envelope: |X| <= 0.3, |Y| <= 0.2, |Z-5| <= 0.4",
+      "Step 3: Report any envelope violations with the easing name and t value"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Comprehensive: evaluate static preset at every geometry and verify no spatial conflict",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions and the static preset",
+      "Step 2: For each geometry, get all slot positions",
+      "Step 3: Verify that static camera position [0,0,5] is NOT behind any required plane (camera Z should be > plane Z for forward-facing planes)",
+      "Step 4: For geometries with floor/ceiling planes (tunnel, canyon, flyover, stage), verify camera Y position is between floor and ceiling",
+      "Step 5: For geometries with wall planes (tunnel, canyon), verify camera X position is between the walls",
+      "Step 6: Verify no geometry has a required slot at Z >= 5 (which would be behind the static camera)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "functional",
+    "description": "Comprehensive: evaluate gentle_float at every geometry across full t range and verify no spatial conflict",
+    "steps": [
+      "Step 1: Import all 8 geometry definitions and the gentle_float preset",
+      "Step 2: For each geometry, evaluate gentle_float at 101 t-values (0 to 1)",
+      "Step 3: At each t, verify camera position is within the geometry's spatial volume (between walls/floor/ceiling where applicable)",
+      "Step 4: At each t, verify camera Z is more positive than any forward-facing plane Z (camera is in front)",
+      "Step 5: Log any spatial conflicts with geometry name, t value, and positions",
+      "Step 6: Verify zero conflicts across all 808 evaluations (8 geometries x 101 t-values)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "integration",
+    "description": "Cross-geometry camera path summary: document which presets work with which geometries",
+    "steps": [
+      "Step 1: Build a matrix: rows = all camera preset names, columns = all 8 geometry names",
+      "Step 2: For each cell, mark 'yes' if the preset lists the geometry in compatibleGeometries AND the geometry lists the preset in compatible_cameras",
+      "Step 3: Verify 'static' row is all 'yes' (8/8 geometries)",
+      "Step 4: Verify 'gentle_float' row is all 'yes' (8/8 geometries)",
+      "Step 5: Verify 'tunnel_push_forward' row has only 'tunnel' as 'yes'",
+      "Step 6: Verify 'flyover_glide' row has only 'flyover' as 'yes'",
+      "Step 7: Verify no row has zero 'yes' entries (every preset works with at least one geometry)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "TC-09 numerical: ease_in_out at t=0.5 returns exactly 0.5 (symmetry midpoint)",
+    "steps": [
+      "Step 1: Import the `ease_in_out` easing function",
+      "Step 2: Call `ease_in_out(0.5)`",
+      "Step 3: Verify the result is exactly 0.5 (not approximately — exact equality)",
+      "Step 4: Import `ease_in_out_cubic` and call with t=0.5",
+      "Step 5: Verify the result is exactly 0.5"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "TC-09 numerical: linear easing is identity function",
+    "steps": [
+      "Step 1: Import the `linear` easing function",
+      "Step 2: Test with 11 values: 0, 0.1, 0.2, ..., 1.0",
+      "Step 3: Verify `linear(t) === t` for each value (exact equality)",
+      "Step 4: This confirms linear easing produces no temporal distortion"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "edge_case",
+    "description": "Cross-geometry: debug_observer is compatible with all 8 geometries (internal validation tool)",
+    "steps": [
+      "Step 1: Import the debug_observer preset",
+      "Step 2: Verify `compatibleGeometries` contains all 8 geometry names",
+      "Step 3: For each geometry, verify its `compatible_cameras` includes 'debug_observer'",
+      "Step 4: This ensures the debug visualization tool works across all geometries"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "style",
+    "description": "Cross-geometry consistency: static camera produces the same frame state regardless of which geometry it's paired with",
+    "steps": [
+      "Step 1: For each of the 8 geometries, evaluate `staticPreset.evaluate(0.5)` (the geometry name doesn't affect the preset)",
+      "Step 2: Verify all 8 calls produce identical CameraFrameState: position [0,0,5], lookAt [0,0,0], fov 50",
+      "Step 3: This confirms the static preset is truly geometry-agnostic — geometry compatibility is about spatial validity, not output variation"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "style",
+    "description": "Cross-geometry consistency: gentle_float produces the same drift pattern regardless of which geometry it's paired with",
+    "steps": [
+      "Step 1: Evaluate `gentleFloat.evaluate(0.37)` (arbitrary t value)",
+      "Step 2: Verify the result is deterministic — calling it multiple times returns the same values",
+      "Step 3: The drift pattern is a pure function of t and params, not geometry-dependent",
+      "Step 4: This confirms gentle_float is truly geometry-agnostic in its output"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "Comprehensive end-to-end: validate all camera-geometry compatibility pairs with evaluate() at 11 sample t-values",
+    "steps": [
+      "Step 1: Import all camera presets and all geometry definitions",
+      "Step 2: Build the bidirectional compatibility matrix",
+      "Step 3: For each compatible (camera, geometry) pair, evaluate the camera at t = 0, 0.1, 0.2, ..., 1.0",
+      "Step 4: Verify every evaluation returns a valid CameraFrameState: position is Vec3, lookAt is Vec3, fov is number > 0 and < 180",
+      "Step 5: Verify no evaluation throws an error",
+      "Step 6: Count total evaluations and verify count = (number of compatible pairs) x 11",
+      "Step 7: This comprehensive test ensures no camera preset crashes when evaluated for any of its compatible geometries"
+    ],
+    "passes": true
+  }
+]

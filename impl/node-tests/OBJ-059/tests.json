@@ -1,0 +1,923 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Tuning log initialization: create a valid tuning-log.json for OBJ-059 with round 0 baseline",
+    "steps": [
+      "Step 1: Create a tuning-log.json file in the OBJ-059 node directory with objective_id 'OBJ-059', target 'stage', camera_paths ['static', 'slow_push_forward', 'slow_pull_back', 'gentle_float'], status 'in_progress', and an empty rounds array initially.",
+      "Step 2: Add a round 0 entry with: round=0, rendered_at set to current ISO timestamp, render_path pointing to a test render MP4, keyframe_paths as an array of 3 PNG paths, quality='review', render_duration_seconds set to the actual rendered duration, preset_snapshot containing the full stageGeometry slot definitions (all 6 slots with position, rotation, size, required, renderOrder, transparent, fogImmune), and fog settings.",
+      "Step 3: Verify all feedback fields for round 0 are null: director_critique=null, priority_1_count=null, hitl_disposition=null, hitl_notes=null, approved_feedback=null, changes_made=null.",
+      "Step 4: Validate the tuning-log.json against TuningLogSchema from src/tools/tuning-log-schema.ts. Verify it parses without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Baseline preset snapshot captures all stage geometry parameters for TC-16 comparison",
+    "steps": [
+      "Step 1: Import stageGeometry from src/scenes/geometries/stage.ts.",
+      "Step 2: Construct a preset_snapshot object containing: all slot positions ([0,5,-50], [0,0,-30], [0,-3,-10], [0,-1,-15], [0,-0.5,-5], [0,0,-1]), all slot rotations, all slot sizes, fog settings {color:'#000000', near:20, far:60}, default_camera 'slow_push_forward', and compatible_cameras list.",
+      "Step 3: Store this snapshot in round 0 of tuning-log.json.",
+      "Step 4: Verify the snapshot is a valid JSON-serializable object (no functions, no undefined, no circular references).",
+      "Step 5: Verify the snapshot can be used to reconstruct the original geometry definition for TC-16 paired comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Test render manifest creation for stage geometry with static camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with: version '3.0', composition {width:1920, height:1080, fps:30}, one scene using geometry 'stage', camera 'static', duration 10 seconds, start_time 0.",
+      "Step 2: The scene's planes must include at least the 3 required slots: backdrop (src pointing to a solid-color test PNG), floor (src pointing to a solid-color test PNG), subject (src pointing to a solid-color test PNG with transparency).",
+      "Step 3: Verify the manifest passes validation against the manifest schema (loadManifest succeeds with a populated ManifestRegistry containing 'stage' geometry and 'static' camera registrations).",
+      "Step 4: Verify the manifest's planes keys ('backdrop', 'floor', 'subject') are a subset of stageGeometry.slots keys."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Test render manifest creation for stage geometry with slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'stage', camera 'slow_push_forward', duration 10 seconds.",
+      "Step 2: Include all 6 plane slots: sky, backdrop, floor, midground, subject, near_fg — each with src pointing to a test image file.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_push_forward' is in stageGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Test render manifest creation for stage geometry with slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'stage', camera 'slow_pull_back', duration 10 seconds.",
+      "Step 2: Include the 3 required slots: backdrop, floor, subject.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'slow_pull_back' is in stageGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Test render manifest creation for stage geometry with gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest JSON with one scene using geometry 'stage', camera 'gentle_float', duration 15 seconds.",
+      "Step 2: Include all 6 plane slots with test image sources.",
+      "Step 3: Verify the manifest passes validation.",
+      "Step 4: Verify that 'gentle_float' is in stageGeometry.compatible_cameras."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Generate solid-color test images for all 6 stage geometry slots",
+    "steps": [
+      "Step 1: Create 6 solid-color test PNG images suitable for each stage slot: sky (light blue, 1920x1080, opaque), backdrop (green, 1920x1080, opaque), floor (brown/gray, 1920x1080, opaque), midground (dark green, 1920x1080, opaque), subject (red on transparent background, 1080x1080, with alpha), near_fg (white dots on transparent, 1920x1080, with alpha).",
+      "Step 2: Save images to a test assets directory (e.g., test/fixtures/tuning/stage/).",
+      "Step 3: Verify all 6 image files exist and are valid PNGs by checking file headers or using a PNG validation library.",
+      "Step 4: Verify subject and near_fg images have alpha channels (RGBA, not RGB).",
+      "Step 5: Verify opaque slot images (sky, backdrop, floor, midground) are at least 640x360 to work with draft quality renders."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "integration",
+    "description": "Render baseline test clip for stage + static camera using renderTestClip()",
+    "steps": [
+      "Step 1: Import renderTestClip from src/tools/test-render.ts.",
+      "Step 2: Create a test manifest with stage geometry, static camera, 5-second duration, 3 required slots with test images.",
+      "Step 3: Create and populate ManifestRegistry with stage geometry registration and static camera registration.",
+      "Step 4: Create GeometryRegistry containing the stageGeometry.",
+      "Step 5: Create CameraPathRegistry containing the staticPreset.",
+      "Step 6: Call renderTestClip() with quality='draft', maxDuration=5, extractKeyframes=true, outputPath pointing to a temp directory.",
+      "Step 7: Verify the result contains: orchestratorResult with totalFrames = 5 * 24 = 120 (draft fps=24), renderedResolution {width:640, height:360}, quality 'draft'.",
+      "Step 8: Verify the output MP4 file exists at the specified path.",
+      "Step 9: Verify 3 keyframe PNG files exist alongside the MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "integration",
+    "description": "Render baseline test clip for stage + slow_push_forward camera",
+    "steps": [
+      "Step 1: Create a test manifest with stage geometry, slow_push_forward camera, 10-second duration, all 6 plane slots.",
+      "Step 2: Set up registries with stage geometry and slow_push_forward camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10, extractKeyframes=true.",
+      "Step 4: Verify the result: totalFrames = 10 * 30 = 300 (review fps=30), renderedResolution {width:1280, height:720}.",
+      "Step 5: Verify the output MP4 exists and is a valid H.264 file (check via ffprobe or file size > 0).",
+      "Step 6: Verify 3 keyframe PNGs are extracted at 25%, 50%, 75% of duration."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "integration",
+    "description": "Render baseline test clip for stage + slow_pull_back camera",
+    "steps": [
+      "Step 1: Create a test manifest with stage geometry, slow_pull_back camera, 10-second duration, 3 required slots.",
+      "Step 2: Set up registries with stage geometry and slow_pull_back camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=10.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 300 (10s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "integration",
+    "description": "Render baseline test clip for stage + gentle_float camera",
+    "steps": [
+      "Step 1: Create a test manifest with stage geometry, gentle_float camera, 15-second duration, all 6 slots.",
+      "Step 2: Set up registries with stage geometry and gentle_float camera preset.",
+      "Step 3: Call renderTestClip() with quality='review', maxDuration=15.",
+      "Step 4: Verify the render succeeds and produces a valid MP4.",
+      "Step 5: Verify totalFrames equals 450 (15s at 30fps)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "style",
+    "description": "Stage + static camera: backdrop is visible and centered in frame",
+    "steps": [
+      "Step 1: Render a 2-second test clip with stage geometry, static camera, draft quality, with a distinctly colored backdrop (e.g., solid green #00FF00).",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Verify the frame is not entirely black (the backdrop plane is visible).",
+      "Step 4: Sample pixel colors at the center of the frame. Verify the center region contains the backdrop color (green), confirming the backdrop plane at z=-30 is visible from camera at z=5.",
+      "Step 5: Verify the frame is not entirely a single color — the floor or other elements should create variation in the lower portion."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "style",
+    "description": "Stage + static camera: floor plane is visible in the lower portion of the frame",
+    "steps": [
+      "Step 1: Render a 2-second test clip with stage geometry, static camera, using a bright red floor (#FF0000) and blue backdrop (#0000FF).",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels in the lower third of the frame. Verify red channel values are significantly higher than in the upper third, indicating the floor plane is visible below the horizon line.",
+      "Step 4: Sample pixels in the upper half. Verify blue channel is dominant, confirming the backdrop fills the upper portion.",
+      "Step 5: The boundary between floor and backdrop regions confirms the floor plane at y=-3 with FLOOR rotation is correctly positioned."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "style",
+    "description": "Stage + static camera: subject plane is visible at center-lower area",
+    "steps": [
+      "Step 1: Render a 2-second test clip with stage geometry, static camera, using a transparent-background subject (solid red square on alpha), a blue backdrop, and a gray floor.",
+      "Step 2: Extract the first frame as a PNG.",
+      "Step 3: Sample pixels at the center of the frame where the subject (at z=-5, y=-0.5) should appear.",
+      "Step 4: Verify the center region contains the subject's color (red), confirming the subject is visible and correctly positioned.",
+      "Step 5: Verify the subject does not fill the entire frame — there should be backdrop/floor visible around it (subject size 12x12 at distance 10 fills ~65% of visible height)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "style",
+    "description": "Stage + slow_push_forward: camera motion produces progressive forward movement",
+    "steps": [
+      "Step 1: Render a 5-second test clip with stage geometry, slow_push_forward camera at default speed, draft quality.",
+      "Step 2: Extract keyframe PNGs at 25%, 50%, and 75% of duration.",
+      "Step 3: Compare the subject's apparent size across the three keyframes. The subject should appear progressively larger from the first to the last keyframe, because the camera is moving from z=5 toward z=-3 (closer to subject at z=-5).",
+      "Step 4: Verify the backdrop fills more of the frame in later keyframes (camera is approaching it).",
+      "Step 5: Verify no frame shows plane edges — all planes should remain fully within the visible frustum throughout the push."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "style",
+    "description": "Stage + slow_push_forward: floor perspective foreshortening is visible",
+    "steps": [
+      "Step 1: Render a 5-second test clip with stage geometry, slow_push_forward camera, using a checkerboard or grid-textured floor image to make perspective distortion visible.",
+      "Step 2: Extract the first frame (t=0, camera at z=5) and a frame near the end (t~0.9, camera near z=-3).",
+      "Step 3: In the first frame, verify the floor plane is visible in the lower portion showing perspective convergence (lines converging toward a vanishing point).",
+      "Step 4: In the later frame, verify the floor plane appears different — the camera has moved forward so the floor texture appears closer/larger in the near portion.",
+      "Step 5: This confirms the floor's FLOOR rotation [-PI/2, 0, 0] produces real perspective foreshortening during camera push — the defining 2.5D effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "style",
+    "description": "Stage + slow_pull_back: camera reveals the scene progressively",
+    "steps": [
+      "Step 1: Render a 5-second test clip with stage geometry, slow_pull_back camera at default speed.",
+      "Step 2: Extract the first frame (camera at z=-3, very close to subject at z=-5) and the last frame (camera at z=5, farther away).",
+      "Step 3: In the first frame, the subject should fill a very large portion of the view (distance from camera to subject is only 2 units).",
+      "Step 4: In the last frame, the subject should be smaller with more of the scene visible (distance from camera to subject is 10 units).",
+      "Step 5: Verify the backdrop is more visible in the last frame than the first, confirming the 'reveal' effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "style",
+    "description": "Stage + gentle_float: subtle multi-axis drift is visible but not disruptive",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, gentle_float camera, review quality.",
+      "Step 2: Extract keyframes at 25%, 50%, and 75% of duration.",
+      "Step 3: Compare all three keyframes to the first frame (t=0). Verify that the composition shifts slightly between frames — the camera is not perfectly static.",
+      "Step 4: Verify the shifts are small (the scene framing is similar across all keyframes — no dramatic changes in what's visible).",
+      "Step 5: Verify no keyframe shows plane edges being revealed by the gentle drift, confirming the drift amplitude (±0.3x, ±0.2y, ±0.4z) stays within safe bounds for stage geometry planes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "style",
+    "description": "Stage + slow_push_forward: no edge reveals on backdrop plane during full push",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, slow_push_forward camera at speed=1.0, all 6 slots with distinctly colored images, review quality.",
+      "Step 2: Extract frames at 10% intervals (0%, 10%, 20%, ..., 90%, 100% of duration).",
+      "Step 3: For each extracted frame, verify that the backdrop plane (size [75, 45] at z=-30) does not show its rectangular edge. The backdrop color should extend to the edges of the frame or be occluded by other planes.",
+      "Step 4: As the camera pushes from z=5 to z=-3, the frustum visible area at z=-30 narrows from ~58w x 33h (distance 35) to ~45w x 25h (distance 27). The backdrop at 75x45 exceeds both, so no edge reveal should occur.",
+      "Step 5: If any frame shows the backdrop edge, record the frame number and the direction of the reveal for the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "style",
+    "description": "Stage + slow_push_forward: no edge reveals on floor plane during full push",
+    "steps": [
+      "Step 1: Use the same 10-second test render from test 19 (or create a new one).",
+      "Step 2: Extract frames at regular intervals throughout the push.",
+      "Step 3: Verify the floor plane (size [20, 40] at position [0,-3,-10] with FLOOR rotation) does not show its edges. The floor should extend from near the camera to behind the backdrop without the near or far edge becoming visible.",
+      "Step 4: As the camera pushes to z=-3, the floor's near edge (approximately at z=10 after rotation) is well behind the camera. The far edge (approximately at z=-30) should be hidden by the backdrop or fog.",
+      "Step 5: Check that the left and right edges of the floor are not visible — floor width 20 units should exceed the visible width at floor level."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "style",
+    "description": "Stage + slow_push_forward: sky slot fills background gaps without fog fade",
+    "steps": [
+      "Step 1: Render a test clip with stage geometry, slow_push_forward, including a sky slot with a distinctive color (e.g., bright cyan) and a smaller backdrop that might not fill the frame at all camera positions.",
+      "Step 2: Verify the sky slot (position [0,5,-50], fogImmune=true) remains visible behind the backdrop at the start of the push (when the camera is farthest away and the frustum is widest).",
+      "Step 3: Verify the sky color appears vivid — not dimmed by fog (confirming fogImmune=true works).",
+      "Step 4: Verify the sky plane at renderOrder=-1 renders behind the backdrop at renderOrder=0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "style",
+    "description": "Stage + slow_push_forward: near_fg plane behavior during push",
+    "steps": [
+      "Step 1: Render a 5-second test clip with stage geometry, slow_push_forward camera, including a near_fg slot with a semi-transparent foreground element.",
+      "Step 2: Extract frames at the start (t=0, camera at z=5) and near the end (t=0.9, camera near z=-3).",
+      "Step 3: At t=0, near_fg (z=-1) is 6 units ahead of the camera. It should be visible as a close foreground element, partially transparent.",
+      "Step 4: At t=0.9, the camera is at approximately z=-2.2 (eased). near_fg at z=-1 is now only about 1.2 units away — it may be very close to the near plane or slightly behind. Verify the scene does not break — near_fg may go out of view naturally.",
+      "Step 5: Document the behavior: does near_fg clip through the near frustum? Does it create visual artifacts? This observation informs the Director critique."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Tuning log round tracking: add round 1 with Director critique fields",
+    "steps": [
+      "Step 1: Load the existing tuning-log.json with round 0.",
+      "Step 2: Add a round 1 entry with: round=1, rendered_at=current ISO timestamp, render_path pointing to the new render, quality='review', render_duration_seconds of the actual render.",
+      "Step 3: Set director_critique to a Visual Critique markdown string following the template from OBJ-058 (including all required sections: Overall Impression, Timestamped Observations, Edge Reveals, Depth and Separation, Motion Feel, Priority Tweaks, Things That Work Well, Convergence Assessment).",
+      "Step 4: Set priority_1_count to the number of P1 issues identified.",
+      "Step 5: Set hitl_disposition to one of: 'approved', 'modified', 'rejected', or 'overridden'.",
+      "Step 6: Set approved_feedback to the feedback that will be passed to the Code Agent (same as critique if approved, modified version if modified, null if rejected).",
+      "Step 7: Validate the updated tuning-log.json against TuningLogSchema."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Budget-counted rounds are correctly computed by countBudgetRounds()",
+    "steps": [
+      "Step 1: Import countBudgetRounds from src/tools/tuning-log-schema.ts.",
+      "Step 2: Create a rounds array with: round 0 (baseline, all nulls), round 1 (approved), round 2 (rejected), round 3 (modified), round 4 (overridden).",
+      "Step 3: Call countBudgetRounds(rounds). Verify it returns 3 (rounds 1, 3, 4 count; round 0 and round 2 do not count).",
+      "Step 4: Verify round 0 is excluded because round === 0.",
+      "Step 5: Verify round 2 is excluded because hitl_disposition === 'rejected'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Convergence criteria: zero P1 issues in latest critique",
+    "steps": [
+      "Step 1: Create a tuning log with 3 rounds (0 baseline, 1 with P1 count=2, 2 with P1 count=0).",
+      "Step 2: Verify that the latest round (round 2) has priority_1_count === 0.",
+      "Step 3: This satisfies seed Section 10.7 criterion 1: 'Director Agent's most recent critique contains no Priority 1 issues.'",
+      "Step 4: Verify that earlier rounds with P1 > 0 do not prevent convergence — only the latest round matters."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Convergence criteria: human sign-off marks visual_status as tuned",
+    "steps": [
+      "Step 1: After reaching zero P1 issues in the latest round, update tuning-log.json with status='converged'.",
+      "Step 2: Update the OBJ-059 meta.json with visual_status='tuned' and tuning_rounds set to the count of budget-counted rounds.",
+      "Step 3: Verify visual_status changed from 'needs_tuning' (or 'in_progress') to 'tuned'.",
+      "Step 4: Verify tuning_rounds is a positive integer <= 5 (per TC-15 convergence budget).",
+      "Step 5: This satisfies seed Section 10.7 criteria 2 and 4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Visual Critique template compliance: all required sections present",
+    "steps": [
+      "Step 1: Write a Director Visual Critique for the stage geometry following the OBJ-058 template.",
+      "Step 2: Verify the critique contains the header '# Visual Critique — stage'.",
+      "Step 3: Verify it contains 'Status: RECOMMENDED TWEAKS — REQUIRES HUMAN APPROVAL'.",
+      "Step 4: Verify it contains all required sections: 'Overall Impression', 'Timestamped Observations', 'Edge Reveals', 'Depth and Separation', 'Motion Feel', 'Priority Tweaks', 'Things That Work Well', 'Convergence Assessment'.",
+      "Step 5: Verify each Timestamped Observation entry includes a timestamp range (e.g., '00:02 – 00:05').",
+      "Step 6: Verify Priority Tweaks items are labeled P1 or P2.",
+      "Step 7: Verify the critique includes metadata fields: Objective, Round, Geometry, Camera Path(s)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "HITL circuit breaker: Code Agent never receives raw Director output",
+    "steps": [
+      "Step 1: In the tuning-log.json, verify that for every round >= 1 where approved_feedback is non-null, there is also a non-null hitl_disposition.",
+      "Step 2: Verify that hitl_disposition is one of the four allowed values: 'approved', 'modified', 'rejected', 'overridden'.",
+      "Step 3: Verify that when hitl_disposition is 'rejected', approved_feedback is null (no feedback passed to Code Agent).",
+      "Step 4: Verify that when hitl_disposition is 'modified', approved_feedback differs from director_critique (the human edited it).",
+      "Step 5: Verify that when hitl_disposition is 'overridden', the human's own feedback is in approved_feedback regardless of director_critique content.",
+      "Step 6: This enforces AP-09: the Code Agent never receives unfiltered Director output."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "edge_case",
+    "description": "Test render with only required slots (3 of 6) renders without error",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry providing only the 3 required slots: backdrop, floor, subject.",
+      "Step 2: Do not include sky, midground, or near_fg planes.",
+      "Step 3: Render via renderTestClip() with quality='draft'.",
+      "Step 4: Verify the render succeeds without errors.",
+      "Step 5: Verify the output MP4 exists and has correct frame count.",
+      "Step 6: Extract a keyframe and verify it shows content (not entirely black) — the 3 required planes are sufficient for a valid stage scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "edge_case",
+    "description": "Test render with all 6 slots renders without error",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry providing all 6 slots: sky, backdrop, floor, midground, subject, near_fg.",
+      "Step 2: Each slot has a distinct solid-color test image.",
+      "Step 3: Render via renderTestClip() with quality='draft'.",
+      "Step 4: Verify the render succeeds.",
+      "Step 5: Extract a keyframe and verify multiple colors are visible, confirming all 6 planes are rendered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "edge_case",
+    "description": "Stage geometry with fast push (speed=2.0) — near_fg goes behind camera",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry, slow_push_forward camera, camera_params {speed: 2.0}, 5-second duration, with a near_fg slot.",
+      "Step 2: At speed=2.0, the camera travels 16 units: from z=5 to z=-11. The near_fg at z=-1 will end up 10 units behind the camera at the end.",
+      "Step 3: Render the test clip.",
+      "Step 4: Verify the render completes without crashing, even though the camera passes through the near_fg plane's Z position.",
+      "Step 5: Document behavior: does the near_fg disappear smoothly, or does it cause visual artifacts? This is important feedback for the Director."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "edge_case",
+    "description": "Stage geometry with fast push (speed=2.0) — camera approaches subject plane closely",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry, slow_push_forward camera, camera_params {speed: 2.0}, 10-second duration.",
+      "Step 2: At speed=2.0, the camera ends at z=-11, passing through the subject at z=-5. The subject will be behind the camera.",
+      "Step 3: Render the test clip.",
+      "Step 4: Verify the render does not crash.",
+      "Step 5: Examine keyframes to document what happens when the camera passes through the subject plane — does it flip? Does it disappear? This informs tuning decisions about speed limits."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "style",
+    "description": "Stage fog effect: distant planes fade toward black",
+    "steps": [
+      "Step 1: Render a test clip with stage geometry, static camera, fog settings {color:'#000000', near:20, far:60}.",
+      "Step 2: Use a bright white backdrop (z=-30, distance 35 from camera) and a bright white midground (z=-15, distance 20).",
+      "Step 3: Extract a frame and compare the brightness of the midground region vs the backdrop region.",
+      "Step 4: The midground at distance 20 is right at fog.near — it should be barely affected. The backdrop at distance 35 is partway between near (20) and far (60) — it should be partially faded toward black.",
+      "Step 5: Verify the sky slot (fogImmune=true) is NOT affected by fog — if sky is white, it should remain bright white despite being at distance 55."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "style",
+    "description": "Stage renderOrder: planes layer correctly front-to-back",
+    "steps": [
+      "Step 1: Render a test clip with stage geometry, static camera, all 6 slots. Use opaque solid colors: sky=cyan, backdrop=blue, floor=brown, midground=green, subject=red (opaque for this test), near_fg=yellow (opaque for this test).",
+      "Step 2: Extract a frame.",
+      "Step 3: The near_fg (renderOrder=4) should be visible in front of the subject (renderOrder=3) where they overlap.",
+      "Step 4: The subject (renderOrder=3) should be visible in front of the midground (renderOrder=2) where they overlap.",
+      "Step 5: The backdrop (renderOrder=0) should be behind the floor (renderOrder=1) and midground (renderOrder=2).",
+      "Step 6: The sky (renderOrder=-1) should only be visible where no other plane covers the view."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "style",
+    "description": "Stage + slow_push_forward: parallax depth separation between planes",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, slow_push_forward camera, all 6 distinctly-colored slots.",
+      "Step 2: Extract frames at t=0 and t=0.5 (midpoint of the push).",
+      "Step 3: Compare the apparent size change of the subject (z=-5) versus the backdrop (z=-30) between the two frames.",
+      "Step 4: The subject should grow significantly more than the backdrop — because it's much closer to the camera, differential parallax is pronounced. This is the core 2.5D depth effect.",
+      "Step 5: Verify that the midground (z=-15) grows at an intermediate rate — more than backdrop, less than subject.",
+      "Step 6: If all planes appear to grow at the same rate, the depth separation is insufficient and slot Z positions need adjustment (Director feedback)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "style",
+    "description": "Stage + gentle_float: camera returns to start position at t=1",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, gentle_float camera.",
+      "Step 2: Extract the first frame (t=0) and the last frame (t=1).",
+      "Step 3: Compare the two frames visually. They should be nearly identical because the gentle_float's fade envelope forces the camera back to its start position at t=1.",
+      "Step 4: Verify the frames are similar (not necessarily pixel-identical due to floating-point precision, but the same composition).",
+      "Step 5: Extract a frame at t=0.5. This should show the maximum drift — the composition should be slightly different from t=0 and t=1."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "integration",
+    "description": "renderTestClip quality override correctly scales resolution for stage renders",
+    "steps": [
+      "Step 1: Create a 1920x1080 stage manifest.",
+      "Step 2: Call renderTestClip() with quality='draft'. Verify result.renderedResolution is {width:640, height:360}.",
+      "Step 3: Call renderTestClip() with quality='review'. Verify result.renderedResolution is {width:1280, height:720}.",
+      "Step 4: Call renderTestClip() with quality='proof'. Verify result.renderedResolution is {width:1920, height:1080}.",
+      "Step 5: Verify all three renders succeed and produce valid MP4s."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "integration",
+    "description": "renderTestClip maxDuration truncation for stage geometry",
+    "steps": [
+      "Step 1: Create a manifest with a single 30-second scene using stage geometry.",
+      "Step 2: Call renderTestClip() with maxDuration=5.",
+      "Step 3: Verify result.renderedDurationSeconds is <= 5.",
+      "Step 4: Verify result.orchestratorResult.totalFrames corresponds to the truncated duration (e.g., 5 * fps).",
+      "Step 5: Verify the test render completes much faster than rendering the full 30 seconds."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "integration",
+    "description": "renderTestClip extractKeyframes produces PNG files for stage render",
+    "steps": [
+      "Step 1: Render a 10-second stage scene test clip with extractKeyframes=true.",
+      "Step 2: Verify result.keyframePaths has exactly 3 entries.",
+      "Step 3: Verify each keyframe path file exists on disk.",
+      "Step 4: Verify the file names follow the convention: {basename}_025.png, {basename}_050.png, {basename}_075.png.",
+      "Step 5: Verify each file is a valid PNG image with the correct resolution matching the quality preset."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "integration",
+    "description": "renderTestClip with extractKeyframes=false produces no PNG files",
+    "steps": [
+      "Step 1: Render a stage scene test clip with extractKeyframes=false.",
+      "Step 2: Verify result.keyframePaths is an empty array.",
+      "Step 3: Verify no _025.png, _050.png, _075.png files exist alongside the output MP4."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Multiple camera paths tested within a single tuning session",
+    "steps": [
+      "Step 1: Per the OBJ-059 spec, the stage geometry must be tested with at least: static, slow_push_forward, slow_pull_back, gentle_float.",
+      "Step 2: Create 4 separate test manifests, one for each camera path, all using stage geometry with the same test images.",
+      "Step 3: Render all 4 test clips using renderTestClip() with quality='review'.",
+      "Step 4: Verify all 4 renders succeed.",
+      "Step 5: Record all 4 camera paths in tuning-log.json's camera_paths field.",
+      "Step 6: Each camera path's render should be reviewed by the Director Agent (or human in the HITL step) before convergence can be declared."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Parameter adjustment tracking: changes_made field records Code Agent modifications",
+    "steps": [
+      "Step 1: After receiving approved feedback that suggests 'push the backdrop further back for more depth separation', update stageGeometry.slots.backdrop.position from [0, 0, -30] to [0, 0, -35].",
+      "Step 2: Record the change in the tuning round's changes_made field: 'Moved backdrop from z=-30 to z=-35 to increase depth separation between backdrop and midground per Director feedback.'",
+      "Step 3: Verify changes_made is a non-empty string in the tuning log.",
+      "Step 4: Re-render a test clip with the modified geometry.",
+      "Step 5: Verify the tuning log round is complete with all fields populated."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "Tuning log status transitions are valid",
+    "steps": [
+      "Step 1: Create a new tuning log with status='in_progress'.",
+      "Step 2: Add rounds and verify status remains 'in_progress' while P1 issues exist.",
+      "Step 3: When the final round has P1=0 and human signs off, change status to 'converged'.",
+      "Step 4: Verify TuningLogSchema accepts the status 'converged'.",
+      "Step 5: Verify the status enum only allows 'in_progress', 'converged', or 'abandoned' — no other values.",
+      "Step 6: Verify that if convergence budget (5 rounds) is exceeded, the status can be set to 'abandoned' with appropriate notes."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "Convergence budget enforcement: detect when 5 budget-counted rounds exceeded",
+    "steps": [
+      "Step 1: Create a tuning log with round 0 (baseline) + 5 approved rounds (1-5) where each has P1 issues > 0.",
+      "Step 2: Call countBudgetRounds() on the rounds. Verify it returns 5.",
+      "Step 3: Verify that since the 5th budget-counted round still has P1 issues, the escalation protocol should be triggered.",
+      "Step 4: The expected action per OBJ-058 spec: log the failure, mark status as 'abandoned' (or note the exceeded budget), and escalate to human for a decision.",
+      "Step 5: Verify that rejected rounds in the log do NOT count toward the budget (add 2 rejected rounds and verify countBudgetRounds still returns 5)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "Portrait (9:16) stage render produces correct dimensions",
+    "steps": [
+      "Step 1: Create a manifest with composition width=1080, height=1920 (portrait 9:16), using stage geometry.",
+      "Step 2: Call renderTestClip() with quality='review'.",
+      "Step 3: Verify resolveQualityDimensions('review', 1080, 1920) returns {width:720, height:1280} (swapped from landscape base 1280x720).",
+      "Step 4: Verify the rendered MP4 has dimensions 720x1280.",
+      "Step 5: Verify the stage geometry renders correctly in portrait — planes should still be visible and correctly layered."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "style",
+    "description": "Stage + slow_push_forward with ease_in_out easing: camera accelerates and decelerates",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, slow_push_forward camera with default easing (ease_in_out).",
+      "Step 2: Extract frames at 10% intervals through the render.",
+      "Step 3: Measure the apparent displacement of a fixed reference point (e.g., subject plane center position in pixels) between consecutive extracted frames.",
+      "Step 4: The displacement should be small at the start (ease-in), larger in the middle (sustained motion), and small again at the end (ease-out).",
+      "Step 5: Compare with a linear easing render: the linear version should have uniform displacement between frames. The ease_in_out version should show clear variation — confirming TC-09 (eased > linear)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "integration",
+    "description": "Stage geometry spatial parameters are consistent between source and tuning log snapshot",
+    "steps": [
+      "Step 1: Import stageGeometry from src/scenes/geometries/stage.ts.",
+      "Step 2: Read the preset_snapshot from round 0 of tuning-log.json.",
+      "Step 3: Compare all slot positions in the snapshot with stageGeometry.slots. If no tuning has occurred, they should be identical.",
+      "Step 4: After tuning adjustments, verify the current stageGeometry reflects the latest parameter changes, not the original baseline.",
+      "Step 5: Verify the round 0 snapshot still preserves the original baseline values for TC-16 comparison."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "TC-16 measurement: render comparison between baseline and tuned presets",
+    "steps": [
+      "Step 1: After tuning converges, retrieve the round 0 preset_snapshot from tuning-log.json.",
+      "Step 2: Create a temporary stageGeometry object using the round 0 baseline parameters (original slot positions, sizes, rotations, fog).",
+      "Step 3: Render a proof-quality test clip using the baseline geometry + slow_push_forward camera.",
+      "Step 4: Render a proof-quality test clip using the current (tuned) geometry + slow_push_forward camera.",
+      "Step 5: Both renders use identical test images and identical camera settings.",
+      "Step 6: The two renders are ready for human evaluation: a human rates both on a 1-5 cinematic quality scale. TC-16 passes if the tuned version scores higher.",
+      "Step 7: Document both render paths in the tuning log for traceability."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "integration",
+    "description": "Stage geometry validates against OBJ-005 validateGeometryDefinition()",
+    "steps": [
+      "Step 1: Import validateGeometryDefinition from src/scenes/geometries/validate.ts (or wherever OBJ-005's validation lives).",
+      "Step 2: Call validateGeometryDefinition(stageGeometry) after any tuning modifications.",
+      "Step 3: Verify it returns an empty error array — the tuned geometry still conforms to the OBJ-005 contract.",
+      "Step 4: This ensures tuning adjustments (e.g., changing a slot's Z position) do not violate the geometry type contract."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Stage geometry registration still works after tuning modifications",
+    "steps": [
+      "Step 1: After any tuning modifications to stageGeometry, verify that registerGeometry(stageGeometry) does not throw (or has already been called successfully during module import).",
+      "Step 2: Verify getGeometry('stage') returns the current stageGeometry object.",
+      "Step 3: Verify the registered geometry reflects any tuned parameter values."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Director system prompt template includes all required constraints",
+    "steps": [
+      "Step 1: Verify the Director Agent system prompt template (from OBJ-058) includes the constraint: 'Use DIRECTIONAL DELTAS, never absolute values.'",
+      "Step 2: Verify it includes: 'You do NOT write code, modify manifests, or prescribe parameter values.'",
+      "Step 3: Verify it includes: 'Note what WORKS WELL — not just problems.'",
+      "Step 4: Verify it includes the assessment criteria: convincing 2.5D depth, no edge reveals, camera motion feels physical, depth separation readable.",
+      "Step 5: Verify it includes the geometry name 'stage' and relevant camera paths when used for OBJ-059."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "edge_case",
+    "description": "Test render with missing required slot image fails with clear error",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry that references a non-existent image file for the backdrop slot (e.g., src: './missing-image.png').",
+      "Step 2: Call renderTestClip().",
+      "Step 3: Verify it throws an OrchestratorError with code 'SCENE_SETUP_FAILED'.",
+      "Step 4: Verify the error message includes the missing file path.",
+      "Step 5: Verify no partial MP4 output was created."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "edge_case",
+    "description": "Test render with very short duration (1 second) completes successfully",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry, static camera, 1-second duration.",
+      "Step 2: Call renderTestClip() with quality='draft' (24fps = 24 frames).",
+      "Step 3: Verify the render succeeds.",
+      "Step 4: Verify result.orchestratorResult.totalFrames === 24.",
+      "Step 5: Verify keyframe extraction handles the short duration correctly (if 1 second, keyframes at 0.25s, 0.5s, 0.75s)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "style",
+    "description": "Stage + slow_push_forward: subject transparency is preserved",
+    "steps": [
+      "Step 1: Render a test clip with stage geometry using a subject image that has a transparent background (a shape on alpha). Use a blue backdrop.",
+      "Step 2: Extract a frame where the subject is visible.",
+      "Step 3: Verify that the backdrop (blue) is visible around/behind the subject — the subject's transparent regions show the backdrop, not white or black.",
+      "Step 4: This confirms the subject slot's transparent=true setting is working — the subject plane is rendered with alpha blending.",
+      "Step 5: Verify the near_fg slot (also transparent=true) similarly allows planes behind it to show through."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "style",
+    "description": "Stage geometry: depth separation is visually readable across all 6 planes",
+    "steps": [
+      "Step 1: Render a 10-second test clip with stage geometry, slow_push_forward camera, all 6 slots using very distinct colors: sky=cyan, backdrop=blue, floor=brown, midground=green, subject=red, near_fg=yellow.",
+      "Step 2: Extract keyframes at 25%, 50%, 75%.",
+      "Step 3: Verify that in each keyframe, you can visually distinguish at least 4 depth layers (the scene should not look flat — planes at different depths should show different apparent sizes and positions).",
+      "Step 4: Verify the parallax effect: near planes (subject, near_fg) should show more apparent motion between keyframes than far planes (backdrop, sky).",
+      "Step 5: If the depth separation is not readable (all planes look like they're at the same distance), the Z-positions in the stage geometry need adjustment — this would be a P1 Director critique item.",
+      "Step 6: Document the visual quality assessment for the tuning log."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Deterministic output: same stage render produces identical results (TC-06)",
+    "steps": [
+      "Step 1: Create a fixed manifest with stage geometry, slow_push_forward camera, 3-second duration, 3 required slots.",
+      "Step 2: Render the manifest twice using renderTestClip() with identical settings (quality='draft').",
+      "Step 3: Compare the file sizes of both output MP4s. They should be identical (or very close if encoding allows minor variation).",
+      "Step 4: If possible, compare frame checksums of both renders to verify frame-level identity.",
+      "Step 5: This validates C-05 (deterministic output) for the stage geometry."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Stage render works with software WebGL (no GPU, C-11)",
+    "steps": [
+      "Step 1: Create a stage geometry test manifest.",
+      "Step 2: Call renderTestClip() with gpu=false (the default).",
+      "Step 3: Verify the render completes successfully using software WebGL (SwiftShader/ANGLE).",
+      "Step 4: Verify result.orchestratorResult.rendererInfo shows software rendering (e.g., 'SwiftShader' or 'Google SwiftShader' in the renderer string).",
+      "Step 5: Verify the rendered output is visually correct — software rendering should produce the same spatial relationships as GPU rendering."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "functional",
+    "description": "Tuning log preserves full history across multiple rounds",
+    "steps": [
+      "Step 1: Build a tuning log with rounds 0, 1, 2, and 3.",
+      "Step 2: Round 0: baseline snapshot. Round 1: Director critique with 2 P1 issues, HITL approved, Code Agent made changes. Round 2: Director critique with 1 P1 issue, HITL modified, Code Agent made further changes. Round 3: Director critique with 0 P1 issues, HITL approved.",
+      "Step 3: Validate the complete tuning log against TuningLogSchema.",
+      "Step 4: Verify countBudgetRounds returns 3 (rounds 1, 2, 3 all count).",
+      "Step 5: Verify round numbers are sequential (0, 1, 2, 3).",
+      "Step 6: Verify each round's preset_snapshot or changes_made provides traceability of what changed.",
+      "Step 7: Verify status can now be set to 'converged' since the latest round has P1=0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Tuning log validation rejects malformed entries",
+    "steps": [
+      "Step 1: Attempt to validate a tuning log with a round that has hitl_disposition set to 'invalid_value'. Verify TuningLogSchema rejects it.",
+      "Step 2: Attempt a round with negative round number. Verify rejection.",
+      "Step 3: Attempt a round with render_duration_seconds <= 0. Verify rejection.",
+      "Step 4: Attempt a log with empty objective_id. Verify rejection.",
+      "Step 5: Attempt a log with status set to 'done' (not a valid enum value). Verify rejection."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "style",
+    "description": "Stage + slow_push_forward at speed=0.5: conservative push with no edge risks",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry, slow_push_forward camera, camera_params {speed: 0.5}. Duration 10 seconds.",
+      "Step 2: At speed=0.5, camera travels only 4 units (z=5 to z=1). The subject at z=-5 remains 6 units away at the end.",
+      "Step 3: Render the test clip.",
+      "Step 4: Verify the 2.5D effect is still visible (forward push produces parallax) but more subtle than speed=1.0.",
+      "Step 5: Verify absolutely no edge reveals occur — the reduced travel distance means all planes have extra safety margin."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "style",
+    "description": "Stage + static camera with all 6 slots: overall composition assessment",
+    "steps": [
+      "Step 1: Render a 5-second proof-quality test clip with stage geometry, static camera, all 6 slots using realistic-looking test images (not just solid colors — use gradient or patterned images).",
+      "Step 2: Extract the single frame at 50% duration (the only frame that matters for a static camera since all frames are identical).",
+      "Step 3: Assess the composition: Is the subject visible and centered-lower? Is the floor providing a ground reference? Is the backdrop filling the background? Are the optional planes (sky, midground, near_fg) adding depth without cluttering?",
+      "Step 4: Assess the renderOrder layering: sky behind backdrop, backdrop behind floor, floor behind midground, midground behind subject, subject behind near_fg.",
+      "Step 5: This is the 'hero shot' of the stage geometry — if this composition looks wrong, the slot positions need fundamental adjustment.",
+      "Step 6: Document the assessment for the Director critique or HITL review."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Multi-camera render comparison for tuning: static vs push vs float",
+    "steps": [
+      "Step 1: Create 3 manifests using the same stage geometry and same test images, but with cameras: static, slow_push_forward, gentle_float. Each 10 seconds.",
+      "Step 2: Render all 3 using renderTestClip() at review quality.",
+      "Step 3: Verify all 3 renders succeed.",
+      "Step 4: Extract keyframes from each render.",
+      "Step 5: Compare keyframes: static should show no variation between keyframes, slow_push_forward should show progressive forward motion, gentle_float should show slight drift.",
+      "Step 6: All 3 renders use the same stage geometry spatial parameters — the only variable is camera motion. This validates that the geometry works well with multiple camera types.",
+      "Step 7: Document any camera-specific issues (e.g., gentle_float reveals a gap that static doesn't) for targeted tuning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "integration",
+    "description": "renderTestClip strips audio from the test manifest",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry AND composition.audio set to a test audio file path.",
+      "Step 2: Call renderTestClip().",
+      "Step 3: Verify the render succeeds without attempting audio muxing.",
+      "Step 4: Verify result.orchestratorResult.audioResult is null.",
+      "Step 5: This confirms OBJ-058 D11: test renders are visual-only, audio is stripped."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "functional",
+    "description": "renderTestClip does not mutate the original manifest",
+    "steps": [
+      "Step 1: Create a manifest object with stage geometry, composition width=1920, height=1080.",
+      "Step 2: Deep-clone the manifest to preserve the original state.",
+      "Step 3: Call renderTestClip() with quality='draft' (which overrides to 640x360).",
+      "Step 4: After the render, compare the original manifest object with the pre-render clone.",
+      "Step 5: Verify they are identical — renderTestClip did not modify the original's width, height, fps, or any scene properties."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "style",
+    "description": "Stage + slow_push_forward: backdrop oversizing prevents edge reveal at max displacement",
+    "steps": [
+      "Step 1: Calculate the required backdrop coverage: at camera z=-3 (end of push), distance to backdrop (z=-30) is 27 units. Visible area at FOV=50: height = 2*27*tan(25°) ≈ 25.2, width = 25.2 * 16/9 ≈ 44.8. Backdrop size is [75, 45] which exceeds [44.8, 25.2].",
+      "Step 2: At camera z=5 (start of push), distance to backdrop is 35 units. Visible area: height ≈ 32.6, width ≈ 58.0. Backdrop at [75, 45] exceeds [58.0, 32.6].",
+      "Step 3: Render a full-duration test clip and verify no backdrop edges appear at any point.",
+      "Step 4: This validates OBJ-018 AC-20 for the backdrop slot: size exceeds frustum visible dimensions at all camera positions during the push."
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "style",
+    "description": "Stage geometry: subject fills appropriate portion of the frame (not too large, not too small)",
+    "steps": [
+      "Step 1: Render a test clip with stage geometry, static camera, with a distinctly colored subject (e.g., solid red square on transparent bg).",
+      "Step 2: Extract a frame and measure the approximate percentage of frame height occupied by the subject.",
+      "Step 3: The subject at z=-5 (distance 10 from camera at z=5) with size [12, 12]: visible height at distance 10 is ~9.33 units. Subject height 12/9.33 ≈ 1.29x visible height — the subject should fill roughly 100% of the frame height (it extends slightly beyond the top/bottom).",
+      "Step 4: However, the subject width (12) is less than the visible width (~16.6), so horizontally the subject fills about 72% of the frame — leaving room on the sides for the backdrop to show through.",
+      "Step 5: If the subject appears too large (filling the entire frame with no background visible) or too small (a tiny element in the center), the subject position or size needs tuning."
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "functional",
+    "description": "Meta.json visual_status lifecycle for OBJ-059",
+    "steps": [
+      "Step 1: Read the initial meta.json for OBJ-059. Verify visual_status is 'needs_tuning' and tuning_rounds is 0.",
+      "Step 2: After starting the first tuning round, update visual_status to 'in_progress'.",
+      "Step 3: After convergence (zero P1 issues, human sign-off), update visual_status to 'tuned' and tuning_rounds to the final count.",
+      "Step 4: Verify the meta.json is valid JSON after each update.",
+      "Step 5: Verify the visual_status value is one of: null, 'needs_tuning', 'in_progress', 'tuned'."
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Stage render with position_override on the subject slot",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry where the subject plane includes position_override: [2, 0, -5] (shifted 2 units right from default [0, -0.5, -5]).",
+      "Step 2: Render a test clip with static camera.",
+      "Step 3: Verify the subject appears shifted to the right of center in the frame, confirming position_override works.",
+      "Step 4: This tests the escape hatch per AP-08 — authors can override default positions for creative reasons."
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Stage render with scale override on backdrop slot",
+    "steps": [
+      "Step 1: Create a manifest with stage geometry where the backdrop plane includes scale: 1.5 (50% larger than default).",
+      "Step 2: Render a test clip.",
+      "Step 3: Verify the backdrop appears larger (more oversized relative to the frame). The scaled size should be [75*1.5, 45*1.5] = [112.5, 67.5].",
+      "Step 4: Verify no visual artifacts from the oversizing."
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "style",
+    "description": "Final convergence render: proof-quality stage + slow_push_forward with realistic images",
+    "steps": [
+      "Step 1: After all tuning rounds complete and the geometry is marked 'tuned', create a final proof-quality test render.",
+      "Step 2: Use realistic test images (gradients, textures, or simple AI-generated images) for all 6 slots, not just solid colors.",
+      "Step 3: Render at proof quality (1920x1080, crf=20, 30fps) for 10 seconds.",
+      "Step 4: Extract keyframes.",
+      "Step 5: Verify: no edge reveals on any plane, depth separation is clearly visible, floor perspective foreshortening is convincing, subject is well-framed, fog gradually fades distant planes, and the overall composition reads as 2.5D (not flat).",
+      "Step 6: This is the final sign-off render that the human reviews before marking visual_status='tuned'.",
+      "Step 7: Record the render path and assessment in the tuning log as the final round.",
+      "Step 8: Verify the tuning log status is 'converged' and meta.json visual_status is 'tuned'."
+    ],
+    "passes": true
+  }
+]

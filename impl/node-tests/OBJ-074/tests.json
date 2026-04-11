@@ -1,0 +1,1234 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: src/benchmark/runner.ts exists at the correct path",
+    "steps": [
+      "Step 1: Verify that the file `src/benchmark/runner.ts` exists in the project",
+      "Step 2: Verify that the file is a valid TypeScript module (parseable without syntax errors)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "File placement: src/benchmark/fixtures/generate-assets.ts exists",
+    "steps": [
+      "Step 1: Verify that `src/benchmark/fixtures/generate-assets.ts` exists",
+      "Step 2: Verify the module is importable without errors"
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports: runner.ts exports all required types and functions",
+    "steps": [
+      "Step 1: Import from `src/benchmark/runner.ts`",
+      "Step 2: Verify `BenchmarkConfig` type is exported (used as a type annotation)",
+      "Step 3: Verify `BenchmarkParameters` type is exported",
+      "Step 4: Verify `BenchmarkReport` type is exported",
+      "Step 5: Verify `FrameTiming` type is exported",
+      "Step 6: Verify `TimingResults` type is exported",
+      "Step 7: Verify `ComplianceResult` type is exported",
+      "Step 8: Verify `EnvironmentInfo` type is exported",
+      "Step 9: Verify `ComparisonReport` type is exported",
+      "Step 10: Verify `BenchmarkError` class is exported and is a constructor",
+      "Step 11: Verify `BenchmarkErrorCode` type is exported",
+      "Step 12: Verify `getReferenceBenchmarkParameters` is exported as a function",
+      "Step 13: Verify `generateReferenceManifest` is exported as a function",
+      "Step 14: Verify `generateBenchmarkAssets` is exported as a function",
+      "Step 15: Verify `runBenchmark` is exported as a function",
+      "Step 16: Verify `runComparisonBenchmark` is exported as a function",
+      "Step 17: Verify `formatBenchmarkReport` is exported as a function",
+      "Step 18: Verify `formatComparisonReport` is exported as a function"
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "BenchmarkError class construction and properties",
+    "steps": [
+      "Step 1: Construct `new BenchmarkError('RENDER_FAILED', 'test message')`",
+      "Step 2: Verify `error.code === 'RENDER_FAILED'`",
+      "Step 3: Verify `error.message === 'test message'`",
+      "Step 4: Verify `error instanceof BenchmarkError === true`",
+      "Step 5: Verify `error instanceof Error === true`",
+      "Step 6: Verify `error.cause` is undefined when not provided"
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "BenchmarkError with cause parameter",
+    "steps": [
+      "Step 1: Create a cause error: `const cause = new Error('original')`",
+      "Step 2: Construct `new BenchmarkError('ASSET_GENERATION_FAILED', 'wrapper', cause)`",
+      "Step 3: Verify `error.code === 'ASSET_GENERATION_FAILED'`",
+      "Step 4: Verify `error.cause === cause`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "BenchmarkError supports all error codes",
+    "steps": [
+      "Step 1: Construct BenchmarkError with code 'ENVIRONMENT_PROBE_FAILED' — no throw",
+      "Step 2: Construct BenchmarkError with code 'ASSET_GENERATION_FAILED' — no throw",
+      "Step 3: Construct BenchmarkError with code 'RENDER_FAILED' — no throw",
+      "Step 4: Construct BenchmarkError with code 'REPORT_WRITE_FAILED' — no throw",
+      "Step 5: Verify each error's `.code` matches the provided code string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "getReferenceBenchmarkParameters returns correct C-08/TC-02 values (AC-01)",
+    "steps": [
+      "Step 1: Call `getReferenceBenchmarkParameters()`",
+      "Step 2: Verify `params.width === 1920`",
+      "Step 3: Verify `params.height === 1080`",
+      "Step 4: Verify `params.fps === 30`",
+      "Step 5: Verify `params.durationSeconds === 60`",
+      "Step 6: Verify `params.totalFrames === 1800`",
+      "Step 7: Verify `params.sceneCount === 5`",
+      "Step 8: Verify `params.planesPerScene === 6`",
+      "Step 9: Verify `params.geometry === 'stage'`",
+      "Step 10: Verify `params.cameraPreset === 'slow_push_forward'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "getReferenceBenchmarkParameters returns a frozen object",
+    "steps": [
+      "Step 1: Call `getReferenceBenchmarkParameters()`",
+      "Step 2: Verify `Object.isFrozen(params) === true`",
+      "Step 3: Attempt to modify `params.width = 1280` — verify the value is still 1920 (frozen)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "generateReferenceManifest returns a valid Manifest object (AC-02)",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: Verify the returned object has a `version` field equal to '3.0'",
+      "Step 3: Verify it has a `composition` object with `width: 1920`, `height: 1080`, `fps: 30`",
+      "Step 4: Verify it has a `scenes` array",
+      "Step 5: Create a ManifestRegistry via `createRegistry()` from src/manifest/schema.ts",
+      "Step 6: Register the 'stage' geometry with its 6 slots (sky, backdrop, floor, midground, subject, near_fg)",
+      "Step 7: Register the 'slow_push_forward' camera with compatible geometry 'stage'",
+      "Step 8: Call `loadManifest()` with the generated manifest and the registry",
+      "Step 9: Verify validation succeeds (result.success === true or no errors with severity 'error')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "generateReferenceManifest has exactly 5 scenes with correct structure (AC-03)",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: Verify `manifest.scenes.length === 5`",
+      "Step 3: Verify each scene has `geometry: 'stage'`",
+      "Step 4: Verify each scene has `camera: 'slow_push_forward'`",
+      "Step 5: Verify each scene has `duration: 12`",
+      "Step 6: Verify scene start_times are `[0, 12, 24, 36, 48]` in order",
+      "Step 7: Verify each scene has `transition_in` of type `'cut'`",
+      "Step 8: Verify each scene has `transition_out` of type `'cut'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "generateReferenceManifest scenes have all 6 stage slots populated",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: For each scene, verify `planes` contains keys: 'sky', 'backdrop', 'floor', 'midground', 'subject', 'near_fg'",
+      "Step 3: Verify each plane has a `src` property that is a non-empty string",
+      "Step 4: Verify `Object.keys(scene.planes).length === 6` for each scene"
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "generateReferenceManifest has no audio (isolates video rendering)",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: Verify `manifest.composition.audio` is undefined or null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "generateReferenceManifest scene durations sum to 60 seconds",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: Sum all scene durations: `manifest.scenes.reduce((s, sc) => s + sc.duration, 0)`",
+      "Step 3: Verify the sum equals 60"
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "generateBenchmarkAssets creates valid PNG files on disk (AC-04)",
+    "steps": [
+      "Step 1: Create a temporary directory for test output",
+      "Step 2: Call `generateBenchmarkAssets(outputDir)`",
+      "Step 3: Verify the returned value is a Map",
+      "Step 4: Verify the Map has at least 6 entries (one per unique slot type)",
+      "Step 5: For each entry in the Map, verify the file exists on disk at the absolute path",
+      "Step 6: For each file, read the first 8 bytes and verify they start with PNG magic bytes: `\\x89PNG\\r\\n\\x1a\\n` (hex: 89 50 4E 47 0D 0A 1A 0A)",
+      "Step 7: Clean up the temporary directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "generateBenchmarkAssets creates RGBA images for subject and near_fg (AC-05)",
+    "steps": [
+      "Step 1: Create a temporary directory",
+      "Step 2: Call `generateBenchmarkAssets(outputDir)`",
+      "Step 3: Find the file path for the 'subject' slot in the returned Map",
+      "Step 4: Read the PNG file and check the IHDR chunk's color type byte (byte offset 25 in the file). Color type 6 = RGBA (truecolor with alpha)",
+      "Step 5: Find the file path for the 'near_fg' slot",
+      "Step 6: Verify its IHDR color type is also 6 (RGBA)",
+      "Step 7: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "generateBenchmarkAssets creates RGB (opaque) images for sky, backdrop, midground, floor (AC-05)",
+    "steps": [
+      "Step 1: Create a temporary directory",
+      "Step 2: Call `generateBenchmarkAssets(outputDir)`",
+      "Step 3: For each of 'sky', 'backdrop', 'midground', 'floor': find its file in the returned Map",
+      "Step 4: Read each PNG file's IHDR chunk color type byte (offset 25). Verify color type is 2 (RGB truecolor, no alpha)",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "generateBenchmarkAssets uses no image library dependency (D1)",
+    "steps": [
+      "Step 1: Read the contents of `src/benchmark/fixtures/generate-assets.ts`",
+      "Step 2: Verify the file does NOT import 'sharp', 'canvas', 'jimp', 'pngjs', or any image processing library",
+      "Step 3: Verify the file imports 'zlib' or 'node:zlib' from Node.js standard library",
+      "Step 4: Verify the file uses `fs` or `node:fs` for writing files"
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Compliance calculation: C-08 pass case",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport with `timing.orchestratorTotalMs = 600000` (10 minutes)",
+      "Step 2: Verify `compliance.c08.passed === true`",
+      "Step 3: Verify `compliance.c08.thresholdMs === 900000`",
+      "Step 4: Verify `compliance.c08.measuredMs === 600000`",
+      "Step 5: Verify `compliance.c08.headroom` is approximately `(900000 - 600000) / 900000 ≈ 0.3333`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "Compliance calculation: C-08 fail case",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport with `timing.orchestratorTotalMs = 1000000` (16.7 minutes)",
+      "Step 2: Verify `compliance.c08.passed === false`",
+      "Step 3: Verify `compliance.c08.headroom < 0` (negative headroom means exceeded)",
+      "Step 4: Verify `compliance.c08.headroom` is approximately `(900000 - 1000000) / 900000 ≈ -0.1111`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Compliance calculation: TC-02 pass case",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport with `timing.averageFrameMs = 300`",
+      "Step 2: Verify `compliance.tc02.passed === true`",
+      "Step 3: Verify `compliance.tc02.thresholdMs === 500`",
+      "Step 4: Verify `compliance.tc02.measuredMs === 300`",
+      "Step 5: Verify `compliance.tc02.headroom === 0.4` ((500-300)/500)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "functional",
+    "description": "Compliance calculation: TC-02 fail case",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport with `timing.averageFrameMs = 550`",
+      "Step 2: Verify `compliance.tc02.passed === false`",
+      "Step 3: Verify `compliance.tc02.headroom < 0`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "functional",
+    "description": "Compliance calculation: C-08 exact threshold boundary",
+    "steps": [
+      "Step 1: Create a report where `timing.orchestratorTotalMs = 900000` exactly",
+      "Step 2: Verify `compliance.c08.passed === false` (spec says < 900000, not <=)",
+      "Step 3: Create a report where `timing.orchestratorTotalMs = 899999`",
+      "Step 4: Verify `compliance.c08.passed === true`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "functional",
+    "description": "Compliance thresholds are hardcoded constants (D3)",
+    "steps": [
+      "Step 1: Call `runBenchmark` or inspect the compliance result from any report",
+      "Step 2: Verify `compliance.c08.thresholdMs === 900000` (15 min in ms) — always this value, not configurable",
+      "Step 3: Verify `compliance.tc02.thresholdMs === 500` — always this value, not configurable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "functional",
+    "description": "Percentile computation with known sorted data",
+    "steps": [
+      "Step 1: Given frame timings [100, 200, 300, 400, 500] (5 values, sorted)",
+      "Step 2: Verify median is 300",
+      "Step 3: Verify min is 100",
+      "Step 4: Verify max is 500",
+      "Step 5: Verify standard deviation is computed correctly (sqrt(mean of squared deviations from mean)). Mean=300, stddev = sqrt(((200^2 + 100^2 + 0 + 100^2 + 200^2)/5)) = sqrt(20000) ≈ 141.42",
+      "Step 6: Verify p95 and p99 are reasonable values within the [100, 500] range"
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "functional",
+    "description": "Percentile computation with all equal values",
+    "steps": [
+      "Step 1: Given frame timings all equal to 250 (e.g., 100 entries of 250)",
+      "Step 2: Verify median is 250",
+      "Step 3: Verify stddev is 0",
+      "Step 4: Verify min === max === 250",
+      "Step 5: Verify p95 === p99 === 250"
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "functional",
+    "description": "Throughput calculation",
+    "steps": [
+      "Step 1: Given totalFrames = 1800 and renderLoopMs = 540000 (540 seconds)",
+      "Step 2: Verify `timing.throughputFps === 1800 / (540000 / 1000)` which is `1800 / 540 ≈ 3.333`",
+      "Step 3: Verify the computation matches within floating-point tolerance (AC-13)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "formatBenchmarkReport produces human-readable output (AC-30)",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport with known values: 1920x1080, software mode, C-08 pass, TC-02 pass",
+      "Step 2: Call `formatBenchmarkReport(report)`",
+      "Step 3: Verify the returned string is non-empty",
+      "Step 4: Verify the string contains '1920' and '1080' (resolution)",
+      "Step 5: Verify the string contains 'C-08'",
+      "Step 6: Verify the string contains 'TC-02'",
+      "Step 7: Verify the string contains 'PASS' (both compliance checks pass)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "formatBenchmarkReport shows FAIL when compliance fails",
+    "steps": [
+      "Step 1: Create a mock BenchmarkReport where C-08 fails (orchestratorTotalMs = 1000000)",
+      "Step 2: Call `formatBenchmarkReport(report)`",
+      "Step 3: Verify the string contains 'FAIL'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "formatComparisonReport handles hardware null case (AC-31)",
+    "steps": [
+      "Step 1: Create a ComparisonReport with `software` as a valid report and `hardware: null`, `hardwareError: 'No GPU available'`, `hardwareFellBackToSoftware: false`, `speedupRatio: null`",
+      "Step 2: Call `formatComparisonReport(report)`",
+      "Step 3: Verify the output is a non-empty string",
+      "Step 4: Verify the output mentions the hardware error or indicates hardware was unavailable"
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "formatComparisonReport with both results present",
+    "steps": [
+      "Step 1: Create a ComparisonReport with software (renderLoopMs=600000) and hardware (renderLoopMs=200000)",
+      "Step 2: Set `speedupRatio: 3.0`, `hardwareFellBackToSoftware: false`",
+      "Step 3: Call `formatComparisonReport(report)`",
+      "Step 4: Verify output contains speedup ratio information",
+      "Step 5: Verify output does NOT contain a SwiftShader fallback warning"
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "formatComparisonReport warns about SwiftShader fallback (AC-33)",
+    "steps": [
+      "Step 1: Create a ComparisonReport where `hardwareFellBackToSoftware === true`",
+      "Step 2: Call `formatComparisonReport(report)`",
+      "Step 3: Verify the output contains a warning about hardware falling back to SwiftShader (case-insensitive match for 'fell back' or 'fallback')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "isSoftwareRenderer derivation from RendererInfo.gpuRenderer",
+    "steps": [
+      "Step 1: Given a BenchmarkReport where `rendererInfo.gpuRenderer` is 'Google SwiftShader', verify `isSoftwareRenderer === true`",
+      "Step 2: Given `rendererInfo.gpuRenderer` is 'ANGLE (NVIDIA GeForce RTX 3080)', verify `isSoftwareRenderer === false`",
+      "Step 3: Given `rendererInfo.gpuRenderer` is 'unknown', verify `isSoftwareRenderer === false`",
+      "Step 4: Given `rendererInfo.gpuRenderer` contains 'llvmpipe', verify `isSoftwareRenderer === true`",
+      "Step 5: Given `rendererInfo.gpuRenderer` contains 'softpipe', verify `isSoftwareRenderer === true`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "functional",
+    "description": "gpuMode.actual derived from isSoftwareRenderer",
+    "steps": [
+      "Step 1: Create a report where isSoftwareRenderer is true",
+      "Step 2: Verify `gpuMode.actual === 'software'`",
+      "Step 3: Create a report where isSoftwareRenderer is false",
+      "Step 4: Verify `gpuMode.actual === 'hardware'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "functional",
+    "description": "gpuMode.requested matches the config's gpuMode (AC-27)",
+    "steps": [
+      "Step 1: When runBenchmark is called with `gpuMode: 'software'`",
+      "Step 2: Verify the resulting report has `gpuMode.requested === 'software'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "functional",
+    "description": "Per-frame timing: collectFrameTimings true produces 1800 entries at full scale (AC-10)",
+    "steps": [
+      "Step 1: For a benchmark with 1800 total frames and collectFrameTimings: true",
+      "Step 2: Verify `report.frameTimings` is defined and is an array",
+      "Step 3: Verify `report.frameTimings.length === 1800`",
+      "Step 4: Verify each entry has `frame` (number), `totalMs` (number > 0), `activeSceneIds` (string array)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "functional",
+    "description": "Per-frame timing: collectFrameTimings false produces null percentiles (AC-14)",
+    "steps": [
+      "Step 1: Run or simulate a benchmark with `collectFrameTimings: false`",
+      "Step 2: Verify `report.timing.medianFrameMs === null`",
+      "Step 3: Verify `report.timing.p95FrameMs === null`",
+      "Step 4: Verify `report.timing.p99FrameMs === null`",
+      "Step 5: Verify `report.timing.maxFrameMs === null`",
+      "Step 6: Verify `report.timing.minFrameMs === null`",
+      "Step 7: Verify `report.timing.stddevFrameMs === null`",
+      "Step 8: Verify `report.frameTimings === undefined`",
+      "Step 9: Verify `report.frameTimingsCsvPath === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "functional",
+    "description": "Median falls between min and max (AC-12)",
+    "steps": [
+      "Step 1: Given a report with collectFrameTimings: true and non-null timing statistics",
+      "Step 2: Verify `timing.medianFrameMs >= timing.minFrameMs`",
+      "Step 3: Verify `timing.medianFrameMs <= timing.maxFrameMs`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "functional",
+    "description": "CSV output format for frame timings (AC-29)",
+    "steps": [
+      "Step 1: Run a benchmark with collectFrameTimings: true (can be scaled-down)",
+      "Step 2: Verify `report.frameTimingsCsvPath` is a non-null string pointing to a file that exists",
+      "Step 3: Read the CSV file",
+      "Step 4: Verify the first line (header) is `frame,totalMs,activeSceneIds`",
+      "Step 5: Verify subsequent lines have format `<number>,<number>,\"<scene_id>\"` or similar",
+      "Step 6: Verify the number of data rows matches the total frame count"
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "functional",
+    "description": "Report JSON is written to outputDir (AC-28)",
+    "steps": [
+      "Step 1: Run a benchmark (scaled-down) with a specified outputDir",
+      "Step 2: Verify a file named `benchmark-report.json` exists in the outputDir",
+      "Step 3: Read the file and parse it as JSON",
+      "Step 4: Verify the parsed object has all required BenchmarkReport fields: timestamp, version, parameters, environment, rendererInfo, isSoftwareRenderer, gpuMode, timing, captureStats, compliance, outputVideoPath"
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "functional",
+    "description": "Report version is read from package.json (AC-38)",
+    "steps": [
+      "Step 1: Read package.json and note the `version` field (currently '0.1.0')",
+      "Step 2: Run or simulate a benchmark",
+      "Step 3: Verify `report.version` is a non-empty string",
+      "Step 4: Verify `report.version` matches the value from package.json"
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "functional",
+    "description": "Report timestamp is a valid ISO 8601 string",
+    "steps": [
+      "Step 1: Run or simulate a benchmark",
+      "Step 2: Verify `report.timestamp` is a string",
+      "Step 3: Verify `new Date(report.timestamp)` produces a valid Date (not NaN)",
+      "Step 4: Verify the date is recent (within the last hour of the test run)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "ComparisonReport speedupRatio calculation",
+    "steps": [
+      "Step 1: Create a ComparisonReport where software.timing.renderLoopMs = 600000 and hardware.timing.renderLoopMs = 200000",
+      "Step 2: Verify `speedupRatio === 3.0` (software / hardware)",
+      "Step 3: Verify speedupRatio > 1.0 means hardware is faster"
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "ComparisonReport speedupRatio is null when hardware unavailable (AC-32)",
+    "steps": [
+      "Step 1: Create a ComparisonReport with `hardware: null`",
+      "Step 2: Verify `speedupRatio === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "edge_case",
+    "description": "generateBenchmarkAssets throws on empty string path",
+    "steps": [
+      "Step 1: Call `generateBenchmarkAssets('')`",
+      "Step 2: Verify it throws a BenchmarkError with code 'ASSET_GENERATION_FAILED'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "edge_case",
+    "description": "generateBenchmarkAssets creates output directory if it doesn't exist",
+    "steps": [
+      "Step 1: Choose a path to a non-existent directory (e.g., `$TMPDIR/benchmark-test-nonexistent-xyz/assets`)",
+      "Step 2: Call `generateBenchmarkAssets(path)`",
+      "Step 3: Verify the function completes without throwing",
+      "Step 4: Verify the directory was created and contains PNG files",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "edge_case",
+    "description": "runBenchmark creates output directory if it doesn't exist",
+    "steps": [
+      "Step 1: Specify an outputDir that does not yet exist",
+      "Step 2: Call runBenchmark with that outputDir (or verify the function creates it via `fs.mkdir(outputDir, { recursive: true })`)",
+      "Step 3: Verify the directory is created before writing results"
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "edge_case",
+    "description": "BenchmarkReport timing.renderLoopMs matches OrchestratorResult.renderDurationMs (AC-08)",
+    "steps": [
+      "Step 1: Run a benchmark (scaled-down)",
+      "Step 2: The benchmark internally calls orchestrator.render() and gets OrchestratorResult",
+      "Step 3: Verify `report.timing.renderLoopMs` is within 1ms tolerance of the orchestrator's `renderDurationMs`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "edge_case",
+    "description": "BenchmarkReport captureStats matches OrchestratorResult.captureStats (AC-09)",
+    "steps": [
+      "Step 1: Run a benchmark (scaled-down)",
+      "Step 2: Verify `report.captureStats.captureCount` is a positive number matching total frames rendered",
+      "Step 3: Verify `report.captureStats.totalCaptureMs` is a positive number",
+      "Step 4: Verify `report.captureStats.averageCaptureMs` is a positive number",
+      "Step 5: Verify `report.captureStats.strategy` is a valid CaptureStrategy string"
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "edge_case",
+    "description": "First frame cold start captured in frame timings",
+    "steps": [
+      "Step 1: Run a benchmark with collectFrameTimings: true",
+      "Step 2: Verify frame 0's totalMs is captured (may be higher than average due to cold start)",
+      "Step 3: Verify p95 and p99 statistics naturally accommodate this outlier",
+      "Step 4: Verify the median is a more robust measure than the average (median should be less affected by frame 0's outlier)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "integration",
+    "description": "Scaled-down benchmark end-to-end: produces MP4 and report (integration test 16)",
+    "steps": [
+      "Step 1: Configure a scaled-down benchmark: override to 320x240, 10fps, 3 seconds (30 frames), 1 scene, software mode",
+      "Step 2: Create a temporary output directory",
+      "Step 3: Call `runBenchmark()` with the scaled config",
+      "Step 4: Verify the function returns a BenchmarkReport (not undefined)",
+      "Step 5: Verify `report.outputVideoPath` points to a file that exists on disk",
+      "Step 6: Verify the report JSON file exists at `outputDir/benchmark-report.json`",
+      "Step 7: Verify the report JSON deserializes to an object with a `timing` field",
+      "Step 8: Verify all `timing` fields are positive numbers",
+      "Step 9: Verify `compliance` fields are populated (c08 and tc02 both have passed, thresholdMs, measuredMs, headroom)",
+      "Step 10: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "integration",
+    "description": "Scaled-down benchmark: output MP4 is valid",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark (320x240, 10fps, 3 seconds)",
+      "Step 2: Verify the output MP4 file exists at `report.outputVideoPath`",
+      "Step 3: Run `ffprobe` on the MP4 and verify it reports a video stream",
+      "Step 4: Verify the video stream is H.264 codec",
+      "Step 5: Verify resolution is approximately 320x240",
+      "Step 6: Verify duration is approximately 3 seconds (within 0.5s tolerance)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "integration",
+    "description": "Scaled-down benchmark: software WebGL verification (AC-19 from OBJ-049)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark in software mode (`gpuMode: 'software'`)",
+      "Step 2: Verify `report.gpuMode.actual === 'software'`",
+      "Step 3: Verify `report.isSoftwareRenderer === true`",
+      "Step 4: Verify `report.rendererInfo` is populated with non-null initialized field"
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "integration",
+    "description": "Scaled-down benchmark: per-frame CSV output",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark (30 frames) with `collectFrameTimings: true`",
+      "Step 2: Verify `report.frameTimingsCsvPath` is a non-null string",
+      "Step 3: Read the CSV file at that path",
+      "Step 4: Verify the header row is `frame,totalMs,activeSceneIds`",
+      "Step 5: Verify there are exactly 30 data rows",
+      "Step 6: Parse the first data row and verify `frame` is 0",
+      "Step 7: Parse the last data row and verify `frame` is 29"
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "integration",
+    "description": "Scaled-down benchmark: environment info is fully populated (AC-21 through AC-25)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.environment.nodeVersion` is a non-empty string starting with 'v' (AC-21)",
+      "Step 3: Verify `report.environment.platform` is a non-empty string (e.g., 'darwin', 'linux')",
+      "Step 4: Verify `report.environment.arch` is a non-empty string (e.g., 'x64', 'arm64')",
+      "Step 5: Verify `report.environment.cpuModel` is a non-empty string",
+      "Step 6: Verify `report.environment.cpuCores` is a positive integer (AC-22)",
+      "Step 7: Verify `report.environment.totalMemoryMb` is a positive number (AC-23)",
+      "Step 8: Verify `report.environment.freeMemoryMb` is a positive number",
+      "Step 9: Verify `report.environment.ffmpegVersion` is a non-empty string (AC-24)",
+      "Step 10: Verify `report.environment.chromiumVersion` is a non-empty string (AC-25)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "integration",
+    "description": "Scaled-down benchmark: rendererInfo populated from OrchestratorResult (AC-26)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark in software mode",
+      "Step 2: Verify `report.rendererInfo` is a non-null object",
+      "Step 3: Verify `report.rendererInfo.initialized === true` or the rendererInfo has expected fields (webglVersion, etc.)",
+      "Step 4: In software mode, verify `report.isSoftwareRenderer === true` (derived from gpuRenderer containing 'SwiftShader')"
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "integration",
+    "description": "Scaled-down benchmark: report JSON round-trip",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Read `benchmark-report.json` from the output directory",
+      "Step 3: Parse it with `JSON.parse()`",
+      "Step 4: Verify `parsed.timestamp === report.timestamp`",
+      "Step 5: Verify `parsed.version === report.version`",
+      "Step 6: Verify `parsed.parameters.width === report.parameters.width`",
+      "Step 7: Verify `parsed.compliance.c08.thresholdMs === 900000`",
+      "Step 8: Verify `parsed.compliance.tc02.thresholdMs === 500`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "integration",
+    "description": "Scaled-down benchmark: version field is populated (AC-38 / test 23)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.version` is a non-empty string",
+      "Step 3: Verify it looks like a semver string (matches pattern /^\\d+\\.\\d+\\.\\d+/)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "integration",
+    "description": "runComparisonBenchmark in software-only environment (AC-31, test 22)",
+    "steps": [
+      "Step 1: Run `runComparisonBenchmark()` with scaled-down parameters in an environment without GPU",
+      "Step 2: Verify `result.software` is a valid BenchmarkReport",
+      "Step 3: Verify `result.hardware` is null (no GPU available, or hardware mode fails)",
+      "Step 4: Verify `result.hardwareError` is a non-empty string explaining the failure",
+      "Step 5: Verify `result.hardwareFellBackToSoftware === false` (hardware didn't run at all)",
+      "Step 6: Verify `result.speedupRatio === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "integration",
+    "description": "Benchmark uses stage geometry from geometry registry",
+    "steps": [
+      "Step 1: Import `getGeometryRegistry` from `src/scenes/geometries/registry.ts`",
+      "Step 2: Get the geometry registry",
+      "Step 3: Verify `'stage'` key exists in the geometry registry",
+      "Step 4: Verify the stage geometry has 6 slots: sky, backdrop, floor, midground, subject, near_fg",
+      "Step 5: The benchmark runner should use this geometry registry (or create one containing stage) when running"
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "integration",
+    "description": "Benchmark uses slow_push_forward camera from camera registry",
+    "steps": [
+      "Step 1: Import camera registry functions from `src/camera/registry.ts`",
+      "Step 2: Call `getCameraPath(registry, 'slow_push_forward')`",
+      "Step 3: Verify it returns a valid camera preset (not undefined/null)",
+      "Step 4: The benchmark runner should use this camera registry when running"
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "integration",
+    "description": "Benchmark imports GpuMode from rendering-config",
+    "steps": [
+      "Step 1: Verify that `src/benchmark/runner.ts` imports `GpuMode` from `../engine/rendering-config.js` or equivalent",
+      "Step 2: Verify `BenchmarkConfig.gpuMode` accepts 'software', 'hardware', 'auto' values"
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "integration",
+    "description": "Benchmark imports correct types from orchestrator",
+    "steps": [
+      "Step 1: Verify runner.ts imports `OrchestratorResult` or references orchestrator types",
+      "Step 2: Verify runner.ts imports `RenderProgress` or equivalent for per-frame timing",
+      "Step 3: Verify runner.ts imports `RendererInfo` from protocol-types or equivalent",
+      "Step 4: Verify runner.ts imports `CaptureStats` from frame-capture or equivalent"
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "edge_case",
+    "description": "Render failure wraps as BenchmarkError with RENDER_FAILED (AC-34)",
+    "steps": [
+      "Step 1: Configure a benchmark with an invalid FFmpeg path (e.g., '/nonexistent/ffmpeg')",
+      "Step 2: Call `runBenchmark(config)`",
+      "Step 3: Verify it throws a BenchmarkError (not a raw Error)",
+      "Step 4: Verify `error.code === 'RENDER_FAILED'`",
+      "Step 5: Verify `error.cause` is defined and is the original orchestrator error"
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "edge_case",
+    "description": "Output directory not writable throws REPORT_WRITE_FAILED (AC-35)",
+    "steps": [
+      "Step 1: Create a directory and make it read-only (chmod 444 or use a path that can't be written)",
+      "Step 2: Call `runBenchmark({ outputDir: readOnlyPath })`",
+      "Step 3: Verify it throws BenchmarkError with code 'REPORT_WRITE_FAILED'",
+      "Step 4: Clean up permissions"
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "edge_case",
+    "description": "Cancelled benchmark does not produce a report",
+    "steps": [
+      "Step 1: Call `runBenchmark` with `onProgress` that returns `false` after frame 5",
+      "Step 2: Verify it throws BenchmarkError with code 'RENDER_FAILED' (wrapping orchestrator CANCELLED)",
+      "Step 3: Verify no `benchmark-report.json` was written to the output directory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 66,
+    "category": "edge_case",
+    "description": "Default gpuMode is 'software'",
+    "steps": [
+      "Step 1: Call `runBenchmark({})` or `runBenchmark()` without specifying gpuMode",
+      "Step 2: Verify the resulting report has `gpuMode.requested === 'software'` (or the default is documented as software)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 67,
+    "category": "edge_case",
+    "description": "Default collectFrameTimings is true",
+    "steps": [
+      "Step 1: Call `runBenchmark({})` without specifying collectFrameTimings",
+      "Step 2: Verify the resulting report has `frameTimings` defined (not undefined)",
+      "Step 3: Verify `frameTimingsCsvPath` is non-null"
+    ],
+    "passes": true
+  },
+  {
+    "id": 68,
+    "category": "edge_case",
+    "description": "Default outputDir is './benchmark-results'",
+    "steps": [
+      "Step 1: Examine the BenchmarkConfig interface or function defaults",
+      "Step 2: Verify that when `outputDir` is not provided, the default is `'./benchmark-results'`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 69,
+    "category": "edge_case",
+    "description": "Benchmark with machine having < 4GB RAM still runs and reports",
+    "steps": [
+      "Step 1: Run a benchmark on any machine",
+      "Step 2: Verify `report.environment.totalMemoryMb` is populated regardless of amount",
+      "Step 3: Verify the benchmark completes (may be slower but should not crash due to memory amount alone)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 70,
+    "category": "functional",
+    "description": "Benchmark output directory is NOT cleaned up (D8)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark with a specific outputDir",
+      "Step 2: After `runBenchmark()` returns, verify the outputDir still exists",
+      "Step 3: Verify the MP4 file still exists at `report.outputVideoPath`",
+      "Step 4: Verify `benchmark-report.json` still exists in outputDir",
+      "Step 5: Verify test images still exist in the outputDir subdirectory"
+    ],
+    "passes": true
+  },
+  {
+    "id": 71,
+    "category": "functional",
+    "description": "No parallel rendering in benchmark (D7) — single instance",
+    "steps": [
+      "Step 1: Run a benchmark",
+      "Step 2: Verify the benchmark runs a single orchestrator.render() call",
+      "Step 3: Verify the report does not contain multi-instance metrics"
+    ],
+    "passes": true
+  },
+  {
+    "id": 72,
+    "category": "functional",
+    "description": "Benchmark parameters object has correct totalFrames = fps * durationSeconds",
+    "steps": [
+      "Step 1: Call `getReferenceBenchmarkParameters()`",
+      "Step 2: Verify `params.totalFrames === params.fps * params.durationSeconds`",
+      "Step 3: Verify `1800 === 30 * 60`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 73,
+    "category": "functional",
+    "description": "timing.assetGenerationMs is tracked",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.timing.assetGenerationMs` is a non-negative number",
+      "Step 3: Verify it represents the time spent generating test PNG images"
+    ],
+    "passes": true
+  },
+  {
+    "id": 74,
+    "category": "functional",
+    "description": "timing.totalCaptureMs and averageCaptureMs populated from CaptureStats",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.timing.totalCaptureMs` is a positive number",
+      "Step 3: Verify `report.timing.averageCaptureMs` is a positive number",
+      "Step 4: Verify these match `report.captureStats.totalCaptureMs` and `report.captureStats.averageCaptureMs`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 75,
+    "category": "functional",
+    "description": "timing.orchestratorTotalMs is used for C-08 compliance (AC-17)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.compliance.c08.measuredMs === report.timing.orchestratorTotalMs`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 76,
+    "category": "functional",
+    "description": "timing.averageFrameMs is used for TC-02 compliance (AC-18)",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.compliance.tc02.measuredMs === report.timing.averageFrameMs`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 77,
+    "category": "functional",
+    "description": "C-08 headroom calculation (AC-19)",
+    "steps": [
+      "Step 1: Run a benchmark or construct a report with known orchestratorTotalMs",
+      "Step 2: Verify `compliance.c08.headroom === (900000 - compliance.c08.measuredMs) / 900000`",
+      "Step 3: Verify headroom is positive when passed, negative when failed"
+    ],
+    "passes": true
+  },
+  {
+    "id": 78,
+    "category": "functional",
+    "description": "TC-02 headroom calculation (AC-20)",
+    "steps": [
+      "Step 1: Run a benchmark or construct a report with known averageFrameMs",
+      "Step 2: Verify `compliance.tc02.headroom === (500 - compliance.tc02.measuredMs) / 500`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 79,
+    "category": "integration",
+    "description": "Benchmark onProgress callback receives progress updates",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark (30 frames) with an onProgress callback that records all invocations",
+      "Step 2: Verify onProgress was called at least once",
+      "Step 3: Verify each progress object has `frame`, `totalFrames`, `ratio`, `elapsedMs`",
+      "Step 4: Verify `frame` values range from 0 to totalFrames-1 across all invocations"
+    ],
+    "passes": true
+  },
+  {
+    "id": 80,
+    "category": "integration",
+    "description": "Benchmark onProgress can cancel the benchmark",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark with onProgress returning false after 3 frames",
+      "Step 2: Verify the benchmark throws BenchmarkError with code 'RENDER_FAILED'",
+      "Step 3: Verify the cause is an OrchestratorError with code 'CANCELLED'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 81,
+    "category": "functional",
+    "description": "FrameTiming.activeSceneIds populated for each frame",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark with collectFrameTimings: true and multiple scenes (e.g., 2 scenes with cut transitions)",
+      "Step 2: Verify each FrameTiming entry has a non-empty `activeSceneIds` array",
+      "Step 3: Verify scene IDs change at the correct frame boundary between scenes"
+    ],
+    "passes": true
+  },
+  {
+    "id": 82,
+    "category": "functional",
+    "description": "timing.renderLoopMs and orchestratorTotalMs relationship",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `report.timing.orchestratorTotalMs >= report.timing.renderLoopMs`",
+      "Step 3: Verify `report.timing.totalBenchmarkMs >= report.timing.orchestratorTotalMs`",
+      "Step 4: The difference between orchestratorTotalMs and renderLoopMs accounts for validation, browser launch, and finalization"
+    ],
+    "passes": true
+  },
+  {
+    "id": 83,
+    "category": "edge_case",
+    "description": "ComparisonReport.hardwareFellBackToSoftware detection",
+    "steps": [
+      "Step 1: Create/simulate a ComparisonReport where hardware run completed but `hardware.isSoftwareRenderer === true`",
+      "Step 2: Verify `hardwareFellBackToSoftware === true`",
+      "Step 3: Verify `speedupRatio` is still computed (not null) since both runs completed",
+      "Step 4: The formatted report should include a warning about the fallback"
+    ],
+    "passes": true
+  },
+  {
+    "id": 84,
+    "category": "edge_case",
+    "description": "ComparisonReport.frameSummary null when timings not collected",
+    "steps": [
+      "Step 1: Create a ComparisonReport where software and hardware reports both have collectFrameTimings: false",
+      "Step 2: Verify `frameSummary === null`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 85,
+    "category": "functional",
+    "description": "ComparisonReport.frameSummary populated when timings exist",
+    "steps": [
+      "Step 1: Create a ComparisonReport where both reports have timing.averageFrameMs and timing.p95FrameMs populated",
+      "Step 2: Verify `frameSummary` is non-null",
+      "Step 3: Verify `frameSummary.softwareAvgMs` matches software report's averageFrameMs",
+      "Step 4: Verify `frameSummary.hardwareAvgMs` matches hardware report's averageFrameMs",
+      "Step 5: Verify `frameSummary.softwareP95Ms` and `frameSummary.hardwareP95Ms` are populated"
+    ],
+    "passes": true
+  },
+  {
+    "id": 86,
+    "category": "functional",
+    "description": "Reference manifest uses consistent scene IDs",
+    "steps": [
+      "Step 1: Call `generateReferenceManifest()`",
+      "Step 2: Verify each scene has a unique `id` field",
+      "Step 3: Verify scene IDs follow a consistent pattern (e.g., 'scene_001', 'scene_002', etc.)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 87,
+    "category": "functional",
+    "description": "Test PNG images use distinct colors per slot type",
+    "steps": [
+      "Step 1: Call `generateBenchmarkAssets(outputDir)`",
+      "Step 2: Verify the returned Map has entries for distinct slot types (sky, backdrop, floor, midground, subject, near_fg)",
+      "Step 3: Read the PLTE chunk or raw pixel data from at least 2 different slot files",
+      "Step 4: Verify they have different colors (sky should be deep blue #001133, backdrop dark green #003311, etc. per spec)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 88,
+    "category": "functional",
+    "description": "Test PNG images are 1920x1080 resolution",
+    "steps": [
+      "Step 1: Call `generateBenchmarkAssets(outputDir)`",
+      "Step 2: Read the IHDR chunk (bytes 16-24) of any generated PNG",
+      "Step 3: Parse the width (bytes 16-19, big-endian uint32) and height (bytes 20-23, big-endian uint32)",
+      "Step 4: Verify width === 1920 and height === 1080"
+    ],
+    "passes": true
+  },
+  {
+    "id": 89,
+    "category": "edge_case",
+    "description": "package.json unreadable throws ENVIRONMENT_PROBE_FAILED",
+    "steps": [
+      "Step 1: Mock or intercept the file read for package.json to throw an error",
+      "Step 2: Call `runBenchmark()`",
+      "Step 3: Verify it throws BenchmarkError with code 'ENVIRONMENT_PROBE_FAILED'"
+    ],
+    "passes": true
+  },
+  {
+    "id": 90,
+    "category": "edge_case",
+    "description": "rendererInfo.gpuRenderer is 'unknown' results in isSoftwareRenderer false",
+    "steps": [
+      "Step 1: Construct or simulate a report where `rendererInfo.gpuRenderer === 'unknown'`",
+      "Step 2: Verify `isSoftwareRenderer === false`",
+      "Step 3: Verify `gpuMode.actual === 'hardware'` (since we can't confirm software)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 91,
+    "category": "functional",
+    "description": "No external image library in project dependencies for benchmark (D1)",
+    "steps": [
+      "Step 1: Read package.json dependencies and devDependencies",
+      "Step 2: Verify that the benchmark module does not add 'sharp', 'canvas', 'jimp', or 'pngjs' as a dependency",
+      "Step 3: The PNG generation must use only Node.js built-in `zlib` module"
+    ],
+    "passes": true
+  },
+  {
+    "id": 92,
+    "category": "functional",
+    "description": "Percentile computation: p95 is at or above median",
+    "steps": [
+      "Step 1: Generate 100 synthetic frame timings (e.g., values from 100 to 200 in increments of 1)",
+      "Step 2: Compute percentiles",
+      "Step 3: Verify `p95 >= median`",
+      "Step 4: Verify `p99 >= p95`",
+      "Step 5: Verify `max >= p99`"
+    ],
+    "passes": true
+  },
+  {
+    "id": 93,
+    "category": "functional",
+    "description": "Percentile computation: single frame timing",
+    "steps": [
+      "Step 1: Given a single frame timing [300]",
+      "Step 2: Verify median === 300",
+      "Step 3: Verify p95 === 300",
+      "Step 4: Verify p99 === 300",
+      "Step 5: Verify stddev === 0 (or NaN for single element, document which)",
+      "Step 6: Verify min === max === 300"
+    ],
+    "passes": true
+  },
+  {
+    "id": 94,
+    "category": "integration",
+    "description": "Benchmark asset PNG files are loadable as Three.js textures",
+    "steps": [
+      "Step 1: Generate benchmark assets to a temp directory",
+      "Step 2: Start a minimal Puppeteer instance with software rendering",
+      "Step 3: Load one of the generated PNG files as a texture via Three.js TextureLoader in the page",
+      "Step 4: Verify the texture loads without error (the PNG is valid and parseable by Chromium)",
+      "Step 5: Clean up"
+    ],
+    "passes": true
+  },
+  {
+    "id": 95,
+    "category": "integration",
+    "description": "Benchmark manifest image paths match generated asset paths",
+    "steps": [
+      "Step 1: Call `generateBenchmarkAssets(outputDir)` to get the path Map",
+      "Step 2: Call `generateReferenceManifest()`",
+      "Step 3: For each scene in the manifest, for each plane, verify the `src` path can be resolved to a file in the generated assets Map",
+      "Step 4: Verify there are no broken references (every plane src maps to an existing generated file)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 96,
+    "category": "functional",
+    "description": "timing.totalBenchmarkMs encompasses entire benchmark lifecycle",
+    "steps": [
+      "Step 1: Run a scaled-down benchmark",
+      "Step 2: Verify `timing.totalBenchmarkMs > 0`",
+      "Step 3: Verify `timing.totalBenchmarkMs >= timing.orchestratorTotalMs`",
+      "Step 4: Verify `timing.totalBenchmarkMs >= timing.assetGenerationMs + timing.orchestratorTotalMs` (approximately, accounting for report writing)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 97,
+    "category": "edge_case",
+    "description": "runComparisonBenchmark always runs software first",
+    "steps": [
+      "Step 1: Call `runComparisonBenchmark()` and track the order of operations",
+      "Step 2: Verify the software benchmark completes before the hardware benchmark starts",
+      "Step 3: Verify `result.software` is always a valid BenchmarkReport (never null)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 98,
+    "category": "functional",
+    "description": "BenchmarkReport.parameters matches reference benchmark parameters",
+    "steps": [
+      "Step 1: Run a benchmark",
+      "Step 2: Verify `report.parameters` matches the output of `getReferenceBenchmarkParameters()` (all fields equal)"
+    ],
+    "passes": true
+  },
+  {
+    "id": 99,
+    "category": "functional",
+    "description": "Vocabulary compliance: uses 'plane' not 'layer' in code",
+    "steps": [
+      "Step 1: Read `src/benchmark/runner.ts`",
+      "Step 2: Search for the word 'layer' used as a synonym for 'plane' (excluding comments about HUD Layer which is valid vocabulary)",
+      "Step 3: Verify the code uses 'plane' consistently per seed vocabulary"
+    ],
+    "passes": true
+  },
+  {
+    "id": 100,
+    "category": "edge_case",
+    "description": "Concurrent benchmark runs to same outputDir: last writer wins",
+    "steps": [
+      "Step 1: Document that the benchmark does not lock the output directory",
+      "Step 2: Verify that running two benchmarks to different outputDirs works correctly (both produce valid reports)"
+    ],
+    "passes": true
+  }
+]

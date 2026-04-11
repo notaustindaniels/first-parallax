@@ -1,0 +1,139 @@
+{
+  "version": "3.0",
+  "composition": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  },
+  "scenes": [
+    {
+      "id": "stage_static",
+      "duration": 5.0,
+      "start_time": 0.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "midground": {
+          "src": "./midground.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      },
+      "camera_params": {
+        "visualize_camera": "static"
+      }
+    },
+    {
+      "id": "stage_slow_push_forward",
+      "duration": 8.0,
+      "start_time": 5.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "midground": {
+          "src": "./midground.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "slow_push_forward"
+      }
+    },
+    {
+      "id": "stage_slow_pull_back",
+      "duration": 8.0,
+      "start_time": 13.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "midground": {
+          "src": "./midground.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "slow_pull_back"
+      }
+    },
+    {
+      "id": "stage_gentle_float",
+      "duration": 8.0,
+      "start_time": 21.0,
+      "geometry": "stage",
+      "camera": "debug_observer",
+      "planes": {
+        "sky": {
+          "src": "./sky.png"
+        },
+        "backdrop": {
+          "src": "./backdrop.png"
+        },
+        "floor": {
+          "src": "./floor.png"
+        },
+        "midground": {
+          "src": "./midground.png"
+        },
+        "subject": {
+          "src": "./subject.png"
+        },
+        "near_fg": {
+          "src": "./near_fg.png"
+        }
+      },
+      "transition_in": {
+        "type": "cut"
+      },
+      "camera_params": {
+        "visualize_camera": "gentle_float"
+      }
+    }
+  ]
+}

@@ -1,0 +1,827 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "File placement: transition renderer module exists at expected path",
+    "steps": [
+      "Step 1: Verify that a transition renderer module exists at src/transitions/renderer.ts (or src/scenes/transition-renderer.ts if the implementer prefers scene-scoped placement).",
+      "Step 2: Verify the file is valid TypeScript that compiles without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Barrel export: transition renderer is exported from src/transitions/index.ts",
+    "steps": [
+      "Step 1: Verify that src/transitions/index.ts exports the transition renderer's public API (class or functions).",
+      "Step 2: Verify that imports like `import { ... } from '../transitions/index.js'` resolve the transition renderer exports without errors."
+    ],
+    "passes": true
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Module exports a function or class to convert FramePlan passes to RenderFrameCommand",
+    "steps": [
+      "Step 1: Import the transition renderer module.",
+      "Step 2: Verify it exports a function (e.g., `buildRenderCommand`) or class method that accepts a FramePlan (from OBJ-036) and camera state information, and returns a RenderFrameCommand (from protocol-types.ts).",
+      "Step 3: Verify the returned RenderFrameCommand has a `passes` array of RenderPass objects, each with `sceneId`, `opacity`, and `camera` fields."
+    ],
+    "passes": true
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Module has no Node.js-specific or browser-specific API dependencies (isomorphic core logic)",
+    "steps": [
+      "Step 1: Read the transition renderer source file.",
+      "Step 2: Verify it does not import from 'node:fs', 'node:path', 'puppeteer', 'three', or any browser-only API.",
+      "Step 3: Verify its imports are limited to project modules (transitions/types, transitions/compute, scenes/scene-sequencer types, interpolation/easings, engine/protocol-types) and standard JavaScript."
+    ],
+    "passes": true
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Module imports types from OBJ-008 (TransitionSpec, computeTransitionOpacity) and OBJ-036 (FramePlan, RenderPassPlan)",
+    "steps": [
+      "Step 1: Read the transition renderer source file.",
+      "Step 2: Verify it imports or references types from OBJ-008: at minimum TransitionTypeName or TransitionOpacityResult.",
+      "Step 3: Verify it imports or references types from OBJ-036: at minimum FramePlan and/or RenderPassPlan.",
+      "Step 4: Verify it references RenderFrameCommand and RenderPass from protocol-types.ts."
+    ],
+    "passes": true
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Cut transition: single-scene frame produces a single RenderPass at opacity 1.0",
+    "steps": [
+      "Step 1: Create a FramePlan with one pass: { sceneId: 'scene_001', normalizedTime: 0.5, opacity: 1.0 }.",
+      "Step 2: Provide a camera state resolver that returns { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 } for scene_001 at normalizedTime 0.5.",
+      "Step 3: Call the transition renderer to build a RenderFrameCommand from the FramePlan.",
+      "Step 4: Verify the result has exactly 1 pass.",
+      "Step 5: Verify passes[0].sceneId === 'scene_001'.",
+      "Step 6: Verify passes[0].opacity === 1.0.",
+      "Step 7: Verify passes[0].camera matches { position: [0, 0, 5], lookAt: [0, 0, 0], fov: 50 }."
+    ],
+    "passes": true
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Crossfade transition: two-pass frame has outgoing scene first, incoming scene second",
+    "steps": [
+      "Step 1: Create a FramePlan with two passes representing a crossfade midpoint: [{ sceneId: 'scene_A', normalizedTime: 0.8, opacity: 0.5 }, { sceneId: 'scene_B', normalizedTime: 0.2, opacity: 0.5 }].",
+      "Step 2: Provide camera states for both scenes.",
+      "Step 3: Call the transition renderer to build a RenderFrameCommand.",
+      "Step 4: Verify the result has exactly 2 passes.",
+      "Step 5: Verify passes[0].sceneId === 'scene_A' (outgoing scene rendered first).",
+      "Step 6: Verify passes[1].sceneId === 'scene_B' (incoming scene rendered second, painted on top).",
+      "Step 7: Verify passes[0].opacity === 0.5 and passes[1].opacity === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "Crossfade start: outgoing opacity near 1.0, incoming near 0.0",
+    "steps": [
+      "Step 1: Create a FramePlan with two passes at the start of a crossfade: [{ sceneId: 'scene_A', opacity: 0.9667, normalizedTime: 0.9 }, { sceneId: 'scene_B', opacity: 0.0333, normalizedTime: 0.01 }].",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify passes[0].opacity is approximately 0.9667 (outgoing scene nearly fully visible).",
+      "Step 4: Verify passes[1].opacity is approximately 0.0333 (incoming scene barely visible).",
+      "Step 5: Verify passes[0].opacity + passes[1].opacity is approximately 1.0 (complementary invariant preserved)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "Crossfade end: outgoing opacity near 0.0, incoming near 1.0",
+    "steps": [
+      "Step 1: Create a FramePlan with two passes at the end of a crossfade: [{ sceneId: 'scene_A', opacity: 0.0333, normalizedTime: 0.99 }, { sceneId: 'scene_B', opacity: 0.9667, normalizedTime: 0.1 }].",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify passes[0].opacity is approximately 0.0333.",
+      "Step 4: Verify passes[1].opacity is approximately 0.9667."
+    ],
+    "passes": true
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "Dip-to-black transition: single pass with reduced opacity during fade-out",
+    "steps": [
+      "Step 1: Create a FramePlan with one pass representing a dip-to-black fade-out midpoint: { sceneId: 'scene_A', normalizedTime: 0.9, opacity: 0.5 }.",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify the result has exactly 1 pass.",
+      "Step 4: Verify passes[0].sceneId === 'scene_A'.",
+      "Step 5: Verify passes[0].opacity === 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "Dip-to-black transition: single pass with opacity 0 at black midpoint produces valid command",
+    "steps": [
+      "Step 1: Create a FramePlan with one pass: { sceneId: 'scene_A', normalizedTime: 1.0, opacity: 0.0 }.",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify the result has 1 pass with opacity === 0.0.",
+      "Step 4: Verify the command is still structurally valid (scene ID and camera state present)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "Dip-to-black fade-in: single pass with increasing opacity for incoming scene",
+    "steps": [
+      "Step 1: Create a FramePlan with one pass representing a dip-to-black fade-in: { sceneId: 'scene_B', normalizedTime: 0.1, opacity: 0.3 }.",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify result has exactly 1 pass.",
+      "Step 4: Verify passes[0].sceneId === 'scene_B' and passes[0].opacity === 0.3."
+    ],
+    "passes": true
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "Gap frame: empty passes array produces a valid gap RenderFrameCommand",
+    "steps": [
+      "Step 1: Create a FramePlan with isGap: true and passes: [] (no active scenes).",
+      "Step 2: Call the transition renderer to handle this gap frame.",
+      "Step 3: Verify the result either: (a) produces a RenderFrameCommand with 0 passes indicating a clear-to-black operation, or (b) returns a signal/flag indicating the frame should be rendered as black.",
+      "Step 4: Verify no error is thrown for a gap frame."
+    ],
+    "passes": true
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "Pass ordering is preserved from FramePlan to RenderFrameCommand",
+    "steps": [
+      "Step 1: Create a FramePlan with 2 passes in a specific order: [{ sceneId: 'outgoing' }, { sceneId: 'incoming' }].",
+      "Step 2: Call the transition renderer.",
+      "Step 3: Verify the resulting RenderFrameCommand.passes maintains the same order: passes[0].sceneId === 'outgoing', passes[1].sceneId === 'incoming'.",
+      "Step 4: This ensures the compositing order from the sequencer is respected (outgoing rendered first, incoming painted on top)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "Camera state is correctly mapped per pass from normalizedTime",
+    "steps": [
+      "Step 1: Create a FramePlan with 2 passes: scene_A at normalizedTime 0.8, scene_B at normalizedTime 0.2.",
+      "Step 2: Provide a camera state resolver that returns different camera positions for each scene: scene_A -> position [0, 0, 1], scene_B -> position [0, 0, 5].",
+      "Step 3: Call the transition renderer.",
+      "Step 4: Verify passes[0].camera.position is [0, 0, 1] (scene_A's camera at t=0.8).",
+      "Step 5: Verify passes[1].camera.position is [0, 0, 5] (scene_B's camera at t=0.2).",
+      "Step 6: Verify each pass has independent camera state — they are not shared."
+    ],
+    "passes": true
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "RequiredCameraState includes position, lookAt, and fov for every pass",
+    "steps": [
+      "Step 1: Create a single-pass FramePlan.",
+      "Step 2: Call the transition renderer with a camera resolver that returns { position: [1, 2, 3], lookAt: [4, 5, 6], fov: 45 }.",
+      "Step 3: Verify passes[0].camera.position is [1, 2, 3].",
+      "Step 4: Verify passes[0].camera.lookAt is [4, 5, 6].",
+      "Step 5: Verify passes[0].camera.fov === 45.",
+      "Step 6: Verify all three fields are present (not undefined)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "Opacity values from FramePlan passes are passed through to RenderFrameCommand without modification",
+    "steps": [
+      "Step 1: Create a FramePlan with passes having opacities [0.73, 0.27].",
+      "Step 2: Call the transition renderer.",
+      "Step 3: Verify passes[0].opacity === 0.73.",
+      "Step 4: Verify passes[1].opacity === 0.27.",
+      "Step 5: The renderer should not recompute or modify opacity values — it trusts the sequencer's computation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Opacity clamping: values outside [0, 1] are clamped",
+    "steps": [
+      "Step 1: Create a FramePlan with a pass having opacity: 1.5.",
+      "Step 2: Call the transition renderer.",
+      "Step 3: Verify the resulting pass opacity is clamped to 1.0.",
+      "Step 4: Create another FramePlan with a pass having opacity: -0.3.",
+      "Step 5: Verify the resulting pass opacity is clamped to 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "NaN opacity is treated as 0.0",
+    "steps": [
+      "Step 1: Create a FramePlan with a pass having opacity: NaN.",
+      "Step 2: Call the transition renderer.",
+      "Step 3: Verify the resulting pass opacity is 0.0 (defensive fallback)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "Three overlapping scenes produce three passes in correct order",
+    "steps": [
+      "Step 1: Create a FramePlan with 3 passes: [{ sceneId: 'A', opacity: 0.3 }, { sceneId: 'B', opacity: 0.4 }, { sceneId: 'C', opacity: 0.3 }].",
+      "Step 2: Provide camera states for all three scenes.",
+      "Step 3: Call the transition renderer.",
+      "Step 4: Verify the result has exactly 3 passes in the same order: A, B, C.",
+      "Step 5: Verify each pass has its correct opacity and camera state."
+    ],
+    "passes": true
+  },
+  {
+    "id": 21,
+    "category": "integration",
+    "description": "Integration with OBJ-036: SceneSequencer planFrame output feeds transition renderer correctly for a single scene",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene: { id: 'scene_001', start_time: 0, duration: 2.0 } at 30fps.",
+      "Step 2: Call sequencer.planFrame(30) to get a FramePlan at the midpoint.",
+      "Step 3: Feed the FramePlan to the transition renderer with a camera resolver.",
+      "Step 4: Verify the resulting RenderFrameCommand has 1 pass with sceneId 'scene_001', opacity 1.0, and normalizedTime 0.5."
+    ],
+    "passes": true
+  },
+  {
+    "id": 22,
+    "category": "integration",
+    "description": "Integration with OBJ-036: crossfade between two overlapping scenes produces dual-pass RenderFrameCommand",
+    "steps": [
+      "Step 1: Create a SceneSequencer with two overlapping scenes: scene_A (start: 0, duration: 3.0, transition_out: { type: 'crossfade', duration: 1.0 }) and scene_B (start: 2.0, duration: 3.0, transition_in: { type: 'crossfade', duration: 1.0 }) at 30fps.",
+      "Step 2: Call sequencer.planFrame(75) — this is frame 75, timestamp 2.5s, within the 1-second crossfade overlap [2.0, 3.0).",
+      "Step 3: Verify the FramePlan has 2 passes.",
+      "Step 4: Feed the FramePlan to the transition renderer.",
+      "Step 5: Verify the resulting RenderFrameCommand has 2 passes with complementary opacities summing to approximately 1.0.",
+      "Step 6: Verify the outgoing scene (scene_A) is passes[0] and the incoming scene (scene_B) is passes[1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 23,
+    "category": "integration",
+    "description": "Integration with OBJ-036: dip-to-black fade-out on last scene produces single pass with decreasing opacity",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene: { id: 'scene_001', start_time: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 1.0 } } at 30fps.",
+      "Step 2: Call sequencer.planFrame(45) — timestamp 1.5s, within the fade-out window [1.0, 2.0).",
+      "Step 3: Verify the FramePlan has 1 pass with opacity < 1.0.",
+      "Step 4: Feed the FramePlan to the transition renderer.",
+      "Step 5: Verify the resulting RenderFrameCommand has 1 pass with the same reduced opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 24,
+    "category": "integration",
+    "description": "Integration with OBJ-036: gap frame produces empty or black-frame command",
+    "steps": [
+      "Step 1: Create a SceneSequencer with two scenes separated by a gap: scene_A (start: 0, duration: 1.0) and scene_B (start: 2.0, duration: 1.0) at 30fps.",
+      "Step 2: Call sequencer.planFrame(45) — timestamp 1.5s, in the gap between scenes.",
+      "Step 3: Verify the FramePlan has isGap === true and passes is empty.",
+      "Step 4: Feed the FramePlan to the transition renderer.",
+      "Step 5: Verify the renderer handles the gap frame gracefully (returns a command for a black frame or a special gap marker)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 25,
+    "category": "integration",
+    "description": "Integration with OBJ-008: computeTransitionOpacity values match what the sequencer passes through",
+    "steps": [
+      "Step 1: Set up a crossfade scenario: two scenes overlapping at frames 60-90 (30-frame crossfade).",
+      "Step 2: Call computeTransitionOpacity('crossfade', 75, 60, 90, 'linear') directly from OBJ-008.",
+      "Step 3: Call SceneSequencer.planFrame(75) for the same scenario.",
+      "Step 4: Verify the opacity values from the sequencer's FramePlan match the values from computeTransitionOpacity within +/-1e-10.",
+      "Step 5: Feed the FramePlan to the transition renderer and verify opacities are preserved in the RenderFrameCommand."
+    ],
+    "passes": true
+  },
+  {
+    "id": 26,
+    "category": "integration",
+    "description": "Integration with protocol-types: RenderFrameCommand matches the RenderFrameCommand interface from protocol-types.ts",
+    "steps": [
+      "Step 1: Import RenderFrameCommand and RenderPass from src/engine/protocol-types.ts.",
+      "Step 2: Create a FramePlan and call the transition renderer.",
+      "Step 3: Verify the returned object structurally matches RenderFrameCommand: it has a `passes` array.",
+      "Step 4: Verify each pass in the array has `sceneId` (string), `opacity` (number in [0,1]), and `camera` (RequiredCameraState with position, lookAt, fov).",
+      "Step 5: Verify the returned object can be used directly with the page protocol's renderComposite() method without additional transformation."
+    ],
+    "passes": true
+  },
+  {
+    "id": 27,
+    "category": "functional",
+    "description": "Full crossfade sweep: opacity values are complementary at every frame in the overlap window",
+    "steps": [
+      "Step 1: Create a SceneSequencer with two scenes overlapping for 30 frames (1 second at 30fps). Scene A: start 0, duration 3s, transition_out crossfade. Scene B: start 2s, duration 3s, transition_in crossfade.",
+      "Step 2: For every frame in the overlap window [60, 90), call planFrame and feed to the transition renderer.",
+      "Step 3: For each frame, verify the RenderFrameCommand has exactly 2 passes.",
+      "Step 4: For each frame, verify passes[0].opacity + passes[1].opacity === 1.0 within +/-1e-10.",
+      "Step 5: Verify passes[0] is the outgoing scene (A) and passes[1] is the incoming scene (B) at every frame.",
+      "Step 6: Verify that opacity of the outgoing scene decreases monotonically across the sweep.",
+      "Step 7: Verify that opacity of the incoming scene increases monotonically across the sweep."
+    ],
+    "passes": true
+  },
+  {
+    "id": 28,
+    "category": "functional",
+    "description": "Full dip-to-black sweep: opacity transitions from 1 to 0 over fade-out duration",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 2s, transition_out: dip_to_black with duration 1.0s) at 30fps.",
+      "Step 2: Iterate frames 30 through 59 (the fade-out window: timestamps 1.0s to 1.967s).",
+      "Step 3: For each frame, call planFrame and verify a single pass with decreasing opacity.",
+      "Step 4: Verify frame 30's opacity is approximately 1.0 (start of fade).",
+      "Step 5: Verify frame 59's opacity is close to 0.0 (end of fade).",
+      "Step 6: Verify opacity decreases monotonically across the sweep (with ease_in_out easing, values are monotonically decreasing)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 29,
+    "category": "functional",
+    "description": "Scene before crossfade window: single pass at full opacity",
+    "steps": [
+      "Step 1: Create a crossfade scenario with overlap at frames 60-90.",
+      "Step 2: Call planFrame(59) — last frame before the crossfade.",
+      "Step 3: Feed to transition renderer.",
+      "Step 4: Verify result has exactly 1 pass: scene_A at opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 30,
+    "category": "functional",
+    "description": "Scene after crossfade window: single pass at full opacity for incoming scene",
+    "steps": [
+      "Step 1: Using the same crossfade scenario (overlap frames 60-90).",
+      "Step 2: Call planFrame(90) — first frame after the crossfade.",
+      "Step 3: Feed to transition renderer.",
+      "Step 4: Verify result has exactly 1 pass: scene_B at opacity 1.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 31,
+    "category": "functional",
+    "description": "Crossfade with easing: ease_in_out produces different opacity at midpoint than linear",
+    "steps": [
+      "Step 1: Create a crossfade scenario with 'ease_in_out' easing and overlap at frames 60-90.",
+      "Step 2: Call planFrame(75) — midpoint of the crossfade.",
+      "Step 3: With linear easing, midpoint opacity would be 0.5/0.5. With ease_in_out, the value should differ.",
+      "Step 4: Verify the opacities are not exactly 0.5/0.5 (unless ease_in_out(0.5) happens to equal 0.5, which it does for symmetric easing — so test at a non-midpoint like frame 68).",
+      "Step 5: At frame 68 (t = 8/30 ≈ 0.267), ease_in_out(0.267) ≈ 0.142. Verify incoming opacity ≈ 0.142 and outgoing ≈ 0.858."
+    ],
+    "passes": true
+  },
+  {
+    "id": 32,
+    "category": "functional",
+    "description": "Independent fades: two scenes fading independently at a boundary",
+    "steps": [
+      "Step 1: Create a SceneSequencer with scene_A (start: 0, duration: 3s, transition_out: dip_to_black 1.0s) and scene_B (start: 2.5s, duration: 3s, transition_in: dip_to_black 1.0s) at 30fps.",
+      "Step 2: At a timestamp where both fades overlap (e.g., timestamp 2.7s), call planFrame.",
+      "Step 3: Verify the FramePlan may have 2 passes with independent opacities.",
+      "Step 4: Feed to transition renderer and verify both passes are present with their independent opacity values.",
+      "Step 5: Verify the two opacities do NOT sum to 1.0 (unlike crossfade, independent fades are not complementary)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 33,
+    "category": "edge_case",
+    "description": "Single-frame crossfade: degenerate 1-frame overlap window",
+    "steps": [
+      "Step 1: Create two scenes where the overlap is exactly 1 frame (scene_A ends at 2.033s, scene_B starts at 2.0s, at 30fps this gives a ~1 frame overlap).",
+      "Step 2: Call planFrame for the single overlap frame.",
+      "Step 3: Verify the FramePlan has 2 passes (or falls back to cut behavior with 1 pass).",
+      "Step 4: Feed to transition renderer and verify no error is thrown.",
+      "Step 5: Verify the result is a valid RenderFrameCommand."
+    ],
+    "passes": true
+  },
+  {
+    "id": 34,
+    "category": "edge_case",
+    "description": "Zero-opacity pass: scene pass with opacity 0 produces valid command",
+    "steps": [
+      "Step 1: Create a FramePlan with a single pass at opacity 0.0.",
+      "Step 2: Call the transition renderer.",
+      "Step 3: Verify a valid RenderFrameCommand is returned with passes[0].opacity === 0.0.",
+      "Step 4: Verify camera state is still populated even though the scene is invisible."
+    ],
+    "passes": true
+  },
+  {
+    "id": 35,
+    "category": "edge_case",
+    "description": "First frame of composition: frame 0 produces valid command",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene starting at time 0.",
+      "Step 2: Call planFrame(0).",
+      "Step 3: Feed to transition renderer.",
+      "Step 4: Verify result has 1 pass with normalizedTime === 0.0 and opacity === 1.0 (no transition at start)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 36,
+    "category": "edge_case",
+    "description": "Last frame of composition: final frame produces valid command",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 2.0) at 30fps. totalFrames = 60.",
+      "Step 2: Call planFrame(59) — the last frame.",
+      "Step 3: Feed to transition renderer.",
+      "Step 4: Verify result has 1 pass with normalizedTime close to 1.0 (approximately 0.983).",
+      "Step 5: Verify opacity is 1.0 (no transition at end unless specified)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 37,
+    "category": "edge_case",
+    "description": "First scene fade-in from black: first frames have increasing opacity",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 3.0, transition_in: { type: 'dip_to_black', duration: 1.0 }) at 30fps.",
+      "Step 2: Call planFrame(0) and feed to transition renderer.",
+      "Step 3: Verify opacity is approximately 0.0 at frame 0 (fade-in starts from black).",
+      "Step 4: Call planFrame(15) and verify opacity is between 0 and 1 (mid-fade).",
+      "Step 5: Call planFrame(30) and verify opacity is 1.0 (fade-in complete)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 38,
+    "category": "edge_case",
+    "description": "Last scene fade-out to black: final frames have decreasing opacity",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 2.0, transition_out: { type: 'dip_to_black', duration: 0.5 }) at 30fps.",
+      "Step 2: Call planFrame(44) — within the fade-out window.",
+      "Step 3: Feed to transition renderer.",
+      "Step 4: Verify opacity is between 0 and 1.",
+      "Step 5: Call planFrame(59) — last frame.",
+      "Step 6: Verify opacity is close to 0.0."
+    ],
+    "passes": true
+  },
+  {
+    "id": 39,
+    "category": "edge_case",
+    "description": "Crossfade on first scene (no predecessor): treated as fade-in, produces warning",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 2.0, transition_in: { type: 'crossfade', duration: 0.5 }) at 30fps.",
+      "Step 2: Verify the sequencer emits a CROSSFADE_FIRST_SCENE warning.",
+      "Step 3: Call planFrame(0) — first frame during the degraded fade-in.",
+      "Step 4: Feed to transition renderer.",
+      "Step 5: Verify result has 1 pass (not 2, since there's no predecessor scene).",
+      "Step 6: Verify the opacity reflects a fade-in (starting from approximately 0.0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 40,
+    "category": "edge_case",
+    "description": "Crossfade on last scene (no successor): treated as fade-out, produces warning",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 2.0, transition_out: { type: 'crossfade', duration: 0.5 }) at 30fps.",
+      "Step 2: Verify the sequencer emits a CROSSFADE_LAST_SCENE warning.",
+      "Step 3: Call planFrame(55) — within the degraded fade-out window.",
+      "Step 4: Feed to transition renderer.",
+      "Step 5: Verify result has 1 pass with reduced opacity."
+    ],
+    "passes": true
+  },
+  {
+    "id": 41,
+    "category": "edge_case",
+    "description": "Scene with transition exceeding duration: clamped transition still renders correctly",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 1.0, transition_out: { type: 'dip_to_black', duration: 2.0 }) at 30fps.",
+      "Step 2: Verify warning TRANSITION_EXCEEDS_SCENE is emitted.",
+      "Step 3: Call planFrame for various frames and feed to transition renderer.",
+      "Step 4: Verify all frames produce valid RenderFrameCommands.",
+      "Step 5: Verify opacity is clamped appropriately (fade-out covers at most the scene's duration)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 42,
+    "category": "functional",
+    "description": "Debug metadata is optionally passed through to RenderFrameCommand",
+    "steps": [
+      "Step 1: Create a FramePlan for frame 42 with timestamp 1.4.",
+      "Step 2: Call the transition renderer, providing frame metadata.",
+      "Step 3: Verify the resulting RenderFrameCommand has a debug field with frame: 42.",
+      "Step 4: Verify the debug field is optional — calling without metadata does not include it."
+    ],
+    "passes": true
+  },
+  {
+    "id": 43,
+    "category": "functional",
+    "description": "requiredSceneIds in FramePlan matches the scene IDs in the rendered passes",
+    "steps": [
+      "Step 1: Create a FramePlan with 2 passes for scenes 'A' and 'B', requiredSceneIds: ['A', 'B'].",
+      "Step 2: Feed to transition renderer.",
+      "Step 3: Verify the rendered command's passes contain exactly scene IDs 'A' and 'B'.",
+      "Step 4: Verify no additional scene IDs are added by the renderer."
+    ],
+    "passes": true
+  },
+  {
+    "id": 44,
+    "category": "integration",
+    "description": "End-to-end: 5-scene composition with mixed transitions produces valid commands for all frames",
+    "steps": [
+      "Step 1: Create a SceneSequencer with 5 scenes: scene_1 (0-3s), scene_2 (2.5-6s, crossfade with 1), scene_3 (6-9s, cut), scene_4 (9-12s, dip_to_black in), scene_5 (11.5-15s, crossfade with 4). All at 30fps.",
+      "Step 2: Iterate through ALL frames from 0 to totalFrames-1.",
+      "Step 3: For each frame, call planFrame and feed the result to the transition renderer.",
+      "Step 4: Verify every frame produces a valid RenderFrameCommand (or a valid gap-frame indication).",
+      "Step 5: Verify no exceptions are thrown for any frame.",
+      "Step 6: Verify that during crossfade windows, passes have exactly 2 entries with complementary opacity.",
+      "Step 7: Verify that during single-scene windows, passes have exactly 1 entry at opacity 1.0 (unless a fade is active).",
+      "Step 8: Verify all opacity values are in the range [0, 1]."
+    ],
+    "passes": true
+  },
+  {
+    "id": 45,
+    "category": "integration",
+    "description": "End-to-end: TC-10 -- crossfade transition masks compositing seams",
+    "steps": [
+      "Step 1: Create two adjacent scenes with a 1-second crossfade overlap at 30fps.",
+      "Step 2: Extract the RenderFrameCommand for every frame in the crossfade window (30 frames).",
+      "Step 3: Verify that at every frame, both scenes are present in the passes array.",
+      "Step 4: Verify that the outgoing scene's opacity decreases smoothly from ~1.0 to ~0.0.",
+      "Step 5: Verify that the incoming scene's opacity increases smoothly from ~0.0 to ~1.0.",
+      "Step 6: Verify the complementary opacity invariant (out + in ≈ 1.0) holds at every frame, ensuring no visible brightness dip or flash at the boundary.",
+      "Step 7: Verify that the frame before the crossfade shows only the outgoing scene, and the frame after shows only the incoming scene — no abrupt visual discontinuity at the edges of the transition window."
+    ],
+    "passes": true
+  },
+  {
+    "id": 46,
+    "category": "functional",
+    "description": "Determinism: same FramePlan produces identical RenderFrameCommand across multiple calls",
+    "steps": [
+      "Step 1: Create a crossfade FramePlan with 2 passes at specific opacities.",
+      "Step 2: Call the transition renderer 100 times with the same input.",
+      "Step 3: Verify every call produces an identical RenderFrameCommand (same pass count, same sceneIds, same opacities, same camera states)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 47,
+    "category": "functional",
+    "description": "Determinism: two identical SceneSequencers produce identical transition renderer output for all frames",
+    "steps": [
+      "Step 1: Create two SceneSequencer instances with identical configs (2 scenes with crossfade overlap).",
+      "Step 2: For each frame 0 to totalFrames-1, call planFrame on both sequencers and feed each to the transition renderer.",
+      "Step 3: Verify the RenderFrameCommands are identical for every frame.",
+      "Step 4: This validates TC-06 (deterministic output) for the transition rendering path."
+    ],
+    "passes": true
+  },
+  {
+    "id": 48,
+    "category": "functional",
+    "description": "Page-side renderComposite compatibility: single pass at full opacity uses fast path",
+    "steps": [
+      "Step 1: Create a FramePlan with 1 pass at opacity 1.0.",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify the command has 1 pass with opacity exactly 1.0.",
+      "Step 4: Verify this command would trigger the fast path in scene-renderer.js's renderComposite (isSinglePassFullOpacity check: passes.length === 1 && passes[0].opacity === 1.0)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 49,
+    "category": "functional",
+    "description": "Page-side renderComposite compatibility: multi-pass crossfade uses composite path",
+    "steps": [
+      "Step 1: Create a FramePlan with 2 passes at crossfade opacities (e.g., 0.6 and 0.4).",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify the command has 2 passes, neither at exactly 1.0.",
+      "Step 4: Verify this command would trigger the composite path in scene-renderer.js (NOT the fast path).",
+      "Step 5: Verify that the pass order matches the expected compositing order (outgoing first, incoming second) so that the page renderer's depth clear + overlay logic produces correct blending."
+    ],
+    "passes": true
+  },
+  {
+    "id": 50,
+    "category": "functional",
+    "description": "Page-side renderComposite compatibility: single pass at reduced opacity uses composite path",
+    "steps": [
+      "Step 1: Create a FramePlan with 1 pass at opacity 0.5 (dip-to-black mid-fade).",
+      "Step 2: Call the transition renderer to produce a RenderFrameCommand.",
+      "Step 3: Verify the command has 1 pass with opacity 0.5.",
+      "Step 4: Verify this would trigger the composite path (not the fast path) since opacity !== 1.0, which enables proper material opacity application for the fade effect."
+    ],
+    "passes": true
+  },
+  {
+    "id": 51,
+    "category": "functional",
+    "description": "Material opacity multiplication: renderer applies pass opacity to mesh material opacity",
+    "steps": [
+      "Step 1: Review the page-side renderComposite method in scene-renderer.js.",
+      "Step 2: Verify that for multi-pass rendering, child.material.opacity is multiplied by pass.opacity (line: child.material.opacity = child.material.opacity * pass.opacity).",
+      "Step 3: Verify that after rendering, material states are restored to their original values.",
+      "Step 4: Create a RenderFrameCommand with a pass at opacity 0.7.",
+      "Step 5: Verify the command's opacity value (0.7) would correctly multiply with the material's base opacity (e.g., 1.0 * 0.7 = 0.7 for opaque materials, 0.5 * 0.7 = 0.35 for semi-transparent materials)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 52,
+    "category": "functional",
+    "description": "Material transparency flag: transparent is set to true when opacity < 1.0",
+    "steps": [
+      "Step 1: Review scene-renderer.js renderComposite.",
+      "Step 2: Verify that when pass.opacity < 1.0, the composite path sets child.material.transparent = true and child.material.needsUpdate = true.",
+      "Step 3: Verify this is necessary because Three.js requires material.transparent = true for opacity blending to be visible.",
+      "Step 4: Create a RenderFrameCommand with opacity 0.5 and verify the renderer would enable transparency on all meshes in that pass."
+    ],
+    "passes": true
+  },
+  {
+    "id": 53,
+    "category": "functional",
+    "description": "Material state restoration: original opacity and transparent values are restored after multi-pass render",
+    "steps": [
+      "Step 1: Review scene-renderer.js renderComposite.",
+      "Step 2: Verify the savedStates Map captures each mesh's original opacity and transparent values before modification.",
+      "Step 3: Verify that after all passes are rendered, the restore loop sets mat.opacity and mat.transparent back to their saved values.",
+      "Step 4: This ensures that the next frame's rendering starts from a clean state."
+    ],
+    "passes": true
+  },
+  {
+    "id": 54,
+    "category": "functional",
+    "description": "Depth buffer clearing between passes: renderComposite clears depth between passes to prevent z-fighting",
+    "steps": [
+      "Step 1: Review scene-renderer.js renderComposite composite path.",
+      "Step 2: Verify that renderer.clearDepth() is called between passes (before each pass's render call).",
+      "Step 3: Verify that the initial clear (renderer.clear(true, true, true)) clears color, depth, and stencil at the start.",
+      "Step 4: Verify autoClear is set to false during multi-pass rendering and restored to true afterward."
+    ],
+    "passes": true
+  },
+  {
+    "id": 55,
+    "category": "functional",
+    "description": "Fog applied from primary scene during multi-pass render",
+    "steps": [
+      "Step 1: Review scene-renderer.js renderComposite.",
+      "Step 2: Verify that in the composite path, fog is applied from the 'primary' scene (the one with highest opacity).",
+      "Step 3: Verify that the primary scene is determined as the pass with highest opacity (first wins on tie).",
+      "Step 4: Create a FramePlan with 2 passes: scene_A at opacity 0.3 (with fog config) and scene_B at opacity 0.7 (with different fog config).",
+      "Step 5: Verify scene_B would be the primary scene and its fog would be applied."
+    ],
+    "passes": true
+  },
+  {
+    "id": 56,
+    "category": "functional",
+    "description": "Scene visibility management: only the current pass's scene group is visible during its render",
+    "steps": [
+      "Step 1: Review scene-renderer.js renderComposite.",
+      "Step 2: Verify that at the start, ALL scene groups are set to visible = false.",
+      "Step 3: Verify that for each pass, only that pass's scene group is set to visible = true before rendering.",
+      "Step 4: Verify that other scenes remain invisible during each individual pass render."
+    ],
+    "passes": true
+  },
+  {
+    "id": 57,
+    "category": "edge_case",
+    "description": "Very short scene (0.01s) with transitions: renders without error",
+    "steps": [
+      "Step 1: Create a SceneSequencer with a scene of duration 0.033s (1 frame at 30fps).",
+      "Step 2: The scene should have 1 frame.",
+      "Step 3: Call planFrame(0) and feed to transition renderer.",
+      "Step 4: Verify a valid RenderFrameCommand is returned.",
+      "Step 5: Verify no error is thrown."
+    ],
+    "passes": true
+  },
+  {
+    "id": 58,
+    "category": "edge_case",
+    "description": "Scene with both fade-in and fade-out transitions: opacity combines correctly",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 3.0, transition_in: { type: 'dip_to_black', duration: 1.0 }, transition_out: { type: 'dip_to_black', duration: 1.0 }) at 30fps.",
+      "Step 2: Call planFrame(0) — start of fade-in. Verify opacity is approximately 0.0.",
+      "Step 3: Call planFrame(45) — middle of scene, outside both fade windows. Verify opacity is 1.0.",
+      "Step 4: Call planFrame(89) — end of fade-out. Verify opacity is close to 0.0.",
+      "Step 5: Feed each to transition renderer and verify valid commands."
+    ],
+    "passes": true
+  },
+  {
+    "id": 59,
+    "category": "edge_case",
+    "description": "Scene with overlapping fade-in and fade-out (short scene): both clamped",
+    "steps": [
+      "Step 1: Create a SceneSequencer with one scene (start: 0, duration: 1.0, transition_in: dip_to_black 0.8s, transition_out: dip_to_black 0.8s) at 30fps.",
+      "Step 2: Verify TRANSITION_OVERLAP_INTERNAL warning is emitted.",
+      "Step 3: Call planFrame for several frames and feed each to transition renderer.",
+      "Step 4: Verify all opacity values are in [0, 1].",
+      "Step 5: Verify the fade durations are clamped so they don't exceed the scene."
+    ],
+    "passes": true
+  },
+  {
+    "id": 60,
+    "category": "edge_case",
+    "description": "Conflict resolution: crossfade out + dip_to_black in resolves correctly",
+    "steps": [
+      "Step 1: Create a SceneSequencer with scene_A (transition_out: crossfade 1.0s) and scene_B (transition_in: dip_to_black 1.0s) overlapping by 1 second.",
+      "Step 2: Verify a TRANSITION_CONFLICT warning is emitted.",
+      "Step 3: Verify the boundary resolves to crossfade (outgoing scene's type takes precedence per D2).",
+      "Step 4: Call planFrame for frames in the overlap window and feed to transition renderer.",
+      "Step 5: Verify 2 passes with complementary opacity (crossfade behavior, not independent fades)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 61,
+    "category": "edge_case",
+    "description": "Conflict resolution: cut out + crossfade in resolves to independent fades",
+    "steps": [
+      "Step 1: Create a SceneSequencer with scene_A (no transition_out or cut) and scene_B (transition_in: crossfade 1.0s) at 30fps. Scenes may or may not overlap.",
+      "Step 2: Verify TRANSITION_CONFLICT warning is emitted.",
+      "Step 3: Call planFrame for frames in the boundary area and feed to transition renderer.",
+      "Step 4: Verify scene_B fades in independently (not a crossfade, since scene_A doesn't cooperate)."
+    ],
+    "passes": true
+  },
+  {
+    "id": 62,
+    "category": "functional",
+    "description": "Performance: transition renderer processes 1000 FramePlans in under 100ms",
+    "steps": [
+      "Step 1: Create a SceneSequencer with 5 scenes and various transitions at 30fps.",
+      "Step 2: Pre-compute 1000 FramePlans by calling planFrame for frames 0-999.",
+      "Step 3: Start a performance timer.",
+      "Step 4: Feed all 1000 FramePlans through the transition renderer.",
+      "Step 5: Stop the timer and verify total elapsed time is under 100ms.",
+      "Step 6: This ensures the renderer adds negligible overhead to the frame rendering loop."
+    ],
+    "passes": true
+  },
+  {
+    "id": 63,
+    "category": "functional",
+    "description": "All functions are pure: no mutable state, no side effects",
+    "steps": [
+      "Step 1: Read the transition renderer source code.",
+      "Step 2: Verify there are no module-level mutable variables.",
+      "Step 3: Verify the rendering conversion function(s) do not modify their input arguments (FramePlan is not mutated).",
+      "Step 4: Verify no file system, network, or console side effects in the core conversion logic."
+    ],
+    "passes": true
+  },
+  {
+    "id": 64,
+    "category": "integration",
+    "description": "Orchestrator integration: transition renderer can be used in the orchestrator's frame render loop",
+    "steps": [
+      "Step 1: Review src/engine/orchestrator.ts's frame render loop.",
+      "Step 2: Verify that the transition renderer's output (RenderFrameCommand) is compatible with the orchestrator's existing protocol.renderComposite() call.",
+      "Step 3: Verify that the transition renderer handles the same FramePlan structure that the sequencer produces.",
+      "Step 4: Verify the orchestrator can replace its inline transition logic (getActiveScenesForTimestamp) with the sequencer + transition renderer pipeline."
+    ],
+    "passes": true
+  },
+  {
+    "id": 65,
+    "category": "functional",
+    "description": "Vocabulary compliance: code uses 'plane' not 'layer', 'scene geometry' not 'layout template'",
+    "steps": [
+      "Step 1: Read the transition renderer source code.",
+      "Step 2: Verify the term 'layer' is not used to describe planes (seed AP-06).",
+      "Step 3: Verify the term 'layout template' is not used (should be 'scene geometry').",
+      "Step 4: Verify transition types are referred to as 'cut', 'crossfade', 'dip_to_black' — not alternate names."
+    ],
+    "passes": true
+  }
+]
